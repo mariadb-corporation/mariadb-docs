@@ -21,7 +21,7 @@ WHY A FILE AND NOT AN ENVIRONMENT VARIABLE
     before stops working.
 
 FORMAT
-    Four sections, because the conditions are independent: a page can be
+    Five sections, because the conditions are independent: a page can be
     legitimately unlisted without being gutted, and a release can legitimately
     have no Post Download page -- for good (`no-standalone`) or until a
     follow-up PR adds it (`pending-postdownload`) -- while being neither. Every
@@ -42,6 +42,10 @@ FORMAT
         pending-postdownload:
           - path: release-notes/connectors/c/3.4/3.4.11.md
             reason: "Post Download page follows once these notes are live -- DOCS-6962"
+
+        url-path:
+          - path: tools/community/mariadb-shell/extending-mariadb-shell/extension-objects.md
+            reason: "synced from the MariaDB Shell repo; fix it there -- DOCS-7069"
 
     A section name is written the way YAML reads best, so it may contain `-`.
     The matching environment variable normalizes that to `_`, because
@@ -85,7 +89,8 @@ STALE ENTRIES
     further. postdownload.py fails on a no-standalone or pending-postdownload
     entry whose page is gone OR whose release has since gained a Post Download
     page -- that second signal exists, so those sections prune themselves in
-    both directions.
+    both directions. urlcheck.py fails on a url-path entry whose page is gone,
+    is no longer in SUMMARY.md, or now matches its URL.
 
 MODES
     allowlist.py validate [<file>]   parse and report the counts (exit 2 if bad)
@@ -100,7 +105,8 @@ import pathlib
 import sys
 
 REL_PATH = os.path.join('.claude', 'hooks', 'doc-lint-allow.yml')
-SECTIONS = ('orphan', 'shrink', 'no-standalone', 'pending-postdownload')
+SECTIONS = ('orphan', 'shrink', 'no-standalone', 'pending-postdownload',
+            'url-path')
 
 
 class AllowlistError(Exception):
