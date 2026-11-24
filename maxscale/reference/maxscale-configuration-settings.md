@@ -4012,7 +4012,7 @@ description: >-
 * Mandatory: No
 * Dynamic: Yes
 * Default: 1s
-* Description: Sets how often the GTID position is polled when `gtid_polling` is enabled.
+* Description: Deprecated alias of `poll_interval`.
 
 [**gtid\_polling**](maxscale-routers/maxscale-exasolrouter.md#gtid_polling)
 
@@ -4060,6 +4060,14 @@ description: >-
 * Dynamic: Yes
 * Default: 30s
 * Description: Sets the query timeout for a connection, overriding `QUERYTIMEOUT` in the connection string. A value of `0` leaves the connection string value in effect.
+
+[**poll\_interval**](maxscale-routers/maxscale-exasolrouter.md#poll_interval)
+
+* Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
+* Mandatory: No
+* Dynamic: Yes
+* Default: 1s
+* Description: Sets how often Exasol is polled for whether it can be reached and, if `gtid_polling` is enabled, for the GTID position.
 
 [**preprocessor**](maxscale-routers/maxscale-exasolrouter.md#preprocessor)
 
@@ -4129,6 +4137,14 @@ description: >-
 * Dynamic: Yes
 * Default: 30s
 * Description: Sets the query timeout for a connection.
+
+[**poll\_interval**](maxscale-routers/maxscale-gridgainrouter.md#poll_interval)
+
+* Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
+* Mandatory: No
+* Dynamic: Yes
+* Default: 1s
+* Description: Sets how often GridGain is polled for whether it can be reached.
 
 #### [maxscale-kafkacdc](maxscale-routers/maxscale-kafkacdc.md)
 
@@ -4850,6 +4866,15 @@ description: >-
 * Mandatory: Yes
 * Dynamic: No
 * Description: Identifies the primary target cluster to which all write operations are directed.
+
+[**on\_unavailable\_target**](maxscale-routers/maxscale-smartrouter.md#on_unavailable_target)
+
+* Type: [enum](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `error`, `master`
+* Default: `error`
+* Description: Determines whether a query whose cluster is unavailable returns an error or is routed to the master.
 
 ***
 

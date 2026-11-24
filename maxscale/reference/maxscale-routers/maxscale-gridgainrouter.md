@@ -257,8 +257,10 @@ known by then that GridGain cannot be reached, see
 [Availability of GridGain](#availability-of-gridgain), the query is handled
 according to
 [on\_unavailable\_target](maxscale-smartrouter.md#on_unavailable_target).
-If it is not yet known, the session may be closed. If GridGain is the
-primary, the session is closed.
+If it is not yet known, SmartRouter attempts to connect to GridGain. The
+query is then answered with the error of the failed attempt, also if
+`on_unavailable_target` is `master`, and the session remains usable. If
+GridGain is the primary, the session is closed.
 
 ## Availability of GridGain
 

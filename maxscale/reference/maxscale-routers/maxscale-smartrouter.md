@@ -183,25 +183,29 @@ This setting is available from MaxScale 26.10.1.
 * Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
-* Values: `master`, `error`
-* Default: `master`
-* Description: Determines whether a query whose cluster is unavailable is routed to the master or returns an error.
+* Values: `error`, `master`
+* Default: `error`
+* Description: Determines whether a query whose cluster is unavailable returns an error or is routed to the master.
 
 What to do with a query when the cluster it should be routed to cannot be
 used, for instance because it is down. This applies both to a query that
 SmartRouter has measured to be fastest on that cluster, and to a query that
 a [routing hint](#routing-hints) routes to it.
 
+* `error`
+  * The query is not run anywhere and the client receives an error (1105,
+    with a message stating that the target is unavailable). The session
+    remains usable.
 * `master`
   * The query is routed to the master. This can be much more expensive than
     running the query on the cluster it was intended for. A query that is
     best handled by an analytical cluster may take minutes or hours on the
     master, and also burden it. A hinted query that uses SQL that only the
     intended cluster understands fails with an error from the master.
-* `error`
-  * The query is not run anywhere and the client receives an error (1105,
-    with a message stating that the target is unavailable). The session
-    remains usable.
+
+The default is `error`, as SmartRouter cannot know whether the master can
+run the query at a reasonable cost. If all clusters are MariaDB clusters,
+`master` is the appropriate value.
 
 The measurements are not affected, so once the cluster can be used again,
 the queries are routed to it as before.
