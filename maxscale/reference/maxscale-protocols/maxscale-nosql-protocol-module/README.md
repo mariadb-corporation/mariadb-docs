@@ -231,6 +231,34 @@ docs.find({f: 1}).hint();
 
 the document will be found, but the index will not be used.
 
+## Field Names
+
+A field name that contains an apostrophe (`'`), a double quote (`"`) or a
+backslash (`\`) can be used when a document is inserted or replaced, in a
+filter, as a sort key and as the field of an index. It can not be used
+everywhere:
+
+* In an update operator, such as `$set`, `$inc`, `$unset`, `$push` or
+  `$rename`, a field name containing any of those three characters is
+  rejected with an error.
+* In a projection, a field name containing a double quote or a backslash
+  is rejected with an error.
+
+The same applies to a field name that contains an asterisk (`*`) or an
+opening bracket (`[`), which have a special meaning in the JSON paths used
+by MariaDB. Such a name can be used when a document is inserted or
+replaced, in a filter, as a sort key and as the field of an index, but in
+an update operator and in a projection it is rejected with an error.
+
+A field whose name starts with a dash (`-`) can be stored, but it is not
+found by a filter, as MariaDB cannot refer to such a field in a JSON path.
+
+**Before MaxScale 26.10.1,** such field names, and string values, collection
+names and index names containing those characters or a backtick, were not
+handled correctly; depending on the command, it failed with an error from
+MariaDB, matched the wrong documents or stored something else than what
+was specified.
+
 ## Operators
 
 The following operators are supported.
