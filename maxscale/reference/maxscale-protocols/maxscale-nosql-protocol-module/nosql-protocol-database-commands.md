@@ -953,7 +953,7 @@ The command returns a document that contains the current configuration of the se
     "config" : {
         "on_unknown_command" : "return_error",
         "auto_create_tables" : true,
-        "id_length" : 35
+        "id_length" : 128
                 ...
     },
     "ok" : 1
@@ -1103,7 +1103,7 @@ The command returns a document that contains the changed configuration of the se
     "config" : {
         "on_unknown_command" : "return_error",
         "auto_create_tables" : true,
-        "id_length" : 35
+        "id_length" : 128
                 ...
     },
     "ok" : 1
@@ -1113,7 +1113,7 @@ The command returns a document that contains the changed configuration of the se
     "config" : {
         "on_unknown_command" : "return_error",
         "auto_create_tables" : false,
-        "id_length" : 35
+        "id_length" : 128
                 ...
     },
     "ok" : 1
