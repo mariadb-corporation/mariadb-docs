@@ -214,9 +214,7 @@ spec:
   # [...]
 ```
 
-{% hint style="warning" %}
-The operator only creates the `PodDisruptionBudget`, it never updates it. If a `PodDisruptionBudget` with the name of the `MariaDB` already exists, setting or changing `spec.podDisruptionBudget` has no effect. To apply a new value to an existing `MariaDB`, delete its `PodDisruptionBudget`. The operator then recreates it from the current `spec.podDisruptionBudget`, or with the default if that isn't set.
-{% endhint %}
+Changes to `spec.podDisruptionBudget` are applied to the existing `PodDisruptionBudget`. If you remove the field, HA clusters go back to the default (`minAvailable: 50%`), and non-HA clusters get no `PodDisruptionBudget`: the operator deletes the one it created. Manual changes to the operator-managed `PodDisruptionBudget` are reverted.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
