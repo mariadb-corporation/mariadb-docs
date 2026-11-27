@@ -9,7 +9,16 @@ description: >-
 
 This document describes general MySQL protocol authentication in MaxScale. For REST-api authentication, see the [configuration guide](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md) and the [REST-api guide](../reference/maxscale-rest-api/maxscale-rest-api.md).
 
-Similar to the MariaDB Server, MaxScale uses authentication plugins to implement different authentication schemes for incoming clients. The same plugins also handle authenticating the clients to backend servers. The authentication plugins available in MaxScale are [standard MySQL password](../reference/maxscale-authenticators/maxscale-mariadb-mysql-authenticator.md), [GSSAPI](../reference/maxscale-authenticators/maxscale-gssapi-client-authenticator.md), [ed25519](../reference/maxscale-authenticators/maxscale-ed25519-authenticator.md), [PARSEC](../reference/maxscale-authenticators/maxscale-parsec-authenticator.md) and [pluggable authentication modules (PAM)](../reference/maxscale-authenticators/maxscale-pam-authenticator.md).
+Similar to the MariaDB Server, MaxScale uses authentication plugins to implement
+different authentication schemes for incoming clients. The same plugins also
+handle authenticating the clients to backend servers. The authentication plugins
+available in MaxScale are
+[standard MySQL password](../reference/maxscale-authenticators/maxscale-mariadb-mysql-authenticator.md),
+[GSSAPI](../reference/maxscale-authenticators/maxscale-gssapi-client-authenticator.md),
+[ed25519](../reference/maxscale-authenticators/maxscale-ed25519-authenticator.md),
+[PARSEC](../reference/maxscale-authenticators/maxscale-parsec-authenticator.md),
+[Sha256](../reference/maxscale-authenticators/maxscale-sha256-authenticator.md) and
+[pluggable authentication modules (PAM)](../reference/maxscale-authenticators/maxscale-pam-authenticator.md).
 
 Most of the authentication processing is performed on the protocol level, before handing it over to one of the plugins. This shared part is described in this document. For information on an individual plugin, see its documentation.
 

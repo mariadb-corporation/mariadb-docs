@@ -78,6 +78,7 @@
     * [MaxScale MariaDB/MySQL Authenticator](reference/maxscale-authenticators/maxscale-mariadb-mysql-authenticator.md)
     * [MaxScale PAM Authenticator](reference/maxscale-authenticators/maxscale-pam-authenticator.md)
     * [MaxScale PARSEC Authenticator](reference/maxscale-authenticators/maxscale-parsec-authenticator.md)
+    * [MaxScale Sha256 Authenticator](reference/maxscale-authenticators/maxscale-sha256-authenticator.md)
   * [MaxScale Filters](reference/maxscale-filters/README.md)
     * [MaxScale Binlog Filter](reference/maxscale-filters/maxscale-binlog-filter.md)
     * [MaxScale Cache](reference/maxscale-filters/maxscale-cache/README.md)
