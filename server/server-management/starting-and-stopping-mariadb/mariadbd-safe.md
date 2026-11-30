@@ -103,7 +103,7 @@ The `[safe_mariadbd]` option group is primarily supported for backward compatibi
 | \[client-server] | Options read by all MariaDB [client programs](../../clients-and-utilities/mariadb-client/) and the MariaDB Server. This is useful for options like socket and port, which is common between the server and the clients. |
 | \[galera]        | Options read by a galera-capable MariaDB Server. Available on systems compiled with Galera support.                                                                                                                     |
 
-For example, if you specify the [log\_error](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_error) option in a server option group in an option file, like this:
+For example, if you specify the [log\_error](../variables-and-modes/server-system-variables.md#log_error) option in a server option group in an option file, like this:
 
 ```ini
 [mariadb]
@@ -123,7 +123,7 @@ open_files_limit=4294967295
 
 The option value is passed to `ulimit -n`. Note that you need to start `mariadbd-safe` as root for this to work properly. However, you can't set this to `unlimited`. See [MDEV-18410](https://jira.mariadb.org/browse/MDEV-18410) about that.
 
-When `mariadbd-safe` starts `mariadbd`, it also uses this option to set the value of the [open\_files\_limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#open_files_limit) system variable for `mariadbd`.
+When `mariadbd-safe` starts `mariadbd`, it also uses this option to set the value of the [open\_files\_limit](../variables-and-modes/server-system-variables.md#open_files_limit) system variable for `mariadbd`.
 
 ### Configuring the Core File Size
 

@@ -207,7 +207,7 @@ See [Optimizer Hints](../../../../ha-and-performance/optimization-and-tuning/opt
 
 ### max\_statement\_time clause
 
-By using [max\_statement\_time](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_statement_time) in conjunction with [SET STATEMENT](../../administrative-sql-statements/set-commands/set-statement.md), it is possible to limit the execution time of individual queries. For example:
+By using [max\_statement\_time](../../../../server-management/variables-and-modes/server-system-variables.md#max_statement_time) in conjunction with [SET STATEMENT](../../administrative-sql-statements/set-commands/set-statement.md), it is possible to limit the execution time of individual queries. For example:
 
 ```sql
 SET STATEMENT max_statement_time=100 FOR 

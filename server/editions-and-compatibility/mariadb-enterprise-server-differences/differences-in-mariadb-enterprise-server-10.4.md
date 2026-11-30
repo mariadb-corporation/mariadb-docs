@@ -27,7 +27,7 @@ In addition to this there are Enterprise Features and some backported features. 
 ## Backported Features
 
 * [S3 Storage Engine](../../server-usage/storage-engines/s3-storage-engine/README.md)
-* New option [--require\_secure\_transport](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#require_secure_transport)
+* New option [--require\_secure\_transport](../../server-management/variables-and-modes/server-system-variables.md#require_secure_transport)
 * GTID support for MariaDB Enterprise Cluster (powered by Galera)
 * Crash recovery for semi-synchronous replication
 * [mariadb-dump option --as-of](../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md#options) to dump data as of a given time for system versioned tables

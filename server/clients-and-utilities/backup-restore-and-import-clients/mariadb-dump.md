@@ -484,7 +484,7 @@ The initial buffer size for client/server TCP/IP and socket communication. This 
 
 #### --no-autocommit
 
-Enclose the [INSERT](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert.md) statements for each dumped table within [SET autocommit = 0](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#autocommit) and [COMMIT](../../reference/sql-statements/transactions/commit.md) statements. `ON` by default from MariaDB 11.8 to allow faster data loading by InnoDB, writing only one undo log for the whole operation.
+Enclose the [INSERT](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert.md) statements for each dumped table within [SET autocommit = 0](../../server-management/variables-and-modes/server-system-variables.md#autocommit) and [COMMIT](../../reference/sql-statements/transactions/commit.md) statements. `ON` by default from MariaDB 11.8 to allow faster data loading by InnoDB, writing only one undo log for the whole operation.
 
 #### -n, --no-create-db
 

@@ -15,7 +15,7 @@ Normally, all changes that are logged as events in the [binary log](../../server
 
 This can be useful if an application does some replication external to the server outside of the built-in replication, or if it has data that for some reason should not be replicated.
 
-This is possible with the following [system variables](../optimization-and-tuning/system-variables/server-system-variables.md).
+This is possible with the following [system variables](../../server-management/variables-and-modes/server-system-variables.md).
 
 ## Primary Session Variable: skip\_replication
 

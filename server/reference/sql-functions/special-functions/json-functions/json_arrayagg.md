@@ -16,7 +16,7 @@ JSON_ARRAYAGG(column_or_expression)
 
 `JSON_ARRAYAGG` returns a JSON array containing an element for each value in a given set of JSON or SQL values. It acts on a column or an expression that evaluates to a single value.
 
-The maximum returned length in bytes is determined by the [group\_concat\_max\_len](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#group_concat_max_len) server system variable.
+The maximum returned length in bytes is determined by the [group\_concat\_max\_len](../../../../server-management/variables-and-modes/server-system-variables.md#group_concat_max_len) server system variable.
 
 Returns `NULL` in the case of an error, or if the result contains no rows.
 

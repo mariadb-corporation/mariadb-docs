@@ -222,7 +222,7 @@ The [ANALYZE statement](analyze-statement.md#rowid-filter-notation) annotates `r
 
 [EXPLAIN FORMAT=JSON](explain-format-json.md) does not use this notation. It reports the filter as a `rowid_filter` object instead, with the expected selectivity in a `selectivity_pct` member.
 
-Rowid filtering is controlled by the `rowid_filter` flag in [optimizer\_switch](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_switch) and is enabled by default.
+Rowid filtering is controlled by the `rowid_filter` flag in [optimizer\_switch](../../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch) and is enabled by default.
 
 ## EXPLAIN EXTENDED
 

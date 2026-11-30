@@ -213,7 +213,7 @@ Another possible solution is to use the `defaults-file` option, so that you can 
 
 `mariadb-install-db` sets `--auth-root-authentication-method=socket` by default. When this is set, the default `root@localhost` user account is created with the ability to use two [authentication plugins](../../reference/plugins/authentication-plugins/):
 
-* First, it is configured to try to use the [unix\_socket](../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication plugin. This allows the `root@localhost` user to login without a password via the local Unix socket file defined by the [socket](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#socket) system variable, as long as the login is attempted from a process owned by the operating system `root` user account.
+* First, it is configured to try to use the [unix\_socket](../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication plugin. This allows the `root@localhost` user to login without a password via the local Unix socket file defined by the [socket](../../server-management/variables-and-modes/server-system-variables.md#socket) system variable, as long as the login is attempted from a process owned by the operating system `root` user account.
 * Second, if authentication fails with the [unix\_socket](../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication plugin, then it is configured to try to use the [mysql\_native\_password](../../reference/plugins/authentication-plugins/authentication-plugin-mysql_native_password.md) authentication plugin.
 
 The definition of the default `root@localhost` user account is:

@@ -46,7 +46,7 @@ On most servers upgrading from 10.11 should be painless. However, there are some
 | Option                                                                                                                               | Old default      | New default |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ----------- |
 | [innodb\_undo\_tablespaces](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_undo_tablespaces)      | 0                | 3           |
-| [histogram\_type](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#histogram_type) | DOUBLE\_PREC\_HB | JSON\_HB    |
+| [histogram\_type](../../../../variables-and-modes/server-system-variables.md#histogram_type) | DOUBLE\_PREC\_HB | JSON\_HB    |
 
 #### Options That Have Been Removed or Renamed
 
@@ -73,7 +73,7 @@ The following options have been deprecated. They have not yet been removed, but 
 | [innodb\_flush\_method](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_method)                                      |                                                                                                                                                                                                                           |
 | [innodb\_file\_per\_table](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_file_per_table)                                 | Has been set for many releases. Unsetting (the original InnoDB default) is no longer useful                                                                                                                               |
 | [innodb\_flush\_method](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_method)                                      | Mapped it to 4 new boolean parameters that can be changed while the server is running                                                                                                                                     |
-| [log\_slow\_admin\_statements](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_admin_statements) | Use [log\_slow\_filter](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_filter) without admin                                                                 |
+| [log\_slow\_admin\_statements](../../../../variables-and-modes/server-system-variables.md#log_slow_admin_statements) | Use [log\_slow\_filter](../../../../variables-and-modes/server-system-variables.md#log_slow_filter) without admin                                                                 |
 
 ### See Also
 

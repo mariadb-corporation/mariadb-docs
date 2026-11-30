@@ -45,7 +45,7 @@ On most servers upgrading from 11.1 should be painless. However, there are some 
 
 | Option                                                                                                                                   | Old default | New default                                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [optimizer\_switch](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_switch) |             | See [optimizer-switch](../../../../../ha-and-performance/optimization-and-tuning/query-optimizations/optimizer-switch.md). |
+| [optimizer\_switch](../../../../variables-and-modes/server-system-variables.md#optimizer_switch) |             | See [optimizer-switch](../../../../../ha-and-performance/optimization-and-tuning/query-optimizations/optimizer-switch.md). |
 | [innodb\_purge\_batch\_size](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_purge_batch_size)         | 300         | 1000                                                                                                                    |
 
 #### Options That Have Been Removed or Renamed
@@ -54,7 +54,7 @@ The following options should be removed or renamed if you use them in your [opti
 
 | Option                                                                                                                                  | Reason                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [old\_alter\_table](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_alter_table) | Superseded by [alter\_algorithm](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#alter_algorithm). |
+| [old\_alter\_table](../../../../variables-and-modes/server-system-variables.md#old_alter_table) | Superseded by [alter\_algorithm](../../../../variables-and-modes/server-system-variables.md#alter_algorithm). |
 
 #### Deprecated Options
 

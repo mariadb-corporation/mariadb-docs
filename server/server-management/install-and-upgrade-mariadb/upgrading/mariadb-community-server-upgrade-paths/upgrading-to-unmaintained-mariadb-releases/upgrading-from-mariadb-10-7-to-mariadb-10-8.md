@@ -58,7 +58,7 @@ The following options have been deprecated. They have not yet been removed, but 
 
 | Option                                                                                                                                             | Reason                                                                       |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [keep\_files\_on\_create](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#keep_files_on_create) | MariaDB now deletes orphan files, so this setting should never be necessary. |
+| [keep\_files\_on\_create](../../../../variables-and-modes/server-system-variables.md#keep_files_on_create) | MariaDB now deletes orphan files, so this setting should never be necessary. |
 
 ### Major New Features To Consider
 

@@ -248,7 +248,7 @@ When the upgraded server is up and running, verify it is working and there were 
 
     MariaDB [(none)]>
     ```
-2.  Verify the server version by checking the [version](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#version) system variable:
+2.  Verify the server version by checking the [version](../../../../variables-and-modes/server-system-variables.md#version) system variable:
 
     ```sql
     SHOW GLOBAL VARIABLES LIKE 'version';

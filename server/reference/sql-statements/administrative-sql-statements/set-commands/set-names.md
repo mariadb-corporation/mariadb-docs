@@ -15,13 +15,13 @@ SET NAMES {'charset_name'
 
 ## Description
 
-Sets the [character\_set\_client](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_client), [character\_set\_connection](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_connection), [character\_set\_results](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_results) and, implicitly, the [collation\_connection](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#collation_connection) session system variables to the specified character set and collation.
+Sets the [character\_set\_client](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_client), [character\_set\_connection](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_connection), [character\_set\_results](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_results) and, implicitly, the [collation\_connection](../../../../server-management/variables-and-modes/server-system-variables.md#collation_connection) session system variables to the specified character set and collation.
 
-This determines which [character set](./) the client will use to send statements to the server, and the server will use for sending results back to the client.
+This determines which [character set](../../../data-types/string-data-types/character-sets/) the client will use to send statements to the server, and the server will use for sending results back to the client.
 
 `ucs2`, `utf16`, `utf16le` and `utf32` are not valid character sets for `SET NAMES`, as they cannot be used as client character sets.
 
-The collation clause is optional. If not defined (or if `DEFAULT` is specified), the [default collation for the character set](supported-character-sets-and-collations.md) will be used.
+The collation clause is optional. If not defined (or if `DEFAULT` is specified), the [default collation for the character set](../../../data-types/string-data-types/character-sets/supported-character-sets-and-collations.md) will be used.
 
 Quotes are optional for the character set or collation clauses.
 
@@ -60,7 +60,7 @@ SELECT VARIABLE_NAME, SESSION_VALUE
 Before MariaDB 11.8:
 {% endhint %}
 
-The `utf8` [character set](./) (and related collations) is an alias for `utf8mb3`, rather than the other way around. MariaDB 11.2 added the [character\_set\_collations](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_collations) variable, so the `SELECT` query is more specific in this example:
+The `utf8` [character set](../../../data-types/string-data-types/character-sets/) (and related collations) is an alias for `utf8mb3`, rather than the other way around. MariaDB 11.2 added the [character\_set\_collations](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_collations) variable, so the `SELECT` query is more specific in this example:
 
 ```sql
 SELECT VARIABLE_NAME, SESSION_VALUE 
@@ -101,8 +101,8 @@ SELECT VARIABLE_NAME, SESSION_VALUE
 ## See Also
 
 * [SET CHARACTER SET](set-character-set.md)
-* [Setting Character Sets and Collations](setting-character-sets-and-collations.md)
-* [Character Sets and Collations](./)
+* [Setting Character Sets and Collations](../../../data-types/string-data-types/character-sets/setting-character-sets-and-collations.md)
+* [Character Sets and Collations](../../../data-types/string-data-types/character-sets/)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

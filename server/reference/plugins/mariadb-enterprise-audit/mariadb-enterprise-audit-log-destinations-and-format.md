@@ -22,7 +22,7 @@ MariaDB Enterprise Audit writes audit log messages to a dedicated audit log file
 
 ### Audit Log Path
 
-The path to the dedicated audit log file is configured with the [server\_audit\_file\_path](../mariadb-audit-plugin/mariadb-audit-plugin-options-and-system-variables.md#server_audit_file_path) system variable. The path can be a relative or absolute path. If it is a relative path, then it will be relative to the [datadir](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir). For example, to set the path to mariadb-enterprise-audit.log with the [SET GLOBAL](../../sql-statements/administrative-sql-statements/set-commands/set.md) statement:
+The path to the dedicated audit log file is configured with the [server\_audit\_file\_path](../mariadb-audit-plugin/mariadb-audit-plugin-options-and-system-variables.md#server_audit_file_path) system variable. The path can be a relative or absolute path. If it is a relative path, then it will be relative to the [datadir](../../../server-management/variables-and-modes/server-system-variables.md#datadir). For example, to set the path to mariadb-enterprise-audit.log with the [SET GLOBAL](../../sql-statements/administrative-sql-statements/set-commands/set.md) statement:
 
 ```sql
 SET GLOBAL server_audit_file_path = 'mariadb-enterprise-audit.log'

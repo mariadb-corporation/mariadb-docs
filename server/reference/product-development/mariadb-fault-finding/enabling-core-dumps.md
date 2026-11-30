@@ -12,14 +12,14 @@ description: >-
 
 Core dumps are enabled by default on **Windows**, so **this step can be skipped on Windows**. See [MDEV-18439](https://jira.mariadb.org/browse/MDEV-18439) for more information.
 
-On Linux, whether a crash produces a core file is decided by the operating system: the core file size limit of the `mariadbd` process and the `kernel.core_pattern` setting (see [Core Files on Linux](#core-files-on-linux)). When `mariadbd` crashes, it raises the fatal signal again after printing its crash report, so the kernel can write a core dump whether or not [core\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file) is set. Enabling [core\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file) also does the following:
+On Linux, whether a crash produces a core file is decided by the operating system: the core file size limit of the `mariadbd` process and the `kernel.core_pattern` setting (see [Core Files on Linux](#core-files-on-linux)). When `mariadbd` crashes, it raises the fatal signal again after printing its crash report, so the kernel can write a core dump whether or not [core\_file](../../../server-management/variables-and-modes/server-system-variables.md#core_file) is set. Enabling [core\_file](../../../server-management/variables-and-modes/server-system-variables.md#core_file) also does the following:
 
 * It tries to raise the core file size limit of the `mariadbd` process to unlimited. Unless `mariadbd` runs as `root`, this works only if the hard limit is already unlimited.
 * It keeps the process dumpable after `mariadbd` switches from `root` to another user, as it does when [mariadbd-safe](../../../server-management/starting-and-stopping-mariadb/mariadbd-safe.md) starts it. Without this, Linux doesn't write a core file of a process that changed its user (see [Core Dumps and setuid on Linux](#core-dumps-and-setuid-on-linux)).
 
-The MariaDB [systemd](../../../server-management/starting-and-stopping-mariadb/systemd/README.md) service starts `mariadbd` as the `mysql` user, so only the first point applies there, and the core file size limit is better set in the service (see [Running mariadbd Using systemd](#running-mariadbd-using-systemd)). On Windows, [core\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file) is what writes the minidump file.
+The MariaDB [systemd](../../../server-management/starting-and-stopping-mariadb/systemd/README.md) service starts `mariadbd` as the `mysql` user, so only the first point applies there, and the core file size limit is better set in the service (see [Running mariadbd Using systemd](#running-mariadbd-using-systemd)). On Windows, [core\_file](../../../server-management/variables-and-modes/server-system-variables.md#core_file) is what writes the minidump file.
 
-To enable it, set the [core\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file) system variable either on the command-line or in a relevant server [option group](../../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md#option-groups) in an [option file](../../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md). For example:
+To enable it, set the [core\_file](../../../server-management/variables-and-modes/server-system-variables.md#core_file) system variable either on the command-line or in a relevant server [option group](../../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md#option-groups) in an [option file](../../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md). For example:
 
 ```
 [mariadb]
@@ -33,7 +33,7 @@ You can check your current value by executing:
 my_print_defaults --mariadbd
 ```
 
-[core\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file) is a system variable. Its value can be checked at runtime by executing the following:
+[core\_file](../../../server-management/variables-and-modes/server-system-variables.md#core_file) is a system variable. Its value can be checked at runtime by executing the following:
 
 ```
 SHOW GLOBAL VARIABLES LIKE 'core_file';
@@ -194,7 +194,7 @@ Other distributions can pipe core dumps to a different handler, or have the kern
 {% hint style="info" %}
 When `kernel.core_pattern` starts with a pipe (`|`), the kernel doesn't write a core file itself. It passes the core to the program named after the pipe. With systemd-coredump, that means:
 
-* No core file appears in the data directory, even with [core\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file) enabled. systemd-coredump stores the core in `/var/lib/systemd/coredump/` instead, compressed, and deletes it after a few days by default.
+* No core file appears in the data directory, even with [core\_file](../../../server-management/variables-and-modes/server-system-variables.md#core_file) enabled. systemd-coredump stores the core in `/var/lib/systemd/coredump/` instead, compressed, and deletes it after a few days by default.
 * Cores larger than the `ProcessSizeMax` and `ExternalSizeMax` limits in [coredump.conf](https://www.freedesktop.org/software/systemd/man/latest/coredump.conf.html) aren't stored. The largest buffers, such as the InnoDB buffer pool, are left out of core files (see [What's Included in Core Files](#whats-included-in-core-files)), but a busy `mariadbd` process can still exceed the limits, so raise both if `coredumpctl list` doesn't show `present` in the `COREFILE` column.
 
 To get a core file, for example to send it to a support engineer, extract it with `coredumpctl dump`, as shown below. You don't need to change `kernel.core_pattern`.
@@ -291,7 +291,7 @@ You can send the signal with the [kill](https://linux.die.net/man/1/kill) comman
 sudo kill -6 $(pidof mariadbd)
 ```
 
-As an alternative to `$(pidof mariadbd)`, you can find the process ID either by using the [ps](https://linux.die.net/man/1/ps) utility or by checking the file defined by the [pid\_file](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#pid_file) system variable.
+As an alternative to `$(pidof mariadbd)`, you can find the process ID either by using the [ps](https://linux.die.net/man/1/ps) utility or by checking the file defined by the [pid\_file](../../../server-management/variables-and-modes/server-system-variables.md#pid_file) system variable.
 
 ## Core Files on Windows
 

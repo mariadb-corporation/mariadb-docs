@@ -15,7 +15,7 @@ SET {CHARACTER SET | CHARSET}
 
 ## Description
 
-Sets the [character\_set\_client](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_client) and [character\_set\_results](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_results) session system variables to the specified character set and [collation\_connection](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#collation_connection) to the value of [collation\_database](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#collation_database), which implicitly sets [character\_set\_connection](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_connection) to the value of [character\_set\_database](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_database).
+Sets the [character\_set\_client](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_client) and [character\_set\_results](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_results) session system variables to the specified character set and [collation\_connection](../../../../server-management/variables-and-modes/server-system-variables.md#collation_connection) to the value of [collation\_database](../../../../server-management/variables-and-modes/server-system-variables.md#collation_database), which implicitly sets [character\_set\_connection](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_connection) to the value of [character\_set\_database](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_database).
 
 This maps all strings sent between the current client and the server with the given mapping.
 
@@ -71,7 +71,7 @@ SHOW VARIABLES LIKE 'collation%';
 
 ## See Also
 
-* [Setting Character Sets and Collations](setting-character-sets-and-collations.md)
+* [Setting Character Sets and Collations](../../../data-types/string-data-types/character-sets/setting-character-sets-and-collations.md)
 * [SET NAMES](set-names.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>

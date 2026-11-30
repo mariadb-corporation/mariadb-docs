@@ -78,7 +78,7 @@ Because the engine is at gamma maturity and release servers are at stable maturi
 Plugin 'DUCKDB' is of maturity level gamma while the server is stable
 ```
 
-The plugin still loads: the default value of [`plugin_maturity`](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#plugin_maturity) is one level below the server's own maturity, so no `plugin-maturity` setting is needed. Setting `plugin_maturity` to `stable` prevents the engine from loading.
+The plugin still loads: the default value of [`plugin_maturity`](../../server-management/variables-and-modes/server-system-variables.md#plugin_maturity) is one level below the server's own maturity, so no `plugin-maturity` setting is needed. Setting `plugin_maturity` to `stable` prevents the engine from loading.
 
 ### First Table
 

@@ -65,7 +65,7 @@ SELECT EVENT_NAME, WORK_COMPLETED, WORK_ESTIMATED
 
 ## Enabling and Disabling Progress Reporting
 
-`mysqld` (the MariaDB server) automatically sends progress report messages to clients that support the new protocol, using the value of the [progress\_report\_time](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#progress_report_time) variable. They are sent every
+`mysqld` (the MariaDB server) automatically sends progress report messages to clients that support the new protocol, using the value of the [progress\_report\_time](../../../../server-management/variables-and-modes/server-system-variables.md#progress_report_time) variable. They are sent every
 max(`global.progress_report_time` , `progress_report_time`) seconds (by default 5). You can disable the sending of progress report messages to the client by setting either the local variable (affects only the current connection) or the global variable (affects all connections) to `0`.
 
 If the extra column in `SHOW PROCESSLIST` gives you a compatibility problem,
@@ -90,7 +90,7 @@ ALTER TABLE my_mail ENGINE=aria;
 Stage: 1 of 2 'copy to tmp table'  5.37% of stage done
 ```
 
-This is updated every [progress\_report\_time](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#progress_report_time) seconds (the default is 5). If the global `progress_report_time` is higher, this will be used. You can also disable error reporting by setting the variable to `0`.
+This is updated every [progress\_report\_time](../../../../server-management/variables-and-modes/server-system-variables.md#progress_report_time) seconds (the default is 5). If the global `progress_report_time` is higher, this will be used. You can also disable error reporting by setting the variable to `0`.
 
 ## How to Add Support for Progress Reporting to a Client
 
