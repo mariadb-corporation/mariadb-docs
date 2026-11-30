@@ -27,11 +27,11 @@ MariaDB provides several native features to help you secure this information:
 
 ### Log File Locations
 
-By default, MariaDB log files are located within the Data Directory ([`datadir`](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir); often `/var/lib/mysql/` on Linux systems). However, for both security and performance reasons, it is common practice to move these files to a dedicated, restricted volume.
+By default, MariaDB log files are located within the Data Directory ([`datadir`](../../server-management/variables-and-modes/server-system-variables.md#datadir); often `/var/lib/mysql/` on Linux systems). However, for both security and performance reasons, it is common practice to move these files to a dedicated, restricted volume.
 
 This page focuses on the security of log _files_, providing best practices for file system permissions, encryption, and rotation strategies to ensure your "digital paper trail" remains uncompromised.
 
-To control where logs are written, MariaDB uses the global system variable [`log_output`](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_output). The possible values are:
+To control where logs are written, MariaDB uses the global system variable [`log_output`](../../server-management/variables-and-modes/server-system-variables.md#log_output). The possible values are:
 
 * `FILE`: (Default) Logs to a file.
 * `TABLE`: Logs to the `mysql.general_log` and `mysql.slow_log` tables.
@@ -398,7 +398,7 @@ Don't just focus all security efforts on the primary server but leave the replic
 
 ### Overlooking "Insecure Transport" Warnings
 
-If you configure `REQUIRE SSL` for a user, but don't set [`require_secure_transport`](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#require_secure_transport) `= ON` globally, the server might still allow unencrypted connections from other users or administrative tools.
+If you configure `REQUIRE SSL` for a user, but don't set [`require_secure_transport`](../../server-management/variables-and-modes/server-system-variables.md#require_secure_transport) `= ON` globally, the server might still allow unencrypted connections from other users or administrative tools.
 
 * This risks accidental "downgrade" attacks where a tool connects via a non-encrypted port, exposing log-related metadata.
 * To close that loophole, explicitly disable non-TLS connections in the `[mariadb]` section of your configuration.

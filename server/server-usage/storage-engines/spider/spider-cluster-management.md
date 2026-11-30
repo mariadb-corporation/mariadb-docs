@@ -153,7 +153,7 @@ Note that Spider UDF functions will not work with such settings.
 
 ## Status Variables
 
-A number of new [status variables](../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md) have been introduced, see [Spider Status Variables](../../../ha-and-performance/optimization-and-tuning/system-variables/spider-status-variables.md) for a complete list.
+A number of new [status variables](../../../server-management/variables-and-modes/server-status-variables.md) have been introduced, see [Spider Status Variables](../../../ha-and-performance/optimization-and-tuning/system-variables/spider-status-variables.md) for a complete list.
 
 ## Information Schema Tables
 

@@ -1,6 +1,6 @@
 # System Variables Added in MariaDB 10.8
 
-This is a list of [system variables](../../server-system-variables.md) that have been added in the [MariaDB 10.8](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.8/what-is-mariadb-108) series.
+This is a list of [system variables](../../../../../server-management/variables-and-modes/server-system-variables.md) that have been added in the [MariaDB 10.8](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.8/what-is-mariadb-108) series.
 
 | Variable                                                                                                                                | Added                                                                                                      |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |

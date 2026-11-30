@@ -1,6 +1,6 @@
 # System Variables Added in MariaDB 5.5
 
-This is a list of [system variables](../../server-system-variables.md) that were added in the [MariaDB 5.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/5.5/changes-improvements-in-mariadb-5-5) series.
+This is a list of [system variables](../../../../../server-management/variables-and-modes/server-system-variables.md) that were added in the [MariaDB 5.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/5.5/changes-improvements-in-mariadb-5-5) series.
 
 The list excludes variables related to non-default storage engines and plugins that can be added to [MariaDB 5.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/5.5/changes-improvements-in-mariadb-5-5):
 

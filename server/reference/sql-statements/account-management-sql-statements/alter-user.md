@@ -72,7 +72,7 @@ lock_option:
 
 ## Description
 
-The `ALTER USER` statement modifies existing MariaDB accounts. To use it, you must have the global [CREATE USER](grant.md#global-privileges) privilege or the [UPDATE](grant.md#table-privileges) privilege for the [mysql](../../system-tables/the-mysql-database-tables/) database. The global [READ\_ONLY ADMIN](grant.md#read_only-admin) privilege is also required if the [read\_only](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#read_only) system variable is enabled.
+The `ALTER USER` statement modifies existing MariaDB accounts. To use it, you must have the global [CREATE USER](grant.md#global-privileges) privilege or the [UPDATE](grant.md#table-privileges) privilege for the [mysql](../../system-tables/the-mysql-database-tables/) database. The global [READ\_ONLY ADMIN](grant.md#read_only-admin) privilege is also required if the [read\_only](../../../server-management/variables-and-modes/server-system-variables.md#read_only) system variable is enabled.
 
 If any of the specified user accounts do not yet exist, an error results. If an error occurs, `ALTER USER` will still modify the accounts that do not result in an error. Only one error is produced for all users which have not been modified.
 
@@ -267,7 +267,7 @@ Per account resource limits are stored in the [user](../../system-tables/the-mys
 
 ## Password Expiry
 
-Besides automatic password expiry, as determined by [default\_password\_lifetime](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_password_lifetime), password expiry times can be set on an individual user basis, overriding the global setting, for example:
+Besides automatic password expiry, as determined by [default\_password\_lifetime](../../../server-management/variables-and-modes/server-system-variables.md#default_password_lifetime), password expiry times can be set on an individual user basis, overriding the global setting, for example:
 
 ```sql
 ALTER USER 'monty'@'localhost' PASSWORD EXPIRE INTERVAL 120 DAY;

@@ -94,7 +94,7 @@ The row doesn't need to match the index exactly. For `(a, c) IN ((1, 2), (3, 4))
 
 `NOT IN` with a row never uses a range scan.
 
-A long `IN` list is converted into a subquery instead of a range scan once it holds [`in_predicate_conversion_threshold`](../system-variables/server-system-variables.md#in_predicate_conversion_threshold) values (1000 by default). Each element of each row counts as a value, so a list of 500 two-column rows reaches the default threshold. See [Conversion of Big IN Predicates Into Subqueries](subquery-optimizations/conversion-of-big-in-predicates-into-subqueries.md).
+A long `IN` list is converted into a subquery instead of a range scan once it holds [`in_predicate_conversion_threshold`](../../../server-management/variables-and-modes/server-system-variables.md#in_predicate_conversion_threshold) values (1000 by default). Each element of each row counts as a value, so a list of 500 two-column rows reaches the default threshold. See [Conversion of Big IN Predicates Into Subqueries](subquery-optimizations/conversion-of-big-in-predicates-into-subqueries.md).
 
 ### Other Comparisons
 

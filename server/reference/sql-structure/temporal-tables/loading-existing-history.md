@@ -148,7 +148,7 @@ Replay runs one statement per change. For large histories, the bulk load above i
 
 * `row_start` cannot be earlier than `1970-01-01 00:00:01` UTC (error 1292). Keep older dates in an [application-time period](application-time-periods.md).
 * Dates are read in the session time zone. Set `time_zone` before the load and before queries.
-* Nothing can be loaded when [secure\_timestamp](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_timestamp) is `YES`. Load first, then enable it, so that sessions cannot write history afterwards.
+* Nothing can be loaded when [secure\_timestamp](../../../server-management/variables-and-modes/server-system-variables.md#secure_timestamp) is `YES`. Load first, then enable it, so that sessions cannot write history afterwards.
 * A plain [mariadb-dump](../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md) includes current rows only. Use `--dump-history` to include the history.
 
 ## See Also

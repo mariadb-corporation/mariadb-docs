@@ -58,18 +58,18 @@ From MariaDB 10.6.0 to MariaDB 10.6.5, set the [innodb\_read\_only\_compressed](
 
 #### Character Sets
 
-From MariaDB 10.6, the `utf8` [character set](../../../../reference/data-types/string-data-types/character-sets) (and related collations) is by default an alias for `utf8mb3` rather than the other way around. It can be set to imply `utf8mb4` by changing the value of the [old\_mode](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_mode) system variable.
+From MariaDB 10.6, the `utf8` [character set](../../../../reference/data-types/string-data-types/character-sets) (and related collations) is by default an alias for `utf8mb3` rather than the other way around. It can be set to imply `utf8mb4` by changing the value of the [old\_mode](../../../variables-and-modes/server-system-variables.md#old_mode) system variable.
 
 #### Options That Have Changed Default Values
 
 | Option                                                                                                                                                    | Old default value | New default value |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------- |
-| [character\_set\_client](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_client)         | utf8              | utf8mb3           |
-| [character\_set\_connection](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_connection) | utf8              | utf8mb3           |
-| [character\_set\_results](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_results)       | utf8              | utf8mb3           |
-| [character\_set\_system](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_system)         | utf8              | utf8mb3           |
+| [character\_set\_client](../../../variables-and-modes/server-system-variables.md#character_set_client)         | utf8              | utf8mb3           |
+| [character\_set\_connection](../../../variables-and-modes/server-system-variables.md#character_set_connection) | utf8              | utf8mb3           |
+| [character\_set\_results](../../../variables-and-modes/server-system-variables.md#character_set_results)       | utf8              | utf8mb3           |
+| [character\_set\_system](../../../variables-and-modes/server-system-variables.md#character_set_system)         | utf8              | utf8mb3           |
 | [innodb\_flush\_method](../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_method)                                   | fsync             | O\_DIRECT         |
-| [old\_mode](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_mode)                                  | Empty             | UTF8\_IS\_UTF8MB3 |
+| [old\_mode](../../../variables-and-modes/server-system-variables.md#old_mode)                                  | Empty             | UTF8\_IS\_UTF8MB3 |
 
 #### Options That Have Been Removed or Renamed
 

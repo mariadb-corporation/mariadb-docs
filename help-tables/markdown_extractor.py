@@ -28,6 +28,10 @@ CATEGORY_MAP = {
     # XML functions moved to special-functions/xml-functions (DOCS-6912); keep
     # them in the String Functions category the server has always shipped.
     "xml-functions": 37,
+    # VECTOR moved to sql-structure/vectors/ (DOCS-7069); keep it in Data Types,
+    # where it was under data-types/numeric-data-types/. Keyed on the file, not
+    # the folder, so the other vector pages stay in Contents.
+    "sql-structure/vectors/vector.md": 22,
     "aggregate-functions": 16,
     "numeric-functions": 4,
     "date-time-functions": 31,

@@ -16,7 +16,7 @@ JSON_OBJECTAGG(key, value)
 
 `JSON_OBJECTAGG` returns a JSON object containing key-value pairs. It takes two expressions that evaluate to a single value, or two column names, as arguments, the first used as a key, and the second as a value.
 
-The maximum returned length in bytes is determined by the [group\_concat\_max\_len](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#group_concat_max_len) server system variable.
+The maximum returned length in bytes is determined by the [group\_concat\_max\_len](../../../../server-management/variables-and-modes/server-system-variables.md#group_concat_max_len) server system variable.
 
 Returns `NULL` in the case of an error, or if the result contains no rows.
 

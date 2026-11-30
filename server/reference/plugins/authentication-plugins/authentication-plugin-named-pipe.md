@@ -7,7 +7,7 @@ description: >-
 
 # Authentication Plugin - Named Pipe
 
-The `named_pipe` authentication plugin allows the user to use operating system credentials when connecting to MariaDB via named pipe on Windows. Named pipe connections are enabled by the [named\_pipe](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#named_pipe) system variable.
+The `named_pipe` authentication plugin allows the user to use operating system credentials when connecting to MariaDB via named pipe on Windows. Named pipe connections are enabled by the [named\_pipe](../../../server-management/variables-and-modes/server-system-variables.md#named_pipe) system variable.
 
 The `named_pipe` authentication plugin works by using [named pipe impersonation](https://msdn.microsoft.com/en-us/library/windows/desktop/aa378618\(v=vs.85\).aspx) and calling `GetUserName()` to retrieve the user name of the process that is connected to the named pipe. Once it has the user name, it authenticates the connecting user as the MariaDB account that has the same user name.
 
@@ -100,7 +100,7 @@ In this example, a user `wlad` is already logged into the system. Because he has
     * `FORCE` - Enables the plugin. If the plugin cannot be initialized, then the server will fail to start with an error.
     * `FORCE_PLUS_PERMANENT` - Enables the plugin. If the plugin cannot be initialized, then the server will fail to start with an error. In addition, the plugin cannot be uninstalled with [UNINSTALL SONAME](../../sql-statements/administrative-sql-statements/plugin-sql-statements/uninstall-soname.md) or [UNINSTALL PLUGIN](../../sql-statements/administrative-sql-statements/plugin-sql-statements/uninstall-plugin.md) while the server is running.
   * See [Plugin Overview: Configuring Plugin Activation at Server Startup](../plugin-overview.md#configuring-plugin-activation-at-server-startup) for more information.
-  * The plain `--named-pipe` option name is already used by the [named\_pipe](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#named_pipe) system variable, which enables connections over named pipes. The server parses its built-in options first, so `--named-pipe` always means the system variable. To control the plugin, use the `plugin-` prefixed form, `--plugin-named-pipe=value`.
+  * The plain `--named-pipe` option name is already used by the [named\_pipe](../../../server-management/variables-and-modes/server-system-variables.md#named_pipe) system variable, which enables connections over named pipes. The server parses its built-in options first, so `--named-pipe` always means the system variable. To control the plugin, use the `plugin-` prefixed form, `--plugin-named-pipe=value`.
 * Command line: `--plugin-named-pipe=value`
 * Data Type: `enumerated`
 * Default Value: `ON`
