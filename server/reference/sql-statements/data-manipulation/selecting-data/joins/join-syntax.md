@@ -134,7 +134,7 @@ You **cannot** optionally specify a list of column names in parenthesis.
 {% endtab %}
 {% endtabs %}
 
-See also [Correlation Column List](../joins-subqueries/subqueries/subqueries-in-a-from-clause-derived-tables.md#correlation-column-list).
+See also [Correlation Column List](../subqueries/subqueries-in-a-from-clause-derived-tables.md#correlation-column-list).
 
 ### System-Versioned Tabled
 

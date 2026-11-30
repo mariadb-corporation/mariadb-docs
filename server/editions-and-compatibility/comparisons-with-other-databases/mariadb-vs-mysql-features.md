@@ -62,7 +62,7 @@ In addition to the standard [MyISAM](../../server-usage/storage-engines/myisam-s
 
 * MariaDB now provides much faster privilege checks for setups with many user accounts or many database
 * The new [FLUSH SSL](../../reference/sql-statements/administrative-sql-statements/flush-commands/flush.md) command allows SSL certificates to be reloaded without restarting the server
-* Many optimizer enhancements in [MariaDB 5.3](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/5.3/changes-improvements-in-mariadb-5-3). [Subqueries](../../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/subqueries/README.md) are now finally usable.\
+* Many optimizer enhancements in [MariaDB 5.3](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/5.3/changes-improvements-in-mariadb-5-3). [Subqueries](../../reference/sql-statements/data-manipulation/selecting-data/subqueries/README.md) are now finally usable.\
   The complete list and a comparison with MySQL is [here](optimizer-feature-comparison-matrix.md). A benchmark can be found [here](https://mariadb.com/blog/mariadb-53-optimizer-benchmark).
 * Faster and safer replication:[Group commit for the binary log](../../server-management/server-monitoring-logs/binary-log/group-commit-for-the-binary-log.md). This makes many setups that use replication and lots of updates [more than 2x times faster](https://www.facebook.com/note.php?note_id=10150211546215933).
 * [Parallel replication](../../ha-and-performance/standard-replication/parallel-replication.md) — new in 10.0

@@ -18,7 +18,7 @@ In addition to the standard [InnoDB](../../../server-usage/storage-engines/innod
 
 ## Speed Improvements
 
-* Many optimizer enhancements. [Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/subqueries/README.md) are more usable.\
+* Many optimizer enhancements. [Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/subqueries/README.md) are more usable.\
   The complete list and a comparison with MySQL is [here](../optimizer-feature-comparison-matrix.md).
 * [Instant ADD COLUMN](../../../server-usage/storage-engines/innodb/innodb-online-ddl/instant-add-column-for-innodb.md)
 * [DDL Fast Fail - WAIT/NOWAIT](../../../reference/sql-statements/transactions/wait-and-nowait.md)

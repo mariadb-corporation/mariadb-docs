@@ -18,7 +18,7 @@ In addition to the standard [InnoDB](../../../server-usage/storage-engines/innod
 
 ## Speed Improvements
 
-* Many optimizer enhancements. [Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/subqueries/README.md) are more usable.\
+* Many optimizer enhancements. [Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/subqueries/README.md) are more usable.\
   The complete list and a comparison with MySQL is [here](../optimizer-feature-comparison-matrix.md).
 * Faster and safer replication:[Group commit for the binary log](../../../server-management/server-monitoring-logs/binary-log/group-commit-for-the-binary-log.md). This makes many setups that use replication and lots of updates [more than 2x times faster](https://www.facebook.com/note.php?note_id=10150211546215933).
 * Improvements for Innodb asynchronous IO subsystem on Windows.
