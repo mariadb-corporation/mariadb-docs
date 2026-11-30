@@ -86,7 +86,7 @@ shrink:
     reason: "pre-10.0.14 CREATE TABLE methods and the nonexistent Table/Tablespace Monitors removed — DOCS-6755"
   - path: server/server-management/install-and-upgrade-mariadb/configuring-mariadb/mariadb-performance-advanced-configurations/atomic-write-support.md
     reason: "5.5-10.1 sections and a flowchart of pre-10.6 behavior replaced by a short list of what 10.6+ does — DOCS-6755"
-  - path: server/server-management/install-and-upgrade-mariadb/upgrading/upgrading-to-unmaintained-mariadb-releases/README.md
+  - path: server/server-management/install-and-upgrade-mariadb/upgrading/mariadb-community-server-upgrade-paths/upgrading-to-unmaintained-mariadb-releases/README.md
     reason: "cards for the six deleted pre-10.6 upgrade guides removed; the remaining cards are kept — DOCS-6755"
   - path: gridgain-8/reference/error-codes/README.md
     reason: "Critical Failures Handling moved verbatim to tuning-and-troubleshooting/critical-failures-handling.md; a hint links to it — DOCS-6896"

@@ -167,7 +167,7 @@ When this emergency path is in effect:
 * The database accepts no new writes or modifications.
 * Use [mariadb-dump](../../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md) (or another logical export tool) to extract the data, then re-import it into a fresh, supported instance.
 
-For the standard upgrade procedure between major versions, see [Upgrading Between Major MariaDB Versions](../../../../server-management/install-and-upgrade-mariadb/upgrading/upgrading-between-major-mariadb-versions.md).
+For the standard upgrade procedure between major versions, see [Upgrading Between Major MariaDB Versions](../../../../server-management/install-and-upgrade-mariadb/upgrading/platform-specific-upgrade-guides/upgrading-on-linux/upgrading-between-major-mariadb-versions.md).
 
 This capability was added under [MDEV-39303](https://jira.mariadb.org/browse/MDEV-39303), available in MariaDB 11.4.11, MariaDB 11.8.7, and later releases.
 

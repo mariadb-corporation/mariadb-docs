@@ -6,7 +6,7 @@ description: >-
 
 # Upgrading MariaDB on Windows
 
-For incompatibilities such as removed features, and changes to variables, see the pages describing changes by version on [Upgrading MariaDB](./).
+For incompatibilities such as removed features, and changes to variables, see the pages describing changes by version on [Upgrading MariaDB](..).
 
 ## Minor Upgrades
 
@@ -18,7 +18,7 @@ The rest of the article is dedicated to _major_ upgrades, e.g 10.6.x to 10.11.y.
 
 This section assumes MSI installations.
 
-First, check everything listed in the Incompatibilities section of the article relating to the version you are upgrading, for example, [Upgrading from MariaDB 10.11 to MariaDB 11.4](upgrading-from-to-specific-versions/upgrading-from-mariadb-10-11-to-mariadb-11-4.md), to make sure you are prepared for the upgrade.
+First, check everything listed in the Incompatibilities section of the article relating to the version you are upgrading, for example, [Upgrading from MariaDB 10.11 to MariaDB 11.4](../mariadb-community-server-upgrade-paths/upgrading-from-mariadb-10-11-to-mariadb-11-4.md), to make sure you are prepared for the upgrade.
 
 MariaDB (and also MySQL) allows different versions of the product to co-exist
 on the same machine, as long as these versions are different either in major or
@@ -31,7 +31,7 @@ just replace 10.6.21 executables with 10.6.22 ones.
 
 Now imagine, that both 10.6 and 10.11 are installed on the same machine and we
 want to upgrade the database instance running on 10.6 to the new version. In
-this case special tools are required. Traditionally, [mysql\_upgrade](../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) is used
+this case special tools are required. Traditionally, [mysql\_upgrade](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) is used
 to accomplish this. On Windows, the[MySQL
 upgrade](https://dev.mysql.com/doc/refman/5.5/en/windows-upgrading.html) is a complicated multiple-step manual process.
 
@@ -60,7 +60,7 @@ This is a GUI tool that is typically invoked at the end of a MariaDB
 installation if upgradable services are found. The UI allows you to select
 instances you want to upgrade.
 
-![UpgradeWizard](../../../.gitbook/assets/UpgradeWizard.png)
+![UpgradeWizard](../../../../.gitbook/assets/UpgradeWizard.png)
 
 ## `mysql_upgrade_service`
 
@@ -90,7 +90,7 @@ Upgrade wizard to upgrade an instance running as a 32-bit process to run as\
 ## Upgrading ZIP-based Installations.
 
 Both UpgradeWizard and mysql\_upgrade\_service can also be used to upgrade
-database instances that were installed with the [ZIP installation](../installing-mariadb/binary-packages/installing-mariadb-windows-zip-packages.md).
+database instances that were installed with the [ZIP installation](../../installing-mariadb/binary-packages/installing-mariadb-windows-zip-packages.md).
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
