@@ -778,6 +778,22 @@ Each GridGain storage engine can have several storage _profiles_.
 |profiles.rocksdb.writeBufferSizeBytes|67108864|Size of rocksdb write buffer in bytes.|Min 1, max defined by the addressable memory limit of the OS.|
 |profiles.rocksdb.sizeBytes|-1|Size of the rocksdb offheap cache in bytes. When set to -1, will be computed automatically equal to 20% of the available memory.|Min 1, max defined by the addressable memory limit of the OS, or -1.|
 
+#### Aipersist Compaction System Properties
+
+After each checkpoint, the `aipersist` storage engine merges delta files into the partition file (compaction). By default, a partition is compacted only when it has several completed delta files. A page that is modified again in the meantime is then written once instead of once per checkpoint, which reduces disk writes.
+
+Set these properties in the node configuration under `ignite.system.properties`. If a value is not a valid number, the node logs a warning and uses the default.
+
+|Property|Description|Default|Acceptable Values|
+|---|---|---|---|
+|aipersistCompactionMinDeltaFiles|The number of completed delta files a partition must have before it is compacted. With `1`, every delta file is merged right after its checkpoint.|3|1 - inf (lower values are treated as 1)|
+|aipersistCompactionDeltaPagesRatio|A partition with fewer delta files than the minimum is compacted anyway when the pages in its delta files reach this multiple of the pages in its partition file. This limits the disk space that delta files of a small partition take.|2.0|Any finite number. `0` or less disables the rule.|
+|aipersistCompactionCheckpointStopThreshold|The number of completed delta files from which a partition keeps being compacted while a checkpoint is running. Partitions with fewer files wait until the checkpoint ends.|The greater of `3` and `aipersistCompactionMinDeltaFiles` + 1|1 - inf (lower values are treated as 1)|
+
+{% hint style="info" %}
+Delta files stay on disk until they are merged, so a higher minimum uses more disk space and keeps more files open per partition.
+{% endhint %}
+
 ### System Configuration
 
 This section describes internal properties, which are used by a number of GridGain components.
