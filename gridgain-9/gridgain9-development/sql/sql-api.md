@@ -107,6 +107,16 @@ Once you know the partition, you can use it in the `WHERE` clause:
 SELECT city_id, id FROM Person WHERE __partition_id=23;
 ```
 
+`__partition_id` is a virtual column of type `BIGINT` that is available in every table. It contains the number of the partition that stores the row. Keep in mind the following:
+
+- `SELECT *` does not return the column. To get it, name it in the select list.
+- The column is read-only. You cannot specify it in an `INSERT` statement.
+- `__PARTITION_ID` is a reserved name. You cannot use it as a column name in `CREATE TABLE` or `ALTER TABLE ADD COLUMN`, or as a column alias.
+
+{% hint style="info" %}
+In GridGain 9.1, the partition column was also available as `__PART` and `__part`. These names are not supported in 9.2.
+{% endhint %}
+
 ## Using Statements
 
 You can customize statement behavior by creating a statement object and executing it. This way you can configure query-specific settings. For details on using parameters, see [Using Query Parameters](#using-query-parameters).
