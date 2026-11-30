@@ -161,7 +161,7 @@ By default, it will look for `mariadbd` in the following locations in the follow
 * `$PWD/sbin/mysqld`
 * `@libexecdir@/mysql`
 
-Where `$BASEDIR` is set by the `--basedir` option, `$PWD` is the current working directory where `mariadbd-safe` was invoked, and `@libexecdir@` is set at compile-time by the `INSTALL_BINDIR` option for [cmake](../install-and-upgrade-mariadb/installing-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md#common-cmake-configuration-flags).
+Where `$BASEDIR` is set by the `--basedir` option, `$PWD` is the current working directory where `mariadbd-safe` was invoked, and `@libexecdir@` is set at compile-time by the `INSTALL_BINDIR` option for [cmake](../install-and-upgrade-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md#common-cmake-configuration-flags).
 
 You can also specify where the executable is located by providing the `--ledir` option either on the command-line or in an option file.
 
@@ -175,7 +175,7 @@ By default, `mariadbd-safe` will look for the `datadir` in the following locatio
 * `$BASEDIR/var`
 * `@localstatedir@`
 
-Where `$BASEDIR` is set by the `--basedir` option, and `@localstatedir@` is set at compile-time by the `INSTALL_MYSQLDATADIR` option for [cmake](../install-and-upgrade-mariadb/installing-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md#common-cmake-configuration-flags).
+Where `$BASEDIR` is set by the `--basedir` option, and `@localstatedir@` is set at compile-time by the `INSTALL_MYSQLDATADIR` option for [cmake](../install-and-upgrade-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md#common-cmake-configuration-flags).
 
 You can also specify where the `datadir` is located by providing the `--datadir` option either on the command-line or in an option file.
 
