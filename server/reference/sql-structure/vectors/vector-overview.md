@@ -170,7 +170,7 @@ The `LIMIT` is a hard cap on how many rows the index returns *before* the thresh
 
 ## Monitoring the Vector Index
 
-From MariaDB 13.1, [INFORMATION\_SCHEMA.VECTOR\_INDEXES](../../system-tables/information-schema/information-schema-tables/information-schema-vector_indexes-table.md) reports the on-disk size of each vector index, how many nodes its graph holds, how many of them are currently cached, and how much memory that cache is using:
+From MariaDB 13.1, [INFORMATION\_SCHEMA.VECTOR\_INDEXES](information-schema-vector_indexes-table.md) reports the on-disk size of each vector index, how many nodes its graph holds, how many of them are currently cached, and how much memory that cache is using:
 
 ```sql
 SELECT TABLE_NAME, VECTOR_DIMENSIONS, INDEX_SIZE, TOTAL_NODES, CACHED_NODES, MEMORY_SIZE

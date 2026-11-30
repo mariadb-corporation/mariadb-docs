@@ -95,7 +95,7 @@ The configuration of splitting log events is described [here](binary-log-formats
 {% endhint %}
 
 {% hint style="info" %}
-Note on memory usage: While `Partial_rows_log_event` allows the server to write large updates in fragments to stay within `max_allowed_packet` limits, it does not reduce the memory consumption of the primary server. The transaction still maintains the full row event contiguously in the binary log cache memory before it is fragmented for writing. For reducing memory overhead of large transactions, see [InnoDB-based Binary Log](../../../ha-and-performance/standard-replication/innodb-based-binary-log.md).
+Note on memory usage: While `Partial_rows_log_event` allows the server to write large updates in fragments to stay within `max_allowed_packet` limits, it does not reduce the memory consumption of the primary server. The transaction still maintains the full row event contiguously in the binary log cache memory before it is fragmented for writing. For reducing memory overhead of large transactions, see [InnoDB-based Binary Log](innodb-based-binary-log.md).
 {% endhint %}
 
 ### How Fragmentation Works

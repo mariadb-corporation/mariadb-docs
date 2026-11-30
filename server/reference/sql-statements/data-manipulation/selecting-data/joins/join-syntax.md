@@ -264,7 +264,7 @@ SELECT left_tbl.*
 ## See Also
 
 * [Joining Tables with JOIN Clauses Guide](../../../../../mariadb-quickstart-guides/mariadb-join-guide.md)
-* [More Advanced Joins](../joins-subqueries/joins/more-advanced-joins.md)
+* [More Advanced Joins](../../../../../mariadb-quickstart-guides/more-advanced-joins.md)
 * [Comma vs JOIN](comma-vs-join.md)
 * [Joins, Subqueries and SET](../../../../sql-structure/joins-subqueries-set.md)
 

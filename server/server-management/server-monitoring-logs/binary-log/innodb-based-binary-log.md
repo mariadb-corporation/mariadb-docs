@@ -13,7 +13,7 @@ This feature is available from MariaDB 12.3.
 
 ## Description
 
-Traditionally, MariaDB treated the [binary log](../../server-management/server-monitoring-logs/binary-log/) (binlog) and the [InnoDB storage engine](../../server-usage/storage-engines/innodb/) as separate components, requiring a complex two-phase commit (2PC) protocol to keep them synchronized. With this new binlog implementation, binlog events are written to InnoDB-managed, page-structured files that are integrated with the InnoDB redo log and crash recovery. This change eliminates the need for an expensive 2PC between the binlog and InnoDB, allowing significant performance improvements and simplified crash recovery behavior.
+Traditionally, MariaDB treated the [binary log](./) (binlog) and the [InnoDB storage engine](../../../server-usage/storage-engines/innodb/) as separate components, requiring a complex two-phase commit (2PC) protocol to keep them synchronized. With this new binlog implementation, binlog events are written to InnoDB-managed, page-structured files that are integrated with the InnoDB redo log and crash recovery. This change eliminates the need for an expensive 2PC between the binlog and InnoDB, allowing significant performance improvements and simplified crash recovery behavior.
 
 The binlog files remain separate files on disk (with the `.ibb` extension), but instead of the traditional flat, sequential format they use InnoDB's page format and durability machinery.
 
@@ -68,7 +68,7 @@ binlog_storage_engine=innodb
 * The `log_bin` option must be specified without any value.
 * The new binlog format is mutually exclusive with the traditional file-based binlog. Old binlog files are ignored after switching to the new format.
 
-For additional configuration options, see [Replication and Binary Log System Variables](replication-and-binary-log-system-variables.md).
+For additional configuration options, see [Replication and Binary Log System Variables](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md).
 
 ### Optional Configuration
 
@@ -115,14 +115,14 @@ The interval is specified in bytes (default: 2 MB) and must be a power-of-two mu
 
 **Note:** The status variables `binlog_gtid_index_hit` and `binlog_gtid_index_miss` are not used with the new binlog implementation.
 
-For additional configuration options, see [Replication and Binary Log System Variables](replication-and-binary-log-system-variables.md).
+For additional configuration options, see [Replication and Binary Log System Variables](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md).
 
 #### Replication
 
-[Replication](./) configuration from the primary can be performed as usual. Requirements:
+[Replication](../../../ha-and-performance/standard-replication/) configuration from the primary can be performed as usual. Requirements:
 
 * Replicas must use GTID to connect to the primary (this is the default). The old filename/offset-based replication position is not available when using the new binlog on the primary.
-* Replicas should be upgraded to at least MariaDB 12.3 before switching the primary to the new binlog format. [Semisynchronous](semisynchronous-replication.md) replicas must run MariaDB 13.2 or later; see [Using Semisynchronous Replication with the InnoDB-Based Binary Log](semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
+* Replicas should be upgraded to at least MariaDB 12.3 before switching the primary to the new binlog format. [Semisynchronous](../../../ha-and-performance/standard-replication/semisynchronous-replication.md) replicas must run MariaDB 13.2 or later; see [Using Semisynchronous Replication with the InnoDB-Based Binary Log](../../../ha-and-performance/standard-replication/semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
 * The primary and replica can independently use either the traditional or new binlog format.
 
 ### Viewing Binlog Events
@@ -213,7 +213,7 @@ By default, binlog files are included in backups, resolving a long-standing limi
 
 Key features:
 
-* Binlog files are backed up in a transactionally consistent way, just like other [InnoDB](../../server-usage/storage-engines/innodb/) data.
+* Binlog files are backed up in a transactionally consistent way, just like other [InnoDB](../../../server-usage/storage-engines/innodb/) data.
 * Backups are non-blocking, meaning the server continues running normally. By default, only `RESET MASTER`**,** `PURGE BINARY LOGS`, and `FLUSH BINARY LOGS` are blocked during the backup. This blocking can be disabled with the `--no-lock` option.
 * Restored backups can serve as replicas using `MASTER_DEMOTE_TO_SLAVE=1` in `CHANGE MASTER`.
 
@@ -257,7 +257,7 @@ The InnoDB-based binary log eliminates the traditional 2PC protocol between the 
 * Removal of `sync_binlog` overhead.
 * When `--innodb-flush-log-at-trx-commit=1` is set, a single synchronized flush occurs for both table data and binlog.
 
-Commit durability is now controlled solely by [--innodb-flush-log-at-trx-commit](../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit), which now applies to both binlog files and InnoDB table data.
+Commit durability is now controlled solely by [--innodb-flush-log-at-trx-commit](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit), which now applies to both binlog files and InnoDB table data.
 
 ### Flush Policy
 
@@ -428,7 +428,7 @@ Old-style filename/offset replication positions are not supported. Replication m
 
 #### Semi-Synchronous Replication
 
-Semisynchronous replication works with the InnoDB-based binary log from MariaDB 13.2, with restrictions on the wait point and on the replicas' version. See [Using Semisynchronous Replication with the InnoDB-Based Binary Log](semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
+Semisynchronous replication works with the InnoDB-based binary log from MariaDB 13.2, with restrictions on the wait point and on the replicas' version. See [Using Semisynchronous Replication with the InnoDB-Based Binary Log](../../../ha-and-performance/standard-replication/semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
 
 The `--init-rpl-role` option is not supported.
 
@@ -469,10 +469,10 @@ In the initial version, only InnoDB is available as a storage engine for the bin
 ## See Also
 
 * [MariaDB Innovation: InnoDB-Based Binary Log](https://mariadb.org/mariadb-innovation-innodb-based-binary-log/) • Blog post • 4 minutes
-* [Global Transaction IDs](gtid/README.md)
-* [System Variables](../../server-management/variables-and-modes/server-system-variables.md)
-* [CHANGE MASTER TO](../../reference/sql-statements/administrative-sql-statements/replication-statements/change-master-to.md)
-* [InnoDB](../../server-usage/storage-engines/innodb/)
+* [Global Transaction IDs](../../../ha-and-performance/standard-replication/gtid/README.md)
+* [System Variables](../../variables-and-modes/server-system-variables.md)
+* [CHANGE MASTER TO](../../../reference/sql-statements/administrative-sql-statements/replication-statements/change-master-to.md)
+* [InnoDB](../../../server-usage/storage-engines/innodb/)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

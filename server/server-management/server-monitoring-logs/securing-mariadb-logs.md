@@ -27,11 +27,11 @@ MariaDB provides several native features to help you secure this information:
 
 ### Log File Locations
 
-By default, MariaDB log files are located within the Data Directory ([`datadir`](../../server-management/variables-and-modes/server-system-variables.md#datadir); often `/var/lib/mysql/` on Linux systems). However, for both security and performance reasons, it is common practice to move these files to a dedicated, restricted volume.
+By default, MariaDB log files are located within the Data Directory ([`datadir`](../variables-and-modes/server-system-variables.md#datadir); often `/var/lib/mysql/` on Linux systems). However, for both security and performance reasons, it is common practice to move these files to a dedicated, restricted volume.
 
 This page focuses on the security of log _files_, providing best practices for file system permissions, encryption, and rotation strategies to ensure your "digital paper trail" remains uncompromised.
 
-To control where logs are written, MariaDB uses the global system variable [`log_output`](../../server-management/variables-and-modes/server-system-variables.md#log_output). The possible values are:
+To control where logs are written, MariaDB uses the global system variable [`log_output`](../variables-and-modes/server-system-variables.md#log_output). The possible values are:
 
 * `FILE`: (Default) Logs to a file.
 * `TABLE`: Logs to the `mysql.general_log` and `mysql.slow_log` tables.
@@ -40,9 +40,9 @@ To control where logs are written, MariaDB uses the global system variable [`log
 
 Table logging can be enabled for these log types:
 
-1. [General Query Log](../../server-management/server-monitoring-logs/general-query-log.md): This logs all established client connections and all statements received from clients. Table logging uses the CSV storage engine by default. However, this can be changed; see [Writing Logs Into Tables](../../server-management/server-monitoring-logs/writing-logs-into-tables.md).
-2. [Slow Query Log](../../server-management/server-monitoring-logs/slow-query-log/): This logs all SQL statements that took more than `long_query_time` seconds to execute and required at least `min_examined_row_limit` rows to be examined. Table logging uses the CSV storage engine by default. However, this can be changed; see [Writing Logs Into Tables](../../server-management/server-monitoring-logs/writing-logs-into-tables.md).
-3. Binary Log (as of MariaDB 12.3): See [InnoDB-Based Binary Log](../../ha-and-performance/standard-replication/innodb-based-binary-log.md).
+1. [General Query Log](general-query-log.md): This logs all established client connections and all statements received from clients. Table logging uses the CSV storage engine by default. However, this can be changed; see [Writing Logs Into Tables](writing-logs-into-tables.md).
+2. [Slow Query Log](slow-query-log/): This logs all SQL statements that took more than `long_query_time` seconds to execute and required at least `min_examined_row_limit` rows to be examined. Table logging uses the CSV storage engine by default. However, this can be changed; see [Writing Logs Into Tables](writing-logs-into-tables.md).
+3. Binary Log (as of MariaDB 12.3): See [InnoDB-Based Binary Log](binary-log/innodb-based-binary-log.md).
 
 Since MariaDB is cross-platform, securing the physical log files requires a "defense-in-depth" approach tailored to each operating system's permission model. The goal is the same across all platforms: only the MariaDB service account should have read/write access, and only authorized administrators should have read access.
 
@@ -110,7 +110,7 @@ Windows uses Access Control Lists (ACLs) which are more granular than Linux perm
 {% endtab %}
 
 {% tab title="macOS" %}
-macOS follows a Unix-like permission structure similar to Linux, though the default user might be your local username if [installed via Homebrew](../../server-management/install-and-upgrade-mariadb/installing-mariadb/binary-packages/installing-mariadb-on-macos-using-homebrew.md).
+macOS follows a Unix-like permission structure similar to Linux, though the default user might be your local username if [installed via Homebrew](../install-and-upgrade-mariadb/installing-mariadb/binary-packages/installing-mariadb-on-macos-using-homebrew.md).
 
 * Homebrew Path: Logs are often in `/opt/homebrew/var/mysql/`.
 * Hardening: Use `chmod 700` on the log directory to ensure other local user accounts on the Mac cannot peek at your query history (which might contain sensitive data in plain text).
@@ -222,7 +222,7 @@ Generally, the same security concepts and measures apply as for other log files.
 If your disk is compromised or a backup of the logs is stolen, raw binary logs are vulnerable.
 
 * MariaDB Encryption: Enable the built-in MariaDB transparent encryption for binary logs. This ensures that even if someone copies a binary log file, they cannot decode it without the encryption keys.
-* See detailed instructions for [encrypting binary logs](../encryption/data-at-rest-encryption/managing-binary-log-encryption.md).
+* See detailed instructions for [encrypting binary logs](../../security/encryption/data-at-rest-encryption/managing-binary-log-encryption.md).
 
 ### Securing Logs in Transit
 
@@ -257,7 +257,7 @@ While encryption protects against _reading_ the logs, checksums protect against 
 If you have enabled [`encrypt_binlog`](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#encrypt_binlog) `= ON`, you must consider how the encryption keys are handled during replication.
 
 * Only the _file_ is encrypted on disk. When the log is read to be sent to a replica, it is decrypted by the primary and then re-encrypted by the network protocol (TLS).
-* Security Tip: Ensure you are using a robust Key Management Service (KMS) plugin (like the AWS, [HashiCorp Vault](../encryption/data-at-rest-encryption/key-management-and-encryption-plugins/hashicorp-key-management-plugin.md), or [File Key Management](../encryption/data-at-rest-encryption/key-management-and-encryption-plugins/file-key-management-encryption-plugin.md) plugins). Regularly rotating the Master Key ensures that, even if an old archived log file and an old key were somehow compromised, the current "live" logs remain secure.
+* Security Tip: Ensure you are using a robust Key Management Service (KMS) plugin (like the AWS, [HashiCorp Vault](../../security/encryption/data-at-rest-encryption/key-management-and-encryption-plugins/hashicorp-key-management-plugin.md), or [File Key Management](../../security/encryption/data-at-rest-encryption/key-management-and-encryption-plugins/file-key-management-encryption-plugin.md) plugins). Regularly rotating the Master Key ensures that, even if an old archived log file and an old key were somehow compromised, the current "live" logs remain secure.
 
 #### Replica Side: Securing the Relay Log
 
@@ -380,7 +380,7 @@ SET GLOBAL slow_query_log = ON;
 When setting up replication or automated log rotation, it is tempting to put the username and password directly into the `[client]` or `[mariadb-dump]` sections of `my.cnf` or `my.ini`.
 
 * This is risky since any user with read access to the config file (often world-readable by default in some environments) can steal the replication or administrative password.
-* To close that loophole, use a [Secret Store](../../server-management/automated-mariadb-deployment-and-administration/a-comparison-between-automation-systems.md#storing-secrets) or restricted-access option files. If you must use a file, ensure its permissions are set to `400` or `600` and owned by the `mysql` user.
+* To close that loophole, use a [Secret Store](../automated-mariadb-deployment-and-administration/a-comparison-between-automation-systems.md#storing-secrets) or restricted-access option files. If you must use a file, ensure its permissions are set to `400` or `600` and owned by the `mysql` user.
 
 ### Leaving the General Log Enabled in Production
 
@@ -398,7 +398,7 @@ Don't just focus all security efforts on the primary server but leave the replic
 
 ### Overlooking "Insecure Transport" Warnings
 
-If you configure `REQUIRE SSL` for a user, but don't set [`require_secure_transport`](../../server-management/variables-and-modes/server-system-variables.md#require_secure_transport) `= ON` globally, the server might still allow unencrypted connections from other users or administrative tools.
+If you configure `REQUIRE SSL` for a user, but don't set [`require_secure_transport`](../variables-and-modes/server-system-variables.md#require_secure_transport) `= ON` globally, the server might still allow unencrypted connections from other users or administrative tools.
 
 * This risks accidental "downgrade" attacks where a tool connects via a non-encrypted port, exposing log-related metadata.
 * To close that loophole, explicitly disable non-TLS connections in the `[mariadb]` section of your configuration.
