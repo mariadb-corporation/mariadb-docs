@@ -22,7 +22,7 @@ description: >-
 - [Information Schema ENGINES Table](information-schema-engines-table.md)
 - [Information Schema EVENTS Table](information-schema-events-table.md)
 - [Information Schema FEEDBACK Table](information-schema-feedback-table.md)
-- [Information Schema FILE\_KEY\_MANAGEMENT\_KEYS Table](information-schema-files-table/information-schema-file_key_management_keys.md)
+- [Information Schema FILE\_KEY\_MANAGEMENT\_KEYS Table](information-schema-file_key_management_keys.md)
 - [Information Schema HASHICORP\_KEY\_MANAGEMENT\_CACHE Table](information-schema-hashicorp_key_management_cache.md)
 - [Information Schema GEOMETRY\_COLUMNS Table](information-schema-geometry_columns-table.md)
 - [Information Schema GLOBAL\_STATUS and SESSION\_STATUS Tables](information-schema-global_status-and-session_status-tables.md)

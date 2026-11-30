@@ -33,7 +33,7 @@ These pages cover Enterprise Server features and procedures. Each one lives in t
 
 * [Installing Enterprise Server](../server-management/install-and-upgrade-mariadb/installing-enterprise-server/README.md)
 * [MariaDB Enterprise Server Upgrade Paths](../server-management/install-and-upgrade-mariadb/upgrading/upgrade-paths/README.md)
-* [MariaDB Enterprise Backup](../server-usage/backup-and-restore/backup-and-restore-with-mariadb-enterprise-server/mariadb-enterprise-backup.md), with [Forming a Backup Strategy](../server-usage/backup-and-restore/backup-and-restore-with-mariadb-enterprise-server/forming-a-backup-strategy.md) and [Backup Optimization](../server-usage/backup-and-restore/backup-and-restore-with-mariadb-enterprise-server/backup-optimization.md)
+* [MariaDB Enterprise Backup](../server-usage/backup-and-restore/mariadb-enterprise-backup.md), with [Forming a Backup Strategy](../server-usage/backup-and-restore/forming-a-backup-strategy.md) and [Backup Optimization](../server-usage/backup-and-restore/backup-optimization.md)
 * [InnoDB Architecture for MariaDB Enterprise Server](../server-usage/storage-engines/innodb/innodb-architecture-for-mariadb-enterprise-server/README.md)
 * [MariaDB Enterprise Server InnoDB Operations](../server-usage/storage-engines/innodb/mariadb-enterprise-server-innodb-operations/README.md)
 * [MariaDB Enterprise Spider Operations](../server-usage/storage-engines/spider/spider-storage-engine-introduction/mariadb-enterprise-spider-operations/README.md)

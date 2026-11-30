@@ -8,13 +8,13 @@ description: >-
 
 ## Overview
 
-Regular and reliable backups are essential to successful recovery of mission critical applications. [MariaDB Enterprise Server](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/) backup and restore operations are performed using MariaDB Enterprise Backup, an enterprise-build of [MariaDB Backup](../mariadb-backup/).
+Regular and reliable backups are essential to successful recovery of mission critical applications. [MariaDB Enterprise Server](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/) backup and restore operations are performed using MariaDB Enterprise Backup, an enterprise-build of [MariaDB Backup](mariadb-backup/).
 
 MariaDB Enterprise Backup is compatible with MariaDB Enterprise Server.
 
 ## Storage Engines and Backup Types
 
-MariaDB Backup creates a file-level backup of data from the MariaDB Enterprise Server data directory. This backup includes [temporal data](../../../reference/sql-structure/temporal-tables/), and the encrypted and unencrypted tablespaces of supported storage engines (e.g., [InnoDB](../../storage-engines/innodb/), [MyRocks](../../storage-engines/myrocks/), [Aria](../../storage-engines/aria/)).
+MariaDB Backup creates a file-level backup of data from the MariaDB Enterprise Server data directory. This backup includes [temporal data](../../reference/sql-structure/temporal-tables/), and the encrypted and unencrypted tablespaces of supported storage engines (e.g., [InnoDB](../storage-engines/innodb/), [MyRocks](../storage-engines/myrocks/), [Aria](../storage-engines/aria/)).
 
 MariaDB Enterprise Server implements:
 
@@ -538,7 +538,7 @@ Create Table: CREATE TABLE `t1` (
 
 ## Point-in-Time Recoveries
 
-Point-in-time recovery (PITR) is [documented here](../mariadb-backup/point-in-time-recovery-pitr-mariadb-backup.md).
+Point-in-time recovery (PITR) is [documented here](mariadb-backup/point-in-time-recovery-pitr-mariadb-backup.md).
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
