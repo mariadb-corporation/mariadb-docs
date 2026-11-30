@@ -111,6 +111,7 @@ Remind the writer that this counts against their monthly Claude spend limit. Wai
 `<space>` = first path segment (`server`, `maxscale`, …). No DOCS key → a slug of the path
 (`server-reference-sql-functions`). **Resume:** on a re-run with the same run directory, skip
 every group whose `-skeptic.json` exists, and re-run only the lens files that are missing.
+`python3 -I .claude/skills/fact-check/scripts/fc_report.py status "<run dir>"` lists what is left.
 
 Groups: consecutive pages from the sorted list, **at most 5 per group**, never crossing a
 top-level subfolder if avoidable (shared source context makes the passes cheaper).
@@ -177,8 +178,8 @@ The three lenses (use these words; they are what the calibration measured):
 
 ### Double-check (one per group) — prompt template
 
-First merge the group's three lens files into `G<n>-flags.json` (one array; add `page` and
-`lens` to each flag).
+First merge the group's three lens files into `G<n>-flags.json`:
+`python3 -I .claude/skills/fact-check/scripts/fc_report.py merge "<run dir>" G<n>`.
 
 > You are the SKEPTIC pass in a documentation fact-check. Three independent passes flagged
 > possible errors. Your job is the opposite of theirs: try to prove each flag WRONG (the docs
@@ -206,8 +207,16 @@ agent needed).
 
 ## 6. The report
 
-Write `<reports_dir>/<space>/<KEY or slug>/report.md` — the **sweep variant** of the
-fact-trail report (`dev-docs/cookbook-fact-trail.md` › *Sweep reports*):
+Build `<reports_dir>/<space>/<KEY or slug>/report.md` — the **sweep variant** of the
+fact-trail report (`dev-docs/cookbook-fact-trail.md` › *Sweep reports*) — with the helper, so
+every writer's report has the same shape:
+
+```bash
+python3 -I .claude/skills/fact-check/scripts/fc_report.py report "<run dir>" \
+  --section <path> --key DOCS-XXXX --sources "server @ <sha> (VERSION 13.3.0)"
+```
+
+It refuses to run while any group lacks its double-check. The result looks like this:
 
 ```markdown
 # Fact-check report — DOCS-XXXX (server/reference/sql-functions)
