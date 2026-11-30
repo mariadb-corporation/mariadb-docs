@@ -9,7 +9,7 @@ description: >-
 
 These instructions detail a **minor release upgrade** of **MariaDB Community Server** on Linux. A minor release upgrade refers to upgrading within the same release series. For example, upgrading from MariaDB 11.4.4 to MariaDB 11.4.5 without changing the major version. Minor releases typically deliver bug fixes, security patches, and stability improvements.
 
-For Windows, see [Upgrading MariaDB on Windows](upgrading-mariadb-on-windows.md). For major version upgrades (for example, MariaDB 10.11 to MariaDB 11.4), see [Upgrading Between Major MariaDB Versions](upgrading-between-major-mariadb-versions.md) and the per-version guides listed in [See Also](#see-also).
+For Windows, see [Upgrading MariaDB on Windows](../upgrading-mariadb-on-windows.md). For major version upgrades (for example, MariaDB 10.11 to MariaDB 11.4), see [Upgrading Between Major MariaDB Versions](upgrading-between-major-mariadb-versions.md) and the per-version guides listed in [See Also](#see-also).
 
 {% hint style="info" %}
 The examples in this page use MariaDB Community Server 11.4.4 → 11.4.5 as the worked scenario. The same procedure applies to any supported minor-version upgrade within a release series.
@@ -21,7 +21,7 @@ Occasionally, issues can be encountered during an upgrade. These issues can even
 * If the upgrade fails, the backup can be used to restore the database to the previous version of MariaDB Server. 
 * If the upgrade finishes successfully, then the backup can be deleted.
 
-The instructions below show how to perform a backup using [MariaDB Backup](../../../server-usage/backup-and-restore/mariadb-backup/). For more information about backing up and restoring the database, see the [Recovery Guide](../../../server-usage/backup-and-restore/).
+The instructions below show how to perform a backup using [MariaDB Backup](../../../../../server-usage/backup-and-restore/mariadb-backup). For more information about backing up and restoring the database, see the [Recovery Guide](../../../../../server-usage/backup-and-restore).
 
 1.  Take a full backup:
 
@@ -48,12 +48,12 @@ The instructions below show how to perform a backup using [MariaDB Backup](../..
 
 Before the new packages are installed, stop the running server.
 
-1.  Set the [innodb\_fast\_shutdown](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_fast_shutdown) system variable to `1` so InnoDB flushes all dirty pages and closes cleanly:
+1.  Set the [innodb\_fast\_shutdown](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_fast_shutdown) system variable to `1` so InnoDB flushes all dirty pages and closes cleanly:
 
     ```sql
     SET GLOBAL innodb_fast_shutdown = 1;
     ```
-2.  Use [XA RECOVER](../../../reference/sql-statements/transactions/xa-transactions.md#xa-recover) to confirm that there are no external XA transactions in a prepared state:
+2.  Use [XA RECOVER](../../../../../reference/sql-statements/transactions/xa-transactions.md#xa-recover) to confirm that there are no external XA transactions in a prepared state:
 
     ```sql
     XA RECOVER;
@@ -70,7 +70,7 @@ Before the new packages are installed, stop the running server.
 
 Unlike a major-version upgrade, a minor-version upgrade does **not** require uninstalling the old packages first. The distribution's package manager upgrades the packages in place, while keeping the data directory and configuration files unchanged.
 
-MariaDB Community Server provides a setup script, [`mariadb_repo_setup`](../mariadb-package-repository-setup-and-usage.md), that configures the package repository for your distribution. To pin to a specific minor release, pass the full version number to `--mariadb-server-version`, prefixed with `mariadb-`. For example, to install MariaDB 11.4.5 instead of the latest 11.4.x release:
+MariaDB Community Server provides a setup script, [`mariadb_repo_setup`](../../../mariadb-package-repository-setup-and-usage.md), that configures the package repository for your distribution. To pin to a specific minor release, pass the full version number to `--mariadb-server-version`, prefixed with `mariadb-`. For example, to install MariaDB 11.4.5 instead of the latest 11.4.x release:
 
 ```
 --mariadb-server-version="mariadb-11.4.5"
@@ -104,7 +104,7 @@ To track the latest release in a series rather than pinning to a specific minor,
     sudo ./mariadb_repo_setup --mariadb-server-version="mariadb-11.4.5"
     ```
 
-    See [Pinning the Repository to a Specific Minor Release](../mariadb-package-repository-setup-and-usage.md#pinning-the-repository-to-a-specific-minor-release) for more on minor-release pinning.
+    See [Pinning the Repository to a Specific Minor Release](../../../mariadb-package-repository-setup-and-usage.md#pinning-the-repository-to-a-specific-minor-release) for more on minor-release pinning.
 2.  Update MariaDB Community Server and package dependencies:
 
     ```bash
@@ -198,7 +198,7 @@ sudo mv /etc/my.cnf.d/server.cnf.rpmsave /etc/my.cnf.d/server.cnf
 
 On APT-based systems (Debian, Ubuntu), preserved configuration files use the `.dpkg-old` extension instead. The principle is the same: rename and restore as needed.
 
-Now is also the time to make any desired changes to [option files](../configuring-mariadb/configuring-mariadb-with-option-files.md) such as `my.cnf`, before starting the new server.
+Now is also the time to make any desired changes to [option files](../../../configuring-mariadb/configuring-mariadb-with-option-files.md) such as `my.cnf`, before starting the new server.
 
 ## Starting the Server
 
@@ -217,7 +217,7 @@ For distributions that use `systemd`, manage the server process using `systemctl
 
 ## Upgrading the Data Directory
 
-MariaDB ships with a utility that checks for and corrects any compatibility issues introduced by the upgrade. After the server is upgraded and running, run [mariadb-upgrade](../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) to upgrade the data directory:
+MariaDB ships with a utility that checks for and corrects any compatibility issues introduced by the upgrade. After the server is upgraded and running, run [mariadb-upgrade](../../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) to upgrade the data directory:
 
 ```bash
 sudo mariadb-upgrade
@@ -231,7 +231,7 @@ Minor-version upgrades do not change the data dictionary. On mariadb-upgrade 2.0
 
 When the upgraded server is up and running, verify it is working and there were no issues during startup.
 
-1.  Connect to the server using the [mariadb](../../../clients-and-utilities/mariadb-client/) client as the `root@localhost` user:
+1.  Connect to the server using the [mariadb](../../../../../clients-and-utilities/mariadb-client) client as the `root@localhost` user:
 
     ```bash
     sudo mariadb
@@ -248,7 +248,7 @@ When the upgraded server is up and running, verify it is working and there were 
 
     MariaDB [(none)]>
     ```
-2.  Verify the server version by checking the [version](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#version) system variable:
+2.  Verify the server version by checking the [version](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#version) system variable:
 
     ```sql
     SHOW GLOBAL VARIABLES LIKE 'version';
@@ -261,7 +261,7 @@ When the upgraded server is up and running, verify it is working and there were 
     | version       | 11.4.5-MariaDB  |
     +---------------+-----------------+
     ```
-3.  Verify by calling the [VERSION()](../../../reference/sql-functions/secondary-functions/information-functions/version.md) function:
+3.  Verify by calling the [VERSION()](../../../../../reference/sql-functions/secondary-functions/information-functions/version.md) function:
 
     ```sql
     SELECT VERSION();
@@ -280,23 +280,23 @@ When the upgraded server is up and running, verify it is working and there were 
 For major version upgrades (between release series), see:
 
 * [Upgrading Between Major MariaDB Versions](upgrading-between-major-mariadb-versions.md)
-* [Upgrading from MariaDB 11.4 to MariaDB 11.8](upgrading-from-to-specific-versions/upgrading-from-mariadb-11-4-to-mariadb-11-8.md)
-* [Upgrading from MariaDB 10.11 to MariaDB 11.4](upgrading-from-to-specific-versions/upgrading-from-mariadb-10-11-to-mariadb-11-4.md)
-* [Upgrading from MariaDB 10.6 to MariaDB 10.11](upgrading-from-to-specific-versions/upgrading-from-mariadb-10-6-to-mariadb-10-11.md)
+* [Upgrading from MariaDB 11.4 to MariaDB 11.8](../../mariadb-community-server-upgrade-paths/upgrading-from-mariadb-11-4-to-mariadb-11-8.md)
+* [Upgrading from MariaDB 10.11 to MariaDB 11.4](../../mariadb-community-server-upgrade-paths/upgrading-from-mariadb-10-11-to-mariadb-11-4.md)
+* [Upgrading from MariaDB 10.6 to MariaDB 10.11](../../mariadb-community-server-upgrade-paths/upgrading-from-mariadb-10-6-to-mariadb-10-11.md)
 
 For the equivalent Enterprise Server minor-upgrade guides, see:
 
-* [Upgrade MariaDB Enterprise Server from 11.4.X to 11.4.Y](upgrade-paths/mariadb-enterprise-server-11.4/upgrade-mariadb-enterprise-server-from-11.4.x-to-11.4.y.md)
-* [Upgrade MariaDB Enterprise Server from 10.6.X to 10.6.Y](upgrade-paths/mariadb-enterprise-server-10.6/upgrade-mariadb-enterprise-server-from-10.6.x-to-10.6.y.md)
+* [Upgrade MariaDB Enterprise Server from 11.4.X to 11.4.Y](../../upgrade-paths/mariadb-enterprise-server-11.4/upgrade-mariadb-enterprise-server-from-11.4.x-to-11.4.y.md)
+* [Upgrade MariaDB Enterprise Server from 10.6.X to 10.6.Y](../../upgrade-paths/mariadb-enterprise-server-10.6/upgrade-mariadb-enterprise-server-from-10.6.x-to-10.6.y.md)
 
 Related references:
 
-* [MariaDB Package Repository Setup and Usage](../mariadb-package-repository-setup-and-usage.md) — full reference for `mariadb_repo_setup` options, including `--mariadb-server-version` and minor-release pinning.
-* [Installing MariaDB Packages with YUM](../installing-mariadb/binary-packages/rpm/yum.md)
-* [Installing MariaDB .deb Files (APT)](../installing-mariadb/binary-packages/installing-mariadb-deb-files.md)
-* [Installing MariaDB with Zypper](../installing-mariadb/binary-packages/rpm/installing-mariadb-with-zypper.md)
-* [mariadb-upgrade](../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) — the post-upgrade data-directory utility.
-* [mariadb-backup](../../../server-usage/backup-and-restore/mariadb-backup/) — the recommended pre-upgrade backup tool.
+* [MariaDB Package Repository Setup and Usage](../../../mariadb-package-repository-setup-and-usage.md) — full reference for `mariadb_repo_setup` options, including `--mariadb-server-version` and minor-release pinning.
+* [Installing MariaDB Packages with YUM](../../../installing-mariadb/binary-packages/rpm/yum.md)
+* [Installing MariaDB .deb Files (APT)](../../../installing-mariadb/binary-packages/installing-mariadb-deb-files.md)
+* [Installing MariaDB with Zypper](../../../installing-mariadb/binary-packages/rpm/installing-mariadb-with-zypper.md)
+* [mariadb-upgrade](../../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) — the post-upgrade data-directory utility.
+* [mariadb-backup](../../../../../server-usage/backup-and-restore/mariadb-backup) — the recommended pre-upgrade backup tool.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

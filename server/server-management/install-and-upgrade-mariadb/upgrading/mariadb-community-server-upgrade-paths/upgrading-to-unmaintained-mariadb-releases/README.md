@@ -22,8 +22,8 @@ layout:
 
 {% columns %}
 {% column %}
-{% content-ref url="../upgrading-from-to-specific-versions/upgrading-from-mariadb-11-2-to-mariadb-11-3.md" %}
-[upgrading-from-mariadb-11-2-to-mariadb-11-3.md](../upgrading-from-to-specific-versions/upgrading-from-mariadb-11-2-to-mariadb-11-3.md)
+{% content-ref url="upgrading-from-mariadb-11-2-to-mariadb-11-3.md" %}
+[upgrading-from-mariadb-11-2-to-mariadb-11-3.md](upgrading-from-mariadb-11-2-to-mariadb-11-3.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -34,8 +34,8 @@ An upgrading guide for unmaintained versions of MariaDB Community Server.
 
 {% columns %}
 {% column %}
-{% content-ref url="../upgrading-from-to-specific-versions/upgrading-from-mariadb-11-1-to-mariadb-11-2.md" %}
-[upgrading-from-mariadb-11-1-to-mariadb-11-2.md](../upgrading-from-to-specific-versions/upgrading-from-mariadb-11-1-to-mariadb-11-2.md)
+{% content-ref url="upgrading-from-mariadb-11-1-to-mariadb-11-2.md" %}
+[upgrading-from-mariadb-11-1-to-mariadb-11-2.md](upgrading-from-mariadb-11-1-to-mariadb-11-2.md)
 {% endcontent-ref %}
 {% endcolumn %}
 

@@ -10,7 +10,7 @@ This page includes details for upgrading from [MariaDB 11.4](https://app.gitbook
 
 ### How to Upgrade
 
-For Windows, see [Upgrading MariaDB on Windows](../upgrading-mariadb-on-windows.md).
+For Windows, see [Upgrading MariaDB on Windows](../platform-specific-upgrade-guides/upgrading-mariadb-on-windows.md).
 
 Before you upgrade, it would be best to take a backup of your database. This is always a good idea to do before an upgrade. We would recommend [mariadb-backup](../../../../server-usage/backup-and-restore/mariadb-backup/mariadb-backup-overview.md).
 
@@ -32,7 +32,7 @@ The suggested upgrade procedure is:
 5. Make any desired changes to configuration options in [option files](../../configuring-mariadb/configuring-mariadb-with-option-files.md), such as `my.cnf`. This includes removing any options that are no longer supported.
 6. [Start MariaDB](../../../starting-and-stopping-mariadb/starting-and-stopping-mariadb-automatically.md).
 7. Run [mariadb-upgrade](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) to:
-   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables/) database are fully compatible with the new version.
+   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables) database are fully compatible with the new version.
    2. Perform a very quick check of all tables and mark them as compatible with the new version of MariaDB.
 
    `mariadb-upgrade` connects as `root` by default. If `root@localhost` uses [unix\_socket](../../../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication, the default on new installations, run `sudo mariadb-upgrade`. If the account has a password, run `mariadb-upgrade --user=root --password` and enter it at the prompt. See [Connecting to the Server](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md#connecting-to-the-server).

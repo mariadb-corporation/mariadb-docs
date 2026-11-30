@@ -10,11 +10,11 @@ This page includes details for upgrading from [MariaDB 11.3](https://app.gitbook
 
 ### How to Upgrade
 
-For Windows, see [Upgrading MariaDB on Windows](../upgrading-mariadb-on-windows.md).
+For Windows, see [Upgrading MariaDB on Windows](../platform-specific-upgrade-guides/upgrading-mariadb-on-windows.md).
 
 For MariaDB Galera Cluster, see [Upgrading from MariaDB 10.6 to MariaDB 10.11 with Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-management/upgrading-galera-cluster/upgrading-from-mariadb-10-6-to-mariadb-10-11-with-galeracluster) instead.
 
-Before you upgrade, it would be best to take a backup of your database. This is always a good idea to do before an upgrade. We would recommend [mariadb-backup](../../../../server-usage/backup-and-restore/mariadb-backup/).
+Before you upgrade, it would be best to take a backup of your database. This is always a good idea to do before an upgrade. We would recommend [mariadb-backup](../../../../server-usage/backup-and-restore/mariadb-backup).
 
 The suggested upgrade procedure is:
 
@@ -34,7 +34,7 @@ The suggested upgrade procedure is:
 5. Make any desired changes to configuration options in [option files](../../configuring-mariadb/configuring-mariadb-with-option-files.md), such as `my.cnf`. This includes removing any options that are no longer supported.
 6. [Start MariaDB](../../../starting-and-stopping-mariadb/starting-and-stopping-mariadb-automatically.md).
 7. Run [mariadb-upgrade](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) to:
-   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables/) database are fully compatible with the new version.
+   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables) database are fully compatible with the new version.
    2. Perform a very quick check of all tables and mark them as compatible with the new version of MariaDB.
 
    `mariadb-upgrade` connects as `root` by default. If `root@localhost` uses [unix\_socket](../../../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication, the default on new installations, run `sudo mariadb-upgrade`. If the account has a password, run `mariadb-upgrade --user=root --password` and enter it at the prompt. See [Connecting to the Server](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md#connecting-to-the-server).
@@ -53,8 +53,8 @@ The following options should be removed if you use them in your [option files](.
 
 * [Features in MariaDB 11.4](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.4/what-is-mariadb-114)
 * [Features in MariaDB 11.3](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.3/what-is-mariadb-113)
-* [Upgrading from MariaDB 11.2 to MariaDB 11.3](upgrading-from-mariadb-11-2-to-mariadb-11-3.md)
-* [Upgrading from MariaDB 11.1 to MariaDB 11.2](upgrading-from-mariadb-11-1-to-mariadb-11-2.md)
+* [Upgrading from MariaDB 11.2 to MariaDB 11.3](upgrading-to-unmaintained-mariadb-releases/upgrading-from-mariadb-11-2-to-mariadb-11-3.md)
+* [Upgrading from MariaDB 11.1 to MariaDB 11.2](upgrading-to-unmaintained-mariadb-releases/upgrading-from-mariadb-11-1-to-mariadb-11-2.md)
 * [Upgrading from MariaDB 10.11 to MariaDB 11.4](upgrading-from-mariadb-10-11-to-mariadb-11-4.md)
 * [Upgrading from MariaDB 10.6 to MariaDB 10.11 with Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-management/upgrading-galera-cluster/upgrading-from-mariadb-10-6-to-mariadb-10-11-with-galeracluster)
 

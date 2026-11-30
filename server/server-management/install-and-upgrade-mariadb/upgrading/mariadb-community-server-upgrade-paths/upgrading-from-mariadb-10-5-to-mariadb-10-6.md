@@ -8,7 +8,7 @@ description: >-
 
 ### How to Upgrade
 
-For Windows, see [Upgrading MariaDB on Windows](../upgrading-mariadb-on-windows.md).
+For Windows, see [Upgrading MariaDB on Windows](../platform-specific-upgrade-guides/upgrading-mariadb-on-windows.md).
 
 For MariaDB Galera Cluster, see [Upgrading from MariaDB 10.5 to MariaDB 10.6 with Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-management/upgrading-galera-cluster/upgrading-from-mariadb-10-5-to-mariadb-10-6-with-galera-cluster).
 
@@ -32,7 +32,7 @@ The suggested upgrade procedure is:
 5. Make any desired changes to configuration options in [option files](../../configuring-mariadb/configuring-mariadb-with-option-files.md), such as `my.cnf`. This includes removing any options that are no longer supported.
 6. [Start MariaDB](../../../starting-and-stopping-mariadb/starting-and-stopping-mariadb-automatically.md).
 7. Run [mariadb-upgrade](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) to:
-   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables/) database are fully compatible with the new version.
+   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables) database are fully compatible with the new version.
    2. Perform a very quick check of all tables and mark them as compatible with the new version of MariaDB.
 
    `mariadb-upgrade` connects as `root` by default. If `root@localhost` uses [unix\_socket](../../../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication, the default on new installations, run `sudo mariadb-upgrade`. If the account has a password, run `mariadb-upgrade --user=root --password` and enter it at the prompt. See [Connecting to the Server](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md#connecting-to-the-server).
@@ -58,7 +58,7 @@ From MariaDB 10.6.0 to MariaDB 10.6.5, set the [innodb\_read\_only\_compressed](
 
 #### Character Sets
 
-From MariaDB 10.6, the `utf8` [character set](../../../../reference/data-types/string-data-types/character-sets/) (and related collations) is by default an alias for `utf8mb3` rather than the other way around. It can be set to imply `utf8mb4` by changing the value of the [old\_mode](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_mode) system variable.
+From MariaDB 10.6, the `utf8` [character set](../../../../reference/data-types/string-data-types/character-sets) (and related collations) is by default an alias for `utf8mb3` rather than the other way around. It can be set to imply `utf8mb4` by changing the value of the [old\_mode](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_mode) system variable.
 
 #### Options That Have Changed Default Values
 

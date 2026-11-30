@@ -8,7 +8,7 @@ description: >-
 
 ### How to Upgrade
 
-For Windows, see [Upgrading MariaDB on Windows](../upgrading-mariadb-on-windows.md).
+For Windows, see [Upgrading MariaDB on Windows](../platform-specific-upgrade-guides/upgrading-mariadb-on-windows.md).
 
 For MariaDB Galera Cluster, see [Upgrading from MariaDB 10.6 to MariaDB 10.11 with Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-management/upgrading-galera-cluster/upgrading-from-mariadb-10-6-to-mariadb-10-11-with-galeracluster).
 
@@ -32,7 +32,7 @@ The suggested upgrade procedure is:
 5. Make any desired changes to configuration options in [option files](../../configuring-mariadb/configuring-mariadb-with-option-files.md), such as `my.cnf`. This includes removing any options that are no longer supported.
 6. [Start MariaDB](../../../starting-and-stopping-mariadb/starting-and-stopping-mariadb-automatically.md).
 7. Run [mariadb-upgrade](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) to:
-   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables/) database are fully compatible with the new version.
+   1. Ensure that the system tables in the [mysql](../../../../reference/system-tables/the-mysql-database-tables) database are fully compatible with the new version.
    2. Perform a very quick check of all tables and mark them as compatible with the new version of MariaDB.
 
    `mariadb-upgrade` connects as `root` by default. If `root@localhost` uses [unix\_socket](../../../../reference/plugins/authentication-plugins/authentication-plugin-unix-socket.md) authentication, the default on new installations, run `sudo mariadb-upgrade`. If the account has a password, run `mariadb-upgrade --user=root --password` and enter it at the prompt. See [Connecting to the Server](../../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md#connecting-to-the-server).
@@ -43,7 +43,7 @@ On most servers upgrading from 10.6 should be painless. However, there are some 
 
 #### Compression
 
-If a non-zlib compression algorithm was used in [InnoDB](../../../../server-usage/storage-engines/innodb/) or [Mroonga](../../../../server-usage/storage-engines/mroonga/) before upgrading to 10.11, those tables will be unreadable until the appropriate compression library is installed. See [Compression Plugins#Upgrading](../../../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/compression-plugins.md#upgrading).
+If a non-zlib compression algorithm was used in [InnoDB](../../../../server-usage/storage-engines/innodb) or [Mroonga](../../../../server-usage/storage-engines/mroonga) before upgrading to 10.11, those tables will be unreadable until the appropriate compression library is installed. See [Compression Plugins#Upgrading](../../../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/compression-plugins.md#upgrading).
 
 #### Options That Have Changed Default Values
 
@@ -125,8 +125,8 @@ The following options have been deprecated. They have not yet been removed, but 
 * [Features in MariaDB 10.8](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.8/what-is-mariadb-108)
 * [Features in MariaDB 10.7](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.7/what-is-mariadb-107)
 * Upgrading from MariaDB 10.6 to MariaDB 10.7 with Galera Cluster
-* [Upgrading from MariaDB 10.7 to MariaDB 10.8](../upgrading-to-unmaintained-mariadb-releases/upgrading-from-mariadb-10-7-to-mariadb-10-8.md)
-* [Upgrading from MariaDB 10.6 to MariaDB 10.7](../upgrading-to-unmaintained-mariadb-releases/upgrading-from-mariadb-10-6-to-mariadb-10-7.md)
+* [Upgrading from MariaDB 10.7 to MariaDB 10.8](upgrading-to-unmaintained-mariadb-releases/upgrading-from-mariadb-10-7-to-mariadb-10-8.md)
+* [Upgrading from MariaDB 10.6 to MariaDB 10.7](upgrading-to-unmaintained-mariadb-releases/upgrading-from-mariadb-10-6-to-mariadb-10-7.md)
 * [Upgrading from MariaDB 10.5 to MariaDB 10.6](upgrading-from-mariadb-10-5-to-mariadb-10-6.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
