@@ -61,8 +61,8 @@ Compare the three binary logging formats — statement-based, row-based, and mix
 
 {% columns %}
 {% column %}
-{% content-ref url="innodb-based-binary-log.md" %}
-[innodb-based-binary-log.md](innodb-based-binary-log.md)
+{% content-ref url="../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md" %}
+[innodb-based-binary-log.md](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -361,8 +361,8 @@ Resolve row-based replication conflicts on the replica instead of stopping the S
 
 {% columns %}
 {% column %}
-{% content-ref url="selectively-skipping-replication-of-binlog-events.md" %}
-[selectively-skipping-replication-of-binlog-events.md](selectively-skipping-replication-of-binlog-events.md)
+{% content-ref url="../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md" %}
+[selectively-skipping-replication-of-binlog-events.md](../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md)
 {% endcontent-ref %}
 {% endcolumn %}
 

@@ -760,7 +760,7 @@ The suffix can be upper or lower-case.
 
 #### `group_concat_max_len`
 
-* Description: Maximum length in bytes of the returned result for the functions [GROUP\_CONCAT()](../../reference/sql-functions/aggregate-functions/group_concat.md), [JSON\_OBJECTAGG](../../reference/sql-functions/special-functions/json-functions/json_objectagg.md) and [JSON\_ARRAYAGG](../../reference/sql-functions/special-functions/json-functions/json_arrayagg.md). The result is also never longer than [max\_allowed\_packet](server-system-variables.md#max_allowed_packet). From MariaDB 13.2, `GROUP_CONCAT()` with `ORDER BY` may use up to this much memory to sort the rows of a group, even if [tmp\_memory\_table\_size](server-system-variables.md#tmp_memory_table_size) is smaller; see [GROUP\_CONCAT()](../../reference/sql-functions/aggregate-functions/group_concat.md#memory-usage-with-order-by).
+* Description: Maximum length in bytes of the returned result for the functions [GROUP\_CONCAT()](../../reference/sql-functions/aggregate-functions/group_concat.md), [JSON\_OBJECTAGG](../../reference/sql-functions/aggregate-functions/json_objectagg.md) and [JSON\_ARRAYAGG](../../reference/sql-functions/aggregate-functions/json_arrayagg.md). The result is also never longer than [max\_allowed\_packet](server-system-variables.md#max_allowed_packet). From MariaDB 13.2, `GROUP_CONCAT()` with `ORDER BY` may use up to this much memory to sort the rows of a group, even if [tmp\_memory\_table\_size](server-system-variables.md#tmp_memory_table_size) is smaller; see [GROUP\_CONCAT()](../../reference/sql-functions/aggregate-functions/group_concat.md#memory-usage-with-order-by).
 * Command line: `--group-concat-max-len=#`
 * Scope: Global, Session
 * Dynamic: Yes

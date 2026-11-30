@@ -65,7 +65,7 @@ When the sort reaches two thirds of the limit, the server discards the rows that
 
 Before MariaDB 13.2, the rows were only discarded once the strings being sorted added up to about 1024 times `group_concat_max_len`, which is 1 GB with the default settings, so a large group could use a lot of memory.
 
-[JSON\_ARRAYAGG()](../special-functions/json-functions/json_arrayagg.md) is implemented on top of `GROUP_CONCAT()`, so `JSON_ARRAYAGG()` with `ORDER BY` has the same memory limit and issues the same warning.
+[JSON\_ARRAYAGG()](json_arrayagg.md) is implemented on top of `GROUP_CONCAT()`, so `JSON_ARRAYAGG()` with `ORDER BY` has the same memory limit and issues the same warning.
 
 ## Examples
 

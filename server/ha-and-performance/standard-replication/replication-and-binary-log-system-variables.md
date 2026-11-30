@@ -72,7 +72,7 @@ Also see [mariadbd replication options](../../server-management/starting-and-sto
 * Range - 64 bit: `4096` to `18446744073709547520`
 
 {% hint style="info" %}
-From MariaDB 12.3, if the binary log is stored in InnoDB (`binlog_storage_engine=innodb`), `binlog_cache_size` is still the size of each connection's in-memory buffer. A transaction that outgrows the buffer is not written to a temporary file; its changes are written to the [InnoDB-based binary log](innodb-based-binary-log.md) in pieces while the transaction runs.
+From MariaDB 12.3, if the binary log is stored in InnoDB (`binlog_storage_engine=innodb`), `binlog_cache_size` is still the size of each connection's in-memory buffer. A transaction that outgrows the buffer is not written to a temporary file; its changes are written to the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) in pieces while the transaction runs.
 {% endhint %}
 
 #### `binlog_checksum`
@@ -679,7 +679,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `replicate_events_marked_for_skip`
 
-* Description: Tells the replica whether to [replicate](./) events that are marked with the `@@skip_replication` flag. See [Selectively skipping replication of binlog events](selectively-skipping-replication-of-binlog-events.md) for more information.
+* Description: Tells the replica whether to [replicate](./) events that are marked with the `@@skip_replication` flag. See [Selectively skipping replication of binlog events](../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md) for more information.
 * Command line: `--replicate-events-marked-for-skip`
 * Scope: Global
 * Dynamic: Yes
@@ -830,7 +830,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `skip_replication`
 
-* Description: Changes are logged into the [binary log](../../server-management/server-monitoring-logs/binary-log/) with the @@skip\_replication flag set. Such events are not be [replicated](./) by replica that run with `--replicate-events-marked-for-skip` set different from its default of `REPLICATE`. See [Selectively skipping replication of binlog events](selectively-skipping-replication-of-binlog-events.md) for more information.
+* Description: Changes are logged into the [binary log](../../server-management/server-monitoring-logs/binary-log/) with the @@skip\_replication flag set. Such events are not be [replicated](./) by replica that run with `--replicate-events-marked-for-skip` set different from its default of `REPLICATE`. See [Selectively skipping replication of binlog events](../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md) for more information.
 * Command line: None
 * Scope: Session
 * Dynamic: Yes
@@ -1096,7 +1096,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 * Default Value: `0`
 * Range: `0` to `4294967295`
 
-**Note**: When you enable the [InnoDB-based Binary Log](innodb-based-binary-log.md) (`--binary-storage-engine=innodb`), the `sync_binlog` option is ignored. Instead, the durability of the binary log is controlled by `--innodb-flush-log-at-trx-commit`, which applies to both InnoDB data and binary log writes.
+**Note**: When you enable the [InnoDB-based Binary Log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) (`--binary-storage-engine=innodb`), the `sync_binlog` option is ignored. Instead, the durability of the binary log is controlled by `--innodb-flush-log-at-trx-commit`, which applies to both InnoDB data and binary log writes.
 
 #### `sync_master_info`
 

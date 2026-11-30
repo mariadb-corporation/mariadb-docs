@@ -135,8 +135,8 @@ Complete `GROUP_CONCAT` reference for MariaDB. Complete function guide with synt
 
 {% columns %}
 {% column %}
-{% content-ref url="../special-functions/json-functions/json_arrayagg.md" %}
-[json\_arrayagg.md](../special-functions/json-functions/json_arrayagg.md)
+{% content-ref url="json_arrayagg.md" %}
+[json\_arrayagg.md](json_arrayagg.md)
 {% endcontent-ref %}
 
 
@@ -149,8 +149,8 @@ Aggregate values into a JSON array. This function aggregates a result set column
 
 {% columns %}
 {% column %}
-{% content-ref url="../special-functions/json-functions/json_objectagg.md" %}
-[json\_objectagg.md](../special-functions/json-functions/json_objectagg.md)
+{% content-ref url="json_objectagg.md" %}
+[json\_objectagg.md](json_objectagg.md)
 {% endcontent-ref %}
 
 

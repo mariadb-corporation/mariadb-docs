@@ -148,7 +148,7 @@ mariadb-binlog c525d37c-b2ff-4543-b06f-87012d142d44-bin.000001 > binlog.sql
 
 {% include "../../../.gitbook/includes/innodb-based-binlog-from-12.3.md" %}
 
-For instructions how to secure binary log **files**, see [Securing MariaDB Logs](../../../security/securing-mariadb/securing-mariadb-logs.md).&#x20;
+For instructions how to secure binary log **files**, see [Securing MariaDB Logs](../securing-mariadb-logs.md).&#x20;
 
 ## Binary Log Format
 

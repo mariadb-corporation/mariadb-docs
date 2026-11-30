@@ -803,7 +803,7 @@ Before MariaDB 11.0.6:
 * Default Value: `1`
 * Valid Values: `0`, `1`, `2` or `3`
 
-**Note**: When the [InnoDB-based Binary Log](../../../ha-and-performance/standard-replication/innodb-based-binary-log.md) is enabled (`--binary-storage-engine=innodb`), this option manages the durability of commits for both binlog files and InnoDB table data. Also, in this configuration, there is no separate binlog `fsync` step and no two-phase commit between InnoDB and the binary log.
+**Note**: When the [InnoDB-based Binary Log](../../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) is enabled (`--binary-storage-engine=innodb`), this option manages the durability of commits for both binlog files and InnoDB table data. Also, in this configuration, there is no separate binlog `fsync` step and no two-phase commit between InnoDB and the binary log.
 
 #### `innodb_flush_method`
 
