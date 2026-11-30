@@ -54,7 +54,7 @@ MariaDB (or any other process) instance, one gets the following error in GDB:
 ptrace: Operation not permitted
 ```
 
-More details are available in the [Ubuntu Wiki](https://wiki.ubuntu.com/SecurityTeam/Roadmap/KernelHardening#ptrace%20Protection).
+More details are available in the Linux kernel's [Yama documentation](https://www.kernel.org/doc/html/latest/admin-guide/LSM/Yama.html), which describes the `ptrace_scope` setting behind this restriction.
 
 To allow GDB to attach, one needs to edit the value of the`/proc/sys/kernel/yama/ptrace_scope` sysctl value.
 

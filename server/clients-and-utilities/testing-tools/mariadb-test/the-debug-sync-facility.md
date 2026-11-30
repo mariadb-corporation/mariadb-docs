@@ -154,7 +154,7 @@ separated by '&|' must be present or both of them.
 
 ### Activation/Deactivation
 
-With a [MariaDB for debug build](../../../reference/product-development/debugging-mariadb/compiling-mariadb-for-debugging.md), it can be enabled by a mysqld command line option:
+With a [MariaDB for debug build](../../../reference/product-development/mariadb-fault-finding/compiling-mariadb-for-debugging.md), it can be enabled by a mysqld command line option:
 
 ```
 --debug-sync-timeout[=default_wait_timeout_value_in_seconds]
