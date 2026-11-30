@@ -74,7 +74,7 @@ spec:
     waitForVolumeResize: true # default
 ```
 
-Depending on your storage provider, this operation might take a while. With `waitForVolumeResize = true` (the default), the operator waits until the PVCs have been resized before the `MariaDB` becomes ready again. While the resize is in progress, the `MariaDB` isn't ready, so operations such as [Galera cluster recovery](./topologies/galera.md#galera-cluster-recovery) and [primary switchover](./topologies/replication.md#primary-switchover) aren't performed, and no [physical backups](./backup-and-restore/physical_backup.md#scheduling) are scheduled. Set `waitForVolumeResize = false` if you don't want to wait for the PVCs.
+Depending on your storage provider, this operation might take a while. With `waitForVolumeResize = true` (the default), the operator waits until the PVCs have been resized before the `MariaDB` becomes ready again. While the resize is in progress, the `MariaDB` isn't ready, so operations such as [Galera cluster recovery](topologies/high-availability/galera.md#galera-cluster-recovery) and [primary switchover](topologies/high-availability/replication.md#primary-switchover) aren't performed, and no [physical backups](./backup-and-restore/physical_backup.md#scheduling) are scheduled. Set `waitForVolumeResize = false` if you don't want to wait for the PVCs.
 
 Set `resizeInUseVolumes = false` to leave the existing PVCs as they are. The new `size` then only applies to the `StatefulSet`, and so to PVCs created for new replicas.
 

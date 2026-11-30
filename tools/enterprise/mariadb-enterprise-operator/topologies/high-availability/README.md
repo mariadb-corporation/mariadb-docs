@@ -2,26 +2,26 @@
 
 {% include "https://app.gitbook.com/s/GxVnu02ec8KJuFSxmB93/~/reusable/6PNX0xBioKkO8lDBFeGN/" %}
 
-This section provides guidance on how to configure high availability in `MariaDB` and `MaxScale` instances. If you are looking for an HA setup for the operator, please refer to the [Helm documentation](../installation/helm.md#operator-high-availability).
+This section provides guidance on how to configure high availability in `MariaDB` and `MaxScale` instances. If you are looking for an HA setup for the operator, please refer to the [Helm documentation](../../installation/helm.md#operator-high-availability).
 
 Our recommended setup for production is:
 * Use a **[highly available topology](#highly-available-topologies)** for MariaDB:
-  * **[Asynchronous replication](./replication.md)** with a primary node and at least 2 replicas. 
-  * Synchronous multi-master **[Galera](./galera.md)** with at least 3 nodes. Always an odd number of nodes, as it is quorum-based.
-* Leverage **[MaxScale](./maxscale.md)** as database proxy to load balance requests and perform  failover/switchover operations. Configure 2 replicas to enable MaxScale upgrades without downtime.
+  * **[Asynchronous replication](replication.md)** with a primary node and at least 2 replicas. 
+  * Synchronous multi-master **[Galera](galera.md)** with at least 3 nodes. Always an odd number of nodes, as it is quorum-based.
+* Leverage **[MaxScale](../maxscale.md)** as database proxy to load balance requests and perform  failover/switchover operations. Configure 2 replicas to enable MaxScale upgrades without downtime.
 * Use [dedicated nodes](#dedicated-nodes) to avoid noisy neighbours.
 * Define [pod disruption budgets](#pod-disruption-budgets).
 
 ## Highly Available Topologies
 
-* **[Asynchronous replication](./replication.md)**: The primary node allows both reads and writes, while secondary nodes only serve reads. The primary has a binary log and the replicas asynchronously replicate the binary log events.
-* **[Synchronous multi-master Galera](./galera.md)**: All nodes support reads and writes, but writes are only sent to one node to avoid contention. The fact that is synchronous and that all nodes are equally configured makes the primary failover/switchover operation seamless and usually instantaneous.
+* **[Asynchronous replication](replication.md)**: The primary node allows both reads and writes, while secondary nodes only serve reads. The primary has a binary log and the replicas asynchronously replicate the binary log events.
+* **[Synchronous multi-master Galera](galera.md)**: All nodes support reads and writes, but writes are only sent to one node to avoid contention. The fact that is synchronous and that all nodes are equally configured makes the primary failover/switchover operation seamless and usually instantaneous.
 
 ## Kubernetes Services
 
 In order to address nodes, MariaDB Enterprise Kubernetes Operator provides you with the following Kubernetes `Services`:
 
-* `<mariadb-name>`: This is the default `Service`, only intended for the [standalone topology](./standalone.md).
+* `<mariadb-name>`: This is the default `Service`, only intended for the [standalone topology](../standalone.md).
 * `<mariadb-name>-primary`: To be used for write requests. It will point to the primary node.
 * `<mariadb-name>-secondary`: To be used for read requests. It will load balance requests to all nodes except the primary.
 
@@ -34,7 +34,7 @@ When the `MariaDB` references a `MaxScale` through `spec.maxScaleRef`, MaxScale 
 
 ## MaxScale
 
-While Kubernetes `Services` can be used for addressing primary and secondary instances, we recommend utilizing [MaxScale](./maxscale.md) as database proxy for doing so, as it comes with additional advantages:
+While Kubernetes `Services` can be used for addressing primary and secondary instances, we recommend utilizing [MaxScale](../maxscale.md) as database proxy for doing so, as it comes with additional advantages:
 * Enhanced failover/switchover operations for both replication and Galera
 * Single entrypoint for both reads and writes
 * Multiple router modules available to define how to route requests
@@ -42,7 +42,7 @@ While Kubernetes `Services` can be used for addressing primary and secondary ins
 * Ability to choose whether the old primary rejoins as a replica
 * Connection pooling 
 
-The full lifecycle of the MaxScale proxy is covered by this operator.  Please refer to [MaxScale docs](./maxscale.md) for further detail.
+The full lifecycle of the MaxScale proxy is covered by this operator.  Please refer to [MaxScale docs](../maxscale.md) for further detail.
 
 ## Pod Anti-Affinity
 
