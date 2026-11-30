@@ -16,7 +16,7 @@ In addition to this there are Enterprise Features and some backported features. 
 
 ## Enterprise Features
 
-* [MariaDB Enterprise Backup](../../server-usage/backup-and-restore/backup-and-restore-with-mariadb-enterprise-server/mariadb-enterprise-backup.md)
+* [MariaDB Enterprise Backup](../../server-usage/backup-and-restore/mariadb-enterprise-backup.md)
 * [MariaDB Enterprise Audit](../../reference/plugins/mariadb-enterprise-audit/README.md)
 * Index limit increased to 128 indexes
 * Slow master shutdown as default

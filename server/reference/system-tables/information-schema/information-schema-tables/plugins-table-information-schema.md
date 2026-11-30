@@ -183,7 +183,7 @@ LOAD_OPTION: FORCE
 
 ## See Also
 
-* [List of Plugins](../../../plugins/information-on-plugins/list-of-plugins.md)
+* [List of Plugins](../../../plugins/list-of-plugins.md)
 * [Plugin Overview](../../../plugins/plugin-overview.md)
 * [SHOW PLUGINS](../../../sql-statements/administrative-sql-statements/show/show-plugins.md)
 * [INSTALL PLUGIN](../../../sql-statements/administrative-sql-statements/plugin-sql-statements/install-plugin.md)

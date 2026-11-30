@@ -354,7 +354,7 @@ Let's temporarily disable foreign key constraint checks, and then perform some t
 $ mariadb --user=root
 ```
 
-2. Temporarily disable foreign key constraint checks by setting the [foreign\_key\_checks](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#foreign_key_checks) system variable with the [SET SESSION](../../set-session-authorization.md) statement:
+2. Temporarily disable foreign key constraint checks by setting the [foreign\_key\_checks](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#foreign_key_checks) system variable with the [SET SESSION](../../reference/sql-statements/account-management-sql-statements/set-session-authorization.md) statement:
 
 ```sql
 SET SESSION foreign_key_checks=OFF;
@@ -380,7 +380,7 @@ VALUES
 
 This operation would usually fail with the [ER\_NO\_REFERENCED\_ROW\_2](../../reference/error-codes/mariadb-error-codes-1400-to-1499/e1452.md) error code as explained in the [Operating on a Child Table](foreign-key-constraints.md#operating-on-a-child-table) section, but if foreign key constraint checks are disable, then it will succeed.
 
-5. Re-enable foreign key constraint checks by setting the [foreign\_key\_checks](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#foreign_key_checks) system variable with the [SET SESSION](../../set-session-authorization.md) statement:
+5. Re-enable foreign key constraint checks by setting the [foreign\_key\_checks](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#foreign_key_checks) system variable with the [SET SESSION](../../reference/sql-statements/account-management-sql-statements/set-session-authorization.md) statement:
 
 ```sql
 SET SESSION foreign_key_checks=ON;
