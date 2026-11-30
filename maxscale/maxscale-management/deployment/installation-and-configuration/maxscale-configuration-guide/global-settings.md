@@ -523,7 +523,7 @@ The current auto tunable parameters are:
 | MaxScale Parameter                                                            | Server Variable Dependency                                                                                                                                                                    |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [connection\_keepalive](service-settings.md#connection_keepalive) | 80% of the smallest value of the servers used by the service                                                                                                                                  |
-| [wait\_timeout](service-settings.md#wait_timeout)                 | The smallest [wait\_timeout]({server}/server-management/variables-and-modes/server-system-variables#wait_timeout) value of the servers used by the service |
+| [wait\_timeout](service-settings.md#wait_timeout)                 | The smallest [wait\_timeout](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#wait_timeout) value of the servers used by the service |
 
 The values of the server variables are collected by monitors, which means that if the servers of a service are not monitored by a monitor, then the parameters of that service will not be auto tuned.
 
