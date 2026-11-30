@@ -42,7 +42,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 | Name | Has Selector | Description |
 |---|---|---|
 |RENAME_CLUSTER|no|Allows the user to rename an initialized cluster. _Available since 9.1.26._|
-|MANAGE_LICENSE|no|Allows the user to replace the cluster license with the REST API or the `license update` CLI command. A cluster configuration update that changes the `ignite.license` part of the configuration requires both `MANAGE_LICENSE` and `WRITE_CLUSTER_CONFIG`. On upgrade, the `system` role gets this action automatically. Other roles, including roles that were granted `ALL`, do not: grant it explicitly. See [The ALL Alias](#the-all-alias). _Available since 9.1.29._|
+|MANAGE_LICENSE|no|Allows the user to replace the cluster license with the REST API or the `license update` CLI command. A cluster configuration update that changes the `ignite.license` part of the configuration requires both `MANAGE_LICENSE` and `WRITE_CLUSTER_CONFIG`. The `system` role always holds this action. Other roles, including roles that were granted `ALL`, do not: grant it explicitly. See [The ALL Alias](#the-all-alias). _Available since 9.1.29._|
 
 ### Code Deployment
 
@@ -221,6 +221,8 @@ To list every action that the running version supports, use the `GET /management
 
 GridGain protects two built-in roles: the `system` super role, which cluster initialization seeds with every action, and the internal `gridgain-system-bypass` role.
 
+The `system` role always holds every action, including actions that a later version adds. The privileges stored in its configuration entry do not limit it, so during a rolling upgrade, an upgraded node does not deny the role the new actions.
+
 The operations below are refused whatever letter case you use, over both SQL and the REST API:
 
 | Operation | `system` | `gridgain-system-bypass` |
@@ -231,7 +233,13 @@ The operations below are refused whatever letter case you use, over both SQL and
 |Create|Not applicable: the role is seeded at cluster initialization|Refused|
 
 The privilege check runs before these restrictions, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
-Changing the privileges of the `system` role is also refused, as described for the `WRITE_SECURITY_CONFIG` action in [Cluster Configuration](#cluster-configuration).
+The `system` role is read-only. The cluster rejects any configuration update under `ignite.security.authorization.roles.system`, including an update that deletes the role or replaces a parent node, such as `ignite = null`. The check runs after the privilege check, so it also applies to users who hold both `WRITE_SECURITY_CONFIG` and `WRITE_CLUSTER_CONFIG`. The error is:
+
+```text
+The built-in "system" role holds every privilege and is read-only; it cannot be changed through the configuration.
+```
+
+The `WRITE_SECURITY_CONFIG` action is described in [Cluster Configuration](#cluster-configuration).
 
 A refused assignment or revocation is recorded as a [`USER_OPERATION_REFUSED`](../gridgain9-development/events/available-events.md) event.
 
