@@ -477,7 +477,7 @@ The `PrimaryReplica` Pod (`mariadb-eu-central-0`) replicates from the primary cl
 
 ### Scenarios
 
-The following sections describe the different scenarios supported by the multi-cluster feature. All scenarios are available in the [examples catalog](../examples-catalog.md).
+The following sections describe the different scenarios supported by the multi-cluster feature. All scenarios are available in the [examples catalog](../../examples-catalog.md).
 
 #### Replication
 
@@ -508,7 +508,7 @@ spec:
   # [...]
 ```
 
-See the [replication example](../examples-catalog.md) for complete manifests.
+See the [replication example](../../examples-catalog.md) for complete manifests.
 
 #### Replication with MaxScale
 
@@ -554,7 +554,7 @@ Key differences:
 * An additional `MaxScale` CR should be provisioned on each side.
 * The `ExternalMariaDB` host points to the MaxScale service instead of the MariaDB primary service.
 
-See the [replication-maxscale example](../examples-catalog.md) for complete manifests.
+See the [replication-maxscale example](../../examples-catalog.md) for complete manifests.
 
 #### Galera
 
@@ -593,7 +593,7 @@ spec:
 * **Replication configuration**: Galera uses `spec.galera.replPasswordSecretKeyRef` to configure the replication user, not `spec.replication.replica.replPasswordSecretKeyRef`.
 * **Replication topology**: Galera provides synchronous multi-master replication within each cluster, while inter-cluster replication is asynchronous. This means the primary cluster's Galera nodes are fully synchronized with each other, and the replica cluster's primary replica replicates asynchronously from the primary cluster.
 
-See the [galera example](../examples-catalog.md) for complete manifests.
+See the [galera example](../../examples-catalog.md) for complete manifests.
 
 #### Galera with MaxScale
 
@@ -633,7 +633,7 @@ spec:
   port: 3306
 ```
 
-See the [galera-maxscale example](../examples-catalog.md) for complete manifests.
+See the [galera-maxscale example](../../examples-catalog.md) for complete manifests.
 
 ## Cluster switchover
 
@@ -643,10 +643,10 @@ The switchover process consists of the following steps:
 
 ### Step 1: Enable maintenance mode on the primary cluster
 
-Before initiating a cluster switchover, put the primary cluster in [maintenance mode](../maintenance.md). This prevents new writes from being accepted, allowing the replica cluster to fully sync.
+Before initiating a cluster switchover, put the primary cluster in [maintenance mode](../../maintenance.md). This prevents new writes from being accepted, allowing the replica cluster to fully sync.
 
 {% hint style="info" %}
-When using MaxScale, enable maintenance mode on the `MaxScale` CR instead of the `MariaDB` CR. See the [MaxScale maintenance mode](../maintenance.md#maxscale-maintenance-mode) section for more information.
+When using MaxScale, enable maintenance mode on the `MaxScale` CR instead of the `MariaDB` CR. See the [MaxScale maintenance mode](../../maintenance.md#maxscale-maintenance-mode) section for more information.
 {% endhint %}
 
 The recommended maintenance mode configuration is:
@@ -673,7 +673,7 @@ This configuration:
 * **Drains** long-running connections after the grace period.
 * **Sets the database to read-only** to prevent any writes.
 
-For more details on maintenance mode, see the [maintenance documentation](../maintenance.md).
+For more details on maintenance mode, see the [maintenance documentation](../../maintenance.md).
 
 Verify that the primary cluster is cordoned:
 
@@ -844,15 +844,15 @@ After the switchover completes, update the externally managed load balancer to p
 
 The load balancer should route traffic to either the MariaDB primary service or the MaxScale service, depending on your deployment configuration:
 
-* **Without MaxScale**: Route to the MariaDB primary service (defined by `spec.primaryService`), which exposes the primary Pod directly. See the [high availability documentation](high-availability.md) for more details on the primary service configuration.
-* **With MaxScale**: Route to the MaxScale service, which provides connection pooling, query routing, and additional HA features. See the [MaxScale documentation](maxscale.md#kubernetes-services) for more details on the MaxScale service configuration.
+* **Without MaxScale**: Route to the MariaDB primary service (defined by `spec.primaryService`), which exposes the primary Pod directly. See the [high availability documentation](README.md) for more details on the primary service configuration.
+* **With MaxScale**: Route to the MaxScale service, which provides connection pooling, query routing, and additional HA features. See the [MaxScale documentation](../maxscale.md#kubernetes-services) for more details on the MaxScale service configuration.
 
 ### Step 5: Disable maintenance mode on the old primary
 
 Once the switchover is complete and traffic has been redirected, disable maintenance mode on the old primary cluster (now the replica).
 
 {% hint style="info" %}
-When using MaxScale, disable maintenance mode on the `MaxScale` CR instead of the `MariaDB` CR. See the [MaxScale maintenance mode](../maintenance.md#maxscale-maintenance-mode) section for more information.
+When using MaxScale, disable maintenance mode on the `MaxScale` CR instead of the `MariaDB` CR. See the [MaxScale maintenance mode](../../maintenance.md#maxscale-maintenance-mode) section for more information.
 {% endhint %}
 
 ```bash
@@ -910,7 +910,7 @@ For TLS, the CA certificate used to issue client and server certificates must be
 
 ### TLS client authentication
 
-[TLS client certificate authentication](../security/tls-client-authentication.md) (`spec.tls.clientAuth`) is **not supported** with multi-cluster, and the validating webhook rejects enabling both. Cross-cluster replication connects to the remote primary through an [`ExternalMariaDB`](../external-mariadb.md), which authenticates with a username and password and does not support client certificate authentication. As a consequence, multi-cluster cannot be used under strict FIPS 140-3 mode.
+[TLS client certificate authentication](../../security/tls-client-authentication.md) (`spec.tls.clientAuth`) is **not supported** with multi-cluster, and the validating webhook rejects enabling both. Cross-cluster replication connects to the remote primary through an [`ExternalMariaDB`](../../external-mariadb.md), which authenticates with a username and password and does not support client certificate authentication. As a consequence, multi-cluster cannot be used under strict FIPS 140-3 mode.
 
 ## Troubleshooting
 

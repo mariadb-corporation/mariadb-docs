@@ -26,7 +26,7 @@ spec:
 
 This relies on sensible defaults set by the operator, which may not be suitable for your Kubernetes cluster. This can be solved by overriding the defaults, so you have fine-grained control over the Galera configuration.
 
-Refer to the [API reference](../api-reference.md) to better understand the purpose of each field.
+Refer to the [API reference](../../api-reference.md) to better understand the purpose of each field.
 
 ### Number of replicas
 
@@ -38,7 +38,7 @@ An odd number of MariaDB instances (mariadb.spec.replicas) is required to avoid 
 
 To run an even number of nodes anyway, set `spec.replicasAllowEvenNumber: true`. This disables the check, but a network partition that splits the cluster into two halves of the same size then leaves neither half with a majority, so both stop accepting writes.
 
-This check is part of the `MariaDB` CRD, so it applies even when the operator is installed in [single namespace](../installation/helm.md#single-namespace) mode, which has no validating webhook.
+This check is part of the `MariaDB` CRD, so it applies even when the operator is installed in [single namespace](../../installation/helm.md#single-namespace) mode, which has no validating webhook.
 
 ### Defaults and constraints
 
@@ -65,7 +65,7 @@ The operator's validating webhook rejects a `MariaDB` that breaks one of these r
 * `galera.providerOptions` can't contain `ist.recv_addr` (see [Wsrep provider](#wsrep-provider)).
 * `galera.recovery.minClusterSize`, when it's an absolute number, can't be larger than `replicas`.
 * `galera.recovery.forceClusterBootstrapInPod` must name a `Pod` of this `MariaDB`.
-* With `spec.tls.clientAuth`, `spec.tls.galeraSSTEnabled` must be `true`, and the `mysqldump` SST isn't supported. See [TLS client certificate authentication](../security/tls-client-authentication.md#galera).
+* With `spec.tls.clientAuth`, `spec.tls.galeraSSTEnabled` must be `true`, and the `mysqldump` SST isn't supported. See [TLS client certificate authentication](../../security/tls-client-authentication.md#galera).
 * `galera.gtidDomainId` and `galera.serverId`, used by the [multi-cluster](multi-cluster.md) topology, can't be changed after the `MariaDB` has been created.
 
 ## Storage
@@ -163,7 +163,7 @@ The `minClusterSize` field indicates the minimum cluster size (either absolute n
 
 The operator monitors the Galera cluster health periodically and performs the cluster recovery described above if needed. You are able to tune the monitoring interval via the `clusterMonitorInterval` field.
 
-Refer to the [API reference](../api-reference.md) to better understand the purpose of each field.
+Refer to the [API reference](../../api-reference.md) to better understand the purpose of each field.
 
 #### Galera recovery `Job`
 
@@ -611,7 +611,7 @@ Alternatively, if you can afford some downtime and your PVCs are in healthy stat
 * Delete your existing `MariaDB`, this will leave your PVCs intact.
 * Create your `MariaDB` again, this will trigger a Galera recovery process as described in [this section](galera.md#bootstrap-galera-cluster-from-existing-pvcs).
 
-As a last resource, you can always delete the PVCs and bootstrap a new `MariaDB` from a backup as documented [here](../backup-and-restore/logical_backup.md#bootstrap-new-mariadb-instances).
+As a last resource, you can always delete the PVCs and bootstrap a new `MariaDB` from a backup as documented [here](../../backup-and-restore/logical_backup.md#bootstrap-new-mariadb-instances).
 
 #### Permission denied writing Galera configuration
 

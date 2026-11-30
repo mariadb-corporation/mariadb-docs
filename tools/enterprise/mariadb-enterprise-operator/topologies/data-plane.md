@@ -1,6 +1,6 @@
 # Data-plane
 
-In order to effectively manage the full lifecycle of both [replication](./replication.md) and [Galera](./galera.md) topologies, the operator relies on a set of components that run alonside the MariaDB instances and expose APIs for remote management. These components are collectively referred to as the "data-plane".
+In order to effectively manage the full lifecycle of both [replication](high-availability/replication.md) and [Galera](high-availability/galera.md) topologies, the operator relies on a set of components that run alonside the MariaDB instances and expose APIs for remote management. These components are collectively referred to as the "data-plane".
 
 ## Components
 

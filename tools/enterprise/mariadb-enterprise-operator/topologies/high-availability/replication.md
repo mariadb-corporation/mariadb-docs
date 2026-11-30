@@ -29,8 +29,8 @@ spec:
 
 **Note**:
 
-* The operator’s admission webhook requires `spec.storage`**.** If it is not provided, an error will occur indicating that either `storage.size` or `storage.volumeClaimTemplate` must be specified. For storage configuration options, see [Storage](../storage.md).
-* The `imagePullSecrets` field is required to pull MariaDB Enterprise images from a private registry. See [Customer access to docker.mariadb.com](../customer-access-to-docker-mariadb-com.md) for setup instructions.
+* The operator’s admission webhook requires `spec.storage`**.** If it is not provided, an error will occur indicating that either `storage.size` or `storage.volumeClaimTemplate` must be specified. For storage configuration options, see [Storage](../../storage.md).
+* The `imagePullSecrets` field is required to pull MariaDB Enterprise images from a private registry. See [Customer access to docker.mariadb.com](../../customer-access-to-docker-mariadb-com.md) for setup instructions.
 
 After applying the previous CR, the operator will provision a replication cluster with one primary and two replicas. The operator will take care of setting up replication, configuring the replication user and monitoring the replication status:
 
@@ -150,7 +150,7 @@ Plan `gtidDomainId` and `serverIdStartIndex` before you create the `MariaDB`, in
 
 These options are used by the operator to create a replication configuration file that is applied to all nodes in the cluster. When updating any of these options, an [update of the cluster](replication.md#updates) will be triggered in order to apply the new configuration.
 
-For replica-specific configuration options, please refer to the [replica configuration](replication.md#replica-configuration) section. Additional system variables may be configured via the `myCnf` configuration field. Refer to the [configuration documentation](../configuration.md#my.cnf) for more details.
+For replica-specific configuration options, please refer to the [replica configuration](replication.md#replica-configuration) section. Additional system variables may be configured via the `myCnf` configuration field. Refer to the [configuration documentation](../../configuration.md#my.cnf) for more details.
 
 ## Replica configuration
 
@@ -185,7 +185,7 @@ spec:
 
 ## Probes
 
-Kubernetes probes are resolved by the agent (see [data-plane](data-plane.md) documentation) in the replication topology, taking into account both the MariaDB and replication status. Additionally, as described in the [configuration documentation](../configuration.md#probes), probe thresholds may be tuned accordingly for a better reliability based on your environment.
+Kubernetes probes are resolved by the agent (see [data-plane](../data-plane.md) documentation) in the replication topology, taking into account both the MariaDB and replication status. Additionally, as described in the [configuration documentation](../../configuration.md#probes), probe thresholds may be tuned accordingly for a better reliability based on your environment.
 
 In the following sub-sections we will be covering specifics about the replication topology.
 
@@ -203,15 +203,15 @@ The readiness probe checks that the MariaDB server is running and that the `Seco
 
 A replica is considered to be lagging behind the primary when the `Seconds_Behind_Master` value reported by `SHOW SLAVE STATUS` exceeds the `spec.replication.replica.maxLagSeconds` configuration option. This results in the [readiness probe](replication.md#readiness-probe) failing for that replica, and it has the following implications:
 
-* When using [Kubernetes `Services` for high availability](high-availability.md#kubernetes-services), queries will not be forwarded to lagged replicas. This doesn't affect MaxScale routing.
-* When taking a [physical backup](../backup-and-restore/physical_backup.md), lagged replicas will not be considered as a target for taking the backup.
+* When using [Kubernetes `Services` for high availability](README.md#kubernetes-services), queries will not be forwarded to lagged replicas. This doesn't affect MaxScale routing.
+* When taking a [physical backup](../../backup-and-restore/physical_backup.md), lagged replicas will not be considered as a target for taking the backup.
 * During a [primary switchover](replication.md#primary-switchover) managed by the operator, lagged replicas will block switchover operations, as all the replicas must be in sync before promoting the new primary. This doesn't affect MaxScale switchover operation.
 * During a [primary failover](replication.md#primary-failover) managed by the operator, lagged replicas will not be considered as candidates to be promoted as the new primary. MaxScale failover will not consider lagged replicas either.
 * During [updates](replication.md#updates), lagged replicas will block the update operation, as each of the replicas must pass the readiness probe before proceeding to the update of the next one.
 
 ## Backing up and restoring
 
-In order to back up and restore a replication cluster, all the concepts and procedures described in the [physical backup](../backup-and-restore/physical_backup.md) documentation apply.
+In order to back up and restore a replication cluster, all the concepts and procedures described in the [physical backup](../../backup-and-restore/physical_backup.md) documentation apply.
 
 Additionally, for the replication topology, the operator tracks the GTID position at the time of taking the backup, and sets this position based on the `gtid_current_pos` system variable when restoring the backup, as described in the [MariaDB documentation](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup/setting-up-a-replica-with-mariadb-backup).
 
@@ -222,7 +222,7 @@ Depending on the `PhysicalBackup` strategy used, the operator will track the GTI
 
 When using `PhysicalBackup` with the `mariadb-backup` strategy, the GTID will be restored to a `mariadb-enterprise-operator.info` file in the data directory, which the agent will expose to the operator via HTTP.
 
-It is important to note that, by default, physical backups are only taken in ready replicas when the `MariaDB` resource is in a ready state. If you are running with a single replica, it is recommended to set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` CR to allow taking backups from the primary when the replica is not ready. Please refer to the [physical backup documentation](../backup-and-restore/physical_backup.md) for configuring this behaviour.
+It is important to note that, by default, physical backups are only taken in ready replicas when the `MariaDB` resource is in a ready state. If you are running with a single replica, it is recommended to set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` CR to allow taking backups from the primary when the replica is not ready. Please refer to the [physical backup documentation](../../backup-and-restore/physical_backup.md) for configuring this behaviour.
 
 #### `VolumeSnapshot`
 
@@ -235,11 +235,11 @@ Refrain from removing the `enterprise.mariadb.com/gtid` annotation in the `Volum
 ## Primary switchover
 
 {% hint style="info" %}
-Our recommendation for production environments is to rely on [MaxScale](maxscale.md) for the [switchover operation](maxscale.md#primary-server-switchover), as it provides [several advantages](high-availability.md#maxscale).
+Our recommendation for production environments is to rely on [MaxScale](../maxscale.md) for the [switchover operation](../maxscale.md#primary-server-switchover), as it provides [several advantages](README.md#maxscale).
 {% endhint %}
 
 {% hint style="warning" %}
-If `MaxScale` is enabled and configured for a `MariaDB` resource, primary switchover **cannot** be triggered by editing `spec.replication.primary.podIndex`. Instead, you must trigger the switchover via the `MaxScale` Custom Resource. Please refer to the [MaxScale Primary Server Switchover](maxscale.md#primary-server-switchover) documentation for instructions.
+If `MaxScale` is enabled and configured for a `MariaDB` resource, primary switchover **cannot** be triggered by editing `spec.replication.primary.podIndex`. Instead, you must trigger the switchover via the `MaxScale` Custom Resource. Please refer to the [MaxScale Primary Server Switchover](../maxscale.md#primary-server-switchover) documentation for instructions.
 {% endhint %}
 
 You can declaratively trigger a primary switchover by updating the `spec.replication.primary.podIndex` field in the `MariaDB` CR to the index of the replica you want to promote as the new primary. For example, to promote the replica at index `1`:
@@ -367,7 +367,7 @@ The primary switchover on graceful shutdown is executed in a `preStop` hook with
 ## Primary failover
 
 {% hint style="info" %}
-Our recommendation for production environments is to rely on [MaxScale](maxscale.md) for the failover process, as it provides [several advantages](high-availability.md#maxscale).
+Our recommendation for production environments is to rely on [MaxScale](../maxscale.md) for the failover process, as it provides [several advantages](README.md#maxscale).
 {% endhint %}
 
 The operator automatically performs a primary failover whenever the current primary becomes unavailable. This is enabled by default (`autoFailover: true`); set `autoFailover: false` to opt out. When `spec.maxScaleRef` is set, MaxScale performs the failover instead, and the operator doesn't act on `autoFailover`:
@@ -451,29 +451,29 @@ The arbitrator has these requirements, which the validating webhook enforces:
 
 * Replication must be enabled. The arbitrator isn't supported with Galera.
 * `spec.maxScaleRef` must be set, because the arbitrator votes through MaxScale's cooperative monitoring.
-* [TLS client certificate authentication](../security/tls-client-authentication.md) (`spec.tls.clientAuth`) must be disabled, because the arbitrator uses password authentication. For the same reason, it can't be used with [strict FIPS mode](../security/fips.md).
+* [TLS client certificate authentication](../../security/tls-client-authentication.md) (`spec.tls.clientAuth`) must be disabled, because the arbitrator uses password authentication. For the same reason, it can't be used with [strict FIPS mode](../../security/fips.md).
 
 The arbitrator runs as a separate `Pod`, `<mariadb-name>-arbitrator-0`, and isn't counted in `spec.replicas`. The operator registers it with MaxScale so that the monitor counts its lock but never routes traffic to it or promotes it. Unless you set `cooperativeMonitoring` on the `MaxScale` monitor, the operator configures the `majority_of_all` locks.
 
-To keep the vote count safe during updates, use the `ReplicasFirstPrimaryLast` [update strategy](../updates.md#replicasfirstprimarylast).
+To keep the vote count safe during updates, use the `ReplicasFirstPrimaryLast` [update strategy](../../updates.md#replicasfirstprimarylast).
 
 ## Updates
 
-When updating a replication cluster, all the considerations and procedures described in the [updates](../updates.md) documentation apply.
+When updating a replication cluster, all the considerations and procedures described in the [updates](../../updates.md) documentation apply.
 
 Furthermore, for the replication topology, the operator will trigger an additional [switchover operation](replication.md#primary-switchover) once all the replicas have been updated, just before updating the primary. This ensures that the primary is always updated last, minimizing the impact on write operations.
 
 The steps involved in updating a replication cluster are:
 
 1. Update each replica one by one, waiting for each replica to be ready before proceeding to the next one (see [readiness probe](replication.md#readiness-probe) section).
-2. Once all replicas are up to date and synced, perform a [primary switchover](replication.md#primary-switchover) to promote one of the replicas as the new primary. If `MariaDB` CR has a `MaxScale` configured using the `spec.maxScaleRef` field, the operator will trigger the [primary switchover in MaxScale](maxscale.md#primary-server-switchover) instead.
+2. Once all replicas are up to date and synced, perform a [primary switchover](replication.md#primary-switchover) to promote one of the replicas as the new primary. If `MariaDB` CR has a `MaxScale` configured using the `spec.maxScaleRef` field, the operator will trigger the [primary switchover in MaxScale](../maxscale.md#primary-server-switchover) instead.
 3. Update the previous primary, now running as a replica.
 
 ## Scaling out
 
 Scaling out a replication cluster implies adding new replicas to the cluster i.e scaling horizontally. The process involves taking a physical backup from a ready replica to setup the new replica PVC, and upscaling the replication cluster afterwards.
 
-The first step is to define the [`PhysicalBackup` strategy](../backup-and-restore/physical_backup.md#backup-strategies) to be used for taking the backup. For doing so, we will be defining a `PhysicalBackup` CR, that will be used by the operator as template for creating the actual `PhysicalBackup` object during scaling out events. For instance, to use the `mariadb-backup` strategy, we can define the following `PhysicalBackup`:
+The first step is to define the [`PhysicalBackup` strategy](../../backup-and-restore/physical_backup.md#backup-strategies) to be used for taking the backup. For doing so, we will be defining a `PhysicalBackup` CR, that will be used by the operator as template for creating the actual `PhysicalBackup` object during scaling out events. For instance, to use the `mariadb-backup` strategy, we can define the following `PhysicalBackup`:
 
 ```yaml
 apiVersion: enterprise.mariadb.com/v1alpha1
@@ -608,7 +608,7 @@ mariadb-repl   True    Running   mariadb-repl-1   ReplicasFirstPrimaryLast   3d5
 It is important to note that, if there are no ready replicas available at the time of the scaling out operation, the `PhysicalBackup` will not become ready, and the scaling out operation will be stuck until a replica becomes ready. You have the ability to cancel the scaling out operation by setting back the `spec.replicas` field to the previous value.
 
 {% hint style="warning" %}
-Considering that we set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` template, it is important to note that, if there are no ready replicas available at the time of the scaling out operation, the operator will take the backup from the primary instead. Please refer to the [physical backup documentation](../backup-and-restore/physical_backup.md) for configuring this behaviour.
+Considering that we set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` template, it is important to note that, if there are no ready replicas available at the time of the scaling out operation, the operator will take the backup from the primary instead. Please refer to the [physical backup documentation](../../backup-and-restore/physical_backup.md) for configuring this behaviour.
 {% endhint %}
 
 {% hint style="info" %}
@@ -712,7 +712,7 @@ mariadb-repl   True    Running   mariadb-repl-1   ReplicasFirstPrimaryLast   3d6
 ```
 
 {% hint style="warning" %}
-Considering that we set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` template, it is important to note that, if there are no ready replicas available at the time of the replica recovery operation, the operator will take the backup from the primary instead. Please refer to the [physical backup documentation](../backup-and-restore/physical_backup.md) for configuring this behaviour.
+Considering that we set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` template, it is important to note that, if there are no ready replicas available at the time of the replica recovery operation, the operator will take the backup from the primary instead. Please refer to the [physical backup documentation](../../backup-and-restore/physical_backup.md) for configuring this behaviour.
 {% endhint %}
 
 {% hint style="info" %}
@@ -840,9 +840,9 @@ This is a something the operator is able to recover from, please refer to the [r
 
 **Scaling out/recovery operation stuck**
 
-These operations rely on a `PhysicalBackup` for setting up the new replicas. If this `PhysicalBackup` does not become ready, the operation will not progress. In order to debug this please refer to the [`PhysicalBackup` troubleshooting section](../backup-and-restore/physical_backup.md#troubleshooting).
+These operations rely on a `PhysicalBackup` for setting up the new replicas. If this `PhysicalBackup` does not become ready, the operation will not progress. In order to debug this please refer to the [`PhysicalBackup` troubleshooting section](../../backup-and-restore/physical_backup.md#troubleshooting).
 
-One of the reasons could be that you have no ready replicas for taking the backup and your `PhysicalBackup` CR does not allow taking the backup from the primary. You may set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` template to allow taking the backup from the primary when there are no ready replicas available. Please verify that this is the case by checking the status of your `MariaDB` resource and your `Pods`, and refer to the [physical backup documentation](../backup-and-restore/physical_backup.md) for configuring the backup behaviour.
+One of the reasons could be that you have no ready replicas for taking the backup and your `PhysicalBackup` CR does not allow taking the backup from the primary. You may set `mariaDbRef.waitForIt=false` and `target=PreferReplica` in the `PhysicalBackup` template to allow taking the backup from the primary when there are no ready replicas available. Please verify that this is the case by checking the status of your `MariaDB` resource and your `Pods`, and refer to the [physical backup documentation](../../backup-and-restore/physical_backup.md) for configuring the backup behaviour.
 
 **MaxScale switchover stuck during update**
 

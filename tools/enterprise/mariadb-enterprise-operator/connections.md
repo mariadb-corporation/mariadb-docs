@@ -56,7 +56,7 @@ spec:
 
 Alternatively, you may override the default behaviour by setting `serviceName` and connect to another `Service`.
 
-Please refer to the [Kubernetes `Service` documentation](topologies/high-availability.md#kubernetes-services) to identify which `Services` are available.
+Please refer to the [Kubernetes `Service` documentation](topologies/high-availability/README.md#kubernetes-services) to identify which `Services` are available.
 
 ## Credential generation
 
