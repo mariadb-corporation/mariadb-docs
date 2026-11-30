@@ -6,7 +6,7 @@ description: >-
 
 # Troubleshooting Overview
 
-{% include "../../../../.gitbook/includes/hint-system-level-debugging.md" %}
+{% include "../../../.gitbook/includes/hint-system-level-debugging.md" %}
 
 There are a number of ways MariaDB can result in a fault for you as the user. Getting a good clear understanding of the problem is the perfect way to get a good bug report to developers to allow them to fix your problem.
 

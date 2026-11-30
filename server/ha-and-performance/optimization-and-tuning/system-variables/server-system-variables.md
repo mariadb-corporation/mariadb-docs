@@ -384,7 +384,7 @@ The suffix can be upper or lower-case.
 #### `core_file`
 
 * Description: Write a core-file on crashes. The file name and location are system dependent. On Linux it is usually called `core.${PID}`, and it is usually written to the data directory. However, this can be changed.
-  * See [Enabling Core Dumps](../../../reference/product-development/debugging-mariadb/enabling-core-dumps.md) for more information.
+  * See [Enabling Core Dumps](../../../reference/product-development/mariadb-fault-finding/enabling-core-dumps.md) for more information.
   * On Windows, this option is set by default.
   * Note that the option accepts no arguments; specifying `--core-file` sets the value to `ON`. On Windows, it cannot be disabled.
 * Command line: `--core-file`
