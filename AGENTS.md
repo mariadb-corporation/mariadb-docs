@@ -152,7 +152,7 @@ the analysis. Two parts:
   DOCS ticket as a Markdown **comment** (the Rovo MCP exposes no attachment endpoint, and an
   inline comment renders + searches better than a downloadable blob anyway).
 
-`verify-claims` (`/verify-claims`) re-audits a report against source in any session. Format,
+`fact-check` (`/fact-check`) sweeps a whole section against source and writes the sweep variant of the report. `verify-claims` (`/verify-claims`) re-audits a report against source in any session. Format,
 location, and lifecycle are defined once in `dev-docs/cookbook-fact-trail.md` — skills defer there
 rather than re-spelling the format.
 
