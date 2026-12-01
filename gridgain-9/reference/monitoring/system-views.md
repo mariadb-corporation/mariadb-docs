@@ -227,7 +227,7 @@ Before GridGain 9.2:
 | ZONE_ID | INT32 | Internal identifier of the zone. |
 | ESTIMATED_ROWS | INT64 | Approximate number of rows stored in this partition on the local node. |
 | PARTITION_ID | INT32 | Identifier of the partition. |
-| PARTITION_STATE | STRING | Current state of the local partition. Possible values:<br><br>• `UNAVAILABLE` – This state might be used when partition is not yet started, or it's already stopping, for example.<br>• `HEALTHY` – Alive partition with a healthy state machine.<br>• `INITIALIZING` – Partition is starting right now.<br>• `INSTALLING_SNAPSHOT` – Partition is installing a Raft snapshot from the leader.<br>• `CATCHING_UP` – Partition is catching up, meaning that it's not replicated part of the log yet.<br>• `BROKEN` – Partition is in broken state, usually it means that its state machine thrown an exception. |
+| PARTITION_STATE | STRING | Current state of the local partition. Possible values:<br><br>• `UNAVAILABLE` – This state might be used when partition is not yet started, or it's already stopping, for example.<br>• `HEALTHY` – Alive partition with a healthy state machine.<br>• `INITIALIZING` – Partition is starting right now.<br>• `INSTALLING_SNAPSHOT` – Partition is installing a Raft snapshot from the leader.<br>• `CATCHING_UP` – Partition is catching up, meaning that it's not replicated part of the log yet.<br>• `BROKEN` – Partition is in broken state, usually it means that its state machine thrown an exception.<br>• `DETACHED` – Partition replica holds data, but it is no longer a member of the partition's Raft group. The replica cannot become the leader and does not receive updates. |
 
 ### LOCKS
 

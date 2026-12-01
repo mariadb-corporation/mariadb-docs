@@ -95,6 +95,7 @@ _Local partition state_ is a local property of a replica, storage, state machine
 - `Snapshot installation` - a full state transfer is taking place. Once it has finished, the partition will become `healthy` or `catching-up`. Before that, data cannot be read, and log replication is on pause.
 - `Catching-up` - a node is in the process of replicating data from the leader, and its data is slightly in the past. More specifically, node has not replicated the tail of the log that corresponds to 100 log entries.
 - `Broken` - the state machine experiences issues (likely as a result of an exception). Some data might be unavailable for reading, and the log cannot be replicated. This state will not be changed automatically - it requires intervention.
+- `Detached` - the replica holds data, but it is no longer a member of the partition's Raft group and does not follow a leader. It cannot become the leader and does not receive updates, so it does not count as a healthy replica. This state does not change by itself. To recover the partition, use the `recovery partitions reset` command: the reset can restore the partition from the data of the detached replica.
 - `Unavailable` - state of the partition is currently unknown. It may happen when partition is not yet started or is already stopping.
 
 ### Global Partition States

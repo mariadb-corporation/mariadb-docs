@@ -166,6 +166,21 @@ The metrics in this section provide information about system-level metrics.
 | CpuLoad | The system-wide CPU load. The value is between 0.0 and 1.0, where 0.0 means no CPU load and 1.0 means 100% CPU load. If the CPU load information is not available, a negative value is returned.<br><br>**Warning:** When running in containerized environments, Java 17 or higher is required to access this metric. On Java 11, 0.0 is reported instead. |
 | LoadAverage | The system load average for the last minute. The system load average is the sum of the number of runnable entities queued to the available processors and the number of runnable entities running on the available processors, averaged over a period of time. The way in which the load average is calculated depends on the operating system. If the load average is not available, a negative value is returned. |
 
+## `partition.states.zone.{zone_id}.table.{table_id}`
+
+Partition state metrics of a distribution zone. Each metric is the number of replicas of the zone's partitions that are hosted on this node and are in a given [local partition state](../../gridgain9-management/disaster-recovery/data-recovery.md#local-partition-states).
+
+GridGain registers one instance of this metric source for each table, and all tables of a zone report the same values. A zone without tables has no such metric source.
+
+| Metric name | Description |
+| --- | --- |
+| BrokenPartitionCount | Number of replicas in the `BROKEN` state. |
+| DetachedPartitionCount | Number of replicas in the `DETACHED` state: they hold data but are no longer members of the partition's Raft group. |
+| HealthyPartitionCount | Number of replicas in the `HEALTHY` state. |
+| InitializingPartitionCount | Number of replicas that are starting (the `INITIALIZING` state). |
+| InstallingSnapshotPartitionCount | Number of replicas installing a Raft snapshot from the leader (the `INSTALLING_SNAPSHOT` state). |
+| UnavailablePartitionCount | Number of replicas that are stopping or have stopped (the `UNAVAILABLE` state). |
+
 ## `placement-driver`
 
 | Metric name | Description |
