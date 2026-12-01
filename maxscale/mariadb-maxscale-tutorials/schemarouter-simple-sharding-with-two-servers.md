@@ -11,17 +11,20 @@ Sharding is the method of splitting a single logical database server into separa
 
 ### Environment
 
-This tutorial was written for Ubuntu 22.04, MaxScale 23.08 and [MariaDB 10.11](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.11/what-is-mariadb-1011). In addition to the MaxScale server, you'll need two MariaDB servers which will be used for the sharding. The installation of MariaDB is not covered by this tutorial.
+This tutorial was written for Ubuntu 22.04, MaxScale 23.08, and [MariaDB 10.11](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.11/what-is-mariadb-1011). In addition to the MaxScale server, you'll need two MariaDB servers which will be used for the sharding. The installation of MariaDB is not covered by this tutorial.
+
+The [Installing MaxScale](schemarouter-simple-sharding-with-two-servers.md#installing-maxscale) step installs the latest MaxScale release, which is newer than 23.08. To install MaxScale 23.08 instead, add `--mariadb-maxscale-version="23.08"` to the `mariadb_es_repo_setup` command.
 
 ### Installing MaxScale
 
-The easiest way to install MaxScale is to use the MariaDB repositories.
+The easiest way to install MaxScale is to use the MariaDB Enterprise MaxScale repository, which the `mariadb_es_repo_setup` script configures. The script needs your Customer Download Token: log in at [https://customers.mariadb.com/downloads/token/](https://customers.mariadb.com/downloads/token/), copy the token, and use it in place of `CUSTOMER_DOWNLOAD_TOKEN` below. For the script's options, see [MariaDB Package Repository Setup and Usage]({server}/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
 
 ```bash
 # Install MaxScale
+token="CUSTOMER_DOWNLOAD_TOKEN"
 apt update
 apt -y install sudo curl
-curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash
+curl -LsS https://dlm.mariadb.com/enterprise-release-helpers/mariadb_es_repo_setup | sudo bash -s -- --token="${token}" --apply
 apt -y install maxscale
 ```
 
