@@ -243,6 +243,40 @@ var options = ContinuousQueryOptions.builder()
 view.queryContinuously(subscriber, options);
 ```
 
+### Limiting a Continuous Query to Specific Partitions
+
+By default, a continuous query observes all table partitions. To observe only some of them, pass the partitions in the continuous query options. Use the table partition distribution to get a partition, for example, the partition of a specific key. This option is available in Java and .NET. The list of partitions cannot be empty.
+
+{% tabs %}
+{% tab title="Java" %}
+```java
+Tuple key = Tuple.create().set("id", 1);
+Partition partition = table.partitionDistribution().partitionAsync(key).join();
+
+var options = ContinuousQueryOptions.builder()
+        .partitions(Set.of(partition))
+        .build();
+
+table.recordView().queryContinuously(subscriber, options);
+```
+{% endtab %}
+
+{% tab title=".NET" %}
+```csharp
+IPartition partition = await table.PartitionDistribution.GetPartitionAsync(new IgniteTuple { ["id"] = 1 });
+
+var options = new ContinuousQueryOptions { Partitions = [partition] };
+
+await foreach (var batch in table.RecordBinaryView.QueryContinuouslyAsync(options))
+{
+    // Process the batch.
+}
+```
+{% endtab %}
+{% endtabs %}
+
+When you [resume a continuous query](#resuming-continuous-queries) from a watermark, use the same partitions as the query that produced the watermark, or a subset of them. If a partition is not in the watermark, the query fails with an error.
+
 ## Stopping a Continuous Query
 
 A continuous query runs indefinitely, delivering events until you explicitly stop it. You can stop a running query using a cancellation token in Java and .NET, or a `cancel()` call in C++.
@@ -295,7 +329,7 @@ You can configure the following properties of continuous queries:
 
 - `executor` - The [executor thread](continuous-queries.md) to use for continuous queries.
 - `pageSize` - The number of entries returned from a single partition in one network call. Default value: `1000`.
-- `partitions` - The list of table partitions that will be involved in the continuous query. By default, all partitions are included.
+- `partitions` - The list of table partitions that will be involved in the continuous query (Java and .NET). By default, all partitions are included. The list cannot be empty. See [Limiting a Continuous Query to Specific Partitions](#limiting-a-continuous-query-to-specific-partitions).
 - `pollIntervalMs` - Poll interval, in milliseconds. Default value: `1000`.
 - `longPollingWaitTimeMs` - Maximum time, in milliseconds, the server waits for new events when none are immediately available. If events arrive, the response is returned immediately; otherwise, an empty response is returned after the timeout. Zero or negative values disable long polling. Use together with pollIntervalMs to balance latency and throughput.
 - `skipOldEntries` - When `true`, `TableRowEvent#oldEntry()` (Java/.NET) or `table_row_event::get_old_entry()` (C++) will return `null` or `std::nullopt` for `TableRowEventType#UPDATED` events. This reduces network traffic by avoiding transmission of old entry values to the subscriber.
