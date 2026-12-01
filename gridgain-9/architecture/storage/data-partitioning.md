@@ -206,6 +206,21 @@ distribution balance-leases
 You can trigger lease balancing from any node; the request is routed to the node that currently manages leases.
 {% endhint %}
 
+### Automatic Lease Balancing
+
+GridGain can also balance leases automatically. Automatic balancing is disabled by default. To enable it, set the `ignite.replication.leaseBalancingEnabled` [cluster configuration property](../../reference/configuration/cluster-configuration-parameters.md#replication-configuration) to `true`:
+
+```bash
+cluster config update ignite.replication.leaseBalancingEnabled=true
+```
+
+When automatic balancing is enabled, GridGain checks how evenly the leases are spread across alive nodes. Balancing starts when both of these conditions are met:
+
+- The number of leases that must be moved to balance them reaches `leaseBalancingThresholdPercent` of the average number of leases per node. The default is 20 percent. For example, a node that holds no leases is 100 percent.
+- The imbalance has lasted for `leaseBalancingTimeoutMillis`. The default is 60000 milliseconds. If the imbalance drops below the threshold in the meantime, the wait starts over. This keeps leases from moving while nodes are still joining or restarting.
+
+Automatic balancing moves leases the same way as the `distribution balance-leases` command. The command works whether or not automatic balancing is enabled, and ignores the threshold and timeout.
+
 ## Partition Rebalance
 
 When the [cluster size changes](distribution-zones.md#cluster-scaling), GridGain 9 waits for the timeout specified in the `AUTO SCALE UP` or `AUTO SCALE DOWN` distribution zone properties, and then redistributes partitions according to the partition distribution algorithm and transfers data to make it up-to-date with the replication group.
