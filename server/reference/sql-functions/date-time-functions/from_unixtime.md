@@ -34,7 +34,7 @@ Timestamps in MariaDB have a maximum value of 4294967295, equivalent to `2106-02
 
 {% tab title="< 11.7" %}
 {% hint style="info" %}
-From MariaDB 11.5 to before MariaDB 11.7:
+From MariaDB Community Server 11.5 to before 11.7, and in MariaDB Enterprise Server 11.4:
 {% endhint %}
 
 The one-argument form of `FROM_UNIXTIME()` returns a`DATETIME`. This means that it can return values outside of valid `TIMESTAMP` range, in particular `1970-01-01 00:00:00`. And it can return the same result for different values of unix\_timestamp (around DST changes).
@@ -44,7 +44,7 @@ Timestamps in MariaDB have a maximum value of 4294967295, equivalent to `2106-02
 
 {% tab title="< 11.5" %}
 {% hint style="info" %}
-Before MariaDB 11.5:
+Before MariaDB Community Server 11.5 and MariaDB Enterprise Server 11.4:
 {% endhint %}
 
 The one-argument form of `FROM_UNIXTIME()` returns a`DATETIME`. This means that it can return values outside of valid `TIMESTAMP` range, in particular `1970-01-01 00:00:00`. And it can return the same result for different values of unix\_timestamp (around DST changes).

@@ -180,6 +180,12 @@ SELECT a,row_start,row_end FROM t;
 +------+----------------------------+----------------------------+
 ```
 
+{% hint style="info" %}
+In current rows, `row_end` holds the maximum `TIMESTAMP` value. From MariaDB Community Server 11.5 and MariaDB Enterprise Server 11.4, on 64-bit platforms, that is `2106-02-07 06:28:15.999999` UTC. Before, and on 32-bit platforms, it is `2038-01-19 03:14:07.999999` UTC, as in the output above. Both are shown in the session time zone.
+
+Versioned tables created by an earlier version keep the old value until they're rebuilt. [CHECK TABLE](../../sql-statements/table-statements/check-table.md) reports that they need `ALTER TABLE`, and [mariadb-upgrade](../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) rebuilds them, which can take a long time on tables with many rows. To convert a table yourself, run `ALTER TABLE ... FORCE`. When moving data with [mariadb-dump](../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md), use `--dump-history` together with [--update-history](../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md#update-history).
+{% endhint %}
+
 {% hint style="warning" %}
 Do not set the timestamp back for an `UPDATE` or `DELETE`. If the timestamp is earlier than the `row_start` of the current row, the statement is accepted without a warning, the current version is not kept, and the new version overlaps older versions.
 {% endhint %}

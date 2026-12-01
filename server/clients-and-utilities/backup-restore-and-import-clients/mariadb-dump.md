@@ -284,7 +284,7 @@ If the `--comments` option and this option are given, `mariadb-dump` produces a 
 
 #### -H, --dump-history
 
-Dump tables with [history](../../reference/sql-structure/temporal-tables/system-versioned-tables.md). This option is available from MariaDB 10.11. Until this option was introduced, `mariadb-dump` could not read historical rows from versioned tables, and so historical data would not be backed up. Use also `--update-history` if upgrading to MariaDB 11.5 or newer from a version before 11.5.
+Dump tables with [history](../../reference/sql-structure/temporal-tables/system-versioned-tables.md). This option is available from MariaDB 10.11. Until this option was introduced, `mariadb-dump` could not read historical rows from versioned tables, and so historical data would not be backed up. Use also `--update-history` if the dump goes from a server with the old `TIMESTAMP` range to one with the extended range: from before MariaDB Community Server 11.5 to 11.5 or later, or from before MariaDB Enterprise Server 11.4 to 11.4 or later.
 
 #### --dump-slave\[=value]
 
@@ -704,7 +704,7 @@ Note the interaction of this option with `--as-of` when dumping versioned data.
 
 #### --update-history
 
-This option updates the `row_end` history timestamp to support dates up to the year 2106. When enabled, it also activates `tz-utc`. The option should be used when upgrading to **MariaDB 11.5 or later**, ensuring compatibility with extended date ranges and proper time zone handling.
+This option updates the `row_end` history timestamp to support dates up to the year 2106. When enabled, it also activates `tz-utc`. The option should be used when upgrading from an earlier version to **MariaDB Community Server 11.5 or later**, or to **MariaDB Enterprise Server 11.4 or later**, ensuring compatibility with extended date ranges and proper time zone handling.
 
 #### -u _username_, --user=_username_
 
