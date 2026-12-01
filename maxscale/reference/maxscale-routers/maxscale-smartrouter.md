@@ -341,6 +341,74 @@ This feature is only available in MaxScale 26.10.0 and later.
 {% endtab %}
 {% endtabs %}
 
+## Seeing where a statement was routed
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+A client can ask SmartRouter where the previous statement of the session
+was routed.
+
+```sql
+SELECT @@maxscale_last_route;
+```
+
+SmartRouter answers the statement itself; it is not sent to any cluster.
+The value is the route of the response to the previous statement: the
+name of each service the response passed through, followed by the name
+of the server it came from, separated by `/`. The names are the ones the
+services and the server have in the MaxScale configuration.
+
+```
++-----------------------+
+| @@maxscale_last_route |
++-----------------------+
+| RWS-Column/server3    |
++-----------------------+
+```
+
+* If a query was sent to all clusters to be measured, the value is the
+  route of the response that was returned to the client.
+* A statement that is sent to all clusters, such as `SET` or `USE`,
+  reports the route of the master, as that is the response returned to
+  the client.
+* A statement that fails on a server reports the route it was sent on.
+* The value is `NULL` if no statement has been run, or if SmartRouter
+  did not send the previous statement anywhere but returned an error
+  itself. See
+  [causal\_reads\_on\_timeout](#causal_reads_on_timeout) and
+  [on\_unavailable\_target](#on_unavailable_target).
+* `SELECT @@maxscale_last_route` does not change the value, so repeating
+  it returns the same result.
+* A statement that has no response, such as closing a prepared statement,
+  does not change the value.
+* If a target does not report a server, as is the case with a service
+  using the [Exasolrouter](maxscale-exasolrouter.md) or the
+  [GridGainrouter](maxscale-gridgainrouter.md), the value ends with the
+  name of that service.
+
+The statement must be written exactly as above, with whitespace between
+`SELECT` and the variable. It is not case-sensitive, and surrounding
+whitespace and a terminating semicolon are allowed. Anything else, such as
+an alias, a comment or other columns, causes the statement to be routed
+like any other, and it then fails with an unknown system variable error.
+For the same reason, the statement cannot be used as a prepared statement.
+
+The value ends where the response originated. If a service below
+SmartRouter generates the response itself, for instance an error, the
+value ends with the name of that service and has no server name.
+
+If the name of a service or a server contains a `/`, the levels of the
+value cannot be told apart.
+
+The value is updated only by statements that reach SmartRouter and whose
+response passes through it. A statement that is answered before it
+reaches SmartRouter, for instance from the cache of a
+[Cache](../maxscale-filters/maxscale-cache/README.md) filter of the
+SmartRouter service, does not change the value, and
+`SELECT @@maxscale_last_route` then reports an earlier statement.
+
 ## Changing the User
 
 {% hint style="info" %}
