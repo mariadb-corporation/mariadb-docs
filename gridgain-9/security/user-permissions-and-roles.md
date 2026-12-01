@@ -33,7 +33,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 |---|---|---|
 |READ_CLUSTER_CONFIG|no|Allows the user to access information about cluster configuration.|
 |WRITE_CLUSTER_CONFIG|no|Allows the user to change cluster configuration.|
-|WRITE_SECURITY_CONFIG|no|Allows the user to change the `ignite.security` part of the cluster configuration, which holds the authentication and authorization settings. Required in addition to `WRITE_CLUSTER_CONFIG`: both privileges must be granted to change these settings. This also covers an update that replaces a parent node, such as `ignite = null`, and so wipes the security settings without naming them. Even with both privileges, user cannot modify the `system` role. _Available since 9.1.26._|
+|WRITE_SECURITY_CONFIG|no|Allows the user to change the `ignite.security` part of the cluster configuration, which holds the authentication and authorization settings. Required in addition to `WRITE_CLUSTER_CONFIG`: both privileges must be granted to change these settings. This also covers an update that replaces a parent node, such as `ignite = null`, and so wipes the security settings without naming them. Even with both privileges, a user cannot modify the `system` role. See [Protected Built-In Roles](#protected-built-in-roles). _Available since 9.1.26._|
 |READ_NODE_CONFIG|no|Allows the user to access information about individual node configuration.|
 |WRITE_NODE_CONFIG|no|Allows the user to change node configuration.|
 
@@ -44,7 +44,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 |RENAME_CLUSTER|no|Allows the user to rename an initialized cluster. _Available since 9.1.26._|
 |RESET_CLUSTER|no|Allows the user to reset the cluster management group and, optionally, repair the metastorage group with the `recovery cluster reset` command. The reset restarts the cluster. _Available since 9.1.30._|
 |MIGRATE_CLUSTER|no|Allows the user to migrate the nodes of the contacted node's topology to the cluster created by a cluster reset, with the `recovery cluster migrate` command. The migration restarts these nodes. _Available since 9.1.30._|
-|MANAGE_LICENSE|no|Allows the user to replace the cluster license with the REST API or the `license update` CLI command. A cluster configuration update that changes the `ignite.license` part of the configuration requires both `MANAGE_LICENSE` and `WRITE_CLUSTER_CONFIG`. On upgrade, the `system` role gets this action automatically. Other roles, including roles that were granted `ALL`, do not: grant it explicitly. See [The ALL Alias](#the-all-alias). _Available since 9.1.29._|
+|MANAGE_LICENSE|no|Allows the user to replace the cluster license with the REST API or the `license update` CLI command. A cluster configuration update that changes the `ignite.license` part of the configuration requires both `MANAGE_LICENSE` and `WRITE_CLUSTER_CONFIG`. The `system` role always holds this action. Other roles, including roles that were granted `ALL`, do not: grant it explicitly. See [The ALL Alias](#the-all-alias). _Available since 9.1.29._|
 
 ### Code Deployment
 
@@ -223,6 +223,8 @@ To list every action that the running version supports, use the `GET /management
 
 GridGain protects two built-in roles: the `system` super role, which cluster initialization seeds with every action, and the internal `gridgain-system-bypass` role.
 
+The `system` role always holds every action, including actions that a later version adds. The privileges stored in its configuration entry do not limit it, so during a rolling upgrade, an upgraded node does not deny the role the new actions.
+
 The operations below are refused whatever letter case you use, over both SQL and the REST API:
 
 | Operation | `system` | `gridgain-system-bypass` |
@@ -231,9 +233,16 @@ The operations below are refused whatever letter case you use, over both SQL and
 |Revoke from a user|Refused|Refused|
 |Drop|Refused|Refused|
 |Create|Not applicable: the role is seeded at cluster initialization|Refused|
+|Grant or revoke privileges|Refused|Not applicable: the role cannot be created|
 
-The privilege check runs before these restrictions, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
-Changing the privileges of the `system` role is also refused, as described for the `WRITE_SECURITY_CONFIG` action in [Cluster Configuration](#cluster-configuration).
+The privilege check runs before these restrictions, except for granting or revoking privileges, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
+The `system` role is read-only. The cluster rejects any configuration update under `ignite.security.authorization.roles.system`, including an update that deletes the role or replaces a parent node, such as `ignite = null`. The check runs after the privilege check, so it also applies to users who hold both `WRITE_SECURITY_CONFIG` and `WRITE_CLUSTER_CONFIG`. The error is:
+
+```text
+The built-in "system" role holds every privilege and is read-only; it cannot be changed through the configuration.
+```
+
+The `WRITE_SECURITY_CONFIG` action is described in [Cluster Configuration](#cluster-configuration).
 
 A refused assignment or revocation is recorded as a [`USER_OPERATION_REFUSED`](../gridgain9-development/events/available-events.md) event.
 
