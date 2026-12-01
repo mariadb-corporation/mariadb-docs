@@ -74,8 +74,8 @@ Replication from MySQL 8.0 to MariaDB [requires more configuration](../../editio
 
 There are a number of options that may impact or break replication. Check the following settings to avoid problems.
 
-* [skip-networking](../optimization-and-tuning/system-variables/server-system-variables.md#skip_networking). If `skip-networking=1`, the server will limit connections to localhost only, and prevent all remote replicas from connecting.
-* [bind-address](../optimization-and-tuning/system-variables/server-system-variables.md#bind_address). Similarly, if the address the server listens for TCP/IP connections is `127.0.0.1` (localhost), remote replica connections will fail.
+* [skip-networking](../../server-management/variables-and-modes/server-system-variables.md#skip_networking). If `skip-networking=1`, the server will limit connections to localhost only, and prevent all remote replicas from connecting.
+* [bind-address](../../server-management/variables-and-modes/server-system-variables.md#bind_address). Similarly, if the address the server listens for TCP/IP connections is `127.0.0.1` (localhost), remote replica connections will fail.
 {% endstep %}
 
 {% step %}

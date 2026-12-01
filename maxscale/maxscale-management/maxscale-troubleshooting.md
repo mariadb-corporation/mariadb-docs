@@ -66,7 +66,7 @@ ERROR 1045 (28000): Access denied for user 'bob'@'office' (using password: YES)
 
 Make sure you create users for both `'bob'@'office'` and `'bob'@'maxscale'`. The host `'office'` is where the client is attempting to connect from and `'maxscale'` is the host where MaxScale is installed.
 
-If you do not want to create a second set of users, you can enable `proxy_protocol` in MaxScale and configure the MariaDB server to [allow proxied connections](../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#proxy_protocol_networks) from the MaxScale host.
+If you do not want to create a second set of users, you can enable `proxy_protocol` in MaxScale and configure the MariaDB server to [allow proxied connections](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#proxy_protocol_networks) from the MaxScale host.
 
 #### Verifying that a user is allowed to connect
 
@@ -246,7 +246,7 @@ JournalSizeMax=1G
 #KeepFree=
 ```
 
-Read the MariaDB documentation for [enabling core dumps](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/debugging-mariadb/enabling-core-dumps) and [how to produce a full stack trace for mysqld](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/debugging-mariadb/how-to-produce-a-full-stack-trace-for-mariadbd). Most of the operating system level documentation applies to MaxScale as well except that MaxScale is always run as a SystemD service and it only supports Linux as the platform.
+Read the MariaDB documentation for [enabling core dumps](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/mariadb-fault-finding/enabling-core-dumps) and [how to produce a full stack trace for mysqld](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/mariadb-fault-finding/how-to-produce-a-full-stack-trace-for-mariadbd). Most of the operating system level documentation applies to MaxScale as well except that MaxScale is always run as a SystemD service and it only supports Linux as the platform.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

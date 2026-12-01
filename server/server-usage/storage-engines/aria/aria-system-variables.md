@@ -8,7 +8,7 @@ description: >-
 
 This page documents system variables related to the [Aria storage engine](./). For options that are not system variables, see [Aria Options](../../../server-management/starting-and-stopping-mariadb/mariadbd-options.md).
 
-See [Server System Variables](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md) for instructions on setting system variables.
+See [Server System Variables](../../../server-management/variables-and-modes/server-system-variables.md) for instructions on setting system variables.
 
 {% include "../../../.gitbook/includes/for-a-full-list-of-server-v....md" %}
 

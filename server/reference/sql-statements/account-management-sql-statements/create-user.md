@@ -460,7 +460,7 @@ See [MDEV-13486](https://jira.mariadb.org/browse/MDEV-13486) for more informatio
 
 ## Password Expiry
 
-Besides automatic password expiry, as determined by [default\_password\_lifetime](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_password_lifetime), password expiry times can be set on an individual user basis, overriding the global setting, for example:
+Besides automatic password expiry, as determined by [default\_password\_lifetime](../../../server-management/variables-and-modes/server-system-variables.md#default_password_lifetime), password expiry times can be set on an individual user basis, overriding the global setting, for example:
 
 ```sql
 CREATE USER 'monty'@'localhost' PASSWORD EXPIRE INTERVAL 120 DAY;

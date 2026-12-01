@@ -12,15 +12,17 @@ skill, which runs them for you; this page documents what it does and how to run 
 | Broken links | `lychee` | `link-check-pr.yml` |
 | Heading anchors | `fragcheck.py new` | `fragcheck-pr.yml` |
 | GitBook includes | `includecheck.sh --stdin0` | `includecheck-pr.yml` |
+| Relative links into another space | `crossspacecheck.py new` | `crossspacecheck-pr.yml` |
 | Mermaid edge-label contrast | `mermaidcheck.py --stdin0` | `mermaidcheck-pr.yml` |
 | Page descriptions (length, Markdown, title repeat) | `desccheck.py --stdin0` | `desccheck-pr.yml` |
 | Railroad-diagram dark-mode card | `railroadcheck.py --stdin0` | `railroadcheck-pr.yml` |
 | Nav coverage (orphaned pages) | `navcheck.py new` | `navcheck-pr.yml` |
+| Published URL matches file path | `urlcheck.py new` | `urlcheck-pr.yml` |
 | Gutted pages (net line loss) | `shrinkcheck.py` | `shrinkcheck-pr.yml` |
 | Alias expansion | sed (auto-commit) | `expand-gitbook-aliases.yml` |
 | Help-tables regen | Python | `generate-help-tables.yml` |
 
-Only the first nine can fail your PR; aliases and help-tables are regenerated automatically.
+Only the first eleven can fail your PR; aliases and help-tables are regenerated automatically.
 
 The heading-anchor gate arrived in DOCS-6524 and the other three in DOCS-6586: **every check in
 the table above has a CI counterpart**, so a finding on your machine is a finding CI will repeat.
@@ -61,7 +63,10 @@ check greps for the host-and-path pair, which is why this page spells it in two 
   edits or direct pushes, so a page can still land without one. The nightly runs
   `.claude/hooks/postdownload.py new` against a **fixed** baseline, the commit where that gate
   landed, rather than a rolling window. A finding therefore repeats every weekday until someone
-  adds the page or a `no-standalone:` register entry.
+  adds the page or a `no-standalone:` register entry. The same digest runs
+  `postdownload.py pending` and reports any `pending-postdownload:` entry that has been on `main`
+  for more than five days, so a follow-up Post Download PR that never happens doesn't stay
+  hidden behind its exemption (DOCS-6962).
 
 ## 1. Spelling + links + includes + orphans + gutted pages — `doc-lint.sh`
 
@@ -105,6 +110,16 @@ one implementation. Two differences from the local run are worth knowing:
 * **There is no acknowledgment path, deliberately.** Unlike the shrink and orphan guards, a dead
   include has no legitimate form — fix the path, restore the target, or use the by-ID form for a
   genuinely cross-space snippet.
+
+The same rule applies to links: `crossspacecheck.py` fails a **relative link that leaves its own
+space**, such as `../../../../server/...` (DOCS-7156). It resolves on disk, so lychee passes it,
+but it addresses the target by its file path and breaks when that file moves. Write a space link,
+`{alias}/<published path>`, instead ([link-aliases.md](link-aliases.md)); the message names the
+alias. It checks Markdown links, reference definitions, and `href`, `src`, and content-ref `url`
+attributes, and skips code. It's history-aware, because the MaxScale pages still carry some that
+also need fixing in the MaxScale source: `new` fails only on a link the file didn't already have
+at `DOC_LINT_BASE`. Like the include check it has no acknowledgment path. Gated in CI by
+`crossspacecheck-pr.yml`; `crossspacecheck.py check` lists every one in the tree.
 
 It also gates **heading anchors** — links of the form `page.md#some-heading`. This one is
 history-aware: it reports only anchors that resolved at `DOC_LINT_BASE` (default `HEAD`) and are
@@ -199,6 +214,20 @@ to. The base side is read out of the object store, so in a nested tree git answe
 *outer* repo, which has never heard of these files — every long-unlisted page would then be
 reported as newly orphaned. `check` is unaffected; it reads only the working tree.
 
+It also fails a page **newly published at a URL that doesn't match its file path** (DOCS-7069).
+GitBook builds the URL from `SUMMARY.md` alone: the entry's nesting, any `## Group` heading above
+it, and the lowercased file name, where a README.md takes its folder's name. So a page filed in
+one folder and nested under another, a new group heading, or a capitalized file name all publish
+fine, at a URL the repo doesn't show. A page nested under a space's home page publishes under
+`readme/`. The message gives the path that would match. Moving the file there changes nothing
+for readers, while changing the `SUMMARY.md` entry instead changes the URL and needs a redirect.
+`.claude/hooks/urlcheck.py` has the derivation rules, proved against the GitBook API for every
+synced page. Like the orphan gate it is history-aware (take the count of pre-existing mismatches
+fresh with `urlcheck.py check`), needs no worktree, and is gated in CI by `urlcheck-pr.yml`. The
+GridGain docs are not checked for now: their spaces, their release notes and clients, and
+Control Center, until the GridGain docs team decides how to file them. A page synced from another repo that can only be fixed there
+gets a `url-path:` entry in the register; `DOC_LINT_ALLOW_URL_PATH` is the local one-off.
+
 Finally, it flags a **gutted page**: any file in the set that lost more than **40%** of its lines
 *net* (deletions minus additions, minimum 20 lines lost, pre-image at least 30 lines) against
 `DOC_LINT_BASE` (default `HEAD`). Gated in CI by `shrinkcheck-pr.yml` since DOCS-6586 — and that
@@ -264,6 +293,9 @@ shrink:
     reason: "3 of 5 child pages retired — DOCS-5976"
 ```
 
+The `url-path:` section (DOCS-7069) works the same way, for a page whose published URL can't
+match its file path because it's synced from another repo and has to be fixed there.
+
 Four rules worth knowing before you add an entry:
 
 - **It is strict YAML-subset, not YAML.** `.claude/hooks/allowlist.py` is the only parser, it is
@@ -274,7 +306,8 @@ Four rules worth knowing before you add an entry:
 - **`all` is refused here.** The `DOC_LINT_ALLOW_*` variables take it for a one-off local run; in
   a checked-in file it would be a permanent repo-wide disable that reads like an acknowledgment.
 - **A stale entry fails.** An `orphan:` entry whose page has since been listed in `SUMMARY.md`,
-  or deleted, or which never named a page in any space, and a `shrink:` entry whose page is gone:
+  or deleted, or which never named a page in any space, a `url-path:` entry whose page is gone,
+  unlisted, or now matches its URL, and a `shrink:` entry whose page is gone:
   all of them turn the gate red, naming the line to delete. The register prunes itself at the
   point someone forgets rather than piling up entries nobody dares remove. There is no
   "un-shrink" signal, so a `shrink:` entry whose page has since regrown still needs a manual pass.
@@ -282,7 +315,31 @@ Four rules worth knowing before you add an entry:
   that *had* acknowledged its finding correctly.
 
 Check it on its own with `python3 .claude/hooks/allowlist.py validate`, and audit the orphan half
-with `python3 .claude/hooks/navcheck.py stale`.
+with `python3 .claude/hooks/navcheck.py stale` and the URL half with
+`python3 .claude/hooks/urlcheck.py stale`.
+
+Two more sections belong to the Post Download checks (`.claude/hooks/postdownload.py`):
+
+- **`no-standalone:`** — a connector release with no Post Download page, ever, because that
+  version shipped only inside a Server release.
+- **`pending-postdownload:`** — a release whose Post Download page comes in the **next** PR. A
+  release round lands in two steps, never one merge: GitBook resolves a cross-space link when its
+  file syncs, so a Post Download page merged together with the release notes it links to keeps
+  broken links until it is edited again (DOCS-6962). The release notes PR adds one entry per new
+  release notes page, and the new-page gate passes without the platform page. Once those notes
+  are live, hidden or published, the follow-up PR adds the Post Download pages and their
+  `platform/SUMMARY.md` entries and deletes the entries.
+
+```yaml
+pending-postdownload:
+  - path: release-notes/connectors/c/3.4/3.4.11.md
+    reason: "Post Download page follows once these notes are live — DOCS-6962"
+```
+
+Both sections prune themselves: an entry whose release now has its Post Download page, or whose
+page is gone, fails `postdownload.py audit`, and so does a page listed in both. That is what makes
+the follow-up PR remove its entries. `python3 .claude/hooks/postdownload.py pending` lists the
+pending entries with the date each one landed.
 
 ## 2. Structural sanity checks (heuristic)
 

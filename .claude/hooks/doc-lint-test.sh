@@ -396,11 +396,14 @@ build_navbox() {
   : > "$NAVBOX/.codespellignore"
   cp "$SCRIPT_DIR/navcheck.py"     "$NAVBOX/.claude/hooks/navcheck.py"
   cp "$SCRIPT_DIR/includecheck.sh" "$NAVBOX/.claude/hooks/includecheck.sh"
+  cp "$SCRIPT_DIR/crossspacecheck.py" "$NAVBOX/.claude/hooks/crossspacecheck.py"
   # navcheck.py imports allowlist.py for the acknowledgment register (DOCS-6586) and treats its
   # absence as a broken checkout rather than a missing tool, so the copy is not optional -- and
   # one case below deletes it on purpose to assert exactly that.
   cp "$SCRIPT_DIR/allowlist.py"    "$NAVBOX/.claude/hooks/allowlist.py"
   cp "$SCRIPT_DIR/shrinkcheck.py"  "$NAVBOX/.claude/hooks/shrinkcheck.py"
+  # urlcheck.py reuses navcheck.py's helpers and reads the same register (DOCS-7069).
+  cp "$SCRIPT_DIR/urlcheck.py"     "$NAVBOX/.claude/hooks/urlcheck.py"
 
   # Ignored paths, for the enumeration case. `scratch/` is the shape that motivated the fix:
   # /graphify writes GRAPH_REPORT.md into the tree, git ignores it, and os.walk did not.
@@ -421,7 +424,9 @@ build_navbox() {
 
   # beta: a second space, to prove one space's orphan is not reported for another's paths.
   printf '# Beta\n\n* [Listed](listed.md)\n' > "$NAVBOX/beta/SUMMARY.md"
-  printf '# Beta Listed\n\nListed in nav.\n' > "$NAVBOX/beta/listed.md"
+  # Its committed link into alpha is the cross-space backlog in miniature (DOCS-7156): it must
+  # stay quiet under `crossspacecheck.py new`.
+  printf '# Beta Listed\n\nListed in nav. See [Alpha](../alpha/listed.md).\n' > "$NAVBOX/beta/listed.md"
 
   # Not a space: no SUMMARY.md. This is what keeps dev-docs/, .claude/ and help-tables/ out
   # without navcheck.py having to name them, so it must never be reported.
@@ -525,6 +530,17 @@ nul_list() {
   for n in "$@"; do printf '%s\0' "$n" >> "$out"; done
 }
 
+# xsc <crossspacecheck args...>
+# crossspacecheck.py driven directly in the orphan sandbox, which has two spaces (alpha, beta).
+xsc() {
+  set +e
+  ( cd "$NAVBOX" && env -i "PATH=$MIN_PATH" "HOME=$NAVBOX" \
+      python3 "$NAVBOX/.claude/hooks/crossspacecheck.py" "$@" ) > "$OUT" 2> "$ERR"
+  RC=$?
+  set -e
+  if [ "$VERBOSE" = "1" ]; then sed 's/^/      | /' < "$ERR"; fi
+}
+
 # nav <env-assignments...> -- <navcheck args...>
 # navcheck.py driven directly, in the orphan sandbox. Its findings go to stderr and only the
 # clean line to stdout, which is the contract doc-lint.sh's `>/dev/null` relies on, so both are
@@ -553,6 +569,22 @@ navreset() {
   # keeps the whole directory, so a case that wrote one has to have it removed here or the
   # next case inherits its acknowledgments.
   rm -f "$NAVBOX/.claude/hooks/doc-lint-allow.yml"
+}
+
+# urlc <env-assignments...> -- <urlcheck args...>
+# urlcheck.py driven directly, in the orphan sandbox, the same way nav() drives navcheck.py.
+urlc() {
+  local cmd=(env -i "PATH=$MIN_PATH" "HOME=$NAVBOX")
+  while [ "$#" -gt 0 ] && [ "$1" != '--' ]; do cmd+=("$1"); shift; done
+  shift  # drop the --
+  cmd+=(python3 "$NAVBOX/.claude/hooks/urlcheck.py" "$@")
+
+  set +e
+  ( cd "$NAVBOX" && "${cmd[@]}" ) > "$OUT" 2> "$ERR"
+  RC=$?
+  set -e
+
+  if [ "$VERBOSE" = "1" ]; then sed 's/^/      | /' < "$ERR"; fi
 }
 
 # shrink <env-assignments...> -- <shrinkcheck args...>
@@ -821,6 +853,72 @@ set -e
 want_rc 1
 want_err 'cannot resolve GitBook includes'
 want_err 'broken checkout'
+end
+
+# ---- relative links that leave their space (DOCS-7156; gated by crossspacecheck-pr.yml) ------
+# Runs in the orphan sandbox, whose beta/listed.md carries a committed link into alpha.
+
+begin 'crossspacecheck: a new relative link into another space fails'
+printf '\nSee [Beta](../beta/listed.md#top).\n' >> "$NAVBOX/alpha/listed.md"
+xsc new HEAD alpha/listed.md
+want_rc 1
+want_err 'alpha/listed.md:5: ../beta/listed.md#top'
+want_err 'points into beta/'
+want_err 'DOCS-7156'
+navreset
+end
+
+begin 'crossspacecheck: a committed one is pre-existing, and check still lists it'
+xsc new HEAD
+want_rc 0
+want_out 'no new relative links leave their space vs HEAD (1 pre-existing, unchanged'
+want_out 'page(s) scanned'    # crossspacecheck-pr.yml asserts on this count
+xsc check
+want_rc 1
+want_err 'beta/listed.md:3: ../alpha/listed.md'
+navreset
+end
+
+begin 'crossspacecheck: href, src, content-ref url, and reference definitions are caught'
+cat >> "$NAVBOX/alpha/listed.md" <<'EOF'
+
+<a href="../beta/listed.md">Beta</a> <img src="../beta/pic.png">
+
+{% content-ref url="../beta/listed.md" %}
+[listed.md](../beta/listed.md)
+{% endcontent-ref %}
+
+[ref]: ../beta/listed.md
+EOF
+xsc new HEAD alpha/listed.md
+want_rc 1
+want_err 'crossspacecheck: 5 relative link(s) added'
+navreset
+end
+
+begin 'crossspacecheck: code, aliases, same-space links, and URLs pass'
+cat >> "$NAVBOX/alpha/listed.md" <<'EOF'
+
+```markdown
+[Beta](../beta/listed.md)
+```
+
+Inline `[Beta](../beta/listed.md)` is an example. [Server]({server}/x), [Nested](sub/nested-listed.md),
+[Anchor](#top), and [Site](https://example.com/../beta/listed.md).
+EOF
+xsc new HEAD alpha/listed.md
+want_rc 0
+navreset
+end
+
+begin 'doc-lint.sh fails when crossspacecheck.py reports a new cross-space link'
+printf '\nSee [Beta](../beta/listed.md).\n' >> "$NAVBOX/alpha/listed.md"
+LINT_ROOT="$NAVBOX" lint . - "$NOFRAG" DOC_LINT_BASE=HEAD -- alpha/listed.md
+LINT_ROOT=''
+want_rc 1
+want_err 'points into beta/'
+want_empty_stdout       # the clean line is swallowed; findings go to stderr
+navreset
 end
 
 # ---- Mermaid edge-label contrast (DOCS-6630; gated in CI by mermaidcheck-pr.yml) -------------
@@ -1253,6 +1351,141 @@ end
 begin 'the check mode honours DOC_LINT_ALLOW_ORPHAN=all'
 nav DOC_LINT_ALLOW_ORPHAN=all -- check alpha
 want_rc 0
+end
+
+# ---- published URL vs file path / urlcheck.py (DOCS-7069) ------------------------------------
+# Runs in the orphan sandbox. Its alpha/SUMMARY.md lists sub/nested-listed.md at the top level, so
+# that page publishes at /alpha/nested-listed while its file is in sub/: a committed mismatch,
+# the backlog in miniature, which must stay quiet under `new`.
+
+begin 'urlcheck: a committed mismatch is pre-existing, not new'
+urlc -- new HEAD
+want_rc 0
+want_out 'no newly mismatched URLs vs HEAD (1 pre-existing, unchanged'
+want_out 'page(s) scanned'    # urlcheck-pr.yml asserts on this count
+navreset
+end
+
+begin 'urlcheck: check mode lists the committed mismatch with the path that would match'
+urlc -- check
+want_rc 1
+want_err 'alpha/sub/nested-listed.md'
+want_err 'publishes at /alpha/nested-listed'
+want_err 'would match as alpha/nested-listed.md'
+navreset
+end
+
+begin 'urlcheck: a page added under a group heading is newly mismatched'
+printf '# Guide\n\nUnder a group.\n' > "$NAVBOX/alpha/guide.md"
+printf '\n## Guides\n\n* [Guide](guide.md)\n' >> "$NAVBOX/alpha/SUMMARY.md"
+urlc -- new HEAD alpha/guide.md
+want_rc 1
+want_err 'added, moved, or re-nested'
+want_err 'publishes at /alpha/guides/guide'
+want_err 'would match as alpha/guides/guide.md'
+want_err 'DOCS-7069'
+navreset
+end
+
+begin 'urlcheck: the same page filed where its URL points is not reported'
+mkdir -p "$NAVBOX/alpha/guides"
+printf '# Guide\n\nUnder a group.\n' > "$NAVBOX/alpha/guides/guide.md"
+printf '\n## Guides\n\n* [Guide](guides/guide.md)\n' >> "$NAVBOX/alpha/SUMMARY.md"
+urlc -- new HEAD alpha/guides/guide.md
+want_rc 0
+want_out 'no newly mismatched URLs'
+navreset
+end
+
+begin 'urlcheck: re-nesting an untouched page under the home page is caught'
+# The diff holds only SUMMARY.md. The first entry is the home page; GitBook publishes the pages
+# nested under it under its slug -- readme/... for a README.md home, which is how DOCS-7069's
+# first 12 pages went wrong. This fixture's home is listed.md, so its slug is `listed`.
+printf '# Alpha\n\n* [Listed](listed.md)\n  * [Nav To Delete](deleted-nav.md)\n* [Nested](sub/nested-listed.md)\n' \
+  > "$NAVBOX/alpha/SUMMARY.md"
+urlc -- new HEAD alpha/SUMMARY.md
+want_rc 1
+want_err 'alpha/deleted-nav.md'
+want_err 'publishes at /alpha/listed/deleted-nav'
+want_no_err 'alpha/listed.md'  # the home page itself serves at the space root
+navreset
+end
+
+begin 'urlcheck: a divider ends a group, an anchored entry is no place, case counts'
+printf '# Upper\n' > "$NAVBOX/alpha/Upper.md"
+printf '# After\n' > "$NAVBOX/alpha/after.md"
+printf '\n## Group\n\n* [Link](deleted-nav.md#part)\n\n***\n\n* [After](after.md)\n* [Upper](Upper.md)\n' \
+  >> "$NAVBOX/alpha/SUMMARY.md"
+urlc -- new HEAD alpha/SUMMARY.md
+want_rc 1
+want_err 'alpha/Upper.md'       # GitBook lowercases the slug, so the file name mismatches
+want_no_err 'alpha/after.md'    # after the divider, at the space root
+want_no_err 'alpha/deleted-nav.md'  # its anchored entry is a link, not a second place
+navreset
+end
+
+begin 'urlcheck: an entry with children wins over an earlier leaf entry for the same page'
+mkdir -p "$NAVBOX/alpha/topic"
+printf '# Topic\n' > "$NAVBOX/alpha/topic/README.md"
+printf '# Child\n' > "$NAVBOX/alpha/topic/child.md"
+printf '\n## Elsewhere\n\n* [Topic](topic/README.md)\n\n***\n\n* [Topic](topic/README.md)\n  * [Child](topic/child.md)\n' \
+  >> "$NAVBOX/alpha/SUMMARY.md"
+urlc -- new HEAD alpha/SUMMARY.md
+want_rc 0
+navreset
+end
+
+begin 'urlcheck: GridGain paths are not checked, and acknowledging one is stale'
+# Left out until the GridGain docs team decides how to file their pages (DOCS-7069).
+mkdir -p "$NAVBOX/gridgain-8"
+printf '# GridGain 8\n\n* [Home](README.md)\n\n## Guides\n\n* [Guide](guide.md)\n' \
+  > "$NAVBOX/gridgain-8/SUMMARY.md"
+printf '# Home\n' > "$NAVBOX/gridgain-8/README.md"
+printf '# Guide\n' > "$NAVBOX/gridgain-8/guide.md"
+urlc -- new HEAD gridgain-8/guide.md
+want_rc 0
+want_out 'GridGain paths not checked'
+printf 'url-path:\n  - path: gridgain-8/guide.md\n    reason: "not needed"\n' \
+  > "$NAVBOX/.claude/hooks/doc-lint-allow.yml"
+urlc -- new HEAD gridgain-8/guide.md
+want_rc 1
+want_err 'a GridGain page, which this check skips'
+navreset
+end
+
+begin 'urlcheck: a url-path acknowledgment passes, and a stale one fails'
+printf '# Guide\n\nSynced.\n' > "$NAVBOX/alpha/guide.md"
+printf '\n## Guides\n\n* [Guide](guide.md)\n' >> "$NAVBOX/alpha/SUMMARY.md"
+printf 'url-path:\n  - path: alpha/guide.md\n    reason: "synced; fixed upstream"\n' \
+  > "$NAVBOX/.claude/hooks/doc-lint-allow.yml"
+urlc -- new HEAD alpha/guide.md
+want_rc 0
+printf 'url-path:\n  - path: alpha/deleted-nav.md\n    reason: "no longer true"\n' \
+  > "$NAVBOX/.claude/hooks/doc-lint-allow.yml"
+urlc -- new HEAD alpha/deleted-nav.md
+want_rc 1
+want_err 'stale acknowledgment'
+want_err 'now matches its URL'
+navreset
+end
+
+begin 'urlcheck: DOC_LINT_ALLOW_URL_PATH acknowledges a path locally'
+printf '# Guide\n' > "$NAVBOX/alpha/guide.md"
+printf '\n## Guides\n\n* [Guide](guide.md)\n' >> "$NAVBOX/alpha/SUMMARY.md"
+urlc DOC_LINT_ALLOW_URL_PATH=alpha/guide.md -- new HEAD alpha/guide.md
+want_rc 0
+navreset
+end
+
+begin 'doc-lint.sh fails when urlcheck.py reports a newly mismatched page'
+printf '# Guide\n\nUnder a group.\n' > "$NAVBOX/alpha/guide.md"
+printf '\n## Guides\n\n* [Guide](guide.md)\n' >> "$NAVBOX/alpha/SUMMARY.md"
+LINT_ROOT="$NAVBOX" lint . - "$NOFRAG" DOC_LINT_BASE=HEAD -- alpha/guide.md
+LINT_ROOT=''
+want_rc 1
+want_err 'publishes at /alpha/guides/guide'
+want_empty_stdout       # urlcheck's clean line is swallowed; findings go to stderr
+navreset
 end
 
 # ---- navcheck.py through doc-lint.sh (the delegation, not the checker) -----------------------
@@ -1898,7 +2131,7 @@ no-standalone:
 ALLOW
 pd "$SANDBOX/pd" audit
 want_rc 0
-want_out '1 no-standalone entry audited, 0 stale'
+want_out '1 no-standalone entry and 0 pending-postdownload entries audited, 0 stale'
 end
 
 begin 'an entry whose release has since gained a Post Download page is stale'
@@ -1979,6 +2212,7 @@ pd "$SANDBOX/pd" new HEAD
 want_rc 1
 want_err 'missing Post Download page'
 want_err 'mariadb-connector-c-3.4.11.md'
+want_err 'pending-postdownload'
 want_err 'no-standalone'
 want_out '1 new release page checked'
 pd_clean
@@ -2105,6 +2339,132 @@ begin 'a tree with no post-download directory SKIPs the register audit'
 pd "$SANDBOX" audit
 want_rc 0
 want_err 'not a docs checkout'
+end
+
+# ---- the pending-postdownload register (DOCS-6962) -------------------------------------------
+# Step 1 of the two-step order: the release notes PR adds a pending entry, and the gate passes
+# without the Post Download page. Step 2 adds the page and must remove the entry, or the audit
+# fails. A step 2 that never happens is what `pending` reports, dated by the committing commit.
+
+begin 'a pending-postdownload entry satisfies the gate for a new release page'
+pd_new_page
+write_allow "$SANDBOX/pd" <<'ALLOW'
+pending-postdownload:
+  - path: release-notes/connectors/c/3.4/3.4.11.md
+    reason: "Post Download page follows once these notes are live — DOCS-6962 fixture"
+ALLOW
+pd "$SANDBOX/pd" new HEAD
+want_rc 0
+want_out '1 new release page checked'
+want_out '0 without a Post Download page, 1 pending'
+want_err 'pending — release-notes/connectors/c/3.4/3.4.11.md'
+pd_clean
+end
+
+begin 'a pending entry whose release has no Post Download page yet is accepted by the audit'
+write_allow "$SANDBOX/pd" <<'ALLOW'
+pending-postdownload:
+  - path: release-notes/connectors/c/3.4/3.4.10.md
+    reason: "DOCS-6962 fixture"
+ALLOW
+pd "$SANDBOX/pd" audit
+want_rc 0
+want_out '0 no-standalone entries and 1 pending-postdownload entry audited, 0 stale'
+end
+
+begin 'a pending entry whose Post Download page now exists is stale'
+# Step 2 added the page but kept the entry: the audit is what makes it go.
+: > "$SANDBOX/pd/platform/post-download/mariadb-connector-c-3.4.10.md"
+pd "$SANDBOX/pd" audit
+want_rc 1
+want_err 'stale entry'
+want_err 'removes the entry'
+want_out '1 pending-postdownload entry audited, 1 stale'
+rm -f "$SANDBOX/pd/platform/post-download/mariadb-connector-c-3.4.10.md"
+end
+
+begin 'a pending entry whose page is gone is stale'
+mv "$SANDBOX/pd/release-notes/connectors/c/3.4/3.4.10.md" "$SANDBOX/pd/moved.md"
+pd "$SANDBOX/pd" audit
+want_rc 1
+want_err 'acknowledges a page that no'
+mv "$SANDBOX/pd/moved.md" "$SANDBOX/pd/release-notes/connectors/c/3.4/3.4.10.md"
+end
+
+begin 'a page in both no-standalone and pending-postdownload is rejected'
+write_allow "$SANDBOX/pd" <<'ALLOW'
+no-standalone:
+  - path: release-notes/connectors/c/3.4/3.4.10.md
+    reason: "shipped only inside Server — DOCS-6962 fixture"
+
+pending-postdownload:
+  - path: release-notes/connectors/c/3.4/3.4.10.md
+    reason: "DOCS-6962 fixture"
+ALLOW
+pd "$SANDBOX/pd" audit
+want_rc 1
+want_err 'listed twice'
+end
+
+begin 'a stale pending entry fails through doc-lint.sh too'
+write_allow "$SANDBOX/pd" <<'ALLOW'
+pending-postdownload:
+  - path: release-notes/connectors/c/3.4/3.4.10.md
+    reason: "DOCS-6962 fixture"
+ALLOW
+: > "$SANDBOX/pd/platform/post-download/mariadb-connector-c-3.4.10.md"
+lint pd - "$NOFRAG" -- clean.md
+want_rc 1
+want_err 'stale entry'
+rm -f "$SANDBOX/pd/platform/post-download/mariadb-connector-c-3.4.10.md"
+end
+
+begin 'an uncommitted pending entry is not overdue'
+# The register still holds the entry from the case above, in the working tree only: a PR being
+# written, which no age applies to.
+pd "$SANDBOX/pd" pending
+want_rc 0
+want_err 'not committed yet'
+want_out '1 pending-postdownload entry, 0 older than 5 days'
+end
+
+begin 'a pending entry that landed more than PENDING_DAYS ago is overdue'
+# Committed with an old COMMITTER date, which is the one that counts: main is rebase-merged, so
+# that is the day the entry landed. Undone at the end so later cases see the fixture commit.
+( cd "$SANDBOX/pd" && git add .claude/hooks/doc-lint-allow.yml \
+    && GIT_AUTHOR_DATE='2026-01-01T00:00:00Z' GIT_COMMITTER_DATE='2026-01-01T00:00:00Z' \
+       git commit -q -m 'pending fixture' ) >/dev/null
+pd "$SANDBOX/pd" pending
+want_rc 1
+want_err 'OVERDUE — release-notes/connectors/c/3.4/3.4.10.md'
+want_err 'on main since 2026-01-01'
+want_err 'DOCS-6962 fixture'
+want_out '1 older than 5 days'
+pd "$SANDBOX/pd" pending --older-than 100000
+want_rc 0
+want_out '0 older than 100000 days'
+( cd "$SANDBOX/pd" && git reset -q --hard HEAD~1 ) >/dev/null
+end
+
+begin 'an old author date does not make a newly landed pending entry overdue'
+write_allow "$SANDBOX/pd" <<'ALLOW'
+pending-postdownload:
+  - path: release-notes/connectors/c/3.4/3.4.10.md
+    reason: "DOCS-6962 fixture"
+ALLOW
+( cd "$SANDBOX/pd" && git add .claude/hooks/doc-lint-allow.yml \
+    && GIT_AUTHOR_DATE='2026-01-01T00:00:00Z' git commit -q -m 'pending fixture' ) >/dev/null
+pd "$SANDBOX/pd" pending
+want_rc 0
+want_out '0 older than 5 days'
+( cd "$SANDBOX/pd" && git reset -q --hard HEAD~1 ) >/dev/null
+end
+
+begin 'pending rejects a --older-than that is not a number of days'
+pd "$SANDBOX/pd" pending --older-than soon
+want_rc 2
+want_err 'whole number of days'
+rm -f "$SANDBOX/pd/.claude/hooks/doc-lint-allow.yml"
 end
 
 # ---- SKIP branches: a missing tool is a notice, never a failure ------------------------------

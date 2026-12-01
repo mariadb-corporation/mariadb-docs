@@ -528,7 +528,7 @@ lost. This time ultimately depends on TCP keepalive settings on the machines
 running MariaDB Server.
 
 The TCP keepalive settings can be configured for just the server process. See
-[Server System Variables](../../../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tcp_keepalive_interval)
+[Server System Variables](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#tcp_keepalive_interval)
 for information on settings _tcp\_keepalive\_interval_, _tcp\_keepalive\_probes_ and
 _tcp\_keepalive\_time_. These settings can also be set on the operating system
 level, as described [here](https://www.tldp.org/HOWTO/TCP-Keepalive-HOWTO/usingkeepalive.html).

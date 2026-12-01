@@ -43,29 +43,35 @@ CREATE TABLE t1 (a INT NOT NULL, b BLOB, PRIMARY KEY (a)) ENGINE=MEMORY;
 
 MEMORY tables use fixed-length rows. The row itself holds only the length and location of each `BLOB` or `TEXT` value. The value is stored in additional fixed-size chunks of the same size as a row, allocated from the table's memory. As a consequence:
 
-* `BLOB` and `TEXT` data counts toward the [max\_heap\_table\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_heap_table_size) limit of the table. When the limit is reached, an insert fails with a "table is full" error.
+* `BLOB` and `TEXT` data counts toward the [max\_heap\_table\_size](../../server-management/variables-and-modes/server-system-variables.md#max_heap_table_size) limit of the table. When the limit is reached, an insert fails with a "table is full" error.
 * Each non-empty `BLOB` or `TEXT` value occupies at least one chunk, while NULL and empty values occupy none. In a table with wide rows, a row with several short values therefore uses considerably more memory than the values themselves.
 
 ### Internal Temporary Tables
 
 The server uses internal temporary tables to resolve statements such as `GROUP BY`, `DISTINCT`, `UNION`, derived tables, common table expressions, and some subqueries. Before MariaDB 13.2, if such a temporary table had a `BLOB` or `TEXT` column, it was always created on disk, using the [Aria](aria/aria-storage-engine.md) storage engine. That happened even when the actual values were short, for example a small `JSON` document.
 
-From MariaDB 13.2, such temporary tables are created as MEMORY tables as well. As with any internal temporary table, they are converted to Aria tables if they grow larger than the smaller of [max\_heap\_table\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_heap_table_size) and [tmp\_table\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmp_table_size). An internal temporary table is still created on disk from the start in these cases:
+From MariaDB 13.2, such temporary tables are created as MEMORY tables as well. As with any internal temporary table, they are converted to Aria tables if they grow larger than the smaller of [max\_heap\_table\_size](../../server-management/variables-and-modes/server-system-variables.md#max_heap_table_size) and [tmp\_table\_size](../../server-management/variables-and-modes/server-system-variables.md#tmp_table_size). An internal temporary table is still created on disk from the start in these cases:
 
-* [tmp\_table\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmp_table_size) is set to `0`.
+* [tmp\_table\_size](../../server-management/variables-and-modes/server-system-variables.md#tmp_table_size) is set to `0`.
 * The statement uses full-text search (`MATCH ... AGAINST`) on the result of a derived table or a `UNION`.
 
-As a result, the [Created\_tmp\_disk\_tables](../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#created_tmp_disk_tables) status variable can grow more slowly after an upgrade to MariaDB 13.2. For the same reason, `INFORMATION_SCHEMA` tables with `TEXT` columns, for example `ROUTINES` and `VIEWS`, report `MEMORY` instead of `Aria` in the `ENGINE` column, and `Fixed` in the `ROW_FORMAT` column, of [INFORMATION\_SCHEMA.TABLES](../../reference/system-tables/information-schema/information-schema-tables/information-schema-tables-table.md).
+As a result, the [Created\_tmp\_disk\_tables](../../server-management/variables-and-modes/server-status-variables.md#created_tmp_disk_tables) status variable can grow more slowly after an upgrade to MariaDB 13.2. For the same reason, `INFORMATION_SCHEMA` tables with `TEXT` columns, for example `ROUTINES` and `VIEWS`, report `MEMORY` instead of `Aria` in the `ENGINE` column, and `Fixed` in the `ROW_FORMAT` column, of [INFORMATION\_SCHEMA.TABLES](../../reference/system-tables/information-schema/information-schema-tables/information-schema-tables-table.md).
 
 ## Memory Usage
 
-The maximum total size of MEMORY tables cannot exceed the [max\_heap\_table\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_heap_table_size) system server variable. When a table is created this value applies to that table, and when the server is restarted this value applies to existing tables. Changing this value has no effect on existing tables. However, executing a `ALTER TABLE ... ENGINE=MEMORY` statement applies the current value of `max_heap_table_size` to the table. Also, it is possible to change the session value of `max_heap_table_size` before creating a table, to make sure that tables created by other sessions are not affected.
+The maximum total size of MEMORY tables cannot exceed the [max\_heap\_table\_size](../../server-management/variables-and-modes/server-system-variables.md#max_heap_table_size) system server variable. When a table is created this value applies to that table, and when the server is restarted this value applies to existing tables. Changing this value has no effect on existing tables. However, executing a `ALTER TABLE ... ENGINE=MEMORY` statement applies the current value of `max_heap_table_size` to the table. Also, it is possible to change the session value of `max_heap_table_size` before creating a table, to make sure that tables created by other sessions are not affected.
 
 The `MAX_ROWS` table option provides a hint about the number of rows you plan to store in them. This is not a hard limit that cannot be exceeded, and does not allow to exceed `max_heap_table_size`. The storage engine uses max\_heap\_table\_size and MAX\_ROWS to calculate the maximum memory that could be allocated for the table.
 
 From MariaDB 13.2, if the table has `BLOB` or `TEXT` columns, the chunks that hold their values count toward `MAX_ROWS` as well as the rows, so the table can be full before it holds `MAX_ROWS` rows. See [Memory Usage of BLOB and TEXT Values](#memory-usage-of-blob-and-text-values).
 
 Memory allocated to a MEMORY table is freed by running [DROP TABLE](../../reference/sql-statements/data-definition/drop/drop-table.md) or [TRUNCATE TABLE](../../reference/sql-statements/table-statements/truncate-table.md), or rebuilding with [ALTER TABLE tbl\_name ENGINE = MEMORY](../../reference/sql-statements/data-definition/alter/alter-table/). When rows are deleted, space is not automatically freed.
+
+## Checking Tables
+
+From MariaDB 13.2, [CHECK TABLE](../../reference/sql-statements/table-statements/check-table.md) works on MEMORY tables. It verifies the consistency of the table's indexes and row storage, and reports only whether the table is OK or corrupt, with no further detail. The check options, such as `QUICK` or `EXTENDED`, make no difference.
+
+Before MariaDB 13.2, `CHECK TABLE` on a MEMORY table returns a note that the storage engine doesn't support check.
 
 ## Replication
 

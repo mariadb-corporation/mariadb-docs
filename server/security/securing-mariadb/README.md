@@ -52,8 +52,8 @@ Secure MariaDB Server with SELinux. This section guides you through configuring 
 
 {% columns %}
 {% column %}
-{% content-ref url="securing-mariadb-logs.md" %}
-[securing-mariadb-logs.md](securing-mariadb-logs.md)
+{% content-ref url="../../server-management/server-monitoring-logs/securing-mariadb-logs.md" %}
+[securing-mariadb-logs.md](../../server-management/server-monitoring-logs/securing-mariadb-logs.md)
 {% endcontent-ref %}
 
 

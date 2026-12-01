@@ -339,7 +339,7 @@ Now, table `t` will be encrypted using the encryption key from the key file. For
 The following Information Schema table is available from MariaDB 11.8.
 {% endhint %}
 
-The [Information Schema FILE\_KEY\_MANAGEMENT\_KEYS table](../../../../reference/system-tables/information-schema/information-schema-tables/information-schema-files-table/information-schema-file_key_management_keys.md) provides information about files stored in tablespaces, such as those used by the InnoDB storage engine.
+The [Information Schema FILE\_KEY\_MANAGEMENT\_KEYS table](../../../../reference/system-tables/information-schema/information-schema-tables/information-schema-file_key_management_keys.md) provides information about files stored in tablespaces, such as those used by the InnoDB storage engine.
 
 ## Using Multiple Encryption Keys
 
