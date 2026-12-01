@@ -152,8 +152,6 @@
   * [Tables](server-usage/tables/README.md)
     * [Copying Tables Between Databases and Servers](server-usage/tables/copying-tables-between-different-mariadb-databases-and-mariadb-servers.md)
     * [ALTER TABLE](reference/sql-statements/data-definition/alter/alter-table/README.md)
-    * [CREATE TABLE](reference/sql-statements/data-definition/create/create-table.md)
-    * [DROP TABLE](reference/sql-statements/data-definition/drop/drop-table.md)
     * [Data Types](reference/data-types/README.md)
     * [Storage Engines](server-usage/storage-engines/README.md)
   * [Partitioning Tables](server-usage/partitioning-tables/README.md)
