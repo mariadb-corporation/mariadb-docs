@@ -38,7 +38,7 @@ The script needs your Customer Download Token. Log in at [https://customers.mari
 token="CUSTOMER_DOWNLOAD_TOKEN"
 ```
 
-By default, the script also configures the MariaDB Enterprise Server and MariaDB Enterprise Tools repositories. On a host that only runs MaxScale, you can add `--skip-server --skip-enterprise-tools`. For all of the script's options, and how to verify the script before you run it, see [MariaDB Package Repository Setup and Usage]({server}/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
+By default, the script also configures the MariaDB Enterprise Server and MariaDB Enterprise Tools repositories. On a host that only runs MaxScale, you can add `--skip-server --skip-enterprise-tools`. For all of the script's options, and how to verify the script before you run it, see [MariaDB Package Repository Setup and Usage](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
 
 **Installation for Debian/Ubuntu:**
 
