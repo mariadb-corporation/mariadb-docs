@@ -17,7 +17,7 @@ The [Installing MaxScale](schemarouter-simple-sharding-with-two-servers.md#insta
 
 ### Installing MaxScale
 
-The easiest way to install MaxScale is to use the MariaDB Enterprise MaxScale repository, which the `mariadb_es_repo_setup` script configures. The script needs your Customer Download Token: log in at [https://customers.mariadb.com/downloads/token/](https://customers.mariadb.com/downloads/token/), copy the token, and use it in place of `CUSTOMER_DOWNLOAD_TOKEN` below. For the script's options, see [MariaDB Package Repository Setup and Usage]({server}/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
+The easiest way to install MaxScale is to use the MariaDB Enterprise MaxScale repository, which the `mariadb_es_repo_setup` script configures. The script needs your Customer Download Token: log in at [https://customers.mariadb.com/downloads/token/](https://customers.mariadb.com/downloads/token/), copy the token, and use it in place of `CUSTOMER_DOWNLOAD_TOKEN` below. For the script's options, see [MariaDB Package Repository Setup and Usage](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
 
 ```bash
 # Install MaxScale
