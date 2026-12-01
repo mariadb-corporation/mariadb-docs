@@ -11,7 +11,7 @@ description: >-
 
 Before upgrading to MariaDB MaxScale, it is critical to review the changes. This guide outlines new features, altered parameters, and deprecated functionality to ensure a smooth transition.
 
-For more information about what has changed, please refer to the [ChangeLog and release notes]({release-notes}/maxscale) of the releases you are upgrading from and upgrading to.
+For more information about what has changed, please refer to the [ChangeLog and release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/maxscale) of the releases you are upgrading from and upgrading to.
 
 Before starting the upgrade, any existing configuration files should be backed up.
 

@@ -243,7 +243,7 @@ Duration after which a binary log file expires, i.e. becomes eligible for purge 
 
 A value of `0s` turns off purging.
 
-[expire\_log\_days]({server}/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#expire_logs_days).
+[expire\_log\_days](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#expire_logs_days).
 
 The duration is measured from the last modification of the log file. Files are purged in the order they were created. The automatic purge works in a similar manner to `PURGE BINARY LOGS TO <filename>` in that it will stop the purge if an eligible file is in active use, i.e. being read by a replica.
 
@@ -330,7 +330,7 @@ Possible values are:
 * Dynamic: Yes
 * Description: Enables semi-synchronous replication from a MariaDB server by sending acknowledgements for received events.
 
-Enable [semi-synchronous]({server}/ha-and-performance/standard-replication/semisynchronous-replication) replication when replicating from a MariaDB server. If enabled, the binlogrouter will send acknowledgment for each received event. Note that the [rpl\_semi\_sync\_master\_enabled]({server}/ha-and-performance/standard-replication/semisynchronous-replication#rpl_semi_sync_master_enabled) parameter must be enabled in the MariaDB server where the replication is done from for the semi-synchronous replication to take place.
+Enable [semi-synchronous](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication) replication when replicating from a MariaDB server. If enabled, the binlogrouter will send acknowledgment for each received event. Note that the [rpl\_semi\_sync\_master\_enabled](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication#rpl_semi_sync_master_enabled) parameter must be enabled in the MariaDB server where the replication is done from for the semi-synchronous replication to take place.
 
 ## ODBC replication to Exasol
 
@@ -367,7 +367,7 @@ Binlogrouter does not read any of the data that a version prior to 2.5 has saved
 * Binlogrouter uses [inotify](https://man7.org/linux/man-pages/man7/inotify.7.html) which has three kernel limits. While Binlogrouter uses a modest number of inotify instances, the limit `max_user_instances` applies to the total number of instances for the user and has a low default value on many systems. A double or triple of the default value should suffice. The other two limits, `max_queued_events` and `max_user_watches` are usually high enough, but it is sensible to double (triple) them if `max_user_instances` was doubled (tripled).
 * Note that binlogrouter only supports GTID based replication.
 * Make sure that the configured data directory for the new binlogrouter is different from the old one, or move old data away. See [datadir](maxscale-binlogrouter.md#datadir).
-* If the primary contains binlogs from the blank state, and there is a large amount of data, consider purging old binlogs. See [Using and Maintaining the Binary Log]({server}/server-management/server-monitoring-logs/binary-log/using-and-maintaining-the-binary-log)
+* If the primary contains binlogs from the blank state, and there is a large amount of data, consider purging old binlogs. See [Using and Maintaining the Binary Log](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/server-monitoring-logs/binary-log/using-and-maintaining-the-binary-log)
 
 ### Deployment
 
