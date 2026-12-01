@@ -60,6 +60,10 @@ For help with a STIG-compliant deployment, [contact MariaDB](https://mariadb.com
 
 To comment on the STIG itself or propose changes, email the DISA STIG Support Desk at `disa.stig_spt@mail.mil`.
 
+## See Also
+
+* [The Full Power of MariaDB Enterprise, Now Approved for the DOD](https://mariadb.com/resources/blog/the-full-power-of-mariadb-enterprise-now-approved-for-the-dod/) (blog post, 2026, a 5-minute read)
+
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
 {% @marketo/form formId="4316" %}
