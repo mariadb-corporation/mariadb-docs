@@ -12,7 +12,7 @@ skill, which runs them for you; this page documents what it does and how to run 
 | Broken links | `lychee` | `link-check-pr.yml` |
 | Heading anchors | `fragcheck.py new` | `fragcheck-pr.yml` |
 | GitBook includes | `includecheck.sh --stdin0` | `includecheck-pr.yml` |
-| Relative links into another space | `crossspacecheck.py new` | `crossspacecheck-pr.yml` |
+| Relative links into another space, space links ending in `.md` | `crossspacecheck.py new` | `crossspacecheck-pr.yml` |
 | Mermaid edge-label contrast | `mermaidcheck.py --stdin0` | `mermaidcheck-pr.yml` |
 | Page descriptions (length, Markdown, title repeat) | `desccheck.py --stdin0` | `desccheck-pr.yml` |
 | Railroad-diagram dark-mode card | `railroadcheck.py --stdin0` | `railroadcheck-pr.yml` |
@@ -120,6 +120,12 @@ attributes, and skips code. It's history-aware, because the MaxScale pages still
 also need fixing in the MaxScale source: `new` fails only on a link the file didn't already have
 at `DOC_LINT_BASE`. Like the include check it has no acknowledgment path. Gated in CI by
 `crossspacecheck-pr.yml`; `crossspacecheck.py check` lists every one in the tree.
+
+The same script also fails a **space link whose path ends in `.md`** (DOCS-7195), as an alias,
+`{server}/x/page.md`, or expanded, `https://app.gitbook.com/s/<id>/x/page.md`. A space link
+addresses the published path, which has no extension, so GitBook leaves that link as a raw
+app.gitbook.com URL instead of linking to the page, and the expansion doesn't strip the `.md`.
+Drop it, and for a `README.md` link to its folder.
 
 It also gates **heading anchors** — links of the form `page.md#some-heading`. This one is
 history-aware: it reports only anchors that resolved at `DOC_LINT_BASE` (default `HEAD`) and are

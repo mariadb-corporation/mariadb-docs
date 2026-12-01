@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""crossspacecheck.py — fails a relative link that leaves its own GitBook space.
+"""crossspacecheck.py — fails a relative link that leaves its own GitBook space,
+and a space link whose path ends in `.md`.
 
 WHY THIS EXISTS
     Each top-level directory with a SUMMARY.md is a separate GitBook space, and a
@@ -16,6 +17,15 @@ WHY THIS EXISTS
     includecheck.sh already fails a relative `{% include %}` that crosses a space
     boundary. This is the same rule for links.
 
+    A space link has its own way to go wrong: a `.md` on the end. A space link,
+    whether the alias `{server}/path` or its expansion
+    `https://app.gitbook.com/s/<space id>/path`, addresses the target's published
+    path, which has no extension. GitBook resolves it to the page only when it
+    matches, so with `.md` the link stays a raw app.gitbook.com URL that takes
+    readers into the GitBook app instead of to the page, and the alias expansion
+    does not strip it. about-links.md taught that form until DOCS-7195, and 11
+    live links had it.
+
 WHAT IS CHECKED
     In every page of every space: inline Markdown links `[text](target)`,
     reference definitions `[label]: target`, and `href="..."`, `src="..."`, and
@@ -23,6 +33,12 @@ WHAT IS CHECKED
     blocks. A target is relative when it has no scheme and does not start with
     `/`, `#`, or `{` (an alias). It crosses when, resolved against the page's
     folder, its first path component is not the page's own space.
+
+    A target is a space link when it starts with an alias, `{name}/` (or its
+    URL-encoded `%7Bname%7D/`), or with `https://app.gitbook.com/s/<id>/` or
+    `https://app.gitbook.com/o/<id>/s/<id>/`. It is reported when its path,
+    before any `#` or `?`, ends in `.md`, in any case. The fix is the published
+    path: drop `.md`, and for a README.md use its folder.
 
     Fenced code blocks and inline code spans are skipped: about-links.md shows a
     cross-space relative link as an example of what not to write.
@@ -39,8 +55,8 @@ WHY IT IS HISTORY-AWARE
     include, it has no legitimate exceptions.
 
 MODES
-    crossspacecheck.py check [path ...]      every cross-space link -- for triage
-    crossspacecheck.py new <rev> [path ...]  only links new since <rev> -- the gate
+    crossspacecheck.py check [path ...]      every finding -- for triage
+    crossspacecheck.py new <rev> [path ...]  only findings new since <rev> -- the gate
 
     Paths are files or directories, repo-relative. With no paths, every page in
     every space is scanned.
@@ -70,6 +86,8 @@ ATTR = re.compile(r'\b(?:href|src|url)\s*=\s*"([^"]*)"')
 FENCE = re.compile(r'^\s*(```|~~~)')
 CODE_SPAN = re.compile(r'(`+)(?:(?!\1).)+?\1')
 SCHEME = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:')
+SPACE_LINK = re.compile(r'^(?:\{[A-Za-z0-9_-]+\}|%7B[A-Za-z0-9_-]+%7D)/'
+                        r'|^https?://app\.gitbook\.com/(?:o/[^/]+/)?s/[^/]+/', re.I)
 
 
 def repo_root(start='.'):
@@ -126,6 +144,18 @@ def crossings(rel, text):
     return out
 
 
+def md_space_links(text):
+    """[(line, raw target)] for the space links whose path ends in `.md`."""
+    out = []
+    for n, raw in targets(text):
+        if not SPACE_LINK.match(raw):
+            continue
+        path = raw.split('#')[0].split('?')[0]
+        if path.lower().endswith('.md'):
+            out.append((n, raw))
+    return out
+
+
 def pages(root, paths):
     """Repo-relative .md pages in spaces, under `paths` (every space when empty)."""
     spaces = set(all_spaces(root))
@@ -178,18 +208,35 @@ def report(root, found, label):
           '          (DOCS-7069): see dev-docs/link-aliases.md.', file=sys.stderr)
 
 
+def report_md(found, label):
+    print(f'crossspacecheck: {len(found)} space link(s) {label} whose path ends in .md:',
+          file=sys.stderr)
+    for rel, n, raw in found:
+        print(f'  {rel}:{n}: {raw}', file=sys.stderr)
+    print('\n          A space link addresses the target\'s published path, which has no\n'
+          '          .md extension. With one, GitBook leaves the link as a raw\n'
+          '          app.gitbook.com URL instead of linking to the page (DOCS-7195). Drop\n'
+          '          the .md, and for a README.md link to its folder: see\n'
+          '          dev-docs/link-aliases.md.', file=sys.stderr)
+
+
 def cmd_check(args):
     root = repo_root()
     scanned = pages(root, args)
-    found = []
+    found, md = [], []
     for rel in scanned:
         text = (pathlib.Path(root) / rel).read_text(encoding='utf-8', errors='replace')
         found += [(rel, n, raw, top) for n, raw, top in crossings(rel, text)]
+        md += [(rel, n, raw) for n, raw in md_space_links(text)]
     if found:
         report(root, found, 'present')
+    if md:
+        report_md(md, 'present')
+    if found or md:
         return 1
     print(f'crossspacecheck: no relative link leaves its own space '
           f'({len(scanned)} page(s) scanned)')
+    print('crossspacecheck: no space link ends in .md')
     return 0
 
 
@@ -214,26 +261,41 @@ def cmd_new(args):
 
     scanned = pages(root, paths)
     fresh, pre = [], 0
+    fresh_md, pre_md = [], 0
     for rel in scanned:
         text = (pathlib.Path(root) / rel).read_text(encoding='utf-8', errors='replace')
         now = crossings(rel, text)
-        if not now:
+        now_md = md_space_links(text)
+        if not now and not now_md:
             continue
-        # Only a page with a crossing now is read at the base, so a whole-tree run
+        # Only a page with a finding now is read at the base, so a whole-tree run
         # costs one `git show` per offending page rather than one per page.
         ok, old = git(root, 'show', f'{rev}:{rel}')
-        before = collections.Counter(raw for _, raw, _ in crossings(rel, old if ok else ''))
+        old = old if ok else ''
+        before = collections.Counter(raw for _, raw, _ in crossings(rel, old))
         for n, raw, tgt in now:
             if before[raw] > 0:
                 before[raw] -= 1
                 pre += 1
             else:
                 fresh.append((rel, n, raw, tgt))
+        before_md = collections.Counter(raw for _, raw in md_space_links(old))
+        for n, raw in now_md:
+            if before_md[raw] > 0:
+                before_md[raw] -= 1
+                pre_md += 1
+            else:
+                fresh_md.append((rel, n, raw))
     if fresh:
         report(root, fresh, 'added')
+    if fresh_md:
+        report_md(fresh_md, 'added')
+    if fresh or fresh_md:
         return 1
     print(f'crossspacecheck: no new relative links leave their space vs {rev} '
           f'({pre} pre-existing, unchanged; {len(scanned)} page(s) scanned)')
+    print(f'crossspacecheck: no new space links end in .md vs {rev} '
+          f'({pre_md} pre-existing, unchanged)')
     return 0
 
 

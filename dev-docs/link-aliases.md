@@ -60,6 +60,12 @@ Markdown files your own PR changes, so that follow-up commit never edits a file 
   [the sync cookbook](cookbook-community-tools-sync.md). A relative path into another space,
   such as `../../../../server/...`, fails `crossspacecheck.py` (DOCS-7156): it addresses the
   target by file path and breaks when that file moves.
+- **The path after the alias is the page's published path, with no `.md`.** Write
+  `{server}/security/securing-mariadb`, not `{server}/security/securing-mariadb.md`, and for a
+  section's `README.md`, the folder: `{server}/ha-and-performance/standard-replication/gtid`.
+  GitBook doesn't resolve a space link ending in `.md` to the page; it publishes it as a raw
+  `app.gitbook.com` URL. The expansion doesn't strip it, so `crossspacecheck.py` fails it
+  (DOCS-7195).
 - **Never expand an alias by hand**, and never rewrite an already-expanded
   `app.gitbook.com` URL back into the source. The Action owns that transform.
 - **Aliases don't resolve in a local editor, the GitHub UI, or the GitHub app** — that's

@@ -7,6 +7,11 @@ name: Check Cross-Space Links in PR
 # its file path, so it breaks when that file moves. includecheck-pr.yml already fails the same
 # thing for `{% include %}`; crossspacecheck.py's header has the details.
 #
+# It also gates a space link whose path ends in `.md` (DOCS-7195), as an alias (`{server}/x.md`)
+# or expanded (`https://app.gitbook.com/s/<id>/x.md`). A space link addresses the published path,
+# which has no extension, so GitBook leaves such a link as a raw app.gitbook.com URL instead of
+# resolving it to the page, and the alias expansion doesn't strip the `.md`.
+#
 # WHY `new` AND NOT `check`
 #   main still carries the MaxScale links, which also have to be fixed in the MaxScale source or
 #   the next docs import brings them back. `new <base>` fails only on a link the same file did
@@ -119,8 +124,8 @@ jobs:
               echo "No output was produced -- an earlier step failed before the scan ran."
             else
               case "${RC:-}" in
-                0) echo "This PR adds no relative link that leaves its own GitBook space." ;;
-                1) echo "Rewrite each link listed as a space link, \`{alias}/<published path>\`, using the alias shown. The published path can differ from the file path (DOCS-7069), so take it from the live page's URL. See \`dev-docs/link-aliases.md\`." ;;
+                0) echo "This PR adds no relative link that leaves its own GitBook space, and no space link ending in \`.md\`." ;;
+                1) echo "Rewrite each relative link listed as a space link, \`{alias}/<published path>\`, using the alias shown, and drop the \`.md\` from each space link listed (for a README.md, link to its folder). The published path can differ from the file path (DOCS-7069), so take it from the live page's URL. See \`dev-docs/link-aliases.md\`." ;;
                 *) echo "The check did not complete (exit ${RC:-unknown}). This is a tooling failure, not a PR finding." ;;
               esac
               echo
