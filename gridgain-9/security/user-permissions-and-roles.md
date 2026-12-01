@@ -282,7 +282,7 @@ GRANT PRIVILEGES DROP_INDEX ON PUBLIC TO role2;
 A table grant covers all indexes on that table and no others. A schema grant covers the indexes on every table in the schema. A grant that names an index, such as `PUBLIC.MY_INDEX`, does not authorize anything.
 
 {% hint style="warning" %}
-If you upgrade from GridGain 9.1 and granted `CREATE_INDEX` or `DROP_INDEX` on index names, those grants no longer authorize anything. Grant the privilege on the table or its schema instead.
+If you upgrade from GridGain 9.1.29 or earlier and granted `CREATE_INDEX` or `DROP_INDEX` on index names, those grants no longer authorize anything. Grant the privilege on the table or its schema instead.
 {% endhint %}
 
 {% hint style="info" %}
@@ -290,7 +290,7 @@ A denied `DROP INDEX` names only the action, `DROP_INDEX`, and not the schema, t
 {% endhint %}
 {% endtab %}
 
-{% tab title="9.1" %}
+{% tab title="9.1.29 and earlier" %}
 The privilege is checked on the index name, which is matched as if it were a table name. A grant on the table that owns the index does not authorize `CREATE INDEX` or `DROP INDEX`.
 
 To allow index changes, grant the privilege on the schema, or on the index name:
@@ -302,7 +302,7 @@ GRANT PRIVILEGES CREATE_INDEX ON PUBLIC TO role1;
 {% endtabs %}
 
 {% hint style="warning" %}
-In GridGain 9.2, the check uses the table that owns the index. In GridGain 9.1, the check uses the index name, so a grant on the schema or on that name authorizes the statement, regardless of which table the index belongs to.
+In GridGain 9.2, the check uses the table that owns the index. In GridGain 9.1.29 and earlier, the check uses the index name, so a grant on the schema or on that name authorizes the statement, regardless of which table the index belongs to.
 {% endhint %}
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

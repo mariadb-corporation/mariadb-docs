@@ -54,7 +54,7 @@ Indexes do not have their own level in the hierarchy. The `CREATE_INDEX` and `DR
 Index privileges are checked on the table the index belongs to. Grant them on that table or on its schema, not on an individual index. See [Index Grants](user-permissions-and-roles.md#index-grants).
 {% endtab %}
 
-{% tab title="9.1" %}
+{% tab title="9.1.29 and earlier" %}
 Index privileges are checked on the index name, which is matched as if it were a table name. A grant on the table that owns the index does not authorize index statements. See [Index Grants](user-permissions-and-roles.md#index-grants).
 {% endtab %}
 {% endtabs %}
