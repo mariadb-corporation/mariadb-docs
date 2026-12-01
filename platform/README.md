@@ -33,7 +33,7 @@ MariaDB Enterprise Platform comprises a number of services, including:
 
 MariaDB Enterprise Platform **includes advanced security features, such as transparent data encryption (TDE), query blocking, result limiting, and a database firewall**, which meet and exceed traditional enterprise security requirements. It also supports dynamic data masking and complete data obfuscation to protect personal data and meet GDPR requirements.
 
-MariaDB Enterprise has a [DoD](https://www.defense.gov/) [STIG certification]({server}/security/securing-mariadb/mariadb-enterprise-server-stig), which is required for most US government IT solutions.
+MariaDB Enterprise has a [DoD](https://www.defense.gov/) [STIG certification](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/security/securing-mariadb/mariadb-enterprise-server-stig), which is required for most US government IT solutions.
 
 #### Innovation <a href="#innovation" id="innovation"></a>
 
