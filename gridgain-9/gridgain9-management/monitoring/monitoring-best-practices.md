@@ -53,6 +53,7 @@ These metrics tell you whether the cluster can lose or refuse data. Partition he
 | Global partition state `DEGRADED` or `READ_ONLY` | `DEGRADED` means healthy replicas form a majority but redundancy is reduced. `READ_ONLY` means healthy replicas do not form a majority, so the partition cannot accept writes. | Any occurrence. Fault tolerance is reduced. |
 | Local partition state `BROKEN` | The partition state machine on a node threw an exception. The partition needs manual recovery. | Any occurrence. |
 | Local partition state `CATCHING_UP` | A replica on a node has not replicated its part of the Raft log yet. | A state that persists, which means a replica is not keeping up. |
+| Local partition state `DETACHED` | A replica on a node holds data but is no longer a member of the partition's Raft group, so it does not count as healthy. It does not recover by itself: reset the partition with the `recovery partitions reset` command. | Any occurrence. |
 | `zones.<zone>.TotalUnrebalancedPartitionsCount` | Partitions waiting to rebalance. | A non-zero value that does not decrease. |
 | `dcr.replications.<name>.<table>.ReplicationLag` | Data center replication lag. | Sustained or growing lag. |
 
@@ -195,7 +196,7 @@ The `SYSTEM.LOCAL_ZONE_PARTITION_STATES` view reports per-node partition health.
 
 ```sql
 SELECT * FROM system.local_zone_partition_states
-WHERE partition_state IN ('BROKEN', 'UNAVAILABLE', 'CATCHING_UP');
+WHERE partition_state IN ('BROKEN', 'UNAVAILABLE', 'CATCHING_UP', 'DETACHED');
 ```
 
 You can also read partition health from the `recovery partitions states` CLI command:
