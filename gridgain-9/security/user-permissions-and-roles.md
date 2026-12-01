@@ -50,7 +50,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 |---|---|---|
 |DEPLOY_UNIT|no|Allows the user to send deployment units to the cluster.|
 |UNDEPLOY_UNIT|no|Allows the user to remove deployments units from the cluster.|
-|READ_UNIT|no|Allows the user to access information about deployment units.|
+|READ_UNIT|no|Allows the user to access information about deployment units: their status, versions, and the files a unit contains on a node.|
 
 ### Distributed Computing
 
