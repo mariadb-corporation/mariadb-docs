@@ -13,7 +13,7 @@ This functionality is available from MaxScale 25.10.0.
 
 ## PARSEC Authenticator
 
-The [PARSEC](../../../server/reference/plugins/authentication-plugins/authentication-plugin-parsec.md) (Password Authentication using Response Signed with Elliptic Curve) authentication plugin uses salted passwords, key derivation, extensible password storage format, and both server-side and client-side scrambles.
+The [PARSEC]({server}/reference/plugins/authentication-plugins/authentication-plugin-parsec) (Password Authentication using Response Signed with Elliptic Curve) authentication plugin uses salted passwords, key derivation, extensible password storage format, and both server-side and client-side scrambles.
 
 Similarly to the ed25519 authentication plugin, it signs the response with a ed25519 digital signature, but unlike the ed25519 authentication plugin, it uses the stock unmodified ed25519 as provided by OpenSSL.
 

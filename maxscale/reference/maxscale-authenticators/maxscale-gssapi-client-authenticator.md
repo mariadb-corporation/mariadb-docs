@@ -15,7 +15,7 @@ GSSAPI is an authentication protocol that is commonly implemented with Kerberos 
 
 For Unix systems, the usual GSSAPI implementation is Kerberos. This is a short guide on how to set up Kerberos for MaxScale.
 
-The first step is to configure MariaDB to use GSSAPI authentication. The MariaDB documentation for the [GSSAPI Authentication Plugin](../../../server/reference/plugins/authentication-plugins/authentication-plugin-gssapi.md) is a good example on how to set it up.
+The first step is to configure MariaDB to use GSSAPI authentication. The MariaDB documentation for the [GSSAPI Authentication Plugin]({server}/reference/plugins/authentication-plugins/authentication-plugin-gssapi) is a good example on how to set it up.
 
 The next step is to copy the keytab file from the server where MariaDB is installed to the server where MaxScale is located. The keytab file must be placed in the configured default location which almost always is `/etc/krb5.keytab`. Alternatively, the keytab filepath can be given as an authenticator option.
 
