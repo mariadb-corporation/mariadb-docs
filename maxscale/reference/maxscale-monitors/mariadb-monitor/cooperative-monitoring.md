@@ -21,7 +21,7 @@ and similar features are not in use, to ensure that all monitors agree on the
 primary server.
 
 Cooperative monitoring
-uses [server locks](../../../../server/reference/sql-functions/secondary-functions/miscellaneous-functions/get_lock.md)
+uses [server locks]({server}/reference/sql-functions/secondary-functions/miscellaneous-functions/get_lock)
 for coordinating between monitors. When cooperating, the monitor regularly
 checks the status of a lock named _maxscale\_mariadbmonitor_ on every server and
 acquires it if free. If the monitor acquires a majority of locks, it is the

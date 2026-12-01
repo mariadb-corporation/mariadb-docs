@@ -312,7 +312,7 @@ Co-location concentrates failures. The MaxScale 1 host now carries two of the de
 
 ## Two Galera Nodes, Two MaxScales, and a Co-located Arbitrator
 
-The same pattern extends to Galera. Two Galera nodes are an even-sized cluster and cannot form a quorum after losing one node, so a third vote is needed there too — and a [Galera arbitrator](../../galera-cluster/galera-management/configuration/galera-arbitrator-daemon-garbd.md) supplies one without a third database host. The arbitrator daemon, `garbd`, joins the cluster as a full voting member with the default `pc.weight` of 1, but holds no data and is never a state-snapshot donor. It can be co-hosted with other applications, so one of the MaxScale servers will do.
+The same pattern extends to Galera. Two Galera nodes are an even-sized cluster and cannot form a quorum after losing one node, so a third vote is needed there too — and a [Galera arbitrator]({galera}/galera-management/configuration/galera-arbitrator-daemon-garbd) supplies one without a third database host. The arbitrator daemon, `garbd`, joins the cluster as a full voting member with the default `pc.weight` of 1, but holds no data and is never a state-snapshot donor. It can be co-hosted with other applications, so one of the MaxScale servers will do.
 
 Two nodes plus an arbitrator is three votes. Losing one node leaves two, which is a majority, and the surviving node stays in the primary component and keeps accepting writes.
 
@@ -380,8 +380,8 @@ Whichever you choose, `majority_of_all` needs semisynchronous replication to mak
 [configuring-the-galera-monitor.md](configuring-the-galera-monitor.md)
 {% endcontent-ref %}
 
-{% content-ref url="../../galera-cluster/galera-management/configuration/galera-arbitrator-daemon-garbd.md" %}
-[galera-arbitrator-daemon-garbd.md](../../galera-cluster/galera-management/configuration/galera-arbitrator-daemon-garbd.md)
+{% content-ref url="{galera}/galera-management/configuration/galera-arbitrator-daemon-garbd" %}
+[galera-arbitrator-daemon-garbd.md]({galera}/galera-management/configuration/galera-arbitrator-daemon-garbd)
 {% endcontent-ref %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>

@@ -65,7 +65,7 @@ account         required        pam_unix.so
 * Description: Enables cleartext password authentication between the client and MaxScale when using PAM.
 
 If enabled, MaxScale communicates with the client as if using
-[mysql\_clear\_password](../../../server/reference/clientserver-protocol/1-connecting/connection.md#mysql_clear_password-plugin).
+[mysql\_clear\_password]({server}/reference/clientserver-protocol/1-connecting/connection#mysql_clear_password-plugin).
 This setting has no effect on MaxScale-to-backend communication, as that adapts
 to either `dialog` or `mysql_clear_password` depending on which one the backend
 suggests. This setting is meant to be used with the similarly named MariaDB
@@ -224,7 +224,7 @@ if a user is found and the authentication fails, anonymous authentication is not
 attempted even when it could use a different PAM service with a different
 outcome.
 
-Setting up PAM group mapping for the MariaDB server is a more involved process as the server requires details on which Unix user or group is mapped to which MariaDB user. See [this guide](../../../server/reference/plugins/authentication-plugins/authentication-with-pluggable-authentication-modules-pam/configuring-pam-authentication-and-user-mapping-with-unix-authentication.md) for more details. Performing all the steps in the guide also on the MaxScale machine is not required, as the MaxScale PAM plugin only checks that the client host matches an anonymous user and that the client (with the username and password it provided) can log into the local PAM configuration. If using normal password authentication, simply generating the Unix user and password should be enough.
+Setting up PAM group mapping for the MariaDB server is a more involved process as the server requires details on which Unix user or group is mapped to which MariaDB user. See [this guide]({server}/reference/plugins/authentication-plugins/authentication-with-pluggable-authentication-modules-pam/configuring-pam-authentication-and-user-mapping-with-unix-authentication) for more details. Performing all the steps in the guide also on the MaxScale machine is not required, as the MaxScale PAM plugin only checks that the client host matches an anonymous user and that the client (with the username and password it provided) can log into the local PAM configuration. If using normal password authentication, simply generating the Unix user and password should be enough.
 
 ## Implementation Details and Limitations
 

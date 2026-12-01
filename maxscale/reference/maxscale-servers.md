@@ -112,7 +112,7 @@ Defining _extra\_port_ allows MaxScale to connect even when _max\_connections_ o
 
 If the connection to the extra-port fails due to connection number limit or if the port is not open on the server, normal port is used.
 
-For more information, see [extra\_port](../../server/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#extra_port) and [extra\_max\_connections](../../server/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#extra_max_connections)
+For more information, see [extra\_port]({server}/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables#extra_port) and [extra\_max\_connections]({server}/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables#extra_max_connections)
 
 ### `persistpoolmax`
 

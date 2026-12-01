@@ -33,7 +33,7 @@ If a problem in memory usage is identified and it appears to be due to a bug in 
 
 #### Profiling Release Mode Binaries
 
-The instructions on the [profiling-memory-usage](../../general-resources/community/community/bug-tracking/profiling-memory-usage.md) page that are for the MariaDB server also apply to MaxScale. The following modifications to the commands must be done in order for them to work with MaxScale.
+The instructions on the [profiling-memory-usage]({general-resources}/community/community/bug-tracking/profiling-memory-usage) page that are for the MariaDB server also apply to MaxScale. The following modifications to the commands must be done in order for them to work with MaxScale.
 
 * Replace `/usr/sbin/mariadbd` with `/usr/bin/maxscale`
 * Replace `/var/lib/mysql/` with `/var/log/maxscale/`
@@ -73,11 +73,11 @@ If you do not want to create a second set of users, you can enable `proxy_protoc
 * MaxScale connection
   1. SSH to the server where MaxScale is installed
   2. Connect to MariaDB
-  3. Check output of [SHOW GRANTS](../../server/reference/sql-statements/administrative-sql-statements/show/show-grants.md)
+  3. Check output of [SHOW GRANTS]({server}/reference/sql-statements/administrative-sql-statements/show/show-grants)
 * Client connection
   1. SSH to theserver where client is connecting from
   2. Connect to MariaDB
-  3. Check output of [SHOW GRANTS](../../server/reference/sql-statements/administrative-sql-statements/show/show-grants.md)
+  3. Check output of [SHOW GRANTS]({server}/reference/sql-statements/administrative-sql-statements/show/show-grants)
 
 #### Checking MaxScale has correct grants
 
