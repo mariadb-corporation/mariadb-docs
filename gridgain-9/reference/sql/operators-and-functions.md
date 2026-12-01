@@ -108,6 +108,34 @@ GROUPING( expression [, expression, ...] )
 
 `BIGINT` (not null) - Bit vector where 1 indicates the expression is aggregated
 
+### GROUP_CONCAT
+
+Concatenates the string values of a group into a single string. `NULL` values are skipped. The order of values in the result is not guaranteed. `DISTINCT`, `ORDER BY`, and more than one expression are not supported.
+
+```sql
+GROUP_CONCAT( [ ALL ] string_expression [ SEPARATOR 'string' ] ) [ FILTER ( WHERE filter_condition ) ]
+```
+
+**Arguments**
+
+- ALL - Default. Concatenates all non-null values in the expression.
+- string_expression - Expression to concatenate. Must be a character string type. Use `CAST` for other types.
+- SEPARATOR 'string' - Optional. A string literal inserted between values. The default separator is a comma (`,`).
+- filter_condition - Optional. Boolean expression used to filter rows before aggregation.
+
+**Return Type**
+
+`VARCHAR(1048576)` (nullable). Returns `NULL` if the group has no non-null values. A longer result is cut to the maximum length without a warning.
+{% hint style="warning" %}
+During a rolling upgrade, queries that use `GROUP_CONCAT` are rejected until all nodes in the cluster support it.
+{% endhint %}
+
+**Examples**
+
+```sql
+SELECT dept_id, GROUP_CONCAT(name SEPARATOR '; ') FROM employees GROUP BY dept_id;
+```
+
 ### MAX
 
 Returns the maximum value from all input values.
