@@ -46,7 +46,7 @@ Let's see some other modules that are useful to manage MariaDB servers.
 
 #### shell and command
 
-Modules like [shell](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/command_module.html#ansible-collections-ansible-builtin-command-module) and [command](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/command_module.html#ansible-collections-ansible-builtin-command-module) allow one to run system commands.
+Modules like [shell](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/shell_module.html#ansible-collections-ansible-builtin-shell-module) and [command](https://docs.ansible.com/ansible/latest/collections/ansible/builtin/command_module.html#ansible-collections-ansible-builtin-command-module) allow one to run system commands.
 
 To deploy on Windows, [win\_shell](https://docs.ansible.com/ansible/latest/collections/ansible/windows/win_shell_module.html#ansible-collections-ansible-windows-win-shell-module) and [win\_command](https://docs.ansible.com/ansible/latest/collections/ansible/windows/win_command_module.html#ansible-collections-ansible-windows-win-command-module) can be used.
 
@@ -56,7 +56,7 @@ Among other things, it is possible to use one of these modules to run MariaDB qu
 - name: Make the server read-only
   # become root to log into MariaDB with UNIX_SOCKET plugin
   become: yes
-  shell: $( which mariadb ) -e "SET GLOBAL read_only = 1;"
+  ansible.builtin.shell: $( which mariadb ) -e "SET GLOBAL read_only = 1;"
 ```
 
 The main disadvantage with these modules is that they are not idempotent, because they're meant to run arbitrary system commands that Ansible can't understand. They are still useful in a variety of cases:
@@ -74,7 +74,7 @@ The [copy module](https://docs.ansible.com/ansible/latest/collections/ansible/bu
 
 ```yaml
 - name: Copy my.cnf
-  copy:
+  ansible.builtin.copy:
     src: ./files/my.cnf.1
     dest: /etc/mysql/my.cnf
 ```
@@ -87,7 +87,7 @@ A simple template task:
 
 ```yaml
 - name: Compile and copy my.cnf
-  template:
+  ansible.builtin.template:
     src: ./templates/my.cnf.j2
     dest: /etc/mysql/my.cnf
 ```
