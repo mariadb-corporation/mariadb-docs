@@ -1582,7 +1582,15 @@ evaluated in order, and the node keeps running if any of them fails:
 1. No partition map exchange is in progress.
 2. The node is not pulling partitions from other nodes.
 3. The node is not supplying partitions to other nodes.
-4. Under the [`GRACEFUL` shutdown policy](../../gridgain8-management/cluster-configuration/starting-nodes.md), the node passes one round of the backup check that a graceful stop runs: every partition the node holds has a copy on a node that is not stopping, local rebalance is complete, and the nodes that hold those copies keep enough checkpoint history. Partitioned caches without backups are not checked, and the check is skipped when the cluster is inactive.
+4. Under the [`GRACEFUL` shutdown policy](../../gridgain8-management/cluster-configuration/starting-nodes.md), the node passes one round of the backup check that a graceful stop runs: every partition the node holds has a copy on a node that is not stopping, local rebalance is complete, and the nodes that hold those copies keep enough checkpoint history. Partitioned caches without backups are not checked: stopping the node loses its partitions of those caches, and a 200 response does not mean they have copies elsewhere. The check is skipped when the cluster is inactive.
+
+The policy that applies is not always the one in the node configuration. If the
+`IGNITE_WAIT_FOR_BACKUPS_ON_SHUTDOWN` system property is `true`, the policy is `GRACEFUL`. Otherwise,
+the cluster-wide policy set with [`control.sh --shutdown-policy`](../cli-tool/README.md#shutdown-policy)
+applies, which defaults to the `shutdownPolicy` value in the node configuration. The
+[Kubernetes configuration](../../gridgain8-management/installation/kubernetes/generic-configuration.md)
+sets `IGNITE_WAIT_FOR_BACKUPS_ON_SHUTDOWN=true`, so nodes deployed with it use `GRACEFUL` regardless
+of their configuration.
 
 When the backup check passes, the node is recorded as stopping, and other nodes no longer count its
 partition copies. If two nodes hold the last copies of a partition, only one of them can pass the check.
@@ -1596,14 +1604,18 @@ If the response cannot be delivered or the stop fails, the node tries to remove 
 stopping set, and you can call the command again. After the checks have passed, calling the command
 again returns 200 with the same information and does not trigger a second stop.
 
-{% hint style="info" %}
+{% hint style="warning" %}
 Under the `IMMEDIATE` shutdown policy, the backup check does not run and `force` has no effect. The
-first three checks still apply.
+first three checks still apply, but nothing checks whether other nodes hold copies of this node's
+partitions. Before you stop the node, check that `uniqueDataHeld` is `false`.
 {% endhint %}
 
-The `uniqueDataHeld` and `uniqueDataCacheGroups` fields are informational under both policies. They
-list the cache groups for which this node holds the only copy of some partitions, but the
-`shutdown=true` checks do not use them.
+The `uniqueDataHeld` field is `true` when this node holds the only copy of some partitions, and
+`uniqueDataCacheGroups` lists the cache groups those partitions belong to. Partitioned caches without
+backups are left out, so a node that holds the only copy of such a cache still reports `false`. The
+`shutdown=true` checks do not read these fields, but under `GRACEFUL` the backup check tests for
+copies the same way. A non-empty `uniqueDataCacheGroups` therefore means that a `shutdown=true` call
+without `force=true` is refused with 503.
 
 **Request:**
 
@@ -1613,8 +1625,17 @@ http://host:port/ignite?cmd=supply-status&shutdown=true
 
 **Response:**
 
-The informational read always returns HTTP status code 200. For `shutdown=true`, 200 means the
-node passed every check and is stopping. The `response` field carries the supply state, the cache
+The informational read always returns HTTP status code 200. For `shutdown=true`, a 200 response
+with `successStatus: 0` means the node passed every check and is stopping.
+
+{% hint style="warning" %}
+Only a refused check returns HTTP status code 503. Other failures return 200 with the reason in
+`error`: for example, a user without the `ADMIN_OPS` privilege gets `successStatus: 3`, and invalid
+credentials give `successStatus: 2`. Check `successStatus`, not the HTTP status code, before you treat
+the node as stopping.
+{% endhint %}
+
+The `response` field carries the supply state, the cache
 groups involved, and the active client connections by type:
 
 ```json
@@ -1645,7 +1666,14 @@ and the `error` field names the check that failed:
 |Outbound supply|`supplying: [...]`|
 |Backup check (`GRACEFUL` only)|`waiting for the exchange to complete`, `waiting for the partition map of group [id=..., name=...]`, `waiting for backups of local partitions for group [id=..., name=...]`, `waiting for completion of rebalance for group [id=..., name=...]`, `waiting for the topology to settle`, `waiting for checkpoint history on the proposed suppliers [...]`, `waiting for a concurrent update of the gracefully stopping node set`, or `unable to evaluate the graceful stop: ...`|
 
-Most of these conditions clear on their own, so retry the command until it returns 200.
+Most of these conditions clear on their own, so retry the command until it returns 200. Wait several
+seconds between calls and set a limit on the number of retries. Each `shutdown=true` call briefly
+pauses rebalance on every cache group to read the supply state, so retrying in a tight loop slows
+down the rebalance you are waiting for.
+
+If `waiting for backups of local partitions for group [...]` persists after rebalance has finished,
+some partitions on this node have no other copy, for example because a node that holds a backup is
+down or stopping. Investigate the cause instead of retrying.
 
 ```json
 {
