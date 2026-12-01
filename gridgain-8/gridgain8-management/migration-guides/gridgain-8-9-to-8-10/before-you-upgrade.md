@@ -24,7 +24,7 @@ You can upgrade to 8.10 from the following 8.9.x releases.
 </details>
 
 {% hint style="info" %}
-If your cluster runs a release that is not listed, contact MariaDB [support](https://mariadb.com/support/) before you upgrade. Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8/README.md) for the releases between your version and 8.9.39 first.
+If your cluster runs a release that is not listed, contact MariaDB [support](https://mariadb.com/support/) before you upgrade. Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8) for the releases between your version and 8.9.39 first.
 {% endhint %}
 
 ## Choose Your Upgrade Path
