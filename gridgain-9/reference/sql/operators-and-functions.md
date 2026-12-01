@@ -110,7 +110,7 @@ GROUPING( expression [, expression, ...] )
 
 ### GROUP_CONCAT
 
-Concatenates the string values of a group into a single string. `NULL` values are skipped.
+Concatenates the string values of a group into a single string. `NULL` values are skipped. The order of values in the result is not guaranteed. `DISTINCT`, `ORDER BY`, and more than one expression are not supported.
 
 ```sql
 GROUP_CONCAT( [ ALL ] string_expression [ SEPARATOR 'string' ] ) [ FILTER ( WHERE filter_condition ) ]
@@ -125,15 +125,7 @@ GROUP_CONCAT( [ ALL ] string_expression [ SEPARATOR 'string' ] ) [ FILTER ( WHER
 
 **Return Type**
 
-`VARCHAR(1048576)` (nullable). Returns `NULL` if the group has no non-null values.
-
-{% hint style="info" %}
-`DISTINCT`, `ORDER BY`, and more than one expression are not supported. The order of values in the result is not guaranteed.
-{% endhint %}
-
-{% hint style="info" %}
-A result longer than the maximum length is cut to that length without a warning. To change the maximum length (1048576 characters by default), set the `SQL_GROUP_CONCAT_MAX_LENGTH` JVM system property or environment variable. The value is read once at node startup, so set the same value on all nodes.
-{% endhint %}
+`VARCHAR(1048576)` (nullable). Returns `NULL` if the group has no non-null values. A longer result is cut to the maximum length without a warning. To change the maximum length (1048576 characters by default), set the `SQL_GROUP_CONCAT_MAX_LENGTH` JVM system property or environment variable. The value is read once at node startup, so set the same value on all nodes.
 
 {% hint style="warning" %}
 During a rolling upgrade, queries that use `GROUP_CONCAT` are rejected until all nodes in the cluster support it.
