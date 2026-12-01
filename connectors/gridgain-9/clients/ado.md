@@ -146,9 +146,9 @@ The driver converts the following .NET parameter types before sending them to th
 | `TimeOnly` | `TIME` |
 | `TimeSpan` | `VARCHAR` in the `c` (constant) format, for example `1.02:03:04.0050000` |
 | `char` | `VARCHAR` with a single character |
-| `byte` | `TINYINT`. Values greater than 127 wrap around to negative numbers. |
-| `ushort` | `SMALLINT`. Values greater than 32767 wrap around to negative numbers. |
-| `uint` | `INT`. Values greater than `int.MaxValue` wrap around to negative numbers. |
+| `byte` | `SMALLINT` |
+| `ushort` | `INT` |
+| `uint` | `BIGINT` |
 | `ulong` | `BIGINT`. Values greater than `long.MaxValue` wrap around to negative numbers. `GetFieldValue<ulong>` reads them back unchanged. |
 | `DBNull` | `NULL` |
 
