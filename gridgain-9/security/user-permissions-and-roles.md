@@ -33,7 +33,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 |---|---|---|
 |READ_CLUSTER_CONFIG|no|Allows the user to access information about cluster configuration.|
 |WRITE_CLUSTER_CONFIG|no|Allows the user to change cluster configuration.|
-|WRITE_SECURITY_CONFIG|no|Allows the user to change the `ignite.security` part of the cluster configuration, which holds the authentication and authorization settings. Required in addition to `WRITE_CLUSTER_CONFIG`: both privileges must be granted to change these settings. This also covers an update that replaces a parent node, such as `ignite = null`, and so wipes the security settings without naming them. Even with both privileges, user cannot modify the `system` role. _Available since 9.1.26._|
+|WRITE_SECURITY_CONFIG|no|Allows the user to change the `ignite.security` part of the cluster configuration, which holds the authentication and authorization settings. Required in addition to `WRITE_CLUSTER_CONFIG`: both privileges must be granted to change these settings. This also covers an update that replaces a parent node, such as `ignite = null`, and so wipes the security settings without naming them. Even with both privileges, a user cannot modify the `system` role. See [Protected Built-In Roles](#protected-built-in-roles). _Available since 9.1.26._|
 |READ_NODE_CONFIG|no|Allows the user to access information about individual node configuration.|
 |WRITE_NODE_CONFIG|no|Allows the user to change node configuration.|
 
@@ -223,6 +223,10 @@ GridGain protects two built-in roles: the `system` super role, which cluster ini
 
 The `system` role always holds every action, including actions that a later version adds. The privileges stored in its configuration entry do not limit it, so during a rolling upgrade, an upgraded node does not deny the role the new actions.
 
+{% hint style="info" %}
+Before GridGain 9.1.30, an upgraded node denied the `system` role the new actions until the upgrade committed.
+{% endhint %}
+
 The operations below are refused whatever letter case you use, over both SQL and the REST API:
 
 | Operation | `system` | `gridgain-system-bypass` |
@@ -238,6 +242,10 @@ The `system` role is read-only. The cluster rejects any configuration update und
 ```text
 The built-in "system" role holds every privilege and is read-only; it cannot be changed through the configuration.
 ```
+
+{% hint style="info" %}
+Before GridGain 9.1.30, the cluster rejected only an update that removed a privilege that the role needs to administer the cluster, or that removed the role or a parent node, such as `ignite = null`. It accepted other updates, such as adding an action or changing the display name, but they had no effect.
+{% endhint %}
 
 The `WRITE_SECURITY_CONFIG` action is described in [Cluster Configuration](#cluster-configuration).
 
