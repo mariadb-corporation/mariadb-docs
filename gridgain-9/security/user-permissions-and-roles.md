@@ -223,10 +223,6 @@ GridGain protects two built-in roles: the `system` super role, which cluster ini
 
 The `system` role always holds every action, including actions that a later version adds. The privileges stored in its configuration entry do not limit it, so during a rolling upgrade, an upgraded node does not deny the role the new actions.
 
-{% hint style="info" %}
-Before GridGain 9.1.30, an upgraded node denied the `system` role the new actions until the upgrade committed.
-{% endhint %}
-
 The operations below are refused whatever letter case you use, over both SQL and the REST API:
 
 | Operation | `system` | `gridgain-system-bypass` |
@@ -235,17 +231,14 @@ The operations below are refused whatever letter case you use, over both SQL and
 |Revoke from a user|Refused|Refused|
 |Drop|Refused|Refused|
 |Create|Not applicable: the role is seeded at cluster initialization|Refused|
+|Grant or revoke privileges|Refused|Not applicable: the role cannot be created|
 
-The privilege check runs before these restrictions, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
+The privilege check runs before these restrictions, except for granting or revoking privileges, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
 The `system` role is read-only. The cluster rejects any configuration update under `ignite.security.authorization.roles.system`, including an update that deletes the role or replaces a parent node, such as `ignite = null`. The check runs after the privilege check, so it also applies to users who hold both `WRITE_SECURITY_CONFIG` and `WRITE_CLUSTER_CONFIG`. The error is:
 
 ```text
 The built-in "system" role holds every privilege and is read-only; it cannot be changed through the configuration.
 ```
-
-{% hint style="info" %}
-Before GridGain 9.1.30, the cluster rejected only an update that removed a privilege that the role needs to administer the cluster, or that removed the role or a parent node, such as `ignite = null`. It accepted other updates, such as adding an action or changing the display name, but they had no effect.
-{% endhint %}
 
 The `WRITE_SECURITY_CONFIG` action is described in [Cluster Configuration](#cluster-configuration).
 
