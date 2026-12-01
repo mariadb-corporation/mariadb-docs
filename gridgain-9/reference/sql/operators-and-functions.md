@@ -125,8 +125,7 @@ GROUP_CONCAT( [ ALL ] string_expression [ SEPARATOR 'string' ] ) [ FILTER ( WHER
 
 **Return Type**
 
-`VARCHAR(1048576)` (nullable). Returns `NULL` if the group has no non-null values. A longer result is cut to the maximum length without a warning. To change the maximum length (1048576 characters by default), set the `SQL_GROUP_CONCAT_MAX_LENGTH` JVM system property or environment variable. The value is read once at node startup, so set the same value on all nodes.
-
+`VARCHAR(1048576)` (nullable). Returns `NULL` if the group has no non-null values. A longer result is cut to the maximum length without a warning.
 {% hint style="warning" %}
 During a rolling upgrade, queries that use `GROUP_CONCAT` are rejected until all nodes in the cluster support it.
 {% endhint %}
