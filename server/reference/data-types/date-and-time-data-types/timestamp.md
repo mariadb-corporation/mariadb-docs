@@ -29,15 +29,15 @@ For more information, see [Internal Format](timestamp.md#internal-format).
 {% tabs %}
 {% tab title="Current" %}
 {% hint style="info" %}
-From MariaDB 11.5:
+From MariaDB Community Server 11.5 and MariaDB Enterprise Server 11.4:
 {% endhint %}
 
-MariaDB stores values that use the `TIMESTAMP` data type as the number of seconds since '1970-01-01 00:00:00' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)). This means that the `TIMESTAMP` data type can hold values between '1970-01-01 00:00:01' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)) and '2106-02-07 06:28:15 UTC'.
+MariaDB stores values that use the `TIMESTAMP` data type as the number of seconds since '1970-01-01 00:00:00' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)). This means that the `TIMESTAMP` data type can hold values between '1970-01-01 00:00:01' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)) and '2106-02-07 06:28:15 UTC'. This applies to 64-bit platforms. On 32-bit platforms, the maximum stays at '2038-01-19 03:14:07' UTC.
 {% endtab %}
 
 {% tab title="< 11.5" %}
 {% hint style="info" %}
-Before MariaDB 11.5:
+Before MariaDB Community Server 11.5 and MariaDB Enterprise Server 11.4:
 {% endhint %}
 
 MariaDB stores values that use the `TIMESTAMP` data type as the number of seconds since '1970-01-01 00:00:00' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)). This means that the `TIMESTAMP` data type can hold values between '1970-01-01 00:00:01' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)) and '2038-01-19 03:14:07' ([UTC](../string-data-types/character-sets/internationalization-and-localization/coordinated-universal-time.md)).
