@@ -36,6 +36,14 @@ Starting with GridGain 9.1.16, you cannot cancel a rolling upgrade. Once you run
 
 Because of this, cluster-wide configuration changes, DDL, and PITR stay blocked until you commit the upgrade.
 
+### Mandatory Versions Cannot Be Skipped
+
+A mandatory version carries changes that later versions rely on, so a rolling upgrade cannot skip it. A patch release of a mandatory version counts as that version.
+
+If an upgrade from the version the rolling upgrade started from to the version of a joining node skips a mandatory version, the node cannot join the cluster. The error names the mandatory version. To continue, start the node on the version the upgrade started from, cancel the rolling upgrade, and upgrade the cluster to the mandatory version first.
+
+This check does not apply to an offline upgrade, where all nodes are stopped.
+
 ## Rolling Upgrade Procedure
 
 ### Phase 1 — Start the Upgrade
