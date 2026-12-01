@@ -248,7 +248,7 @@ MariaDB [customer_02]> SELECT * FROM customer_01.accounts UNION SELECT * FROM cu
 ERROR 1146 (42S02): Table 'customer_01.accounts' doesn't exist
 ```
 
-In most multi-tenant situations, this is an acceptable limitation. If you do need cross-shard joins, the [Spider]({server}/server-usage/storage-engines/spider) storage engine will provide you this.
+In most multi-tenant situations, this is an acceptable limitation. If you do need cross-shard joins, the [Spider](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/spider) storage engine will provide you this.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

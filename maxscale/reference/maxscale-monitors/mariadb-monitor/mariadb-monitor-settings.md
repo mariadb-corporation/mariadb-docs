@@ -706,7 +706,7 @@ maxctrl clear server server2 Maint
 
 Given as is to`mariadb-backup --backup --parallel=<val>`.
 Defines the number of threads used for parallel data file transfer. See
-[here]({server}/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-options#parallel)
+[here](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-options#parallel)
 for more information.
 
 ```
@@ -727,7 +727,7 @@ and will continue working as an alias.
 
 Given as is to`mariadb-backup --prepare --use-memory=<mariadb_backup_use_memory>`. If set to empty,
 no `--use-memory` is set and mariadb-backup will use its internal default. See
-[here]({server}/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-options#use-memory) for more
+[here](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-options#use-memory) for more
 information.
 
 ```
