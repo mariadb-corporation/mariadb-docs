@@ -205,7 +205,7 @@ msm.deploy_schema(schema_project_path=project, backup=True)
 No backup is taken when the schema doesn't exist yet, because a failed creation drops the new schema anyway.
 
 {% hint style="info" %}
-If MSM can't turn on `local_infile`, its error message suggests `SET PERSIST GLOBAL local_infile=1`. MariaDB has no `SET PERSIST`. Run `SET GLOBAL local_infile=1` as an administrator, or set `local_infile=1` in the server's option file.
+If MSM can't turn on `local_infile` (the account lacks the privilege), the deployment fails before the backup is taken. Run `SET GLOBAL local_infile=1` as an administrator, or set `local_infile=1` in the server's option file.
 {% endhint %}
 
 ## Required Privileges

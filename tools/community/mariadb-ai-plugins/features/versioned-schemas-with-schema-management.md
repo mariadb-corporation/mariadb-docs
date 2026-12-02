@@ -29,7 +29,7 @@ MariaDB Schema Management (MSM) manages a database schema as a versioned project
 
 ## Create a Project
 
-Ask the agent to create a schema project. It calls `msm.create_project`, which creates a `<schema>.msm.project/` directory. To bring a schema that already exists on a server under version control, the agent lists its objects with `msm.list_live_schema_objects` and creates the project from them with `msm.import_live_schema`.
+Ask the agent to create a schema project. It calls `msm.create_project`, which creates a `<schema>.msm.project/` directory. To bring a schema that already exists on a server under version control, the agent lists its objects with `msm.list_live_schema_objects` and creates the project from them with `msm.import_live_schema`. To migrate a MySQL Workbench model, the agent creates the project from the `.mwb` file with `msm.import_workbench_model`, which also brings over the model's EER diagrams.
 
 ## Develop the Schema
 
