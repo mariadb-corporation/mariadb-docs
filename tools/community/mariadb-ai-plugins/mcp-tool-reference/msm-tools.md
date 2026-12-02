@@ -16,11 +16,12 @@ The `msm.*` tools manage database schemas with MariaDB Schema Management (MSM). 
 
 ## Overview
 
-The MCP server serves the following 15 `msm.*` tools. The last three need a connection, so the server offers them only when it also serves the `db.*` group.
+The MCP server serves the following 16 `msm.*` tools. The last three need a connection, so the server offers them only when it also serves the `db.*` group.
 
 | Tool | Description |
 | --- | --- |
 | `msm.create_project` | Creates a schema project directory, `<schema>.msm.project/`. |
+| `msm.import_workbench_model` | Creates a schema project from a MySQL Workbench model, with its EER diagrams. |
 | `msm.list_projects` | Lists the schema projects of the project list. |
 | `msm.get_project_information` | Returns the project's settings and versions, and the deployment scripts that are missing or belong to no release. |
 | `msm.set_development_version` | Sets the version in section 910 of the development script. |
@@ -52,6 +53,26 @@ Creates a schema project directory, `<schema>.msm.project/`, and adds it to the 
 | `allow_special_chars` | Whether to allow all characters in the schema name. Default: `False`. |
 | `enforce_target_path` | Whether to create `target_path` if it doesn't exist. Default: `False`. |
 | `folder`, `caption`, `color` | Optional. The folder of the project list to file the project in, such as `/Shop`, and the caption and color to show it with. |
+
+## msm.import_workbench_model
+
+Creates a schema project from a MySQL Workbench model (`.mwb`) and adds it to the project list. It never imports into an existing project.
+
+* Section 140 receives the tables, the foreign keys, and the model's rows as `INSERT` statements. A foreign key that closes a cycle goes into the `140-20` breakout file as `ALTER TABLE ... ADD CONSTRAINT`.
+* Section 150 receives the views, routines, triggers, and events, made idempotent.
+* Section 170 receives the roles and their `GRANT` statements.
+* User-defined types are replaced by their SQL definition.
+* The schema snapshot is made from that SQL, and then the model's EER diagrams are added: tables, views, routine groups, notes, and images, with their connections.
+* Scripts attached to the model aren't imported.
+
+| Argument | Description |
+| --- | --- |
+| `model_path` | The `.mwb` file. Must be in an allowed path. |
+| `target_path` | Where to create the project. Must be in an allowed path. The project gets the name of the model's schema. |
+| `schema` | Optional. The schema of the model to import. Required when the model has more than one. |
+| `copyright_holder`, `copyrights`, `year_of_creation`, `license`, `overwrite_existing`, `enforce_target_path` | Optional. As for `msm.create_project`. |
+
+The result has `project_path`, `schema`, the numbers of `tables`, `views`, `routines`, `triggers`, `events`, `roles`, and `inserted_rows`, the names of the `diagrams`, `scripts_not_imported`, `warnings`, and the `files` written. The warnings name what was left out, such as a foreign key to a table of another schema, a figure that shows no object of the schema, or an image larger than 512 KB or past 4 MB of images in one diagram. The import needs `mariadb-lsp`; without it, the call is refused before any directory is created.
 
 ## msm.list_projects
 
