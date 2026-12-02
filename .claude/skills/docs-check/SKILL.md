@@ -76,6 +76,9 @@ on the file set, from the repo root:
   `{alias}/<published path>`; the message names the alias, and the published path can differ
   from the file path, so take it from the live URL. History-aware (main still has MaxScale ones
   that need the upstream fix too), no acknowledgment path, gated by `crossspacecheck-pr.yml`.
+  The same script fails a **space link whose path ends in `.md`** (DOCS-7195), such as
+  `{server}/x/page.md` or its expanded `app.gitbook.com` form: GitBook doesn't resolve it to the
+  page. Drop the `.md`, and for a `README.md` link to its folder.
 - It also fails a **Mermaid flowchart with edge labels** (`A -->|Yes| B`, `A -- No --> B`) that
   lacks the dark-mode contrast fix: an `%%{init}%%` directive setting `edgeLabelBackground` as
   the block's first line and `linkStyle default color:…` as its last, at >= 4.5:1. Without it,

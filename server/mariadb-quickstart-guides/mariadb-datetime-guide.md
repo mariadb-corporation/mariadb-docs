@@ -15,7 +15,7 @@ While dates and times can be stored as character strings, using specific tempora
 * **`DATE`**: For dates only. Format: `YYYY-MM-DD`.
 * **`TIME`**: For time only. Format: `HHH:MM:SS` (hours can range beyond 24).
 * **`DATETIME`**: For combined date and time. Format: `YYYY-MM-DD HH:MM:SS`.
-* **`TIMESTAMP`**: Similar to `DATETIME`, but with a more limited range and automatic update capabilities (not covered here). Range typically from `1970-01-01 00:00:01` UTC to `2038-01-19 03:14:07` UTC. From MariaDB 11.5 (64-bit), this range extends to `2106-02-07`.
+* **`TIMESTAMP`**: Similar to `DATETIME`, but with a more limited range and automatic update capabilities (not covered here). Range typically from `1970-01-01 00:00:01` UTC to `2038-01-19 03:14:07` UTC. From MariaDB Community Server 11.5 and MariaDB Enterprise Server 11.4 (64-bit platforms), this range extends to `2106-02-07`.
 * **`YEAR`**: For years only. Format: `YY` or `YYYY`.
 
 ### Recording Current Date and Time

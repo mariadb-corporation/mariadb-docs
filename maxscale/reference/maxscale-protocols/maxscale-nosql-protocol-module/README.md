@@ -264,7 +264,7 @@ The following operators are supported.
 
 #### `$type`
 
-When `$type` is used, it will be converted into a condition involving one or more [JSON\_TYPE](../../../../server/reference/sql-functions/special-functions/json-functions/json_type.md) comparisons. The following subset of types can be used in `$type` queries:
+When `$type` is used, it will be converted into a condition involving one or more [JSON\_TYPE](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-functions/special-functions/json-functions/json_type) comparisons. The following subset of types can be used in `$type` queries:
 
 | Type           | Number | Alias    | MariaDB Type |
 | -------------- | ------ | -------- | ------------ |
@@ -554,7 +554,7 @@ MariaDB [(none)]> select * from test.collection;
 
 The collection `collection` is represented by a table `collection` with the two columns `id` and `doc`. `id` is a virtual column whose content is the value of the `_id` field of the document in the `doc` column.
 
-All MongoDB® commands that _mongdbprotocol_ support (but for the ones that do not require database access), basically access or manipulate the content in the `doc` column using the [JSON functions](../../../../server/reference/sql-functions/special-functions/json-functions/json_type.md) of MariaDB.
+All MongoDB® commands that _mongdbprotocol_ support (but for the ones that do not require database access), basically access or manipulate the content in the `doc` column using the [JSON functions](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-functions/special-functions/json-functions/json_type) of MariaDB.
 
 From within the mongo shell itself it is easy to find out just what SQL a particular MongoDB command is translated into.
 

@@ -911,6 +911,50 @@ want_rc 0
 navreset
 end
 
+begin 'crossspacecheck: a space link ending in .md fails, in every form (DOCS-7195)'
+cat >> "$NAVBOX/alpha/listed.md" <<'EOF'
+
+[A]({server}/x/page.md) [B](%7Bserver%7D/x/page.md#anchor) [C]({beta}/README.md)
+[D](https://app.gitbook.com/s/AbC123/x/page.MD) [E](https://app.gitbook.com/o/Org1/s/AbC123/x/page.md?q=1)
+
+{% content-ref url="{server}/x/page.md" %}
+[page](https://app.gitbook.com/s/AbC123/x/page)
+{% endcontent-ref %}
+EOF
+xsc new HEAD alpha/listed.md
+want_rc 1
+want_err 'crossspacecheck: 6 space link(s) added whose path ends in .md'
+want_err 'alpha/listed.md:5: %7Bserver%7D/x/page.md#anchor'
+want_err 'DOCS-7195'
+navreset
+end
+
+begin 'crossspacecheck: space links without .md, code, relative .md links, and URLs pass'
+cat >> "$NAVBOX/alpha/listed.md" <<'EOF'
+
+```markdown
+[Example]({server}/x/page.md)
+```
+
+Inline `{server}/x/page.md` is an example. [A]({server}/x/page), [B](https://app.gitbook.com/s/AbC123/x/page#anchor),
+[Nested](sub/nested-listed.md), and [Raw](https://github.com/example/repo/blob/main/README.md).
+EOF
+xsc new HEAD alpha/listed.md
+want_rc 0
+want_out 'no new space links end in .md vs HEAD (0 pre-existing, unchanged)'
+navreset
+end
+
+begin 'doc-lint.sh fails when crossspacecheck.py reports a new .md space link'
+printf '\nSee [Server]({server}/x/page.md).\n' >> "$NAVBOX/alpha/listed.md"
+LINT_ROOT="$NAVBOX" lint . - "$NOFRAG" DOC_LINT_BASE=HEAD -- alpha/listed.md
+LINT_ROOT=''
+want_rc 1
+want_err 'whose path ends in .md'
+want_empty_stdout
+navreset
+end
+
 begin 'doc-lint.sh fails when crossspacecheck.py reports a new cross-space link'
 printf '\nSee [Beta](../beta/listed.md).\n' >> "$NAVBOX/alpha/listed.md"
 LINT_ROOT="$NAVBOX" lint . - "$NOFRAG" DOC_LINT_BASE=HEAD -- alpha/listed.md

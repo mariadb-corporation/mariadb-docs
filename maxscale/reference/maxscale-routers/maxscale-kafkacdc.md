@@ -181,7 +181,7 @@ Once the replication has started and a GTID position has been recorded, this par
 * Default: `1234`
 * Description: Specifies the server ID used when connecting to the primary for replication.
 
-The [server\_id](../../../server/ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#server_id) used when replicating from the primary in direct replication mode. The default value is 1234. This parameter was added in MaxScale 2.5.7.
+The [server\_id](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#server_id) used when replicating from the primary in direct replication mode. The default value is 1234. This parameter was added in MaxScale 2.5.7.
 
 ### `match`
 
