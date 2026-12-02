@@ -25,8 +25,8 @@ layout:
 
 {% columns %}
 {% column %}
-{% content-ref url="../../reference/full-list-of-mariadb-options-system-and-status-variables.md" %}
-[full-list-of-mariadb-options-system-and-status-variables.md](../../reference/full-list-of-mariadb-options-system-and-status-variables.md)
+{% content-ref url="full-list-of-mariadb-options-system-and-status-variables.md" %}
+[full-list-of-mariadb-options-system-and-status-variables.md](full-list-of-mariadb-options-system-and-status-variables.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -37,8 +37,8 @@ A comprehensive, alphabetical reference list of all server command-line options,
 
 {% columns %}
 {% column %}
-{% content-ref url="../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md" %}
-[server-status-variables.md](../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md)
+{% content-ref url="server-status-variables.md" %}
+[server-status-variables.md](server-status-variables.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -49,8 +49,8 @@ Documentation for server status variables, which provide information about the s
 
 {% columns %}
 {% column %}
-{% content-ref url="../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md" %}
-[server-system-variables.md](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md)
+{% content-ref url="server-system-variables.md" %}
+[server-system-variables.md](server-system-variables.md)
 {% endcontent-ref %}
 {% endcolumn %}
 

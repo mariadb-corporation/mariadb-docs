@@ -21,13 +21,13 @@
   },
   "synced": {
     "mariadb-ai-plugins": {
-      "commit": "14582f1974c588b56c36fda3f9a255a5efdd22fb",
+      "commit": "8758e5ac53e1eefd725c00ae611181157d1236c5",
       "assets": [
         "MariaDB_AI-Plugins_Architecture.svg"
       ]
     },
     "mariadb-shell": {
-      "commit": "b9d47b004de38708d7cb5e70257da2c3b6eeb875",
+      "commit": "2218b5810a087d63fe8f754ecae1554607dbc8da",
       "assets": [
         "mcp-login.webp"
       ]

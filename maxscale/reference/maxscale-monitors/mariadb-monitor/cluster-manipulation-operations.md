@@ -585,14 +585,14 @@ primary comes back online, the other servers have likely moved on with a
 diverging history and the old primary can no longer join the replication cluster.
 
 To reduce the chance of losing data, use
-[semisynchronous replication](../../../../server/ha-and-performance/standard-replication/semisynchronous-replication.md)
+[semisynchronous replication](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication)
 In semisynchronous mode, the primary waits for a replica to receive an event before
 returning an acknowledgement to the client. This does not yet guarantee a clean
 failover. If the primary fails after preparing a transaction but before receiving
 replica acknowledgement, it will still commit the prepared transaction as part of
 its crash recovery. If the replicas never saw this transaction, the
 old primary has diverged from the cluster. See
-[Configuring the Primary Wait Point](../../../../server/ha-and-performance/standard-replication/semisynchronous-replication.md#configuring-the-primary-wait-point)
+[Configuring the Primary Wait Point](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication#configuring-the-primary-wait-point)
 for more information. This situation is much less likely in MariaDB Server
 10.6.2 and later, as the improved crash recovery logic will delete such
 transactions.
@@ -602,7 +602,7 @@ default wait for all data to be replicated to the replicas when shutting down an
 instead simply closes all connections. Before shutting down the primary with the
 intention of having a replica promoted, run _switchover_ first to ensure that all
 data is replicated. For more information on server shutdown, see
-[Binary Log Dump Threads and the Shutdown Process](../../../../server/ha-and-performance/standard-replication/replication-threads.md).
+[Binary Log Dump Threads and the Shutdown Process](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-threads).
 
 Switchover requires that the cluster is "frozen" for the duration of the
 operation. This means that no data modifying statements such as INSERT or UPDATE

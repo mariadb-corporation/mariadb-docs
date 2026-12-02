@@ -158,7 +158,7 @@ By default, `mariadb_es_repo_setup` configures three Enterprise repositories: Ma
 
 ### MariaDB Enterprise Server Repository
 
-The **MariaDB Enterprise Server** repository software packages related to MariaDB Enterprise Server, including: the server itself, [clients and utilities](../../clients-and-utilities/), [client libraries](../../clients-and-utilities/server-client-software/client-libraries/), [plugins](../../reference/plugins/), and [MariaDB Enterprise Backup](../../server-usage/backup-and-restore/backup-and-restore-with-mariadb-enterprise-server/mariadb-enterprise-backup.md).The packages are served from `https://dlm.mariadb.com/repo/<token>/mariadb-enterprise-server/<version>/`.
+The **MariaDB Enterprise Server** repository software packages related to MariaDB Enterprise Server, including: the server itself, [clients and utilities](../../clients-and-utilities/), [client libraries](../../clients-and-utilities/server-client-software/client-libraries/), [plugins](../../reference/plugins/), and [MariaDB Enterprise Backup](../../server-usage/backup-and-restore/mariadb-enterprise-backup.md).The packages are served from `https://dlm.mariadb.com/repo/<token>/mariadb-enterprise-server/<version>/`.
 
 To configure a different release series, or to pin a specific release, use the [`--mariadb-server-version`](mariadb-package-repository-setup-and-usage.md#the-mariadb-server-version-option) option. To skip this repository, use the `--skip-server` option.
 
@@ -236,13 +236,15 @@ Packages in the Unsupported repository are not covered by MariaDB Enterprise sup
 
 ## MariaDB Community Repositories
 
-The `mariadb_repo_setup` script will set up different repositories in a single [repository configuration file](mariadb-package-repository-setup-and-usage.md#platform-specific-behavior). The default repositories set up by the script are:
-
-The default repositories set up by `mariadb_repo_setup` are:
+The `mariadb_repo_setup` script will set up different repositories in a single [repository configuration file](mariadb-package-repository-setup-and-usage.md#platform-specific-behavior). The default repository set up by the script is:
 
 * MariaDB Community Server Repository
   * Debug packages via the `main/debug` component _(Ubuntu only)_
-* MariaDB MaxScale Repository
+
+It can also configure these repositories, but only when you ask for them:
+
+* [MariaDB MaxScale Repository](mariadb-package-repository-setup-and-usage.md#mariadb-maxscale-repository), with `--include-maxscale`
+* MariaDB Tools Repository, with `--include-tools`
 
 ### MariaDB Community Server Repository
 
@@ -256,14 +258,14 @@ By default, the `mariadb_repo_setup` script will configure the repository of the
 
 If you would like to stick to a specific release series, see [--mariadb-server-version](mariadb-package-repository-setup-and-usage.md#the-mariadb-server-version-option), below.
 
-If you do not want to configure the **MariaDB Repository** on your system, for example, if you are setting up a server just running MariaDB MaxScale, then you can use the `--skip-server` option to prevent the script from configuring the server repository.
+If you do not want to configure the **MariaDB Repository** on your system, for example, if you are setting up a server just running MariaDB MaxScale, then you can use the `--skip-server` option to prevent the script from configuring the server repository. Use it together with `--include-maxscale`: with `--skip-server` alone, there is no repository left to configure, so the script stops with an error.
 
 #### Output an example MariaDB Community Server repository configuration
 
 To output just the MariaDB repository configuration to standard output (stdout), do the following:
 
 ```bash
-./mariadb_repo_setup --skip-check-installed --skip-tools --skip-maxscale --write-to-stdout
+./mariadb_repo_setup --skip-check-installed --write-to-stdout
 ```
 
 You may also want to use the `--os-type`, `--os-version`, and `--arch` options if you are running the script on a machine running a different operating system and/or processor architecture than the machine the configuration will be used on. If you want to specify a specific MariaDB version or series, then also use the `--mariadb-server-version` option.
@@ -294,9 +296,19 @@ sudo rpm --import https://supplychain.mariadb.com/MariaDB-Enterprise-GPG-KEY-202
 
 The **MariaDB MaxScale Repository** contains software packages related to [MariaDB MaxScale](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/0pSbu5DcMSW4KwAkUcmX/).
 
-The script can configure your system to install from the repository of an older version of MariaDB MaxScale if you use the `--mariadb-maxscale-version` option. For example, `--mariadb-maxscale-version=24.02`.
+`mariadb_repo_setup` configures it only when you ask for it, with the `--include-maxscale` option or the [`--mariadb-maxscale-version`](mariadb-package-repository-setup-and-usage.md#the-mariadb-maxscale-version-option) option. Versions of the script before 2026-12-01 configured it by default.
 
-If you do not want to configure the **MariaDB MaxScale Repository** on your system, then you can use the `--skip-maxscale` option to prevent the setup script from configuring it.
+{% hint style="info" %}
+Current MariaDB MaxScale releases are available only from the [MariaDB Enterprise MaxScale Repository](mariadb-package-repository-setup-and-usage.md#mariadb-enterprise-maxscale-repository), which `mariadb_es_repo_setup` configures. The newest release series in this repository is MaxScale 24.02.
+{% endhint %}
+
+For example, to configure the MariaDB MaxScale Repository along with the MariaDB Community Server Repository:
+
+```bash
+curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash -s -- --include-maxscale
+```
+
+The `--skip-maxscale` option is still accepted. Because the repository is skipped by default, it's only needed to override `--include-maxscale` or `--mariadb-maxscale-version`.
 
 </details>
 
@@ -338,16 +350,17 @@ curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash -s -- -
 | `--apply`                             | `mariadb_es_repo_setup` only. Write the repository configuration to the appropriate file, import the GPG public keys used by the repositories, and update the package cache. The default behavior of `mariadb_es_repo_setup` is to output the repository configuration to stdout. See [--apply and --write-to-stdout](mariadb-package-repository-setup-and-usage.md#the-apply-and-write-to-stdout-options) for more information on this option                         |
 | `--arch=`                             | Override detection of the CPU architecture. Acceptable values are `x86_64`, `aarch64`, `amd64`, and `arm64`. If you use this option, the script skips its own CPU architecture detection.                                                                                                                                                                                                                                                                              |
 | `--help`                              | Display a usage message and exit                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `--include-maxscale`                  | `mariadb_repo_setup` only. Include the 'MaxScale' repository. This repository is no longer configured by default, so use this option, or `--mariadb-maxscale-version`, to add it. See [MariaDB MaxScale Repository](mariadb-package-repository-setup-and-usage.md#mariadb-maxscale-repository) for more information on this option |
 | `--include-tools`                     | Include the 'Tools' repository. This repository is no longer configured by default, so use this option to add it.                                                                                                                                                                                                                                                                                                                                                      |
 | `--include-unsupported`               | `mariadb_es_repo_setup` only. Include the 'Unsupported' repository, which contains unsupported storage engines (such as the CONNECT engine) and other supplemental packages. This repository is not configured by default. See [The Unsupported Repository](mariadb-package-repository-setup-and-usage.md#the-mariadb-enterprise-unsupported-repository) for more information on this option                                                                           |
 | `--list`                              | On Debian and Ubuntu, write the older one-line `/etc/apt/sources.list.d/mariadb.list` format instead of the default Deb822 `mariadb.sources` format                                                                                                                                                                                                                                                                                                                    |
 | `--mariadb-server-version=`           | Override the default MariaDB Server version. See [--mariadb-server-version](mariadb-package-repository-setup-and-usage.md#the-mariadb-server-version-option) for more information on this option                                                                                                                                                                                                                                                                       |
-| `--mariadb-maxscale-version=`         | Override the default MariaDB MaxScale version. See [--mariadb-maxscale-version](mariadb-package-repository-setup-and-usage.md#the-mariadb-maxscale-version-option) for more information on this option                                                                                                                                                                                                                                                                 |
+| `--mariadb-maxscale-version=`         | Override the default MariaDB MaxScale version. With `mariadb_repo_setup`, this also includes the 'MaxScale' repository. See [--mariadb-maxscale-version](mariadb-package-repository-setup-and-usage.md#the-mariadb-maxscale-version-option) for more information on this option                                                                                                                                                                                                                                                                 |
 | `--mariadb-enterprise-tools-version=` | `mariadb_es_repo_setup` only. Override the default MariaDB Enterprise Tools version. By default, the script uses the latest version.                                                                                                                                                                                                                                                                                                                                   |
 | `--os-type=`                          | Override detection of OS type. Acceptable values include `debian`, `ubuntu`, `rhel`, and `sles`. See [--os-type and --os-version](mariadb-package-repository-setup-and-usage.md#the-os-type-and-os-version-options) for more information on this option                                                                                                                                                                                                                |
 | `--os-version=`                       | Override detection of OS version. Acceptable values depend on the OS type you specify, including: `8`, `9`, or `10` for RHEL; `bookworm` or `trixie` for Debian; and `jammy` or `noble` for Ubuntu. See [--ostype and --os-version](mariadb-package-repository-setup-and-usage.md#the-os-type-and-os-version-options) for more information on this option                                                                                                              |
 | `--skip-key-import`                   | Skip importing GPG signing keys, _**not recommended**_                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `--skip-maxscale`                     | Skip the 'MaxScale' repository                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `--skip-maxscale`                     | Skip the 'MaxScale' repository. With `mariadb_repo_setup` this is the default, so the option is only needed to override `--include-maxscale` or `--mariadb-maxscale-version` |
 | `--skip-server`                       | Skip the 'MariaDB Server' repository (either Community or Enterprise depending on the script you are using)                                                                                                                                                                                                                                                                                                                                                            |
 | `--skip-tools`                        | Skip the 'Tools' repository                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `--skip-enterprise-tools`             | Skip the 'Enterprise Tools" repository (`mariadb_es_repo_setup` only)                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -460,26 +473,27 @@ See the [Usage Example - MariaDB Community Server](mariadb-package-repository-se
 
 ### The `--mariadb-maxscale-version` Option
 
-By default, the script will configure your system to install from the repository of the latest GA version of MariaDB MaxScale.
+`mariadb_es_repo_setup` configures the MariaDB Enterprise MaxScale Repository by default. `mariadb_repo_setup` configures the MariaDB MaxScale Repository only when you ask for it, and using this option is one way to ask: it includes the repository for the version you name.
 
 If you would like to pin the repository to a specific version of MariaDB MaxScale, then you will need to either manually edit the [repository configuration file](mariadb-package-repository-setup-and-usage.md#platform-specific-behavior) to point to the desired version or use the `--mariadb-maxscale-version` option.
 
-For example, to configure your system to install from the repository of MariaDB MaxScale 6.1, that would be:
+For example, to configure your system to install from the repository of MariaDB MaxScale 23.08 with `mariadb_repo_setup`, that would be:
 
 ```bash
-curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash -s -- --mariadb-maxscale-version="6.1"
+curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash -s -- --mariadb-maxscale-version="23.08"
 ```
 
-The following MariaDB MaxScale versions are supported:
+The following MariaDB MaxScale versions are supported by `mariadb_es_repo_setup`:
 
 * MaxScale 25.10
 * MaxScale 25.01
 * MaxScale 24.02
 * MaxScale 23.08
 * MaxScale 23.02
-* MaxScale 22.08
 
-The special identifiers `latest` (for the latest GA release) and `beta` (for the latest beta release) are also supported. By default, the `mariadb_repo_setup` script uses `latest` as the version.
+`mariadb_repo_setup` supports MaxScale 24.02, 23.08, and 23.02. Current MaxScale releases are available only through `mariadb_es_repo_setup`.
+
+The special identifier `latest` (for the latest GA release) is also supported. When `mariadb_repo_setup` includes the MaxScale repository without a version, it uses `latest`, which is MaxScale 24.02 in its repository. Both scripts also accept `beta` (for the latest beta release), but neither MaxScale repository has a beta release series at present.
 
 ### The `--os-type` and `--os-version` Options
 
@@ -681,6 +695,7 @@ For the list of changes made in each version, see the changelogs:
 
 | Version    | sha256sum                                                          |
 | ---------- | ------------------------------------------------------------------ |
+| 2026-12-01 | `8481e29c97100ed53465c0444e35eba044085dd7cea9c20f2484d12e73528d16` |
 | 2026-09-15 | `b54c87edfe81b9837ef44a4a4f39383dd8df32776e6a18c0743a5d3ece044ac3` |
 | 2026-06-30 | `7325ac7755809ca3312b446bd832542421699298f25b701f9a111bb42df0c7c1` |
 | 2026-04-23 | `96d4ce68b93dc10afc6189bb01a90043bebbd2b8bdc1b62065e12c87a0757b25` |

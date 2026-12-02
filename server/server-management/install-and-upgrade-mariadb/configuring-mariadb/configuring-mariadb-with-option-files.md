@@ -55,7 +55,7 @@ The option files are each scanned once, in the order given by `--help --verbose`
 
 On Linux and Unix operating systems, the default option file is called `my.cnf`. MariaDB looks for the MariaDB option file in the locations and orders listed below.
 
-The locations are dependent on whether the `DEFAULT_SYSCONFDIR` [cmake](../installing-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md) option was defined when MariaDB was built. This option is usually defined as `/etc` when building [RPM packages](../installing-mariadb/binary-packages/rpm/), but it is usually not defined when building [DEB packages](../installing-mariadb/binary-packages/installing-mariadb-deb-files.md) or [binary tarballs](../installing-mariadb/binary-packages/installing-mariadb-binary-tarballs.md).
+The locations are dependent on whether the `DEFAULT_SYSCONFDIR` [cmake](../compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md) option was defined when MariaDB was built. This option is usually defined as `/etc` when building [RPM packages](../installing-mariadb/binary-packages/rpm/), but it is usually not defined when building [DEB packages](../installing-mariadb/binary-packages/installing-mariadb-deb-files.md) or [binary tarballs](../installing-mariadb/binary-packages/installing-mariadb-binary-tarballs.md).
 
 * If the `DEFAULT_SYSCONFDIR` `cmake` option is **undefined**, MariaDB looks for the MariaDB option file in the following locations, and in the following order:
 
@@ -140,7 +140,7 @@ MariaDB looks in all of the above locations, in order, even if it has already fo
 
 Option files are usually optional. However, if the [--defaults-file](../../starting-and-stopping-mariadb/mariadbd-options.md#defaults-file) option is set, but the file does not exist, MariaDB raises an error. If the `--defaults-file` option is set, MariaDB _only_ reads the option file referred to by this option.
 
-If an option or system variable is not explicitly set, then it will be set to its default value. See [Server System Variables](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md) for a full list of all server system variables and their default values.
+If an option or system variable is not explicitly set, then it will be set to its default value. See [Server System Variables](../../variables-and-modes/server-system-variables.md) for a full list of all server system variables and their default values.
 
 {% hint style="warning" %}
 If an option is set multiple times, the later setting will override the earlier setting.
@@ -483,7 +483,7 @@ MariaDB Server options can be set in [server option groups](configuring-mariadb-
 
 For a list of options that can be set for MariaDB Server, see the list of options available for [mariadbd](../../starting-and-stopping-mariadb/mariadbd-options.md).
 
-Most of the [server system variables](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md) can also be set in MariaDB's option file.
+Most of the [server system variables](../../variables-and-modes/server-system-variables.md) can also be set in MariaDB's option file.
 
 ## MariaDB Client Options
 

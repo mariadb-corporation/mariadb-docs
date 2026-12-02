@@ -10,7 +10,7 @@ description: >-
 
 {% include "../../../.gitbook/includes/vectors-are-available-from-....md" %}
 
-MariaDB has a dedicated [VECTOR(N)](../../data-types/numeric-data-types/vector.md) data type with a built-in data validation. `N` is the number of dimensions that all vector values in the column have.
+MariaDB has a dedicated [VECTOR(N)](vector.md) data type with a built-in data validation. `N` is the number of dimensions that all vector values in the column have.
 
 {% hint style="info" %}
 * Vector indexes are dimensionality-specific.

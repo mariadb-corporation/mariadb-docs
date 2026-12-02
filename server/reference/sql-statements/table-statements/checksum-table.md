@@ -34,7 +34,7 @@ Two identical tables should always match to the same checksum value; however, al
 
 Identical tables mean that the CREATE statement is identical and that the following variable, which affects the storage formats, was the same when the tables were created:
 
-* [mysql56-temporal-format](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#mysql56_temporal_format)
+* [mysql56-temporal-format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format)
 
 ## Differences Between MariaDB and MySQL
 
@@ -54,7 +54,7 @@ You can get the 'old style' checksum in MariaDB by setting [old\_mode](../../../
 Before MariaDB 10.9:
 {% endhint %}
 
-You can get the 'old style' checksum in MariaDB by starting [mariadbd](../../../server-management/starting-and-stopping-mariadb/mariadbd.md) with the [--old](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old) option. Note, however, that the MyISAM and Aria storage engines in MariaDB are using the new checksum internally, so if you are using this old mode, the `CHECKSUM` command will be slower as it needs to calculate the checksum row by row.
+You can get the 'old style' checksum in MariaDB by starting [mariadbd](../../../server-management/starting-and-stopping-mariadb/mariadbd.md) with the [--old](../../../server-management/variables-and-modes/server-system-variables.md#old) option. Note, however, that the MyISAM and Aria storage engines in MariaDB are using the new checksum internally, so if you are using this old mode, the `CHECKSUM` command will be slower as it needs to calculate the checksum row by row.
 {% endtab %}
 {% endtabs %}
 

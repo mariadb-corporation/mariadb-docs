@@ -42,7 +42,7 @@ SELECT (1, NULL) = (1, 2), (1, NULL) = (2, 2), (1, NULL) < (2, 0), (1, 2) < (1, 
 
 `(1, NULL) = (2, 2)` is false because the first elements already differ, and `(1, NULL) < (2, 0)` is true for the same reason.
 
-A row constructor can't be a column of a result set: `SELECT (1, 2)` fails with error 1241. To compare a row with the result of a query, use a [row subquery](../../../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/subqueries/subqueries-row-subqueries.md).
+A row constructor can't be a column of a result set: `SELECT (1, 2)` fails with error 1241. To compare a row with the result of a query, use a [row subquery](../../../reference/sql-statements/data-manipulation/selecting-data/subqueries/subqueries-row-subqueries.md).
 
 ## What the Optimizer Does
 
@@ -94,7 +94,7 @@ The row doesn't need to match the index exactly. For `(a, c) IN ((1, 2), (3, 4))
 
 `NOT IN` with a row never uses a range scan.
 
-A long `IN` list is converted into a subquery instead of a range scan once it holds [`in_predicate_conversion_threshold`](../system-variables/server-system-variables.md#in_predicate_conversion_threshold) values (1000 by default). Each element of each row counts as a value, so a list of 500 two-column rows reaches the default threshold. See [Conversion of Big IN Predicates Into Subqueries](subquery-optimizations/conversion-of-big-in-predicates-into-subqueries.md).
+A long `IN` list is converted into a subquery instead of a range scan once it holds [`in_predicate_conversion_threshold`](../../../server-management/variables-and-modes/server-system-variables.md#in_predicate_conversion_threshold) values (1000 by default). Each element of each row counts as a value, so a list of 500 two-column rows reaches the default threshold. See [Conversion of Big IN Predicates Into Subqueries](subquery-optimizations/conversion-of-big-in-predicates-into-subqueries.md).
 
 ### Other Comparisons
 
@@ -130,7 +130,7 @@ This pattern is common in [pagination](pagination-optimization.md) that continue
 
 ## See Also
 
-* [Row Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/subqueries/subqueries-row-subqueries.md)
+* [Row Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/subqueries/subqueries-row-subqueries.md)
 * [IN](../../../reference/sql-structure/operators/comparison-operators/in.md)
 * [Conversion of Big IN Predicates Into Subqueries](subquery-optimizations/conversion-of-big-in-predicates-into-subqueries.md)
 

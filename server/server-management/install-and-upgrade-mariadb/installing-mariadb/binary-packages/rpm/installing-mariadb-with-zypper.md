@@ -31,7 +31,7 @@ To use the script, execute the following command:
 curl -sS https://downloads.mariadb.com/MariaDB/mariadb_repo_setup | sudo bash
 ```
 
-Note that this script also configures a repository for [MariaDB MaxScale](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/0pSbu5DcMSW4KwAkUcmX/) and a repository for MariaDB Tools, which only contains [Percona XtraBackup](../../../../../server-usage/backup-and-restore/mariadb-backup/README.md) and its dependencies.
+Note that by default this script configures only the MariaDB Server repository. It can also configure a repository for [MariaDB MaxScale](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/0pSbu5DcMSW4KwAkUcmX/), with `--include-maxscale`, and a repository for MariaDB Tools, with `--include-tools`. The Tools repository only contains [Percona XtraBackup](../../../../../server-usage/backup-and-restore/mariadb-backup/README.md) and its dependencies.
 
 See [MariaDB Package Repository Setup and Usage](../../../mariadb-package-repository-setup-and-usage.md) for more information.
 
@@ -187,7 +187,7 @@ sudo zypper install MariaDB-cracklib-password-check
 
 ### Installing Debug Info Packages with ZYpp
 
-The MariaDB `zypper` repository also contains [debuginfo](https://en.opensuse.org/openSUSE:Packaging_guidelines#Debuginfo) packages. These package may be needed when [debugging a problem](../../../../../reference/product-development/debugging-mariadb/how-to-produce-a-full-stack-trace-for-mariadbd.md#obtaining-debugging-symbols-for-your-mariadbd-executable).
+The MariaDB `zypper` repository also contains [debuginfo](https://en.opensuse.org/openSUSE:Packaging_guidelines#Debuginfo) packages. These package may be needed when [debugging a problem](../../../../../reference/product-development/mariadb-fault-finding/how-to-produce-a-full-stack-trace-for-mariadbd.md#obtaining-debugging-symbols-for-your-mariadbd-executable).
 
 #### Installing Debug Info for the Most Common Packages with ZYpp
 

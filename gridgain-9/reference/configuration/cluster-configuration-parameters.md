@@ -215,6 +215,9 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
       "batchSizeBytes" : 8192,
       "idleSafeTimePropagationDurationMillis" : 1000,
       "leaseAgreementAcceptanceTimeLimitMillis" : 120000,
+      "leaseBalancingEnabled" : false,
+      "leaseBalancingThresholdPercent" : 20,
+      "leaseBalancingTimeoutMillis" : 60000,
       "leaseExpirationIntervalMillis" : 5000,
       "longOperationTimeoutMillis" : 10000,
       "maxConcurrentWaitingUserOperations" : 1000,
@@ -231,6 +234,9 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |batchSizeBytes|8192|Batch size (in bytes) to be written into physical storage. Used to limit the size of an atomic Write.|1 - Integer.MAX_VALUE|
 |idleSafeTimePropagationDurationMillis|1000|Interval between Partition Safe Time updates.|1 - inf|
 |leaseAgreementAcceptanceTimeLimitMillis|120000|The maximum duration of an election for a new partition leaseholder, in milliseconds.|5000 - inf|
+|leaseBalancingEnabled|false|Enables automatic [lease balancing](../../architecture/storage/data-partitioning.md#balancing-leases). If `false`, leases are balanced only when you run the `distribution balance-leases` command.|`true`, `false`|
+|leaseBalancingThresholdPercent|20|How uneven the leases must be for automatic balancing to start: the number of leases that must be moved to balance them, as a percentage of the average number of leases per node. For example, one node with no leases is 100 percent.|0 - Integer.MAX_VALUE|
+|leaseBalancingTimeoutMillis|60000|How long, in milliseconds, the lease imbalance must last before automatic balancing starts. This keeps leases from moving while the topology is still changing, for example during a cluster start or a rolling restart.|0 - inf|
 |leaseExpirationIntervalMillis|5000|The duration of a single lease.|2000 - 120000|
 |longOperationTimeoutMillis|10000|Default timeout, in milliseconds, for user operations that wait for a system replication group (the Cluster Management Group or Meta Storage) to become available. If the group cannot reach a quorum within this time, the operation fails with [`IGN-REP-10`](../error-codes/README.md#replicator-exceptions) instead of waiting indefinitely. Set to 0 to fail the request immediately after confirming that no node is available in the group, or set higher to wait for group availability for longer.|0 - inf|
 |maxConcurrentWaitingUserOperations|1000|Maximum number of user operations that can wait simultaneously for a system replication group (the Cluster Management Group or Meta Storage) to become available. When this limit is reached, additional user operations fail immediately with [`IGN-REP-9`](../error-codes/README.md#replicator-exceptions) instead of queuing, which prevents memory exhaustion during a prolonged outage.|1 - Integer.MAX_VALUE|

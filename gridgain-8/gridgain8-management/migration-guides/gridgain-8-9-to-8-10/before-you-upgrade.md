@@ -24,7 +24,7 @@ You can upgrade to 8.10 from the following 8.9.x releases.
 </details>
 
 {% hint style="info" %}
-If your cluster runs a release that is not listed, contact MariaDB [support](https://mariadb.com/support/) before you upgrade. Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8/README.md) for the releases between your version and 8.9.39 first.
+If your cluster runs a release that is not listed, contact MariaDB [support](https://mariadb.com/support/) before you upgrade. Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8) for the releases between your version and 8.9.39 first.
 {% endhint %}
 
 ## Choose Your Upgrade Path
@@ -81,6 +81,7 @@ A range such as *Mechanical to Code* means that the effort depends on what you u
 | Cassandra store on DataStax driver 4 | You use the Cassandra store | Code | [Cassandra Store Uses the DataStax Driver 4](platform-and-modules.md#cassandra-store-uses-the-datastax-driver-4) |
 | Modules with no replacement | You use Mesos. Stay on 8.9.x or move to another system | Redesign | [Removed Modules and Integrations](platform-and-modules.md#removed-modules-and-integrations) |
 | Java thin client timeouts | A thin client operation runs longer than 60 seconds | Config-only | [Java Thin Client Timeouts Have Default Values](clients-and-drivers.md#java-thin-client-timeouts-have-default-values) |
+| Java thin client partition awareness on by default (8.10.2 and later) | The client cannot reach every server node, for example when the cluster is exposed through a single address | Config-only | [Java Thin Client Partition Awareness Is Enabled by Default](clients-and-drivers.md#java-thin-client-partition-awareness-is-enabled-by-default) |
 | Thin clients in a mixed-version cluster | An 8.10 client uses vector indexes or `withPartitionRecover()` against an 8.9 server, including during a rolling upgrade | Config-only | [Thin Clients and Mixed Versions](clients-and-drivers.md#thin-clients-and-mixed-versions) |
 | .NET and C++ client changes | You use the .NET or C++ client | Mechanical to Code | [Client and Driver Changes](clients-and-drivers.md) |
 | REST scan queries with a filter class | You send `EXECUTE_SCAN_QUERY` with `className` | Config-only | [REST Scan Queries With a Filter Class](security-and-licensing.md#rest-scan-queries-with-a-filter-class) |
@@ -96,6 +97,7 @@ A range such as *Mechanical to Code* means that the effort depends on what you u
 | Rolling Upgrades and snapshots on 8.9 | You use the rolling upgrade path | Config-only | [Upgrade Procedure](upgrade-procedure.md) |
 | Per-feature license checks | Always. Compare your license with your configuration | Config-only | [Per-Feature License Checks](security-and-licensing.md#per-feature-license-checks) |
 | Jetty 12 | You use a custom `jetty.xml` for the REST connector | Config-only | [Jetty 12 Is the Only REST Implementation](platform-and-modules.md#jetty-12-is-the-only-rest-implementation) |
+| Jackson 3 in the REST module (8.10.2 and later) | Your code loads Jackson 2 from the `ignite-rest-http` folder, or parses REST error messages | Config-only | [REST Responses Use Jackson 3](platform-and-modules.md#rest-responses-use-jackson-3) |
 | Lucene lines | You run `ignite-lucene-8`, or want to use Lucene 10 | Mechanical | [Lucene](platform-and-modules.md#lucene) |
 | `ignite-ssh` module removed | You start remote nodes with `startNodes()` | Contact Support | [SSH Module Removed](platform-and-modules.md#ssh-module-removed) |
 | SFTP host key verification | You send snapshots to an SFTP destination | Config-only | [SFTP Snapshot Transport Verifies the Host Key by Default](configuration-and-defaults.md#sftp-snapshot-transport-verifies-the-host-key-by-default) |
