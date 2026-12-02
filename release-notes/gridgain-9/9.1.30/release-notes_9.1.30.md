@@ -3,12 +3,12 @@ description: >-
   GridGain 9.1.30 adds privilege checks for cluster recovery and KILL
   statements, the GROUP_CONCAT SQL function, a Maven BOM, and automatic lease
   balancing.
-  Released on 2026-12-04.
+  Released on 2026-12-02.
 ---
 
 # GridGain 9.1.30 Release Notes
 
-**Release date:** 4 Dec 2026
+**Release date:** 2 Dec 2026
 
 ## Overview
 

@@ -63,6 +63,7 @@ The `TcpDiscoveryGoogleStorageIpFinder` configuration does not change. The IP fi
 
 | Issue ID | Category | Description |
 |---|---|---|
+| GG-53054 | General | Updated the `mariadb-java-client` dependency to version 3.5.11 and Guava to version 33.8.0. |
 | GG-53019 | Cluster Security | Fixed an SQL DDL injection through an unescaped double quote in a cache schema, table, field, or index name, which let a client that can create a cache run arbitrary H2 statements on the server. |
 | GG-53011 | Platforms & Thin Clients | JDBC now supports passing the `local` flag for performing local queries. |
 | GG-52987 | Builds and Deliveries | The `ignite-gce` module now ships with Guava included. |
@@ -94,6 +95,7 @@ The `TcpDiscoveryGoogleStorageIpFinder` configuration does not change. The IP fi
 | GG-49411 | Platforms & Thin Clients | .NET: Added `IIgniteClient.DestroyCaches`. |
 | GG-48225 | Cluster Architecture | Fixed a rare issue that could trigger the configured failure handler when a cache was stopped during rebalancing. |
 | GG-47704 | Platforms & Thin Clients | Java thin client: Added `ClientCacheConfiguration.encryptionEnabled`. |
+| GG-47538 | Cluster Control Script | Idle verify no longer blocks a node in maintenance mode from stopping. It now fails with an error when the node is in maintenance mode or the cluster is inactive. |
 | GG-36084 | Diagnostics and Failure Handling | Improved rebalance and PME logging. |
 | GG-14908 | Cluster Data Snapshots and Recovery | Fixed snapshot creation progress going above 100% in the snapshot utility's `STATUS` output. |
 
