@@ -196,6 +196,10 @@ Because only the primary replica of a partition handles read-write transactions 
 
 Lease balancing is asynchronous: the operation is initiated immediately, and leases are gradually moved to their target nodes as they expire and are reassigned, respecting partition assignment constraints.
 
+{% hint style="warning" %}
+Moving a lease changes the primary replica of the partition. Read-write transactions that are in progress on the previous primary replica are rolled back with the [`IGN-TX-12`](../../reference/error-codes/README.md#transactions-exceptions) error and must be retried. This applies to both manual and automatic lease balancing.
+{% endhint %}
+
 For example, to trigger lease balancing from the CLI:
 
 ```bash
@@ -205,6 +209,21 @@ distribution balance-leases
 {% hint style="info" %}
 You can trigger lease balancing from any node; the request is routed to the node that currently manages leases.
 {% endhint %}
+
+### Automatic Lease Balancing
+
+GridGain can also balance leases automatically. Automatic balancing is disabled by default. To enable it, set the `ignite.replication.leaseBalancingEnabled` [cluster configuration property](../../reference/configuration/cluster-configuration-parameters.md#replication-configuration) to `true`:
+
+```bash
+cluster config update ignite.replication.leaseBalancingEnabled=true
+```
+
+When automatic balancing is enabled, GridGain checks how evenly the leases are spread across alive nodes. Balancing starts when both of these conditions are met:
+
+- The number of leases that must be moved to balance them reaches `leaseBalancingThresholdPercent` of the average number of leases per node. The default is 20 percent. For example, a node that holds no leases is 100 percent.
+- The imbalance has lasted for `leaseBalancingTimeoutMillis`. The default is 60000 milliseconds. If the imbalance drops below the threshold in the meantime, the wait starts over. This keeps leases from moving while nodes are still joining or restarting.
+
+Automatic balancing moves leases the same way as the `distribution balance-leases` command. The command works whether or not automatic balancing is enabled, and ignores the threshold and timeout.
 
 ## Partition Rebalance
 
