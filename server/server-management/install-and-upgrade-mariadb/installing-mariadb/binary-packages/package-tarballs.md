@@ -46,13 +46,15 @@ The following MariaDB database products can be deployed using package tarballs:
 * MariaDB MaxScale 23.08
 * MariaDB MaxScale 23.02
 
-The MariaDB Enterprise Server 12.3 package tarballs include the `mariadb-raft` package.
+The MariaDB Enterprise Server 12.3 package tarballs also include the Raft server package for [MariaDB Raft Cluster]({raft-cluster}/mariadb-raft-cluster-quickstart-guide): `MariaDB-raft` in the RPM tarballs and `mariadb-raft` in the DEB tarballs.
 
 ## Download a Package Tarball
 
 MariaDB Corporation provides package tarballs to support customers who leverage in-house package repositories to distribute software to their servers. Secure any such repository to prevent outside access.
 
 MariaDB Corporation provides multiple interfaces to download package tarballs.
+
+MariaDB Community Server package tarballs are available without a login from the [MariaDB Community Server downloads page](https://mariadb.com/downloads/community/community-server/). The following steps are for MariaDB Enterprise Server and MariaDB MaxScale, which need a customer login.
 
 {% tabs %}
 {% tab title="Web browser" %}
