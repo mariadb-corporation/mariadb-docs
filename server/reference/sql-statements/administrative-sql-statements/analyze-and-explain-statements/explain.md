@@ -56,8 +56,8 @@ EXPLAIN SELECT t0.a, t1.b FROM t0, t1 WHERE t0.a = t1.a;
 +------+-------------+-------+--------+---------------+------+---------+-----------+------+-------------+
 | id   | select_type | table | type   | possible_keys | key  | key_len | ref       | rows | Extra       |
 +------+-------------+-------+--------+---------------+------+---------+-----------+------+-------------+
-|    1 | SIMPLE      | t0    | ALL    | NULL          | NULL | NULL    | NULL      |   10 | Using where |
-|    1 | SIMPLE      | t1    | eq_ref | a             | a    | 5       | test.t0.a |    1 |             |
+|    1 | SIMPLE      | t0    | ALL    | NULL          | NULL | NULL    | NULL      | 10   | Using where |
+|    1 | SIMPLE      | t1    | eq_ref | a             | a    | 5       | test.t0.a | 1    |             |
 +------+-------------+-------+--------+---------------+------+---------+-----------+------+-------------+
 ```
 
@@ -291,7 +291,7 @@ EXPLAIN SELECT * FROM employees_example WHERE id=1;
 +------+-------------+-------------------+-------+---------------+---------+---------+-------+------+-------+
 | id   | select_type | table             | type  | possible_keys | key     | key_len | ref   | rows | Extra |
 +------+-------------+-------------------+-------+---------------+---------+---------+-------+------+-------+
-|    1 | SIMPLE      | employees_example | const | PRIMARY       | PRIMARY | 4       | const |    1 |       |
+|    1 | SIMPLE      | employees_example | const | PRIMARY       | PRIMARY | 4       | const | 1    |       |
 +------+-------------+-------------------+-------+---------------+---------+---------+-------+------+-------+
 ```
 
@@ -303,7 +303,7 @@ EXPLAIN SELECT * FROM employees_example WHERE home_phone='326-555-3492';
 +------+-------------+-------------------+------+---------------+------+---------+------+------+-------------+
 | id   | select_type | table             | type | possible_keys | key  | key_len | ref  | rows | Extra       |
 +------+-------------+-------------------+------+---------------+------+---------+------+------+-------------+
-|    1 | SIMPLE      | employees_example | ALL  | NULL          | NULL | NULL    | NULL |    6 | Using where |
+|    1 | SIMPLE      | employees_example | ALL  | NULL          | NULL | NULL    | NULL | 6    | Using where |
 +------+-------------+-------------------+------+---------------+------+---------+------+------+-------------+
 ```
 

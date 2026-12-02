@@ -30,8 +30,8 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+-------------+-----------+--------+---------------+--------------+---------+------------------------------+------+-------------------------------------+
 | id | select_type | table     | type   | possible_keys | key          | key_len | ref                          | rows | Extra                               |
 +----+-------------+-----------+--------+---------------+--------------+---------+------------------------------+------+-------------------------------------+
-|  1 | PRIMARY     | Satellite | index  | country_code  | country_code | 9       | NULL                         |  932 | Using where; Using index; LooseScan |
-|  1 | PRIMARY     | Country   | eq_ref | PRIMARY       | PRIMARY      | 3       | world.Satellite.country_code |    1 | Using index condition               |
+|  1 | PRIMARY     | Satellite | index  | country_code  | country_code | 9       | NULL                         | 932  | Using where; Using index; LooseScan |
+|  1 | PRIMARY     | Country   | eq_ref | PRIMARY       | PRIMARY      | 3       | world.Satellite.country_code | 1    | Using index condition               |
 +----+-------------+-----------+--------+---------------+--------------+---------+------------------------------+------+-------------------------------------+
 ```
 

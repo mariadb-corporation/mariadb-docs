@@ -27,8 +27,8 @@ EXPLAIN EXTENDED SELECT * FROM t1 WHERE a IN (SELECT b FROM t2);
 +----+--------------------+-------+------+---------------+------+---------+------+------+----------+-------------+
 | id | select_type        | table | type | possible_keys | key  | key_len | ref  | rows | filtered | Extra       |
 +----+--------------------+-------+------+---------------+------+---------+------+------+----------+-------------+
-|  1 | PRIMARY            | t1    | ALL  | NULL          | NULL | NULL    | NULL |    2 |   100.00 | Using where |
-|  2 | DEPENDENT SUBQUERY | t2    | ALL  | NULL          | NULL | NULL    | NULL |    2 |   100.00 | Using where |
+|  1 | PRIMARY            | t1    | ALL  | NULL          | NULL | NULL    | NULL | 2    |   100.00 | Using where |
+|  2 | DEPENDENT SUBQUERY | t2    | ALL  | NULL          | NULL | NULL    | NULL | 2    |   100.00 | Using where |
 +----+--------------------+-------+------+---------------+------+---------+------+------+----------+-------------+
 2 rows in set, 1 warning (0.00 sec)
 

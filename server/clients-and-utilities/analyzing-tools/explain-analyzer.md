@@ -23,9 +23,9 @@ EXPLAIN SELECT * FROM t1 INNER JOIN t2 INNER JOIN t3 WHERE t1.a=t2.a AND t2.a=t3
 +------+-------------+-------+------+---------------+------+---------+------+------+--------------------------------------------------------+
 | id   | select_type | table | type | possible_keys | key  | key_len | ref  | rows | Extra                                                  |
 +------+-------------+-------+------+---------------+------+---------+------+------+--------------------------------------------------------+
-|    1 | SIMPLE      | t1    | ALL  | NULL          | NULL | NULL    | NULL |    3 |                                                        |
-|    1 | SIMPLE      | t2    | ALL  | NULL          | NULL | NULL    | NULL |    3 | Using where; Using join buffer (flat, BNL join)        |
-|    1 | SIMPLE      | t3    | ALL  | NULL          | NULL | NULL    | NULL |    3 | Using where; Using join buffer (incremental, BNL join) |
+|    1 | SIMPLE      | t1    | ALL  | NULL          | NULL | NULL    | NULL | 3    |                                                        |
+|    1 | SIMPLE      | t2    | ALL  | NULL          | NULL | NULL    | NULL | 3    | Using where; Using join buffer (flat, BNL join)        |
+|    1 | SIMPLE      | t3    | ALL  | NULL          | NULL | NULL    | NULL | 3    | Using where; Using join buffer (incremental, BNL join) |
 +------+-------------+-------+------+---------------+------+---------+------+------+--------------------------------------------------------+
 3 rows in set (0.00 sec)
 ```

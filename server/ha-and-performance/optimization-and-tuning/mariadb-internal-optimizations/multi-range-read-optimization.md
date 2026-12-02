@@ -47,7 +47,7 @@ EXPLAIN SELECT * FROM tbl WHERE tbl.key1 BETWEEN 1000 AND 2000;
 +----+-------------+-------+-------+---------------+------+---------+------+------+-----------------------+
 | id | select_type | table | type  | possible_keys | key  | key_len | ref  | rows | Extra                 |
 +----+-------------+-------+-------+---------------+------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | tbl   | range | key1          | key1 | 5       | NULL |  960 | Using index condition |
+|  1 | SIMPLE      | tbl   | range | key1          | key1 | 5       | NULL | 960  | Using index condition |
 +----+-------------+-------+-------+---------------+------+---------+------+------+-----------------------+
 ```
 
@@ -80,7 +80,7 @@ EXPLAIN SELECT * FROM tbl WHERE tbl.key1 BETWEEN 1000 AND 2000;
 +----+-------------+-------+-------+---------------+------+---------+------+------+-------------------------------------------+
 | id | select_type | table | type  | possible_keys | key  | key_len | ref  | rows | Extra                                     |
 +----+-------------+-------+-------+---------------+------+---------+------+------+-------------------------------------------+
-|  1 | SIMPLE      | tbl   | range | key1          | key1 | 5       | NULL |  960 | Using index condition; Rowid-ordered scan |
+|  1 | SIMPLE      | tbl   | range | key1          | key1 | 5       | NULL | 960  | Using index condition; Rowid-ordered scan |
 +----+-------------+-------+-------+---------------+------+---------+------+------+-------------------------------------------+
 1 row in set (0.03 sec)
 ```
@@ -121,7 +121,7 @@ EXPLAIN SELECT * FROM t1,t2 WHERE t2.key1=t1.col1;
 | id | select_type | table | type | possible_keys | key  | key_len | ref          | rows | Extra       |
 +----+-------------+-------+------+---------------+------+---------+--------------+------+-------------+
 |  1 | SIMPLE      | t1    | ALL  | NULL          | NULL | NULL    | NULL         | 1000 | Using where |
-|  1 | SIMPLE      | t2    | ref  | key1          | key1 | 5       | test.t1.col1 |    1 |             |
+|  1 | SIMPLE      | t2    | ref  | key1          | key1 | 5       | test.t1.col1 | 1    |             |
 +----+-------------+-------+------+---------------+------+---------+--------------+------+-------------+
 2 rows in set (0.00 sec)
 ```
@@ -140,7 +140,7 @@ EXPLAIN SELECT * FROM t1,t2 WHERE t2.key1=t1.col1;
 | id | select_type | table | type | possible_keys | key  | key_len | ref          | rows | Extra                                                  |
 +----+-------------+-------+------+---------------+------+---------+--------------+------+--------------------------------------------------------+
 |  1 | SIMPLE      | t1    | ALL  | NULL          | NULL | NULL    | NULL         | 1000 | Using where                                            |
-|  1 | SIMPLE      | t2    | ref  | key1          | key1 | 5       | test.t1.col1 |    1 | Using join buffer (flat, BKA join); Rowid-ordered scan |
+|  1 | SIMPLE      | t2    | ref  | key1          | key1 | 5       | test.t1.col1 | 1    | Using join buffer (flat, BKA join); Rowid-ordered scan |
 +----+-------------+-------+------+---------------+------+---------+--------------+------+--------------------------------------------------------+
 2 rows in set (0.00 sec)
 ```
@@ -159,7 +159,7 @@ EXPLAIN SELECT * FROM t1,t2 WHERE t2.key1=t1.col1;
 | id | select_type | table | type | possible_keys | key  | key_len | ref          | rows | Extra       |
 +----+-------------+-------+------+---------------+------+---------+--------------+------+-------------+
 |  1 | SIMPLE      | t1    | ALL  | NULL          | NULL | NULL    | NULL         | 1000 | Using where |
-|  1 | SIMPLE      | t2    | ref  | key1          | key1 | 5       | test.t1.col1 |    1 |             |
+|  1 | SIMPLE      | t2    | ref  | key1          | key1 | 5       | test.t1.col1 | 1    |             |
 +----+-------------+-------+------+---------------+------+---------+--------------+------+-------------+
 ```
 

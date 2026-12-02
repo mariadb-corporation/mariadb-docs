@@ -44,8 +44,8 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+-------------+---------+------+--------------------+-----------+---------+--------------------+------+----------------------------------+
 | id | select_type | table   | type | possible_keys      | key       | key_len | ref                | rows | Extra                            |
 +----+-------------+---------+------+--------------------+-----------+---------+--------------------+------+----------------------------------+
-|  1 | PRIMARY     | Country | ref  | PRIMARY,continent  | continent | 17      | const              |   60 | Using index condition            |
-|  1 | PRIMARY     | City    | ref  | Population,Country | Country   | 3       | world.Country.Code |   18 | Using where; FirstMatch(Country) |
+|  1 | PRIMARY     | Country | ref  | PRIMARY,continent  | continent | 17      | const              | 60   | Using index condition            |
+|  1 | PRIMARY     | City    | ref  | Population,Country | Country   | 3       | world.Country.Code | 18   | Using where; FirstMatch(Country) |
 +----+-------------+---------+------+--------------------+-----------+---------+--------------------+------+----------------------------------+
 2 rows in set (0.00 sec)
 ```
@@ -61,8 +61,8 @@ MySQL [world]> EXPLAIN SELECT * FROM Country  WHERE Country.code IN
 +----+--------------------+---------+----------------+--------------------+-----------+---------+-------+------+------------------------------------+
 | id | select_type        | table   | type           | possible_keys      | key       | key_len | ref   | rows | Extra                              |
 +----+--------------------+---------+----------------+--------------------+-----------+---------+-------+------+------------------------------------+
-|  1 | PRIMARY            | Country | ref            | continent          | continent | 17      | const |   60 | Using index condition; Using where |
-|  2 | DEPENDENT SUBQUERY | City    | index_subquery | Population,Country | Country   | 3       | func  |   18 | Using where                        |
+|  1 | PRIMARY            | Country | ref            | continent          | continent | 17      | const | 60   | Using index condition; Using where |
+|  2 | DEPENDENT SUBQUERY | City    | index_subquery | Population,Country | Country   | 3       | func  | 18   | Using where                        |
 +----+--------------------+---------+----------------+--------------------+-----------+---------+-------+------+------------------------------------+
 2 rows in set (0.01 sec)
 ```
