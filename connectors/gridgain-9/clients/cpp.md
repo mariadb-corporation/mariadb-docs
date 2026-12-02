@@ -157,7 +157,7 @@ A negative timeout is rejected with an `ILLEGAL_ARGUMENT` error.
 
 ### Heartbeat Timeout
 
-While a connection is idle, the client sends heartbeat messages to the server node, once per second by default (`set_heartbeat_interval`). If nothing at all is received from the node within the heartbeat timeout after a heartbeat is sent, the client closes the connection. This detects a node that is paused or cut off from the network: its socket stays open, but it never answers. Operations waiting on that connection fail with a connection error.
+While a connection is idle, the client sends heartbeat messages to the server node, twice per second by default (`set_heartbeat_interval`). If nothing at all is received from the node within the heartbeat timeout after a heartbeat is sent, the client closes the connection. This detects a node that is paused or cut off from the network: its socket stays open, but it never answers. Operations waiting on that connection fail with a connection error.
 
 The default timeout is 5 seconds. Any message from the node counts as an answer, not only the heartbeat response. A value of zero disables the check, so the connection is never closed for a missing heartbeat response.
 
