@@ -196,6 +196,10 @@ Because only the primary replica of a partition handles read-write transactions 
 
 Lease balancing is asynchronous: the operation is initiated immediately, and leases are gradually moved to their target nodes as they expire and are reassigned, respecting partition assignment constraints.
 
+{% hint style="warning" %}
+Moving a lease changes the primary replica of the partition. Read-write transactions that are in progress on the previous primary replica are rolled back with the [`IGN-TX-12`](../../reference/error-codes/README.md#transactions-exceptions) error and must be retried. This applies to both manual and automatic lease balancing.
+{% endhint %}
+
 For example, to trigger lease balancing from the CLI:
 
 ```bash
