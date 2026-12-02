@@ -37,6 +37,26 @@ The JSON format of REST responses does not change, with these exceptions:
 
 You can now create an encrypted cache from the Java thin client with `ClientCacheConfiguration.setEncryptionEnabled(true)`. Every server node must be configured with an encryption SPI, the cache must be persistent, and the server nodes must run GridGain 8.10.2 or later.
 
+## Major Dependency Version Changes
+
+GridGain 8.10.2 moves these third-party libraries to a new major version:
+
+- Jackson 2.22.4 to Jackson 3.3.0. `jackson-annotations` stays on Jackson 2, version 2.23.
+- `google-api-client` 1.35.2 to 2.9.2, in the GCE IP finder (`ignite-gce`).
+- `google-http-client` 1.42.0 to 2.0.0, in the GCE IP finder (`ignite-gce`).
+
+### Jackson 3
+
+Jackson 3 uses new package names and Maven group IDs (`tools.jackson.core`, `tools.jackson.databind`), so it does not replace Jackson 2 on the classpath, and the two versions can be used together. The REST HTTP module, the ZooKeeper and GCE IP finders, the schema import command, and license loading now use Jackson 3, and GridGain no longer ships the Jackson 2 `jackson-core` and `jackson-databind` libraries with them. `jackson-annotations` 2.23 is still shipped, because Jackson 3 uses it. The Cassandra store and `gridgain-bulkload` still ship Jackson 2.
+
+If code that runs on a node, such as a compute task, a service, or a custom cache store, uses Jackson 2 classes (`com.fasterxml.jackson.core`, `com.fasterxml.jackson.databind`) that it loaded from the GridGain `libs` folder, it now fails with `NoClassDefFoundError`. Ship Jackson 2 with your code or add it to the node's `libs` folder.
+
+For changes in REST responses, see [REST Responses Use Jackson 3](#rest-responses-use-jackson-3).
+
+### Google API Client 2 in the GCE IP Finder
+
+The `TcpDiscoveryGoogleStorageIpFinder` configuration does not change. The IP finder now verifies the Google Cloud Storage TLS certificate against the JVM default trust store instead of the Google certificates bundled with `google-api-client` 1.x. If a node sets `javax.net.ssl.trustStore` to a trust store that holds only your own certificates, the IP finder can no longer connect to Google Cloud Storage. Add the Google root CA certificates to that trust store.
+
 ## Improvements and Fixed Issues
 
 ### Enterprise Edition Changes
