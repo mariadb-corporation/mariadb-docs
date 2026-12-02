@@ -146,11 +146,23 @@ When enabled, subtraction results are signed even if the operands are unsigned.
 
 #### NO\_ZERO\_DATE
 
-Don't allow '0000-00-00' as a valid date in strict mode (produce a 1525 error). Zero dates can be inserted with [IGNORE](../../reference/sql-statements/data-manipulation/inserting-loading-data/ignore.md). If not in strict mode, a warning is generated.
+Don't allow the zero date, a value where every part is `0`, including the time part (`0000-00-00` for a `DATE`, `0000-00-00 00:00:00` for a `DATETIME`). In strict mode, writing a zero date to a column produces error 1292, and a zero-date literal such as `DATE'0000-00-00'` produces error 1525. Zero dates can be inserted with [IGNORE](../../reference/sql-statements/data-manipulation/inserting-loading-data/ignore.md). If not in strict mode, a warning is generated.
+
+Functions and `CAST()` follow the same rule as columns: when the result would be a zero date, they return `NULL` with a warning.
 
 #### NO\_ZERO\_IN\_DATE
 
-Don't allow dates where the year is not zero but the month or day parts of the date _are_ zero (produce a 1525 error). For example, with this set, '0000-00-00' is allowed, but '1970-00-10' or '1929-01-00' are not. If the ignore option is used, MariaDB will insert '0000-00-00' for those types of dates. If not in strict mode, a warning is generated instead.
+Don't allow a date where the month or day is `0`, whatever the year, unless the whole value is a zero date. The year is never tested. In strict mode, writing such a value to a column produces error 1292. For example, with this set:
+
+* `'0000-00-00 00:00:00'` is allowed, because it is a zero date. Use [NO\_ZERO\_DATE](sql_mode.md#no_zero_date) to reject it.
+* `'0000-01-01'` is allowed, because the month and day are not `0`.
+* `'2010-00-01'`, `'0000-00-01'`, `'0001-00-00'`, and `'0000-00-00 00:00:01'` are not allowed.
+
+If the ignore option is used, MariaDB will insert '0000-00-00' for those types of dates. If not in strict mode, a warning is generated instead.
+
+Functions and `CAST()` follow the same rule as columns: when the result would have a zero month or day, they return `NULL` with a warning.
+
+These definitions of zero date and zero-in-date value differ from the ones in the MySQL manual. The difference is intentional.
 
 #### ONLY\_FULL\_GROUP\_BY
 
