@@ -365,7 +365,7 @@ This functionality is available from MaxScale 26.10.1.
 {% endhint %}
 
 The `router_diagnostics` output of _GridGainRouter_, for instance in the
-output of `maxctrl show service`, has the following field.
+output of `maxctrl show service`, has the following fields.
 
 * `backend`: Whether GridGain can be reached, see
   [Availability of GridGain](#availability-of-gridgain).
@@ -377,6 +377,50 @@ output of `maxctrl show service`, has the following field.
   * `last_failure`: The time of the last poll that showed that GridGain
     cannot be reached, or `null`.
   * `last_error`: The error of that poll, or `null`.
+* `statement_failures`: The statements that GridGain could not handle, see
+  [Statement Failures](#statement-failures).
+
+### Statement Failures
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+The field `statement_failures` contains the statements of the clients that
+GridGain could not handle. As the applications are assumed to send
+statements that are valid in MariaDB, each of them points at a difference
+between MariaDB and GridGain.
+
+A statement is stored in its canonical form, that is, with its values
+replaced by `?`. Thus statements that differ only in their values are
+counted as one, and the values are not stored with the statement. Note that
+the error is stored as GridGain returned it, and that it may quote a value
+of the statement.
+
+A failed statement is not collected if the reason does not depend on
+GridGain, that is, if the connection was lost, the statement was killed, a
+transaction was rolled back due to a conflict, or a constraint was violated.
+A statement that timed out in GridGain is collected, as GridGain reports
+that with the general SQLSTATE `HY000`.
+
+* `transpilation_failures`: Always 0.
+* `backend_failures`: The number of statements that GridGain rejected.
+* `not_stored`: The number of failures of statements that were not stored,
+  see below.
+* `statements`: The statements, the one that has failed most often first.
+  * `statement`: The statement in canonical form. A statement longer than
+    4096 bytes is truncated, which is shown by a trailing `...`.
+  * `origin`: Always `backend`.
+  * `count`: How many times the statement has failed.
+  * `sqlstate`: The SQLSTATE returned by GridGain at the first failure, or
+    `null`.
+  * `error`: The error returned by GridGain at the first failure.
+  * `last_seen`: The time of the last failure.
+
+At most 100 different statements are stored. The failures of further
+statements are counted, but the statements are not stored. The collected
+statements are cleared with `maxctrl clear statistics <service>`, which also
+makes room for new ones. They are also lost when MaxScale is restarted.
 
 ## Limitations
 

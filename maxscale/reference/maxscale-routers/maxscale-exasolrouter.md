@@ -745,6 +745,54 @@ of `maxctrl show service`, has the following fields. **From MaxScale
   * `last_error`: The error of the last failed poll, or `null`.
   * `consecutive_failures`: The number of failed polls since the last
     successful one.
+* `statement_failures`: The statements that Exasol could not handle, see
+  [Statement Failures](#statement-failures).
+
+### Statement Failures
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+The field `statement_failures` contains the statements of the clients that
+Exasol could not handle. As the applications are assumed to send
+statements that are valid in MariaDB, each of them points at a difference
+between MariaDB and Exasol.
+
+A statement is stored in its canonical form, that is, with its values
+replaced by `?`. Thus statements that differ only in their values are
+counted as one, and the values are not stored with the statement. Note that
+the error is stored as Exasol returned it, and that it may quote a value
+of the statement.
+
+A failed statement is not collected if the reason does not depend on
+Exasol, that is, if the connection was lost, the statement timed out or
+was killed, a transaction was rolled back due to a conflict, or a constraint
+was violated.
+
+* `transpilation_failures`: The number of statements that could not be
+  transpiled. Only `preprocessor=internal` can cause these. Such a
+  statement is sent to Exasol as it is.
+* `backend_failures`: The number of statements that Exasol rejected.
+* `not_stored`: The number of failures of statements that were not stored,
+  see below.
+* `statements`: The statements, the one that has failed most often first.
+  * `statement`: The statement in canonical form. A statement longer than
+    4096 bytes is truncated, which is shown by a trailing `...`.
+  * `origin`: `transpilation` if the statement could not be transpiled, see
+    [Preprocessing](#preprocessing), and `backend` if Exasol rejected it.
+  * `count`: How many times the statement has failed.
+  * `sqlstate`: The SQLSTATE returned by Exasol at the first failure, or
+    `null`.
+  * `error`: The error of the first failure. If the origin is `backend`, the
+    error returned by Exasol, otherwise the type of the error of the
+    preprocessor.
+  * `last_seen`: The time of the last failure.
+
+At most 100 different statements are stored. The failures of further
+statements are counted, but the statements are not stored. The collected
+statements are cleared with `maxctrl clear statistics <service>`, which also
+makes room for new ones. They are also lost when MaxScale is restarted.
 
 ## Limitations
 
