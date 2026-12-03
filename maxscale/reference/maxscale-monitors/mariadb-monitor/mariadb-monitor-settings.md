@@ -1197,6 +1197,54 @@ started are allowed to complete. If they do not complete before the timeout is
 hit, the switchover will proceed regardless. This usually results in the
 transactions failing.
 
+## `use_priority`
+
+* Type: [boolean](../../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
+* Mandatory: No
+* Dynamic: Yes
+* Default: `false`
+* Introduced: MaxScale 26.10.1
+* Description: Use server priorities when selecting a primary.
+
+Enable use of server `priority`-setting when selecting a primary. When multiple
+servers are tied for promotion ([either failover, switchover or initial primary selection](README.md#primary-server-selection)),
+prefer the server with the best priority. Negative priority servers are never
+selected, and servers with 0 priority are only selected if nothing better can be
+found. For positive priorities, smaller numbers indicate higher priority. Thus,
+1, 2, 5, 0, -1 are in order of decreasing priority. An example is below:
+
+```
+[server-1]
+type=server
+address=192.168.122.101
+port=3306
+priority=-1
+
+[server-2]
+type=server
+address=192.168.122.102
+port=3306
+priority=0
+
+[server-3]
+type=server
+address=192.168.122.103
+port=3306
+priority=2
+
+[server-4]
+type=server
+address=192.168.122.104
+port=3306
+priority=1
+```
+
+In this example `server-4` is selected if possible. If `server-4` is not
+available, `server-3` is chosen. `server-2` is next. `server-1` is never chosen.
+If you change the priority of the current primary server to be negative,
+MaxScale does not immediately swap out of it. Priorities only take effect when
+selecting a new primary server or a promotion target.
+
 ## `verify_master_failure`
 
 * Type: [boolean](../../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)

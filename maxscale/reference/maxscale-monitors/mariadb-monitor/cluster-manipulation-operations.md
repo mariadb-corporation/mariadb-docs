@@ -93,6 +93,8 @@ following:
    * `log_slave_updates` is on
    * disk space is not low
    * MariaDB Server version is earlier (only in MaxScale 26.10.1 and later)
+   * server priority (only if `use_priority` is on, see [here](mariadb-monitor-settings.md#use_priority))
+   * position in the `servers`-setting (earlier is better)
 2. If the new primary has unprocessed relay log items, cancel and try again
    later.
 3. Prepare the new primary:
