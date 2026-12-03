@@ -24,6 +24,7 @@ description: A list of all MariaDB MaxScale releases
 
 | Version                     | Release Date | Release Status |
 | --------------------------- | ------------ | -------------- |
+| [25.01.9](25.01/25.01.9.md) | 2026-12-14   | Stable (GA)    |
 | [25.01.8](25.01/25.01.8.md) | 2026-09-17   | Stable (GA)    |
 | [25.01.7](25.01/25.01.7.md) | 2026-06-15   | Stable (GA)    |
 | [25.01.6](25.01/25.01.6.md) | 2026-03-16   | Stable (GA)    |
