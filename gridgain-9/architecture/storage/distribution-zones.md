@@ -137,7 +137,7 @@ GridGain automatically configures the minimum recommended number of replicas for
 There are the following limitations to quorum sizes depending on the number of replicas:
 
 * *Minimum* value: `1` if there is only one replica and `2` if there is more than one.
-* *Maximum* value: half the total number of replicas rounded up.
+* *Maximum* value: half the total number of replicas rounded up, but not less than the minimum value.
 
 The example below shows how you can configure quorum size:
 
@@ -162,7 +162,7 @@ node config update -n defaultNode ignite.userAttributes.storage="SSD"
 The example below creates a distribution zone that only stores data on nodes that have the SSD attribute:
 
 ```sql
-CREATE ZONE IF NOT EXISTS exampleZone (NODES FILTER '$[?(@.storage == "SSD")]') STORAGE PROFILEs ['default'];
+CREATE ZONE IF NOT EXISTS exampleZone (NODES FILTER '$[?(@.storage == "SSD")]') STORAGE PROFILES ['default'];
 ```
 
 You can change the distribution zone filter by using the `ALTER ZONE` command, for example:
@@ -183,15 +183,15 @@ By default, GridGain ensures strong consistency of data in the cluster. To do th
 
 In high load environments, this behavior may be undesirable, as it interrupts writing data at the cost of negating a minor chance of losing data together with the nodes that left the cluster. For this scenario, GridGain provides high availability zones. If a zone has high availability enabled, and the majority of nodes with data from it leave the cluster, the data on them is considered lost and, after a short delay in case the nodes return, the cluster continues to handle read and write requests normally.
 
-High availability mode can only be enabled when distribution zone is created. To do this, use the following SQL command:
+High availability mode can only be enabled when the distribution zone is created. To do this, use the following SQL command:
 
 ```sql
-CREATE ZONE IF NOT EXISTS exampleZone (REPLICAS 3, CONSISTENCY MODE 'HIGH AVAILABILITY') STORAGE PROFILEs ['default'];
+CREATE ZONE IF NOT EXISTS exampleZone (REPLICAS 3, CONSISTENCY MODE 'HIGH_AVAILABILITY') STORAGE PROFILES ['default'];
 ```
 
 ## Cluster Scaling
 
-The number of active nodes in the cluster can dynamically change during its operation, as more nodes are added or nodes are taken down for maintenance or leave the cluster unexpectedly. You can configure whether and when GridGain adjusts the distribution zone to match the new cluster topology after a node enter or leaves the cluster.
+The number of active nodes in the cluster can dynamically change during its operation, as more nodes are added or nodes are taken down for maintenance or leave the cluster unexpectedly. You can configure whether and when GridGain adjusts the distribution zone to match the new cluster topology after a node enters or leaves the cluster.
 
 Often it is a good idea to provide a buffer period before redistribution begins, allowing in-progress operations to complete. To control this behavior, you can specify the following parameters:
 

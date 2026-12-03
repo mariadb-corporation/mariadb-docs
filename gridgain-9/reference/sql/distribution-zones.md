@@ -36,7 +36,7 @@ Optional(
 Sequence(
 Terminal("("),
 OneOrMore(
-NonTerminal("zone_parameter", { href: "./grammar-reference/#zone-parameter" }),
+NonTerminal("zone_parameter", { href: "./grammar-reference/#zone_parameter" }),
 Terminal(",")
 ),
 Terminal(")")
@@ -50,7 +50,7 @@ Start({ type: "complex" }),
 Terminal("STORAGE PROFILES"),
 Terminal("["),
 OneOrMore(
-NonTerminal("storage_profile", { href: "./grammar-reference/#storage-profile" }),
+NonTerminal("storage_profile", { href: "./grammar-reference/#storage_profile" }),
 Terminal(",")
 ),
 Terminal("]"),
@@ -60,10 +60,10 @@ Terminal(";")
 **Keywords and parameters**
 
 * `IF NOT EXISTS` - create a zone only if a different zone with the same name does not exist.
-* `zone_name` - a name of the distribution zone. Can be specified as a case-insensitive identifier or a case-sensitive quoted identifier. Zones are not schema-scoped, so the name must be a simple identifier: a schema-qualified name such as `a.b.c` is rejected with a parse error. In GridGain 9.1, a schema-qualified name is accepted and only its last part is used. Does not need to exist at the moment of table creation, and can be created before writing data.
+* `zone_name` - the name of the distribution zone. An unquoted name is case-insensitive and is stored in upper case, and a name in double quotes is case-sensitive. See [zone_parameter](grammar-reference.md#zone_parameter) for details. Zones are not schema-scoped, so the name must be a simple identifier: a schema-qualified name such as `a.b.c` is rejected with a parse error. In GridGain 9.1, a schema-qualified name is accepted and only its last part is used. The zone must exist before you create a table in it.
 * `STORAGE PROFILES` - Required. Comma-separated list of the profiles of the storage engines to use.
 * `PARTITIONS` - the number of partitions the data is divided into. Partitions are then split between nodes for storage. For tables that use the `MODULO` partition function, choose a number that fits the colocation key values. See [Placement of Dense Key Values](../../architecture/storage/data-partitioning.md#placement-of-dense-key-values).
-* `REPLICAS` - the number of copies of each partition.
+* `REPLICAS` - the number of copies of each partition. Specify `ALL` to keep a replica of every partition on each node in the cluster.
 * `NODES FILTER` - specifies the nodes that can be used to store data in the distribution zone based on node attributes. You can configure node attributes by using the CLI. Filter uses JSONPath rules. Missing attributes are treated as `null`: for example, `$[?(@.storage != 'SSD']` will also include nodes without the `storage` attribute specified.
 It's also possible to combine multiple attribute-related expressions in one filter using:
 
@@ -75,15 +75,15 @@ It's also possible to combine multiple attribute-related expressions in one filt
 
 * `AUTO SCALE UP` - Configures automatic scaling up of the distribution zone. Possible values:
   - `OFF` - disables the automatic distribution zone adjustment.
-  - `integer` - the delay in seconds between the new node joining and the start of distribution zone adjustment. Possible values are between 0 and 2147483647. Default value: 5.
+  - `integer` - the delay in seconds between the new node joining and the start of distribution zone adjustment. Possible values are between 0 and 2147483647. Default value: 0 (the zone is adjusted immediately).
 * `AUTO SCALE DOWN` - Configures automatic scaling down of the distribution zone. Possible values:
   - `OFF` - disables the automatic distribution zone adjustment. Default value.
-  - `integer` - the delay in seconds between the new node joining and the start of distribution zone adjustment. Possible values are between 0 and 2147483647.
-* `CONSISTENCY MODE` - how the zone handles partition majority losses. If set to `STRONG CONSISTENCY`, the data will become unavailable until majority is restored (typically, this means nodes leaving and returning to the cluster). `HIGH AVAILABILITY` means that the data will be written and read from remaining nodes, accepting possible data loss. Default value: `STRONG_CONSISTENCY`.
+  - `integer` - the delay in seconds between a node leaving the cluster and the start of distribution zone adjustment. Possible values are between 0 and 2147483647.
+* `CONSISTENCY MODE` - how the zone handles partition majority losses. If set to `STRONG_CONSISTENCY`, the data will become unavailable until majority is restored (typically, this means nodes leaving and returning to the cluster). `HIGH_AVAILABILITY` means that the data will be written and read from remaining nodes, accepting possible data loss. Default value: `STRONG_CONSISTENCY`.
 * `QUORUM SIZE` - the size of the majority of nodes in the consensus of a replication group. Quorum size is determined by the replica count.
 
   *Minimal* value: `1` if there is only one replica and `2` if there is more than one.
-  *Maximum* value: half the total number of replicas rounded up.
+  *Maximum* value: half the total number of replicas rounded up, but not less than the minimal value.
 
   *Default values*: `3` if there are 5 and more replicas. Otherwise, the smallest of 2 and the total replica count.
 
@@ -197,18 +197,17 @@ NonTerminal('parameter', {href:'./grammar-reference/#parameter'})
   - `PARTITIONS` - the number of partitions.
   - `REPLICAS` - the number of copies of each partition.
   - `NODES FILTER` - specifies the nodes that can be used to store data in the distribution zone based on node attributes.
-  - `AUTO SCALE` - Configures automatic distribution zone adjustment. Possible values:
-    - `OFF` - disables the automatic distribution zone adjustment. Default value.
+  - `AUTO SCALE OFF` - disables the automatic distribution zone adjustment for both `AUTO SCALE UP` and `AUTO SCALE DOWN`.
+  - `AUTO SCALE UP` - Configures automatic scaling up of the distribution zone. The default value for a new zone is `0` (the zone is adjusted immediately). Possible values:
+    - `OFF` - disables the automatic distribution zone adjustment.
     - `integer` - the delay in seconds between the new node joining and the start of distribution zone adjustment. Possible values are between 0 and 2147483647.
-  - `AUTO SCALE UP` - Configures automatic scaling up of the distribution zone. Possible values:
-    - `OFF` - disables the automatic distribution zone adjustment. Default value.
-    - `integer` - the delay in seconds between the new node joining and the start of distribution zone adjustment. Possible values are between 0 and 2147483647.
-  - `AUTO SCALE DOWN` - Configures automatic scaling down of the distribution zone. Possible values:
-    - `OFF` - disables the automatic distribution zone adjustment. Default value.
+  - `AUTO SCALE DOWN` - Configures automatic scaling down of the distribution zone. The default value for a new zone is `OFF`. Possible values:
+    - `OFF` - disables the automatic distribution zone adjustment.
+    - `integer` - the delay in seconds between a node leaving the cluster and the start of distribution zone adjustment. Possible values are between 0 and 2147483647.
   - `QUORUM SIZE` - the size of the majority of nodes in the consensus of a replication group. Quorum size is determined by the replica count.
 
     *Minimal* value: `1` if there is only one replica and `2` if there is more than one.
-    *Maximum* value: half the total number of replicas rounded up.
+    *Maximum* value: half the total number of replicas rounded up, but not less than the minimal value.
 
     *Default values*: `3` if there are 5 and more replicas. Otherwise, the smallest of 2 and the total replica count.
 
