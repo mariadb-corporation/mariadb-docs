@@ -596,7 +596,7 @@ Walk through the DDL that creates the Music Store schema. Each clause maps to a 
 ```sql
 -- Zone: where data lives, how it's replicated
 CREATE ZONE IF NOT EXISTS MusicStore
-    WITH REPLICAS=2, PARTITIONS=25, STORAGE_PROFILES='default';
+    (REPLICAS 2, PARTITIONS 25) STORAGE PROFILES ['default'];
 
 -- Root entity: Artist is the colocation anchor for Album
 CREATE TABLE IF NOT EXISTS Artist (
@@ -639,7 +639,7 @@ The reference data zone uses full replication:
 ```sql
 -- Reference zone: full replication for small lookup tables
 CREATE ZONE IF NOT EXISTS MusicStoreReplicated
-    WITH REPLICAS=3, PARTITIONS=25, STORAGE_PROFILES='default';
+    (REPLICAS 3, PARTITIONS 25) STORAGE PROFILES ['default'];
 
 CREATE TABLE IF NOT EXISTS Genre (
     GenreId INT NOT NULL,

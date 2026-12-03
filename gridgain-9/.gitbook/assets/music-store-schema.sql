@@ -6,8 +6,8 @@
 
 -- Distribution Zones
 
-CREATE ZONE IF NOT EXISTS MusicStore WITH REPLICAS=2, PARTITIONS=25, STORAGE_PROFILES='default';
-CREATE ZONE IF NOT EXISTS MusicStoreReplicated WITH REPLICAS=3, PARTITIONS=25, STORAGE_PROFILES='default';
+CREATE ZONE IF NOT EXISTS MusicStore (REPLICAS 2, PARTITIONS 25) STORAGE PROFILES ['default'];
+CREATE ZONE IF NOT EXISTS MusicStoreReplicated (REPLICAS 3, PARTITIONS 25) STORAGE PROFILES ['default'];
 
 -- Reference Data Tables (MusicStoreReplicated zone, 3 replicas on every node)
 
