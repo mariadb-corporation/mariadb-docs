@@ -222,7 +222,7 @@ Under the hood, Ignite translates the annotated class into SQL DDL statements. T
 ```sql
 -- Create the zone if it doesn't exist
 CREATE ZONE IF NOT EXISTS transit
-WITH STORAGE_PROFILES='default', REPLICAS=2;
+    (REPLICAS 2) STORAGE PROFILES ['default'];
 
 -- Create the table
 CREATE TABLE VehiclePosition (

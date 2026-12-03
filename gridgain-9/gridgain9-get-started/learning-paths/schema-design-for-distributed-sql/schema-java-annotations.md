@@ -348,7 +348,7 @@ Four annotations define the entire table:
 | Annotation | What it expresses | DDL equivalent |
 |---|---|---|
 | `@Table` | Maps this class to a distributed table named "Artist" | `CREATE TABLE Artist (...)` |
-| `@Zone` | Assigns to MusicStore zone with 25 partitions, 2 replicas | `CREATE ZONE IF NOT EXISTS MusicStore WITH ...` + `ZONE MusicStore` |
+| `@Zone` | Assigns to MusicStore zone with 25 partitions, 2 replicas | `CREATE ZONE IF NOT EXISTS MusicStore (...) STORAGE PROFILES [...]` + `ZONE MusicStore` |
 | `@Id` | Marks ArtistId as the primary key | `PRIMARY KEY (ArtistId)` |
 | `@Column` | Maps each field to a column with type, nullability, and length constraints | `ArtistId INT NOT NULL`, `Name VARCHAR(120) NOT NULL` |
 
@@ -420,11 +420,11 @@ Here is how each annotation maps to the DDL that `createTable()` generates and e
 
 | Java annotation | Generated DDL |
 |---|---|
-| `@Zone(value = "MusicStore", partitions = 25, replicas = 2)` | `CREATE ZONE IF NOT EXISTS MusicStore WITH PARTITIONS=25, REPLICAS=2, STORAGE_PROFILES='default'` |
+| `@Zone(value = "MusicStore", partitions = 25, replicas = 2)` | `CREATE ZONE IF NOT EXISTS MusicStore (PARTITIONS 25, REPLICAS 2) STORAGE PROFILES ['default']` |
 | `@Table` on Artist | `CREATE TABLE IF NOT EXISTS PUBLIC.ARTIST (...) ZONE MUSICSTORE` |
 | `@Id` + `@Column(value = "ArtistId", nullable = false)` | `ARTISTID INT32 NOT NULL, PRIMARY KEY (ARTISTID)` |
 | `@Column(value = "Name", nullable = false, length = 120)` | `NAME STRING NOT NULL` with length 120 |
-| `@Zone(value = "MusicStoreReplicated", replicas = 3)` | `CREATE ZONE IF NOT EXISTS MusicStoreReplicated WITH REPLICAS=3, ...` |
+| `@Zone(value = "MusicStoreReplicated", replicas = 3)` | `CREATE ZONE IF NOT EXISTS MusicStoreReplicated (REPLICAS 3, ...) STORAGE PROFILES ['default']` |
 | `@Table` on Genre | `CREATE TABLE IF NOT EXISTS PUBLIC.GENRE (...) ZONE MUSICSTOREREPLICATED` |
 
 Every clause is one you wrote by hand in the previous tutorial. The annotations express the same decisions as Java declarations instead of SQL statements.

@@ -226,7 +226,7 @@ A distribution zone defines the replication and partitioning policy for a set of
 
 ```sql
 CREATE ZONE IF NOT EXISTS MusicStore
-  WITH REPLICAS=2, PARTITIONS=25, STORAGE_PROFILES='default';
+  (REPLICAS 2, PARTITIONS 25) STORAGE PROFILES ['default'];
 ```
 
 ```text
@@ -235,7 +235,7 @@ Updated 0 rows.
 
 ```sql
 CREATE ZONE IF NOT EXISTS MusicStoreReplicated
-  WITH REPLICAS=3, PARTITIONS=25, STORAGE_PROFILES='default';
+  (REPLICAS 3, PARTITIONS 25) STORAGE PROFILES ['default'];
 ```
 
 ```text
