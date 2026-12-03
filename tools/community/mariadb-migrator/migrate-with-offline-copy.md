@@ -52,6 +52,8 @@ STAGED_PHASE=dump_only STAGED_DUMP_DIR=/mnt/transfer/dumps \
   STAGED_CONFIRM_OFFLINE=1 ./mariadb-migrator
 ```
 
+The examples on this page run the release archive's launcher. With the single-file bundle, run `./mariadb-migrator.pyz` instead.
+
 The dump phase reports each database as it finishes and prints a summary:
 
 ```
@@ -98,6 +100,8 @@ On the host that can reach the target, run the load phase against the transferre
 STAGED_PHASE=load_only STAGED_DUMP_DIR=/mnt/load/dumps \
   STAGED_CONFIRM_OFFLINE=1 ./mariadb-migrator
 ```
+
+If the assessment on the dump host had [findings](assessment-findings.md), the dump phase copied `load_failure_report.txt` into the dump directory. There is no source to assess on the load host, so the load phase shows that report, stamped with the source and the time of the assessment, and asks before it loads anything. The prompt defaults to no. A non-interactive load continues, unless `MIGRATOR_BLOCK_ON_LOAD_FAILURES=1` is set.
 
 The load phase reads the manifest, verifies each file's SHA-256 before loading it, loads each database, refreshes optimizer statistics with `ANALYZE TABLE`, and finalizes:
 

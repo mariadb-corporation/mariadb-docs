@@ -2919,6 +2919,7 @@
   * [mariadb\_es\_repo\_setup Changelog](tools/mariadb-es-repo-setup-changelog.md)
   * [MariaDB Migrator Release Notes](tools/migrator/README.md)
     * [All Releases](tools/migrator/all-releases.md)
+    * [MariaDB Migrator 1.6.0 Release Notes](tools/migrator/1.6.0.md)
     * [MariaDB Migrator 1.5.0 Release Notes](tools/migrator/1.5.0.md)
   * [mariadb-mtk Release Notes](tools/mtk/README.md)
     * [All Releases](tools/mtk/all-releases.md)
