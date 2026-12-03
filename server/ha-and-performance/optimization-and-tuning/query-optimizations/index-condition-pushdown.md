@@ -23,7 +23,7 @@ MariaDB [test]> EXPLAIN SELECT * FROM tbl WHERE key_col1 BETWEEN 10 AND 11 AND k
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table | type  | possible_keys | key      | key_len | ref  | rows | Extra                 |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL |    2 | Using index condition |
+|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL | 2    | Using index condition |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 

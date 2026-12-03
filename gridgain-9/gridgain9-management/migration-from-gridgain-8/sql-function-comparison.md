@@ -17,6 +17,7 @@ The following functions have been changed in GridGain 9. They can be used with m
 | DAY_OF_MONTH | DAYOFMONTH | This function was renamed. |
 | DAY_OF_WEEK | DAYOFWEEK | This function was renamed. |
 | DAY_OF_YEAR | DAYOFYEAR | This function was renamed. |
+| GROUP_CONCAT | GROUP_CONCAT | Available since 9.1.30. `DISTINCT`, `ORDER BY`, and more than one expression are not supported. |
 | IS_JSON value | IS JSON [VALUE] | Function syntax was changed, the behavior is unchanged. |
 | ISNULL | NVL | This function was renamed. |
 | INSTR(a, b) | POSITION (b IN a) | Function name and syntax was changed, the behavior is unchanged. |
@@ -48,7 +49,6 @@ The following functions were removed in GridGain 9. Follow the recommendations b
 | EXPAND | No equivalent is currently available. |
 | FIRSTVALUE | No equivalent is currently available. |
 | FORMATDATETIME | Use `CAST (datetimeval AS VARCHAR FORMAT 'format-string')` instead. |
-| GROUP_CONCAT | No equivalent is currently available. |
 | JSON_MODIFY | No equivalent is currently available. |
 | LASTVALUE | No equivalent is currently available. |
 | LOG | No equivalent is currently available. |

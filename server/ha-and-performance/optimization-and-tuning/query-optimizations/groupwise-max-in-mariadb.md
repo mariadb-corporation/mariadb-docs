@@ -210,7 +210,7 @@ EXPLAIN EXTENDED gives
 +----+-------------+------------+--------+---------------+------+---------+------+------+----------+----------------+
 | id | select_type | table      | type   | possible_keys | key  | key_len | ref  | rows | filtered | Extra          |
 +----+-------------+------------+--------+---------------+------+---------+------+------+----------+----------------+
-|  1 | PRIMARY     | <derived2> | system | NULL          | NULL | NULL    | NULL |    1 |   100.00 | Using filesort |
+|  1 | PRIMARY     | <derived2> | system | NULL          | NULL | NULL    | NULL | 1    |   100.00 | Using filesort |
 |  1 | PRIMARY     | <derived3> | ALL    | NULL          | NULL | NULL    | NULL | 5484 |   100.00 | Using where    |
 |  3 | DERIVED     | Canada     | ALL    | NULL          | NULL | NULL    | NULL | 5484 |   100.00 | Using filesort |
 |  2 | DERIVED     | NULL       | NULL   | NULL          | NULL | NULL    | NULL | NULL |     NULL | No tables used |
@@ -316,7 +316,7 @@ Other SELECT:
 +----+-------------+-------+-------+---------------+---------+---------+------+------+-------------+
 | id | select_type | table | type  | possible_keys | key     | key_len | ref  | rows | Extra       |
 +----+-------------+-------+-------+---------------+---------+---------+------+------+-------------+
-|  1 | SIMPLE      | t     | index | NULL          | PRIMARY | 104     | NULL |   22 | Using where |
+|  1 | SIMPLE      | t     | index | NULL          | PRIMARY | 104     | NULL | 22   | Using where |
 +----+-------------+-------+-------+---------------+---------+---------+------+------+-------------+
 ```
 

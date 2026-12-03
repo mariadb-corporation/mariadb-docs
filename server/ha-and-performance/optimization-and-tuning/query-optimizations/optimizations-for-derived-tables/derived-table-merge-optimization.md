@@ -67,7 +67,7 @@ MariaDB [world]> EXPLAIN SELECT * FROM (SELECT * FROM City WHERE Population > 1*
 +----+-------------+-------+------+--------------------+---------+---------+-------+------+------------------------------------+
 | id | select_type | table | type | possible_keys      | key     | key_len | ref   | rows | Extra                              |
 +----+-------------+-------+------+--------------------+---------+---------+-------+------+------------------------------------+
-|  1 | SIMPLE      | City  | ref  | Population,Country | Country | 3       | const |   90 | Using index condition; Using where |
+|  1 | SIMPLE      | City  | ref  | Population,Country | Country | 3       | const | 90   | Using index condition; Using where |
 +----+-------------+-------+------+--------------------+---------+---------+-------+------+------------------------------------+
 1 row in set (0.00 sec)
 ```

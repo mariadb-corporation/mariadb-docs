@@ -1,14 +1,26 @@
+---
+description: >-
+  Check ColumnStore cluster status with the mcs status command or the CMAPI
+  REST API, troubleshoot a failing status check, and read the status output.
+---
+
 # Checking CMAPI Cluster Status
 
-The cluster status can be queried using either the shorthand administrative status command or a direct REST API connection utility execution:
+Query the cluster status with the `mcs` command-line tool, or call the CMAPI REST API directly.
 
-1\. Execute via the administrative utility command:
+1\. Run the `mcs status` command:
 
 ```bash
-mcsStatus
+mcs status
 ```
 
-2\. Execute via direct REST API connection call:
+By default, `mcs status` returns JSON. In ColumnStore 25.10.5 and later, add `-h` (`--human-readable`) to get plain-text output:
+
+```bash
+mcs status -h
+```
+
+2\. Call the REST API directly:
 
 {% code overflow="wrap" %}
 ```bash
@@ -17,8 +29,12 @@ curl -s https://127.0.0.1:8640/cmapi/0.4.0/cluster/status --header 'Content-Type
 {% endcode %}
 
 {% hint style="info" %}
-Operational Note: The `mcsStatus` command functions as an alias wrapper for an underlying HTTP `curl` request. Firewalls and network security utilities can block or interfere with this transmission channel.
+`mcsStatus` is a shell alias for the same check, and it still works. In ColumnStore 25.10.5 and later, `mcsStatus` runs `mcs status`. In earlier releases, it's a wrapper around a `curl` request to the CMAPI REST API.
+
+Firewalls and endpoint security software can block the HTTPS connection to CMAPI, whichever method you use.
 {% endhint %}
+
+For more on checking a node that doesn't start or respond, see [Checking Cluster Status](../../architecture/columnstore-system-paths-and-logs.md#checking-cluster-status).
 
 ## Operational Troubleshooting Checklist
 
@@ -30,7 +46,7 @@ If the status check command fails, encounters a connection break, or yields no c
 
 * Try running the `curl` statement with elevated system access prefixes (e.g., `sudo curl`), as local operating system controls can disrupt and abruptly terminate the active network connection thread.
 * Use system activity monitoring utilities such as `htop`, `top`, or `ps` to search the runtime process tables for active endpoint security or access management utilities.
-* Examples of security systems to inspect for include: `falcon-senor`, `falcond`, `falcon-sensor`, `AppArmor`, or `selinux`.
+* Examples of security systems to inspect for include: `falcond`, `falcon-sensor`, `AppArmor`, or `selinux`.
 * If these applications are found to be blocking tracking loops, turn them off, recycle the active ColumnStore cluster instances, and retry the status command.
 {% endstep %}
 

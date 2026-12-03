@@ -65,7 +65,7 @@ At run time, the plugin works with the following components:
 | Part | What it is | Needs |
 | --- | --- | --- |
 | Skills | Markdown documents vendored into the plugin. The agent reads the ones whose description matches the request. | Nothing; they work offline on a fresh install. |
-| MCP server | 48 tools in six groups: `db.*`, `msm.*`, `sandbox.*`, `util.*`, and `task.*` work with MariaDB Server, and `sql.*` checks SQL text without one. The optional `migrator.*` group comes on top. | A one-time `mcp setup`, and a server to talk to. |
+| MCP server | 49 tools in six groups: `db.*`, `msm.*`, `sandbox.*`, `util.*`, and `task.*` work with MariaDB Server, and `sql.*` checks SQL text without one. The optional `migrator.*` group comes on top. | A one-time `mcp setup`, and a server to talk to. |
 | MariaDB Shell | MariaDB's command-line shell. The MCP server runs inside it as a plugin. | Installed automatically on first use. |
 
 ## Why the MCP Server Runs Inside MariaDB Shell

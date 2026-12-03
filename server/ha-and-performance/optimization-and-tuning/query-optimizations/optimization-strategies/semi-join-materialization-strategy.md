@@ -64,9 +64,9 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+--------------+-------------+--------+--------------------+------------+---------+--------------------+------+-----------------------+
 | id | select_type  | table       | type   | possible_keys      | key        | key_len | ref                | rows | Extra                 |
 +----+--------------+-------------+--------+--------------------+------------+---------+--------------------+------+-----------------------+
-|  1 | PRIMARY      | <subquery2> | ALL    | distinct_key       | NULL       | NULL    | NULL               |   15 |                       |
-|  1 | PRIMARY      | Country     | eq_ref | PRIMARY            | PRIMARY    | 3       | world.City.Country |    1 |                       |
-|  2 | MATERIALIZED | City        | range  | Population,Country | Population | 4       | NULL               |   15 | Using index condition |
+|  1 | PRIMARY      | <subquery2> | ALL    | distinct_key       | NULL       | NULL    | NULL               | 15   |                       |
+|  1 | PRIMARY      | Country     | eq_ref | PRIMARY            | PRIMARY    | 3       | world.City.Country | 1    |                       |
+|  2 | MATERIALIZED | City        | range  | Population,Country | Population | 4       | NULL               | 15   | Using index condition |
 +----+--------------+-------------+--------+--------------------+------------+---------+--------------------+------+-----------------------+
 3 rows in set (0.01 sec)
 ```
@@ -89,8 +89,8 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+--------------------+---------+-------+--------------------+------------+---------+------+------+------------------------------------+
 | id | select_type        | table   | type  | possible_keys      | key        | key_len | ref  | rows | Extra                              |
 +----+--------------------+---------+-------+--------------------+------------+---------+------+------+------------------------------------+
-|  1 | PRIMARY            | Country | ALL   | NULL               | NULL       | NULL    | NULL |  239 | Using where                        |
-|  2 | DEPENDENT SUBQUERY | City    | range | Population,Country | Population | 4       | NULL |   15 | Using index condition; Using where |
+|  1 | PRIMARY            | Country | ALL   | NULL               | NULL       | NULL    | NULL | 239  | Using where                        |
+|  2 | DEPENDENT SUBQUERY | City    | range | Population,Country | Population | 4       | NULL | 15   | Using index condition; Using where |
 +----+--------------------+---------+-------+--------------------+------------+---------+------+------+------------------------------------+
 ```
 
@@ -106,9 +106,9 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+--------------+-------------+--------+--------------------+--------------+---------+------+------+-----------------------+
 | id | select_type  | table       | type   | possible_keys      | key          | key_len | ref  | rows | Extra                 |
 +----+--------------+-------------+--------+--------------------+--------------+---------+------+------+-----------------------+
-|  1 | PRIMARY      | Country     | ALL    | PRIMARY            | NULL         | NULL    | NULL |  239 |                       |
-|  1 | PRIMARY      | <subquery2> | eq_ref | distinct_key       | distinct_key | 3       | func |    1 |                       |
-|  2 | MATERIALIZED | City        | range  | Population,Country | Population   | 4       | NULL |  238 | Using index condition |
+|  1 | PRIMARY      | Country     | ALL    | PRIMARY            | NULL         | NULL    | NULL | 239  |                       |
+|  1 | PRIMARY      | <subquery2> | eq_ref | distinct_key       | distinct_key | 3       | func | 1    |                       |
+|  2 | MATERIALIZED | City        | range  | Population,Country | Population   | 4       | NULL | 238  | Using index condition |
 +----+--------------+-------------+--------+--------------------+--------------+---------+------+------+-----------------------+
 3 rows in set (0.00 sec)
 ```
@@ -128,8 +128,8 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+--------------------+---------+----------------+--------------------+---------+---------+------+------+-------------+
 | id | select_type        | table   | type           | possible_keys      | key     | key_len | ref  | rows | Extra       |
 +----+--------------------+---------+----------------+--------------------+---------+---------+------+------+-------------+
-|  1 | PRIMARY            | Country | ALL            | NULL               | NULL    | NULL    | NULL |  239 | Using where |
-|  2 | DEPENDENT SUBQUERY | City    | index_subquery | Population,Country | Country | 3       | func |   18 | Using where |
+|  1 | PRIMARY            | Country | ALL            | NULL               | NULL    | NULL    | NULL | 239  | Using where |
+|  2 | DEPENDENT SUBQUERY | City    | index_subquery | Population,Country | Country | 3       | func | 18   | Using where |
 +----+--------------------+---------+----------------+--------------------+---------+---------+------+------+-------------+
 ```
 
@@ -154,10 +154,10 @@ WHERE City.Population IN (SELECT max(City.Population) FROM City, Country
 +------+--------------+-------------+------+---------------+------------+---------+----------------------------------+------+-----------------+
 | id   | select_type  | table       | type | possible_keys | key        | key_len | ref                              | rows | Extra           |
 +------+--------------+-------------+------+---------------+------------+---------+----------------------------------+------+-----------------+
-|    1 | PRIMARY      | <subquery2> | ALL  | distinct_key  | NULL       | NULL    | NULL                             |  239 |                 |
-|    1 | PRIMARY      | City        | ref  | Population    | Population | 4       | <subquery2>.max(City.Population) |    1 |                 |
-|    2 | MATERIALIZED | Country     | ALL  | PRIMARY       | NULL       | NULL    | NULL                             |  239 | Using temporary |
-|    2 | MATERIALIZED | City        | ref  | Country       | Country    | 3       | world.Country.Code               |   18 |                 |
+|    1 | PRIMARY      | <subquery2> | ALL  | distinct_key  | NULL       | NULL    | NULL                             | 239  |                 |
+|    1 | PRIMARY      | City        | ref  | Population    | Population | 4       | <subquery2>.max(City.Population) | 1    |                 |
+|    2 | MATERIALIZED | Country     | ALL  | PRIMARY       | NULL       | NULL    | NULL                             | 239  | Using temporary |
+|    2 | MATERIALIZED | City        | ref  | Country       | Country    | 3       | world.Country.Code               | 18   |                 |
 +------+--------------+-------------+------+---------------+------------+---------+----------------------------------+------+-----------------+
 4 rows in set (0.00 sec)
 ```

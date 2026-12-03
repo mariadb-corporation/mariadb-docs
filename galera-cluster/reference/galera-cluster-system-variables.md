@@ -303,6 +303,9 @@ Desyncing affects cluster availability: if **all** nodes are desynced the cluste
 #### `wsrep_mode`
 
 * Description: Turns on `WSREP` features which are not part of the default behavior.
+  * `BF_ABORT_MARIABACKUP`: Lets conflicting DDL abort a running backup that holds the `BACKUP STAGE BLOCK_DDL` lock, such as one taken by [mariabackup](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup). When set, `BACKUP STAGE BLOCK_DDL` no longer desyncs and pauses the node, and the backup is aborted if replicated DDL conflicts with it. This flag is available from MariaDB 10.6.12.
+    * In MariaDB 10.6, a node acting as an SST donor is still desynced and paused at `BLOCK_DDL`.
+    * From MariaDB 10.11.8 and 11.4.2, the node isn't desynced at `BLOCK_DDL` even when it's an SST donor, but it's desynced and paused at `BACKUP STAGE BLOCK_COMMIT` instead. The exception is an SST donor that uses `wsrep_sst_method=mariabackup`, which isn't desynced at either stage, whether or not this flag is set.
   * `BINLOG_ROW_FORMAT_ONLY`: Only `ROW` [binlog format](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/server-monitoring-logs/binary-log/binary-log-formats) is supported.
   * `DISALLOW_LOCAL_GTID`: Nodes can have GTIDs for local transactions in a number of scenarios. If `DISALLOW_LOCAL_GTID` is set, these operations produce an error `ERROR HY000: Galera replication not supported`. Scenarios include:
     * A DDL statement is executed with `wsrep_OSU_method=RSU` set.
@@ -310,16 +313,18 @@ Desyncing affects cluster availability: if **all** nodes are desynced the cluste
     * A DML statement writes to an InnoDB table with wsrep\_on=OFF set.
   * `REPLICATE_ARIA`: Whether or not DML updates for [Aria](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/aria) tables will be replicated. This functionality is experimental and should not be relied upon in production systems.
   * `REPLICATE_MYISAM`: Whether or not DML updates for a [MyISAM](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/myisam-storage-engine) tables will be replicated. This functionality is experimental and should not be relied upon in production systems.
-  * `REQUIRED_PRIMARY_KEY`: Table should have PRIMARY KEY defined.
-  * `STRICT_REPLICATION`: Same as the old [wsrep\_strict\_ddl](galera-cluster-system-variables.md#wsrep_strict_ddl) setting.
+  * `REQUIRED_PRIMARY_KEY`: Tables should have a `PRIMARY KEY` defined. A `CREATE TABLE` without one fails with `ERROR HY000: Galera replication not supported`. DML on an existing table without a primary key succeeds but raises a warning.
+  * `STRICT_REPLICATION`: Same as the old [wsrep\_strict\_ddl](galera-cluster-system-variables.md#wsrep_strict_ddl) setting. Also raises a warning on DML against tables that use a storage engine other than InnoDB.
+
+    The warnings for `REQUIRED_PRIMARY_KEY` and `STRICT_REPLICATION` are always returned to the client. They are written to the error log only when [log\_warnings](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#log_warnings) is greater than 1. To prevent log flooding, once 10 warnings of one type arrive within 300 seconds, further warnings of that type are suppressed for up to 300 seconds.
   * `APPLIER_SKIP_FK_CHECKS_IN_IST`: When this operation mode is set, and the node is processing IST or catch-up, appliers skip FK[^1] checking. See [this page for details](../high-availability/rapid-node-recovery-with-ist-and-the-gcache.md#skipping-foreign-key-checks).\
     This flag is available from MariaDB 12.0.
 * Command line: `--wsrep-mode=value`
 * Scope: Global
 * Dynamic: Yes
-* Data Type: Enumeration
+* Data Type: Set (multiple values can be combined, comma-separated, for example `wsrep_mode=STRICT_REPLICATION,REQUIRED_PRIMARY_KEY`)
 * Default Value: (Empty)
-* Valid Values: `APPLIER_SKIP_FK_CHECKS_IN_IST`,  `BINLOG_ROW_FORMAT_ONLY`, `DISALLOW_LOCAL_GTID`, `REQUIRED_PRIMARY_KEY`, `REPLICATE_ARIA`, `REPLICATE_MYISAM` and `STRICT_REPLICATION`&#x20;
+* Valid Values: `APPLIER_SKIP_FK_CHECKS_IN_IST`, `BF_ABORT_MARIABACKUP`, `BINLOG_ROW_FORMAT_ONLY`, `DISALLOW_LOCAL_GTID`, `REQUIRED_PRIMARY_KEY`, `REPLICATE_ARIA`, `REPLICATE_MYISAM` and `STRICT_REPLICATION`&#x20;
 * Introduced: [MariaDB 10.6.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/10.6.0)
 
 #### `wsrep_mysql_replication_bundle`

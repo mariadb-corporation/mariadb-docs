@@ -34,7 +34,7 @@ The [Remote DBA (RDBA) add-on](clouddba.md) provides proactive, consultative dat
 {% hint style="warning" %}
 **Tech Preview Advisory**
 
-Features and topologies released in [_Tech Preview_](../quickstart/enterprise-cluster.md) (such as MariaDB Enterprise Cluster) receive limited Problem Resolution Support. For these deployments, support is provided on a best-effort basis and they are excluded from standard Support SLAs.
+Features and topologies released in _Tech Preview_ receive limited Problem Resolution Support. For these deployments, support is provided on a best-effort basis and they are excluded from standard Support SLAs.
 {% endhint %}
 
 A definitive description of MariaDB Cloud support can be found in the [MariaDB Cloud Support Policy](https://skysql.com/support-policy/).

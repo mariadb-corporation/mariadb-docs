@@ -179,7 +179,7 @@ The times to run this query is as follows:
 |id|select_type       |table   |type          |key                |ref |rows  |Extra                      |
 +--+------------------+--------+--------------+-------------------+----+------+---------------------------+
 | 1|PRIMARY           |part    |ALL           |NULL               |NULL|199755|Using where; Using filesort|
-| 2|DEPENDENT SUBQUERY|lineitem|index_subquery|i_l_suppkey_partkey|func|    14|Using where                |
+| 2|DEPENDENT SUBQUERY|lineitem|index_subquery|i_l_suppkey_partkey|func| 14   |Using where                |
 +--+------------------+--------+--------------+-------------------+----+------+---------------------------+
 ```
 
@@ -191,7 +191,7 @@ The times to run this query is as follows:
 |id|select_type |table      |type  |key               |ref |rows  |Extra                          |
 +--+------------+-----------+------+------------------+----+------+-------------------------------+
 | 1|PRIMARY     |part       |ALL   |NULL              |NULL|199755|Using temporary; Using filesort|
-| 1|PRIMARY     |<subquery2>|eq_ref|distinct_key      |func|     1|                               |
+| 1|PRIMARY     |<subquery2>|eq_ref|distinct_key      |func| 1    |                               |
 | 2|MATERIALIZED|lineitem   |range |l_shipdate_partkey|NULL|160060|Using where; Using index       |
 +--+------------+-----------+------+------------------+----+------+-------------------------------+
 ```
