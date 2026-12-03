@@ -273,6 +273,7 @@
   * [MySQL to MariaDB Migrator](community/mariadb-migrator/README.md)
     * [Installation and First Run](community/mariadb-migrator/installation-and-first-run.md)
     * [Migration Modes](community/mariadb-migrator/migration-modes.md)
+    * [Assessment Findings](community/mariadb-migrator/assessment-findings.md)
     * [Application User Migration](community/mariadb-migrator/application-user-migration.md)
     * [Environment Variables](community/mariadb-migrator/environment-variables.md)
     * [Migrate with Serial Streaming Copy](community/mariadb-migrator/migrate-with-serial-streaming-copy.md)

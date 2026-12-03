@@ -134,6 +134,8 @@ Best for low-downtime cutover. For a step-by-step walkthrough, see [Migrate with
 * Seeds the target from a consistent dump snapshot with embedded binlog coordinates, then starts MariaDB replication from the MySQL binary log using the `REPL_USER` and `REPL_PASS` credentials.
 * Verifies replication thread health and lag after replication starts.
 * For MySQL 8.4 sources, an upstream `mysqldump` 8.4 or later must be available, because 8.4 servers reject `SHOW MASTER STATUS`. The migrator detects this and fails fast at preflight.
+* The source must have an empty `binlog_row_value_options` and `binlog_transaction_compression=OFF`, because MariaDB cannot apply partial JSON updates or compressed transactions from the MySQL binary log. The assessment fails if either is set otherwise.
+* The assessment checks the target for `replicate_do_db` and `replicate_ignore_db` filters and asks for sign-off if either is set, because partition DDL issued without a matching default database may not be applied. See [Target Replication Filters](migrate-with-replication.md#target-replication-filters).
 
 {% hint style="warning" %}
 **Replication requires `binlog_format=ROW` on the source and does not support schemas that contain JSON columns.** Both conditions are checked upfront — at the launcher, the assessment, and preflight — and an operator with either configuration is blocked and routed to one of the offline modes, which are unaffected by these limitations. To use Replication, set `binlog_format = ROW` under `[mysqld]` in the source `my.cnf` and restart the source MySQL server.
