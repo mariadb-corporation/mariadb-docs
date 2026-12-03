@@ -878,6 +878,16 @@ How `CONNECTION` is handled depends on the version:
 * Up to MariaDB 11.8, `CONNECTION` is a server option, so the equal sign is optional. It's also accepted for a subpartition, but FederatedX and Spider don't use it there.
 * From MariaDB 12.3, `CONNECTION` is an engine-defined option of the storage engines that support it ([MDEV-37815](https://jira.mariadb.org/browse/MDEV-37815)). It needs the equal sign, and setting it for a subpartition is a syntax error. Storage engines that don't define it, such as InnoDB, ignore it for a partition, like any other option they don't define.
 
+### Known Issues
+
+These bugs affect options set for individual partitions:
+
+* Up to MariaDB 11.8, `ALTER TABLE t FORCE` and `TRUNCATE TABLE` rebuild an InnoDB partition with the page compression of the table instead of its own `PAGE_COMPRESSED` option ([MDEV-42340](https://jira.mariadb.org/browse/MDEV-42340)).
+* From MariaDB 12.3, running `ALTER TABLE t COMMENT='x'` on a table in which a partition has `PAGE_COMPRESSED=1`, such as the example table above, crashes the server ([MDEV-42314](https://jira.mariadb.org/browse/MDEV-42314)).
+* `ALTER TABLE ... CONVERT PARTITION ... TO TABLE` loses the `PAGE_COMPRESSED` or `CONNECTION` option of the partition: the new table is page-compressed, but its table definition doesn't say so ([MDEV-42332](https://jira.mariadb.org/browse/MDEV-42332)).
+* Up to MariaDB 11.8, [OQGraph](../storage-engines/oqgraph-storage-engine/) uses the `data_table` of the table for every partition and ignores the `data_table` set for a partition ([MDEV-33183](https://jira.mariadb.org/browse/MDEV-33183)).
+* From MariaDB 13.1, `ADAPTIVE_HASH_INDEX` is accepted for a partition and shown by `SHOW CREATE TABLE`, but it has no effect ([MDEV-42423](https://jira.mariadb.org/browse/MDEV-42423)).
+
 ### Other Table Options
 
 All other table options, such as `ROW_FORMAT`, `AUTO_INCREMENT`, or `CHECKSUM`, can be set only for the whole table. Setting them for a partition causes a syntax error.
