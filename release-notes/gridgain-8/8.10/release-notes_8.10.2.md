@@ -12,7 +12,7 @@ description: >-
 
 GridGain 8.10.2 is a maintenance release. It enables partition awareness in the Java thin client by default, and moves JSON and YAML parsing in the REST module, the schema import command, and license loading to Jackson 3.
 
-For the full list of changes in GridGain 8.10, see the [GridGain 8.10.0 Release Notes](../8.10.0/release-notes_8.10.0.md).
+For the full list of changes in GridGain 8.10, see the [GridGain 8.10.0 Release Notes](release-notes_8.10.0.md).
 
 ## Configuration and Default Value Changes
 
@@ -103,7 +103,7 @@ The `TcpDiscoveryGoogleStorageIpFinder` configuration does not change. The IP fi
 
 See the [Rolling Upgrades](https://www.gridgain.com/docs/latest/administrators-guide/rolling-upgrades) page for information about how to perform automated upgrades and for details about version compatibility.
 
-If you upgrade from GridGain 8.9.x, read the [Breaking Changes](../8.10.0/release-notes_8.10.0.md#breaking-changes) and the [Installation and Upgrade Information](../8.10.0/release-notes_8.10.0.md#installation-and-upgrade-information) sections of the GridGain 8.10.0 release notes first.
+If you upgrade from GridGain 8.9.x, read the [Breaking Changes](release-notes_8.10.0.md#breaking-changes) and the [Installation and Upgrade Information](release-notes_8.10.0.md#installation-and-upgrade-information) sections of the GridGain 8.10.0 release notes first.
 
 ### Older GridGain Versions Compatibility
 

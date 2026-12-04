@@ -99,7 +99,7 @@ Set these properties on the `SnapshotConfiguration` of the `GridGainConfiguratio
 
 #### Snapshot Check and Restore Performance
 
-The parallelism level of a check or restore operation is the number of threads that each server node uses to read its part of the snapshot. To change it for a single operation, use the `-parallelism` argument of the [snapshot utility](../../gridgain8-management/snapshots/snapshots-management-tool.md) `check` and `restore` commands.
+The parallelism level of a check or restore operation is the number of threads that each server node uses to read its part of the snapshot. To change it for a single operation, use the `-parallelism` argument of the [snapshot utility](../../gridgain8-management/backup-and-replication/snapshots/snapshots-management-tool.md) `check` and `restore` commands.
 
 When you tune these operations, consider the following:
 

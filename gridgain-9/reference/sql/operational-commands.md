@@ -333,7 +333,7 @@ partitioned_table_dir/
 
 Cancels a running query. When a query is canceled with the `KILL` command, all parts of the query running on all other nodes are canceled too.
 
-When security is enabled, the command requires the `KILL_QUERY` privilege, unless you started the query. If GridGain cannot determine who started the query, the privilege is required. For details, see [User Permissions and Roles](../../security/user-permissions-and-roles.md#query-management).
+When security is enabled, the command requires the `KILL_QUERY` privilege, unless you started the query. If GridGain cannot determine who started the query, the privilege is required. For details, see [User Permissions and Roles](../../security/authentication-and-authorization/user-permissions-and-roles.md#query-management).
 
 ```bnf
 KILL QUERY query_id [ NO WAIT ]
@@ -355,7 +355,7 @@ Optional(Terminal('NO WAIT'))
 
 Cancels an active transaction.
 
-When security is enabled, the command requires the `KILL_TRANSACTION` privilege. For details, see [User Permissions and Roles](../../security/user-permissions-and-roles.md#transaction-management).
+When security is enabled, the command requires the `KILL_TRANSACTION` privilege. For details, see [User Permissions and Roles](../../security/authentication-and-authorization/user-permissions-and-roles.md#transaction-management).
 
 ```bnf
 KILL TRANSACTION transaction_id [ NO WAIT ]
@@ -377,7 +377,7 @@ Optional(Terminal('NO WAIT'))
 
 Cancels a running compute job. When a job is canceled with the `KILL` command, all parts of the job running on all other nodes are canceled too.
 
-When security is enabled, the command requires the `KILL_JOB` privilege, unless you started the job. For details, see [User Permissions and Roles](../../security/user-permissions-and-roles.md#distributed-computing).
+When security is enabled, the command requires the `KILL_JOB` privilege, unless you started the job. For details, see [User Permissions and Roles](../../security/authentication-and-authorization/user-permissions-and-roles.md#distributed-computing).
 
 ```bnf
 KILL COMPUTE job_id [ NO WAIT ]

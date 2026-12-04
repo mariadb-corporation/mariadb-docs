@@ -16,7 +16,7 @@ GridGain 8.9.36 adds graceful node drain over REST and bulk cache destroy in the
 
 ### Kubernetes Operator
 
-Starting with this release, [GridGain Operator for Kubernetes](https://www.gridgain.com/docs/gridgain8/latest/installation-guide/operator-0.2.0/overview) is deprecated. It will be replaced by a new Operator in one of the upcoming releases.
+Starting with this release, [GridGain Operator for Kubernetes](https://www.gridgain.com/docs/gridgain8/latest/installation-guide/operator-0.2.0/overview.html) is deprecated. It will be replaced by a new Operator in one of the upcoming releases.
 
 ## New Features
 

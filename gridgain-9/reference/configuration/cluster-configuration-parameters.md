@@ -234,7 +234,7 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |batchSizeBytes|8192|Batch size (in bytes) to be written into physical storage. Used to limit the size of an atomic Write.|1 - Integer.MAX_VALUE|
 |idleSafeTimePropagationDurationMillis|1000|Interval between Partition Safe Time updates.|1 - inf|
 |leaseAgreementAcceptanceTimeLimitMillis|120000|The maximum duration of an election for a new partition leaseholder, in milliseconds.|5000 - inf|
-|leaseBalancingEnabled|false|Enables automatic [lease balancing](../../architecture/storage/data-partitioning.md#balancing-leases). If `false`, leases are balanced only when you run the `distribution balance-leases` command.|`true`, `false`|
+|leaseBalancingEnabled|false|Enables automatic [lease balancing](../../architecture/data-distribution/data-partitioning.md#balancing-leases). If `false`, leases are balanced only when you run the `distribution balance-leases` command.|`true`, `false`|
 |leaseBalancingThresholdPercent|20|How uneven the leases must be for automatic balancing to start: the number of leases that must be moved to balance them, as a percentage of the average number of leases per node. For example, one node with no leases is 100 percent.|0 - Integer.MAX_VALUE|
 |leaseBalancingTimeoutMillis|60000|How long, in milliseconds, the lease imbalance must last before automatic balancing starts. This keeps leases from moving while the topology is still changing, for example during a cluster start or a rolling restart.|0 - inf|
 |leaseExpirationIntervalMillis|5000|The duration of a single lease.|2000 - 120000|

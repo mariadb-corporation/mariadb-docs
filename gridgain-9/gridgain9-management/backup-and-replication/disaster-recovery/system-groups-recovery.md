@@ -31,7 +31,7 @@ Exercise caution when applying disaster recovery commands to system node groups.
 {% endhint %}
 
 {% hint style="info" %}
-When authorization is enabled, `recovery cluster reset` requires the `RESET_CLUSTER` privilege, and `recovery cluster migrate` requires the `MIGRATE_CLUSTER` privilege on the old cluster, the one that `--old-cluster-url` points to. Without the privilege, the request fails with HTTP status `403`. See [User Permissions and Roles](../../security/user-permissions-and-roles.md#cluster-management).
+When authorization is enabled, `recovery cluster reset` requires the `RESET_CLUSTER` privilege, and `recovery cluster migrate` requires the `MIGRATE_CLUSTER` privilege on the old cluster, the one that `--old-cluster-url` points to. Without the privilege, the request fails with HTTP status `403`. See [User Permissions and Roles](../../../security/authentication-and-authorization/user-permissions-and-roles.md#cluster-management).
 {% endhint %}
 
 ## Cluster Management Group

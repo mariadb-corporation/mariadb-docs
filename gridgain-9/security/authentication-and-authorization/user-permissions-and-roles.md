@@ -200,7 +200,7 @@ The view actions are reserved. They can be granted, but they have no effect.
 | Name | Has Selector | Description |
 |---|---|---|
 |GET_TRANSACTION_STATE|no|Allows the user to get status of running transactions.|
-|KILL_TRANSACTION|no|Allows the user to stop running transactions with the [`KILL TRANSACTION`](../reference/sql/operational-commands.md#kill-transaction) statement or the REST API.|
+|KILL_TRANSACTION|no|Allows the user to stop running transactions with the [`KILL TRANSACTION`](../../reference/sql/operational-commands.md#kill-transaction) statement or the REST API.|
 
 ### Query Management
 
@@ -208,7 +208,7 @@ The view actions are reserved. They can be granted, but they have no effect.
 |---|---|---|
 |EXECUTE_SQL|no|Allows the user to execute SQL statements over the [REST API](../../gridgain9-development/accessing-data/rest-api.md#running-sql) (`/management/v1/sql`). The user also needs the object privileges that each statement requires, such as `SELECT_FROM_TABLE`. SQL over JDBC, ODBC, and the client APIs is controlled by object privileges only and does not require this action. _Available since 9.1.27._|
 |GET_SQL_QUERY_STATE|no|Allows the user to get status of running queries.|
-|KILL_QUERY|no|Allows the user to stop any running SQL query. Without this action, users can still stop the queries they started with the [`KILL QUERY`](../reference/sql/operational-commands.md#kill-query) statement. Stopping a query over the REST API always requires this action.|
+|KILL_QUERY|no|Allows the user to stop any running SQL query. Without this action, users can still stop the queries they started with the [`KILL QUERY`](../../reference/sql/operational-commands.md#kill-query) statement. Stopping a query over the REST API always requires this action.|
 
 ## The ALL Alias
 
