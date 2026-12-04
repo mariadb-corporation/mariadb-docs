@@ -61,6 +61,8 @@ When launched interactively, the migrator first offers two top-level choices:
 
 Preview a migration with **Assess & Plan** before committing to it; the assess and plan phases write their artifacts under `artifacts/` and leave the target untouched.
 
+The assessment reports anything that will not survive the migration unchanged: objects that stop the load, objects that load and then fail when used, and changes that someone needs to sign off. Blockers are checked against the target itself, and the launcher asks before it continues past them. See [Assessment Findings](assessment-findings.md).
+
 ## AI-Assisted Operation via MCP
 
 The migrator can also be operated by an AI agent through the MariaDB Shell MCP server, which exposes tools to configure, plan, run, and resume a migration.
@@ -95,6 +97,10 @@ Start with the reference pages to understand how the tool installs, runs, and ha
 [migration-modes.md](migration-modes.md)
 {% endcontent-ref %}
 
+{% content-ref url="assessment-findings.md" %}
+[assessment-findings.md](assessment-findings.md)
+{% endcontent-ref %}
+
 {% content-ref url="application-user-migration.md" %}
 [application-user-migration.md](application-user-migration.md)
 {% endcontent-ref %}
@@ -127,9 +133,11 @@ Join the [MariaDB Community on Slack](https://r.mariadb.com/join-community-slack
 
 ## License
 
-The [MariaDB Software License Terms](https://legal.mariadb.com/agreements/enterprise/MariaDB_Software_License_Terms_2026-05-15.pdf) apply to all MariaDB Software unless otherwise stated. They do not alter the license terms of any free and open-source software (FOSS) or software subject to the Business Source License (BSL); see Section 7 of the MariaDB Software License Terms.
+The [MariaDB Software License Terms](https://legal.mariadb.com/agreements/enterprise/MariaDB_Software_License_Terms_2026-10-16.pdf) apply to all MariaDB Software unless otherwise stated. They do not alter the license terms of any free and open-source software (FOSS) or software subject to the Business Source License (BSL); see Section 7 of the MariaDB Software License Terms.
 
 For additional legal information, see the [MariaDB Terms](https://mariadb.com/terms/).
+
+The single-file bundle includes the Python packages that the tool depends on, so that it can run without network access. Those packages are not covered by the MariaDB Software License Terms; each remains licensed by its own authors under its own permissive license. Their license texts ship in the bundle as `third-party-licenses.txt`. See [Installation and First Run](installation-and-first-run.md#single-file-bundle).
 
 ## See Also
 
