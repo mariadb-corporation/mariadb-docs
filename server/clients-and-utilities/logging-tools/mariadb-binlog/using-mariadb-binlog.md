@@ -73,6 +73,20 @@ mariadb-binlog mariadb-bin.000002 >> /tmp/mariadb-bin.sql
 mariadb -u root -p -e "source /tmp/mariadb-bin.sql"
 ```
 
+### Converting an InnoDB-Based Binary Log to the Legacy Format
+
+{% hint style="info" %}
+Available from MariaDB 13.2.
+{% endhint %}
+
+Binary logs written by a server that uses [InnoDB-based binary logs](../../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) cannot be read by servers that only support the legacy format. To convert them, for example before a downgrade, use `--convert-engine-binlog`:
+
+```bash
+mariadb-binlog --convert-engine-binlog -r output_legacy_binlog input1.ibb input2.ibb
+```
+
+This writes `output_legacy_binlog.000001`, `output_legacy_binlog.000002`, and so on. See [--convert-engine-binlog](mariadb-binlog-options.md#convert-engine-binlog) for the restrictions.
+
 ## See Also
 
 * [mariadb-binlog](./)
