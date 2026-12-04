@@ -608,7 +608,7 @@ For each individual table you create (or alter), you can set some table options.
 <OPTION_NAME> = <option_value>, [<OPTION_NAME> = <option_value> ...]
 ```
 
-The equal sign is optional.
+The equal sign is optional for the options the server supports. [Engine-defined options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md), such as `PAGE_COMPRESSED`, need it.
 
 Some options are supported by the server and can be used for all tables, no matter what storage engine they use; other options can be specified for all storage engines, but have a meaning only for some engines. Also, engines can [extend CREATE TABLE with new options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md).
 
@@ -617,7 +617,7 @@ If the `IGNORE_BAD_TABLE_OPTIONS` [SQL\_MODE](../../../../server-management/vari
 ```bnf
 table_option:    
     ENGINE [=] engine_name
-  | ADAPTIVE_HASH_INDEX [=] {DEFAULT | YES | NO}
+  | ADAPTIVE_HASH_INDEX = {DEFAULT | YES | NO}
   | AUTO_INCREMENT [=] number
   | AVG_ROW_LENGTH [=] number
   | [DEFAULT] CHARACTER SET [=] charset_name
@@ -627,9 +627,9 @@ table_option:
   | CONNECTION [=] 'connect_string'
   | DATA DIRECTORY [=] 'absolute path to directory'
   | DELAY_KEY_WRITE [=] {0 | 1}
-  | ENCRYPTED [=] {YES | NO}
-  | ENCRYPTION_KEY_ID [=] number
-  | IETF_QUOTES [=] {YES | NO}
+  | ENCRYPTED = {YES | NO}
+  | ENCRYPTION_KEY_ID = number
+  | IETF_QUOTES = {YES | NO}
   | INDEX DIRECTORY [=] 'absolute path to directory'
   | INSERT_METHOD [=] { NO | FIRST | LAST }
   | KEY_BLOCK_SIZE [=] number
@@ -637,8 +637,8 @@ table_option:
   | MIN_ROWS [=] number
   | PACK_KEYS [=] {0 | 1 | DEFAULT}
   | PAGE_CHECKSUM [=] {0 | 1}
-  | PAGE_COMPRESSED [=] {0 | 1}
-  | PAGE_COMPRESSION_LEVEL [=] {0 .. 9}
+  | PAGE_COMPRESSED = {0 | 1}
+  | PAGE_COMPRESSION_LEVEL = {0 .. 9}
   | PASSWORD [=] 'string'
   | ROW_FORMAT [=] {DEFAULT|DYNAMIC|FIXED|COMPRESSED|REDUNDANT|COMPACT|PAGE}
   | SEQUENCE [=] {0|1}
@@ -698,6 +698,8 @@ MyISAM uses `MAX_ROWS` and `AVG_ROW_LENGTH` to decide the maximum size of a tabl
 ### CONNECTION
 
 `CONNECTION` is used to specify a server name or a connection string for a [Spider](../../../../server-usage/storage-engines/spider/), [CONNECT](../../../../server-usage/storage-engines/connect/), [Federated or FederatedX table](../../../../server-usage/storage-engines/federatedx-storage-engine/about-federatedx.md).
+
+From MariaDB 12.3, `CONNECTION` is an engine-defined option of these storage engines, so the equal sign is required ([MDEV-37815](https://jira.mariadb.org/browse/MDEV-37815)). It can also be set for a partition. See [Options per Partition](../../../../server-usage/partitioning-tables/partitioning-overview.md#connection).
 
 ### DATA DIRECTORY/INDEX DIRECTORY
 
@@ -873,6 +875,8 @@ partition_definition:
         [MIN_ROWS [=] min_number_of_rows]
         [TABLESPACE [=] tablespace_name]
         [NODEGROUP [=] node_group_id]
+        [CONNECTION [=] 'connect_string']
+        [engine_defined_option = value ...]
         [(subpartition_definition [, subpartition_definition] ...)]
 
 
@@ -908,6 +912,8 @@ CREATE TABLE t1 (a INT, b CHAR(5), c DATETIME)
 Only [HASH](../../../../server-usage/partitioning-tables/partitioning-types/hash-partitioning-type.md) and [KEY](../../../../server-usage/partitioning-tables/partitioning-types/key-partitioning-type.md) can be used for subpartitions, and they can be `[LINEAR]`.
 
 It is possible to define up to 8192 partitions and subpartitions.
+
+A partition definition accepts only the options shown in the syntax: a few server options, and the engine-defined table options of the storage engine (from MariaDB 10.8). A subpartition definition accepts only the server options. Other table options apply to the whole table. See [Options per Partition](../../../../server-usage/partitioning-tables/partitioning-overview.md#options-per-partition).
 
 The number of defined partitions can be optionally specified as `PARTITION count`. This can be done to avoid specifying all partitions individually. But you can also declare each individual partition and, additionally, specify a `PARTITIONS count` clause; in the case, the number of `PARTITION`s must equal count.
 
