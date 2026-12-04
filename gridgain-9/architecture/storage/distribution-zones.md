@@ -182,10 +182,6 @@ ALTER ZONE exampleZone SET DATA_NODES_FILTER='$..*';
 ### Fault Domains
 
 {% hint style="info" %}
-This feature is only available as a part of GridGain 9 Enterprise and Ultimate editions.
-{% endhint %}
-
-{% hint style="info" %}
 Fault domains are available in GridGain 9.2 and later.
 {% endhint %}
 
@@ -223,11 +219,13 @@ The table below shows how replicas of each partition are placed in a cluster wit
 | 5 | 3 | One replica in each fault domain, and two more replicas in two different fault domains. All replicas are in the consensus group. |
 | 6 | 2 | Two replicas in each fault domain: one consensus group replica and one learner. |
 
+For how many replica failures each quorum size tolerates, see [Quorum Requirements](data-partitioning.md#quorum-requirements).
+
 In a [replicated zone](#replicated-zones), every node stores a replica, so fault domains only define where the replicas of the consensus group are placed.
 
 #### Planning Fault Domains
 
-When planning fault domains, consider the following:
+To keep the data of the distribution zone available when one fault domain fails, use the following setup:
 
 - Use at least 3 replicas and at least 3 fault domains, and make sure that each fault domain has enough nodes for its share of replicas: the number of replicas divided by the number of fault domains, rounded up. In this case, no fault domain holds the majority of the consensus group, and each partition keeps the majority when one fault domain fails. With 2 fault domains, one of them always holds at least half of the consensus group, so the partitions lose the majority when this fault domain fails.
 - Use the same number of nodes in all fault domains. In this case, the distribution of replicas between nodes is fair. If fault domains have different numbers of nodes, the distribution can deviate from fair.
@@ -237,9 +235,9 @@ GridGain logs the `Fault domain constraint is relaxed or makes the partition dis
 
 #### Nodes Without the Attribute
 
-Nodes that do not have the replica filter attribute, or have an empty or whitespace-only value of it, do not belong to any fault domain and are not used to store the data of the distribution zone. GridGain lists these nodes in the `Nodes without a value of the replica filter attribute are not data nodes of the zone` log message.
+Nodes that do not have the replica filter attribute do not belong to any fault domain and are not used to store the data of the distribution zone. Each time GridGain updates the data nodes of the zone, for example after a node joins the cluster, it lists these nodes in the node log at the `INFO` level, in the `Nodes without a value of the replica filter attribute are not data nodes of the zone` message.
 
-A node stores the data of the distribution zone only if it has the attribute, matches the [node filter](#node-filtering), and has the [storage profiles](#storage-profiles) of the zone. A `CREATE ZONE` or `ALTER ZONE` command that sets the attribute fails if no node in the cluster meets all these conditions. The same check runs when `ALTER ZONE` changes the node filter of a distribution zone that uses the attribute.
+A node stores the data of the distribution zone only if it has the attribute, matches the [node filter](#node-filtering), and has all [storage profiles](#storage-profiles) of the zone. A `CREATE ZONE` or `ALTER ZONE` command that sets the attribute fails if no node in the cluster meets all these conditions. The same check runs when `ALTER ZONE` changes the node filter of a distribution zone that uses the attribute.
 
 If the number of such nodes is less than the number of replicas, each partition has only as many replicas as there are such nodes.
 
@@ -261,7 +259,9 @@ ALTER ZONE exampleZone DROP REPLICA FILTER ATTRIBUTE;
 
 After these commands, GridGain recalculates the partition distribution without waiting for the [scale up or scale down delay](#cluster-scaling), and starts [partition rebalance](data-partitioning.md#partition-rebalance) for the partitions whose replicas must move.
 
+{% hint style="warning" %}
 You cannot set, change, or drop the attribute of a distribution zone that a table uses as a [secondary zone](#using-secondary-zones).
+{% endhint %}
 
 To move a node to a different fault domain, change the value of the attribute in the node configuration and restart the node. GridGain then redistributes the replicas in the same way as when a node joins the cluster.
 

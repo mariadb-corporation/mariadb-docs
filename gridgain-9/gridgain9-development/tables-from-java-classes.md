@@ -267,7 +267,7 @@ Caches work the same way. Use the `partitionFunction` attribute of the `@Cache` 
 
 ## Fault Domains
 
-To spread the replicas of a zone across [fault domains](../architecture/storage/distribution-zones.md#fault-domains), set the name of the node attribute that defines the fault domains. Use the `replicaFilterAttribute` attribute of the `@Zone` annotation or the `replicaFilterAttribute` method of `ZoneDefinition.Builder`.
+Starting with GridGain 9.2, you can spread the replicas of a zone across [fault domains](../architecture/storage/distribution-zones.md#fault-domains). Servers of earlier versions do not support it. To do this, set the name of the node attribute that defines the fault domains. Use the `replicaFilterAttribute` attribute of the `@Zone` annotation or the `replicaFilterAttribute` method of `ZoneDefinition.Builder`.
 
 The example below creates the `rack_pojo` table by using the `@Table` annotation. If the `zone_rack` zone does not exist, it is created with 3 replicas of each partition, spread across the fault domains defined by the `rack` node attribute:
 
@@ -290,10 +290,6 @@ client.catalog().createZone(
                 .build()
 );
 ```
-
-{% hint style="warning" %}
-Servers of versions earlier than GridGain 9.2 do not support the replica filter attribute. If you create a zone with this attribute on such a server, the operation fails with a parse error.
-{% endhint %}
 
 To get the replica filter attribute of an existing zone, use the `zoneDefinition` method of `IgniteCatalog`:
 
