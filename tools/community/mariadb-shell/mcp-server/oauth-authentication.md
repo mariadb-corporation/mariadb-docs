@@ -199,11 +199,11 @@ Add the MariaDB servers that users sign in to. A login server is a connection UR
 
 ```bash
 mariadb-shell -- mcp setup-oauth --publicUrl=https://mcp.example.com/mcp --mode=builtin \
-  --addLoginServer='mariadb://db.example.com:3306?ssl-mode=VERIFY_IDENTITY' \
+  --addLoginServer=mariadb://db.example.com:3306 \
   --requiredRole=mcp_access
 ```
 
-With more than one login server, the sign-in page lets the user choose. The password travels to the database server, so the server always connects to a non-loopback login server with TLS, and sets `ssl-mode=REQUIRED` when the URI doesn't ask for more. Use `VERIFY_IDENTITY`, as in the example, to also verify the server's certificate.
+With more than one login server, the sign-in page lets the user choose. The password travels to the database server, so the server never sends it in clear to a non-loopback login server. A `mariadb://` login server, or one without a scheme, gets the `mariadb://` default, TLS with the server's certificate verified, even when the URI sets `ssl-mode` to `DISABLED` or `PREFERRED`. A self-signed certificate passes when the account's authentication plugin proves it through the password, as `mysql_native_password` and `ed25519` do. Otherwise, give `ssl-ca`, or pin the certificate with `ssl-fp`. A `mysql://` login server gets `ssl-mode=REQUIRED`, TLS without the certificate check, unless the URI asks for `VERIFY_CA` or `VERIFY_IDENTITY`.
 
 `--requiredRole` is the MariaDB role that an account must hold to sign in at all. A role granted through another role counts. Grant it to the accounts that may use the MCP server:
 
