@@ -127,7 +127,7 @@ Before MariaDB 12.0:
 
 ## Description
 
-`SELECT` is used to retrieve rows selected from one or more tables, and can include [UNION](set-operations/union.md) statements and [subqueries](joins-subqueries/subqueries/).
+`SELECT` is used to retrieve rows selected from one or more tables, and can include [UNION](set-operations/union.md) statements and [subqueries](subqueries/).
 
 * Each `select_expr` expression indicates a column or data that you want to retrieve. You must have at least one select expression. See [Select Expressions](select.md#select-expressions) below.
 * The `FROM` clause indicates the table or tables from which to retrieve rows. Use either a single table name or a `JOIN` expression. See [JOIN](joins/join-syntax.md) for details. If no table is involved, [FROM DUAL](dual.md) can be specified.
@@ -207,7 +207,7 @@ See [Optimizer Hints](../../../../ha-and-performance/optimization-and-tuning/opt
 
 ### max\_statement\_time clause
 
-By using [max\_statement\_time](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_statement_time) in conjunction with [SET STATEMENT](../../administrative-sql-statements/set-commands/set-statement.md), it is possible to limit the execution time of individual queries. For example:
+By using [max\_statement\_time](../../../../server-management/variables-and-modes/server-system-variables.md#max_statement_time) in conjunction with [SET STATEMENT](../../administrative-sql-statements/set-commands/set-statement.md), it is possible to limit the execution time of individual queries. For example:
 
 ```sql
 SET STATEMENT max_statement_time=100 FOR 

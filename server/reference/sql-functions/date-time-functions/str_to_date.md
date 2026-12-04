@@ -18,17 +18,19 @@ This is the inverse of the [DATE\_FORMAT](date_format.md)() function. It takes a
 
 The date, time, or datetime values contained in `str` should be given in the format indicated by format. If str contains an illegal date, time, or datetime value, `STR_TO_DATE()` returns `NULL`. An illegal value also produces a warning.
 
-Under specific [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md) settings an error may also be generated if the `str` isn't a valid date:
+These [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md) settings affect which values are treated as not valid dates:
 
 * [ALLOW\_INVALID\_DATES](../../../server-management/variables-and-modes/sql_mode.md#allow_invalid_dates)
 * [NO\_ZERO\_DATE](../../../server-management/variables-and-modes/sql_mode.md#no_zero_date)
 * [NO\_ZERO\_IN\_DATE](../../../server-management/variables-and-modes/sql_mode.md#no_zero_in_date)
 
+The result type depends on `format`. If `format` is a constant, `STR_TO_DATE()` returns a `DATE`, `TIME`, or `DATETIME` value, depending on which parts the format contains. If `format` isn't a constant, for example when it comes from a column, MariaDB can't tell which parts it contains in advance, so `STR_TO_DATE()` always returns a `DATETIME` value. A time-only value parsed this way has a zero year, month, and day, so under `NO_ZERO_IN_DATE` it counts as a zero-in-date value, and the function returns `NULL` with a warning.
+
 The options that can be used by STR\_TO\_DATE(), as well as its inverse [DATE\_FORMAT()](date_format.md) and the [FROM\_UNIXTIME()](from_unixtime.md) function, are:
 
 | Option | Description                                                                                                                                                                       |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| %a     | Short weekday name in current locale (Variable [lc\_time\_names](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_time_names)). |
+| %a     | Short weekday name in current locale (Variable [lc\_time\_names](../../../server-management/variables-and-modes/server-system-variables.md#lc_time_names)). |
 | %b     | Short form month name in current locale. For locale en\_US this is one of: Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov or Dec.                                                    |
 | %c     | Month with 1 or 2 digits.                                                                                                                                                         |
 | %D     | Day with English suffix 'th', 'nd', 'st' or 'rd''. (1st, 2nd, 3rd...).                                                                                                            |
@@ -42,9 +44,9 @@ The options that can be used by STR\_TO\_DATE(), as well as its inverse [DATE\_F
 | %j     | Day of the year (001-366)                                                                                                                                                         |
 | %k     | Hour with 1 digits between 0-23.                                                                                                                                                  |
 | %l     | Hour with 1 digits between 1-12.                                                                                                                                                  |
-| %M     | Full month name in current locale (Variable [lc\_time\_names](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_time_names)).    |
+| %M     | Full month name in current locale (Variable [lc\_time\_names](../../../server-management/variables-and-modes/server-system-variables.md#lc_time_names)).    |
 | %m     | Month with 2 digits.                                                                                                                                                              |
-| %p     | AM/PM according to current locale (Variable [lc\_time\_names](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_time_names)).    |
+| %p     | AM/PM according to current locale (Variable [lc\_time\_names](../../../server-management/variables-and-modes/server-system-variables.md#lc_time_names)).    |
 | %r     | Time in 12 hour format, followed by AM/PM. Short for '%I:%i:%S %p'.                                                                                                               |
 | %S     | Seconds with 2 digits.                                                                                                                                                            |
 | %s     | Seconds with 2 digits.                                                                                                                                                            |
@@ -53,7 +55,7 @@ The options that can be used by STR\_TO\_DATE(), as well as its inverse [DATE\_F
 | %u     | Week number (00-53), when first day of the week is Monday.                                                                                                                        |
 | %V     | Week number (01-53), when first day of the week is Sunday. Used with %X.                                                                                                          |
 | %v     | Week number (01-53), when first day of the week is Monday. Used with %x.                                                                                                          |
-| %W     | Full weekday name in current locale (Variable [lc\_time\_names](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_time_names)).  |
+| %W     | Full weekday name in current locale (Variable [lc\_time\_names](../../../server-management/variables-and-modes/server-system-variables.md#lc_time_names)).  |
 | %w     | Day of the week. 0 = Sunday, 6 = Saturday.                                                                                                                                        |
 | %X     | Year with 4 digits when first day of the week is Sunday. Used with %V.                                                                                                            |
 | %x     | Year with 4 digits when first day of the week is Monday. Used with %v.                                                                                                            |

@@ -32,7 +32,7 @@ A storage engine is a type of [plugin](../../reference/plugins/) for MariaDB:
 
 ### Identify the Default Storage Engine
 
-Identify the server's global default storage engine by using [SHOW GLOBAL VARIABLES](../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) to query the [default\_storage\_engine](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_storage_engine) system variable:
+Identify the server's global default storage engine by using [SHOW GLOBAL VARIABLES](../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) to query the [default\_storage\_engine](../../server-management/variables-and-modes/server-system-variables.md#default_storage_engine) system variable:
 
 ```sql
 SHOW GLOBAL VARIABLES LIKE 'default_storage_engine';

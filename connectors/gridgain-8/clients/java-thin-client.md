@@ -211,6 +211,10 @@ The following rules apply to async sequence operations:
 
 {% include "../.gitbook/includes/gg8-partition-awareness.md" %}
 
+Starting with GridGain 8.10.2, partition awareness is enabled by default. In earlier releases, it is disabled by default, and you enable it with `ClientConfiguration.setAffinityAwarenessEnabled(true)`.
+
+With partition awareness enabled, the client opens a connection to every server node it knows about: the addresses in the client configuration and, with [automatic server node discovery](#automatic-server-node-discovery), the nodes it discovers. If the client can reach only some of the server nodes, for example when only one node is exposed through the network, call `setAffinityAwarenessEnabled(false)`. Otherwise, the client logs a `Failed to initialize channel` warning for each node it cannot reach.
+
 The partition awareness functionality helps avoid an additional network hop in the following scenarios:
 
 - Single-key operations API, like put(), get(), etc.
@@ -221,7 +225,7 @@ The partition awareness functionality helps avoid an additional network hop in t
 
 - Service invocation. Starting with GridGain 8.10, the client routes service calls to a node that runs an instance of the service. See [Service Awareness](#service-awareness).
 
-The following code sample illustrates how to use the partition awareness feature with the java thin client.
+The following code sample sets partition awareness explicitly, which is required in GridGain 8.10.1 and earlier.
 
 ```java
 ClientConfiguration cfg = new ClientConfiguration()
@@ -294,6 +298,30 @@ try (IgniteClient client = Ignition.startClient(clientCfg)) {
     ClientCache<Object, Object> cache = client.createCache(cacheCfg);
 }
 ```
+
+## Cache Encryption
+
+Starting with GridGain 8.10.2, you can create an encrypted cache from the Java thin client. Call `ClientCacheConfiguration.setEncryptionEnabled(true)`. The cache data on disk and its WAL records are then encrypted. See [Transparent Data Encryption](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/security/encryption-and-transport/tde).
+
+The following requirements apply:
+
+- Every server node is configured with an encryption SPI, such as `KeystoreEncryptionSpi`. Otherwise, cache creation fails with a `ClientException` that says `You have to configure custom EncryptionSpi implementation`.
+- The cache is persistent. Its data region must have persistence enabled. Use `setDataRegionName()` unless the default data region is persistent.
+- The server nodes run GridGain 8.10.2 or later. Otherwise, the client throws `ClientFeatureNotSupportedByServerException` when it creates the cache.
+
+To add the cache to an existing encrypted cache group, also call `setGroupName()`.
+
+```java
+try (IgniteClient client = Ignition.startClient(clientCfg)) {
+    ClientCacheConfiguration cacheCfg = new ClientCacheConfiguration()
+            .setName("encrypted-cache")
+            .setEncryptionEnabled(true);
+
+    ClientCache<Long, String> cache = client.createCache(cacheCfg);
+}
+```
+
+To check whether a cache is encrypted, call `ClientCache.getConfiguration().isEncryptionEnabled()`. If the server does not support the feature, the method returns `false`.
 
 ## Using Key-Value API
 
@@ -827,8 +855,7 @@ If the client has no connection to the chosen node, it sends the call the standa
 If the connection to the chosen node fails, the client applies the retry policy from `ClientConfiguration` and, when the policy allows a retry, sends the call the standard way.
 If a request for the list fails, the client logs an error and keeps using the last known list.
 
-Partition awareness is disabled by default.
-To use service awareness, call `ClientConfiguration.setAffinityAwarenessEnabled(true)`. No other configuration is required.
+Starting with GridGain 8.10.2, partition awareness is enabled by default, so service awareness needs no configuration. In GridGain 8.10.0 and 8.10.1, call `ClientConfiguration.setAffinityAwarenessEnabled(true)`. No other configuration is required.
 The server nodes must support the feature. If they do not, the client sends service calls the standard way.
 
 ### Passing a Service Call Context

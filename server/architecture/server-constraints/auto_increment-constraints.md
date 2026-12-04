@@ -53,7 +53,7 @@ If you want to give your table the most room to grow, then it would be best to c
 
 ## Creating an InnoDB Table with an AUTO\_INCREMENT Column
 
-Let's [create an InnoDB table with an AUTO\_INCREMENT column](auto_increment-constraints.md#creating-an-innodb-table-with-an-auto_increment-column) after confirming that the [default storage engine](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_storage_engine) is InnoDB:
+Let's [create an InnoDB table with an AUTO\_INCREMENT column](auto_increment-constraints.md#creating-an-innodb-table-with-an-auto_increment-column) after confirming that the [default storage engine](../../server-management/variables-and-modes/server-system-variables.md#default_storage_engine) is InnoDB:
 
 1. Connect to the server using MariaDB Client:
 
@@ -61,7 +61,7 @@ Let's [create an InnoDB table with an AUTO\_INCREMENT column](auto_increment-con
 $ mariadb --user=root
 ```
 
-2. Confirm that the default storage engine is InnoDB by checking the [default\_storage\_engine system variable](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_storage_engine) using the [SHOW SESSION VARIABLES](../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) statement:
+2. Confirm that the default storage engine is InnoDB by checking the [default\_storage\_engine system variable](../../server-management/variables-and-modes/server-system-variables.md#default_storage_engine) using the [SHOW SESSION VARIABLES](../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) statement:
 
 ```sql
 SHOW SESSION VARIABLES

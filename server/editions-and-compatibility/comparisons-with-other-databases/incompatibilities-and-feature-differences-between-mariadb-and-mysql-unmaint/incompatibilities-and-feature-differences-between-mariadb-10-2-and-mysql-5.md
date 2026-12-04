@@ -18,7 +18,7 @@ In addition to the standard [InnoDB](../../../server-usage/storage-engines/innod
 
 ## Speed Improvements
 
-* Many optimizer enhancements. [Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/subqueries/README.md) are more usable.\
+* Many optimizer enhancements. [Subqueries](../../../reference/sql-statements/data-manipulation/selecting-data/subqueries/README.md) are more usable.\
   The complete list and a comparison with MySQL is [here](../optimizer-feature-comparison-matrix.md).
 * Faster and safer replication:[Group commit for the binary log](../../../server-management/server-monitoring-logs/binary-log/group-commit-for-the-binary-log.md). This makes many setups that use replication and lots of updates [more than 2x times faster](https://www.facebook.com/note.php?note_id=10150211546215933).
 * Improvements for Innodb asynchronous IO subsystem on Windows.
@@ -98,7 +98,7 @@ When upgrading from MySQL 5.7 to [MariaDB 10.2](https://app.gitbook.com/o/diTpXx
 * [MariaDB 10.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.2/what-is-mariadb-102) does not support MySQL 5.7's ALTER TABLE...RENAME INDEX statements ([MariaDB 10.5 does](../../../reference/sql-statements/data-definition/alter/alter-table/README.md#rename-index-key)).
 * MySQL's implementation of [aborting statements that exceed a certain time to execute](../../../ha-and-performance/optimization-and-tuning/query-optimizations/aborting-statements.md) can only kill SELECTs, while MariaDB's can kill any queries (excluding stored procedures).
 * [MariaDB 10.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.2/what-is-mariadb-102) does not support MySQL's `SELECT MAX_STATEMENT_TIME = N ...` syntax - see [Aborting Statements that Exceed a Certain Time to Execute](../../../ha-and-performance/optimization-and-tuning/query-optimizations/aborting-statements.md).
-* The MySQL version of [max\_statement\_time](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_statement_time) is defined in milliseconds, not seconds.
+* The MySQL version of [max\_statement\_time](../../../server-management/variables-and-modes/server-system-variables.md#max_statement_time) is defined in milliseconds, not seconds.
 * [MariaDB 10.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.2/what-is-mariadb-102) does not support the MySQL Memcached plugin. However, data stored using memcached can be retrieved because the data is stored as InnoDB tables. MariaDB is able to start successfully with an error message of not being able to find libmemcached.so library.
 * Users created with MySQL's SHA256 password algorithm cannot be used in [MariaDB 10.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.2/what-is-mariadb-102) - [MDEV-9804](https://jira.mariadb.org/browse/MDEV-9804).
 * [MariaDB 10.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.2/what-is-mariadb-102) doesn't support user [ACCOUNT LOCKs](../../../security/user-account-management/account-locking.md) or [PASSWORD EXPIRE](../../../security/user-account-management/user-password-expiry.md) (MariaDB 10.4 does)

@@ -56,8 +56,8 @@ EXPLAIN SELECT t0.a, t1.b FROM t0, t1 WHERE t0.a = t1.a;
 +------+-------------+-------+--------+---------------+------+---------+-----------+------+-------------+
 | id   | select_type | table | type   | possible_keys | key  | key_len | ref       | rows | Extra       |
 +------+-------------+-------+--------+---------------+------+---------+-----------+------+-------------+
-|    1 | SIMPLE      | t0    | ALL    | NULL          | NULL | NULL    | NULL      |   10 | Using where |
-|    1 | SIMPLE      | t1    | eq_ref | a             | a    | 5       | test.t0.a |    1 |             |
+|    1 | SIMPLE      | t0    | ALL    | NULL          | NULL | NULL    | NULL      | 10   | Using where |
+|    1 | SIMPLE      | t1    | eq_ref | a             | a    | 5       | test.t0.a | 1    |             |
 +------+-------------+-------+--------+---------------+------+---------+-----------+------+-------------+
 ```
 
@@ -98,6 +98,10 @@ The `select_type` column can have the following values:
 | UNION                | The `SELECT` is a `UNION` of the `PRIMARY`.                                                                                                                                                     |                                                                                                                                                                                      |
 | UNION RESULT         | The result of the `UNION`.                                                                                                                                                                      |                                                                                                                                                                                      |
 | LATERAL DERIVED      | The `SELECT` uses a [Lateral Derived optimization](../../../../ha-and-performance/optimization-and-tuning/query-optimizations/optimizations-for-derived-tables/lateral-derived-optimization.md) |                                                                                                                                                                                      |
+| PUSHED SELECT        | The whole `SELECT` was pushed down to the storage engine, so there is no server-side plan.                                                                                                      | See [Understanding and Influencing Optimizer Decisions](../../../../ha-and-performance/optimization-and-tuning/understanding-and-influencing-optimizer-decisions.md).                |
+| PUSHED DERIVED       | The derived table was pushed down to the storage engine.                                                                                                                                        | See [Understanding and Influencing Optimizer Decisions](../../../../ha-and-performance/optimization-and-tuning/understanding-and-influencing-optimizer-decisions.md).                |
+| PUSHED UPDATE        | A multi-table `UPDATE` was pushed down to the storage engine as a whole. Shown from MariaDB 13.2.1.                                                                                             |                                                                                                                                                                                      |
+| PUSHED DELETE        | A multi-table `DELETE` was pushed down to the storage engine as a whole. Shown from MariaDB 13.2.1.                                                                                             |                                                                                                                                                                                      |
 
 ### Type Column
 
@@ -222,7 +226,7 @@ The [ANALYZE statement](analyze-statement.md#rowid-filter-notation) annotates `r
 
 [EXPLAIN FORMAT=JSON](explain-format-json.md) does not use this notation. It reports the filter as a `rowid_filter` object instead, with the expected selectivity in a `selectivity_pct` member.
 
-Rowid filtering is controlled by the `rowid_filter` flag in [optimizer\_switch](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_switch) and is enabled by default.
+Rowid filtering is controlled by the `rowid_filter` flag in [optimizer\_switch](../../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch) and is enabled by default.
 
 ## EXPLAIN EXTENDED
 
@@ -291,7 +295,7 @@ EXPLAIN SELECT * FROM employees_example WHERE id=1;
 +------+-------------+-------------------+-------+---------------+---------+---------+-------+------+-------+
 | id   | select_type | table             | type  | possible_keys | key     | key_len | ref   | rows | Extra |
 +------+-------------+-------------------+-------+---------------+---------+---------+-------+------+-------+
-|    1 | SIMPLE      | employees_example | const | PRIMARY       | PRIMARY | 4       | const |    1 |       |
+|    1 | SIMPLE      | employees_example | const | PRIMARY       | PRIMARY | 4       | const | 1    |       |
 +------+-------------+-------------------+-------+---------------+---------+---------+-------+------+-------+
 ```
 
@@ -303,7 +307,7 @@ EXPLAIN SELECT * FROM employees_example WHERE home_phone='326-555-3492';
 +------+-------------+-------------------+------+---------------+------+---------+------+------+-------------+
 | id   | select_type | table             | type | possible_keys | key  | key_len | ref  | rows | Extra       |
 +------+-------------+-------------------+------+---------------+------+---------+------+------+-------------+
-|    1 | SIMPLE      | employees_example | ALL  | NULL          | NULL | NULL    | NULL |    6 | Using where |
+|    1 | SIMPLE      | employees_example | ALL  | NULL          | NULL | NULL    | NULL | 6    | Using where |
 +------+-------------+-------------------+------+---------------+------+---------+------+------+-------------+
 ```
 

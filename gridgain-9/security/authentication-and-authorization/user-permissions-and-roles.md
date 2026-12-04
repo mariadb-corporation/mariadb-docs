@@ -23,7 +23,7 @@ The selector is always optional. If you omit it, the privilege applies to all ob
 
 Actions with **Has Selector** set to `no`, such as `READ_CLUSTER_CONFIG`, are cluster-wide. Granting them with a selector fails.
 
-Some actions also have a **self** form: users can perform them on their own jobs, user record, or tokens without being granted the action. The action descriptions below say when this applies.
+Some actions also have a **self** form: users can perform them on their own jobs, queries, user record, or tokens without being granted the action. The action descriptions below say when this applies.
 
 Actions marked _Available since_ a version are not recognized by earlier releases. On those releases, a `GRANT PRIVILEGES` statement that names such an action fails as a whole.
 
@@ -33,7 +33,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 |---|---|---|
 |READ_CLUSTER_CONFIG|no|Allows the user to access information about cluster configuration.|
 |WRITE_CLUSTER_CONFIG|no|Allows the user to change cluster configuration.|
-|WRITE_SECURITY_CONFIG|no|Allows the user to change the `ignite.security` part of the cluster configuration, which holds the authentication and authorization settings. Required in addition to `WRITE_CLUSTER_CONFIG`: both privileges must be granted to change these settings. This also covers an update that replaces a parent node, such as `ignite = null`, and so wipes the security settings without naming them. Even with both privileges, user cannot modify the `system` role. _Available since 9.1.26._|
+|WRITE_SECURITY_CONFIG|no|Allows the user to change the `ignite.security` part of the cluster configuration, which holds the authentication and authorization settings. Required in addition to `WRITE_CLUSTER_CONFIG`: both privileges must be granted to change these settings. This also covers an update that replaces a parent node, such as `ignite = null`, and so wipes the security settings without naming them. Even with both privileges, a user cannot modify the `system` role. See [Protected Built-In Roles](#protected-built-in-roles). _Available since 9.1.26._|
 |READ_NODE_CONFIG|no|Allows the user to access information about individual node configuration.|
 |WRITE_NODE_CONFIG|no|Allows the user to change node configuration.|
 
@@ -42,7 +42,9 @@ Actions marked _Available since_ a version are not recognized by earlier release
 | Name | Has Selector | Description |
 |---|---|---|
 |RENAME_CLUSTER|no|Allows the user to rename an initialized cluster. _Available since 9.1.26._|
-|MANAGE_LICENSE|no|Allows the user to replace the cluster license with the REST API or the `license update` CLI command. A cluster configuration update that changes the `ignite.license` part of the configuration requires both `MANAGE_LICENSE` and `WRITE_CLUSTER_CONFIG`. On upgrade, the `system` role gets this action automatically. Other roles, including roles that were granted `ALL`, do not: grant it explicitly. See [The ALL Alias](#the-all-alias). _Available since 9.1.29._|
+|RESET_CLUSTER|no|Allows the user to reset the cluster management group and, optionally, repair the metastorage group with the `recovery cluster reset` command. The reset restarts the cluster. _Available since 9.1.30._|
+|MIGRATE_CLUSTER|no|Allows the user to migrate the nodes of the contacted node's topology to the cluster created by a cluster reset, with the `recovery cluster migrate` command. The migration restarts these nodes. _Available since 9.1.30._|
+|MANAGE_LICENSE|no|Allows the user to replace the cluster license with the REST API or the `license update` CLI command. A cluster configuration update that changes the `ignite.license` part of the configuration requires both `MANAGE_LICENSE` and `WRITE_CLUSTER_CONFIG`. The `system` role always holds this action. Other roles, including roles that were granted `ALL`, do not: grant it explicitly. See [The ALL Alias](#the-all-alias). _Available since 9.1.29._|
 
 ### Code Deployment
 
@@ -50,7 +52,7 @@ Actions marked _Available since_ a version are not recognized by earlier release
 |---|---|---|
 |DEPLOY_UNIT|no|Allows the user to send deployment units to the cluster.|
 |UNDEPLOY_UNIT|no|Allows the user to remove deployments units from the cluster.|
-|READ_UNIT|no|Allows the user to access information about deployment units.|
+|READ_UNIT|no|Allows the user to access information about deployment units: their status, versions, and the files a unit contains on a node.|
 
 ### Distributed Computing
 
@@ -161,8 +163,8 @@ access before either privilege has any effect.
 |INSERT_INTO_TABLE|yes|Allows the user to use the `INSERT` SQL statement.|
 |DELETE_FROM_TABLE|yes|Allows the user to use the `DELETE` SQL statement.|
 |UPDATE_TABLE|yes|Allows the user to use the `UPDATE` SQL statement.|
-|CREATE_INDEX|yes|Allows the user to use the `CREATE INDEX` SQL statement.|
-|DROP_INDEX|yes|Allows the user to use the `DROP INDEX` SQL statement.|
+|CREATE_INDEX|yes|Allows the user to use the `CREATE INDEX` SQL statement. See [Index Grants](#index-grants).|
+|DROP_INDEX|yes|Allows the user to use the `DROP INDEX` SQL statement. See [Index Grants](#index-grants).|
 |USE_INDEX|yes|Reserved. This action can be granted, but it has no effect.|
 |MANAGE_RLS|yes|Allows the user to manage row-level security on a table. _Available since 9.1.25._|
 
@@ -198,7 +200,7 @@ The view actions are reserved. They can be granted, but they have no effect.
 | Name | Has Selector | Description |
 |---|---|---|
 |GET_TRANSACTION_STATE|no|Allows the user to get status of running transactions.|
-|KILL_TRANSACTION|no|Allows the user to stop running transactions.|
+|KILL_TRANSACTION|no|Allows the user to stop running transactions with the [`KILL TRANSACTION`](../reference/sql/operational-commands.md#kill-transaction) statement or the REST API.|
 
 ### Query Management
 
@@ -206,7 +208,7 @@ The view actions are reserved. They can be granted, but they have no effect.
 |---|---|---|
 |EXECUTE_SQL|no|Allows the user to execute SQL statements over the [REST API](../../gridgain9-development/accessing-data/rest-api.md#running-sql) (`/management/v1/sql`). The user also needs the object privileges that each statement requires, such as `SELECT_FROM_TABLE`. SQL over JDBC, ODBC, and the client APIs is controlled by object privileges only and does not require this action. _Available since 9.1.27._|
 |GET_SQL_QUERY_STATE|no|Allows the user to get status of running queries.|
-|KILL_QUERY|no|Allows the user to stop running SQL queries.|
+|KILL_QUERY|no|Allows the user to stop any running SQL query. Without this action, users can still stop the queries they started with the [`KILL QUERY`](../reference/sql/operational-commands.md#kill-query) statement. Stopping a query over the REST API always requires this action.|
 
 ## The ALL Alias
 
@@ -221,6 +223,8 @@ To list every action that the running version supports, use the `GET /management
 
 GridGain protects two built-in roles: the `system` super role, which cluster initialization seeds with every action, and the internal `gridgain-system-bypass` role.
 
+The `system` role always holds every action, including actions that a later version adds. The privileges stored in its configuration entry do not limit it, so during a rolling upgrade, an upgraded node does not deny the role the new actions.
+
 The operations below are refused whatever letter case you use, over both SQL and the REST API:
 
 | Operation | `system` | `gridgain-system-bypass` |
@@ -229,9 +233,16 @@ The operations below are refused whatever letter case you use, over both SQL and
 |Revoke from a user|Refused|Refused|
 |Drop|Refused|Refused|
 |Create|Not applicable: the role is seeded at cluster initialization|Refused|
+|Grant or revoke privileges|Refused|Not applicable: the role cannot be created|
 
-The privilege check runs before these restrictions, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
-Changing the privileges of the `system` role is also refused, as described for the `WRITE_SECURITY_CONFIG` action in [Cluster Configuration](#cluster-configuration).
+The privilege check runs before these restrictions, except for granting or revoking privileges, so holding `GRANT_ROLE`, `REVOKE_ROLE`, or `DROP_ROLE` does not permit the operation.
+The `system` role is read-only. The cluster rejects any configuration update under `ignite.security.authorization.roles.system`, including an update that deletes the role or replaces a parent node, such as `ignite = null`. The check runs after the privilege check, so it also applies to users who hold both `WRITE_SECURITY_CONFIG` and `WRITE_CLUSTER_CONFIG`. The error is:
+
+```text
+The built-in "system" role holds every privilege and is read-only; it cannot be changed through the configuration.
+```
+
+The `WRITE_SECURITY_CONFIG` action is described in [Cluster Configuration](#cluster-configuration).
 
 A refused assignment or revocation is recorded as a [`USER_OPERATION_REFUSED`](../../gridgain9-development/messaging-and-events/events/available-events.md) event.
 
@@ -263,6 +274,45 @@ Privileges granted on a schema whose name requires quoting, such as a mixed-case
 {% hint style="info" %}
 A selector **without a dot** (e.g., `STATICDATA`) targets a **schema**,
 and the grant covers both existing and future objects in that schema. For more details check the `role privilege grant` [command syntax](../../reference/cli-tool.md).
+{% endhint %}
+
+### Index Grants
+
+`CREATE_INDEX` and `DROP_INDEX` are table privileges. The GridGain version determines which object the privilege is checked on. The versions behave differently, so check the tab for your version before you grant these privileges.
+
+{% tabs %}
+{% tab title="9.1.30 and later" %}
+The privilege is checked on the table the index belongs to, not on the index itself. For `CREATE INDEX`, this is the table named in the statement. For `DROP INDEX`, it is the table that owns the index.
+
+Grant the privilege on the table or on its schema:
+
+```sql
+GRANT PRIVILEGES CREATE_INDEX ON PUBLIC.MY_TABLE TO role1;
+GRANT PRIVILEGES DROP_INDEX ON PUBLIC TO role2;
+```
+
+A table grant covers all indexes on that table and no others. A schema grant covers the indexes on every table in the schema. A grant that names an index, such as `PUBLIC.MY_INDEX`, does not authorize anything.
+
+A denied `DROP INDEX` names only the action, `DROP_INDEX`, and not the schema, table, or index. If the index does not exist, the check falls back to the schema, so a table grant does not cover it.
+
+{% hint style="warning" %}
+If you upgrade from GridGain 9.1.29 or earlier and granted `CREATE_INDEX` or `DROP_INDEX` on index names, those grants no longer authorize anything. Grant the privilege on the table or its schema instead.
+{% endhint %}
+{% endtab %}
+
+{% tab title="9.1.29 and earlier" %}
+The privilege is checked on the index name, which is matched as if it were a table name. A grant on the table that owns the index does not authorize `CREATE INDEX` or `DROP INDEX`.
+
+To allow index changes, grant the privilege on the schema, or on the index name:
+
+```sql
+GRANT PRIVILEGES CREATE_INDEX ON PUBLIC TO role1;
+```
+{% endtab %}
+{% endtabs %}
+
+{% hint style="warning" %}
+In GridGain 9.1.30 and later, the check uses the table that owns the index. In GridGain 9.1.29 and earlier, the check uses the index name, so a grant on the schema or on that name authorizes the statement, regardless of which table the index belongs to.
 {% endhint %}
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

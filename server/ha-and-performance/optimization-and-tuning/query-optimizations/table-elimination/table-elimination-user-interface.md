@@ -7,10 +7,10 @@ EXPLAIN SELECT ACRAT_rating FROM actors WHERE ACNAM_name=’Gary Oldman’;
 +----+--------------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
 | id | select_type        | table     | type   | possible_keys | key     | key_len | ref                  | rows | Extra       |
 +----+--------------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
-|  1 | PRIMARY            | ac_anchor | index  | PRIMARY       | PRIMARY | 4       | NULL                 |    2 | Using index |
-|  1 | PRIMARY            | ac_name   | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID |    1 | Using where |
-|  1 | PRIMARY            | ac_rating | ref    | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID |    1 |             |
-|  3 | DEPENDENT SUBQUERY | sub       | ref    | PRIMARY       | PRIMARY | 4       | test.ac_rating.AC_ID |    1 | Using index |
+|  1 | PRIMARY            | ac_anchor | index  | PRIMARY       | PRIMARY | 4       | NULL                 | 2    | Using index |
+|  1 | PRIMARY            | ac_name   | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID | 1    | Using where |
+|  1 | PRIMARY            | ac_rating | ref    | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID | 1    |             |
+|  3 | DEPENDENT SUBQUERY | sub       | ref    | PRIMARY       | PRIMARY | 4       | test.ac_rating.AC_ID | 1    | Using index |
 +----+--------------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
 ```
 
@@ -21,9 +21,9 @@ EXPLAIN SELECT ACDOB_birthdate FROM actors WHERE ACNAM_name=’Gary Oldman’;
 +----+-------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
 | id | select_type | table     | type   | possible_keys | key     | key_len | ref                  | rows | Extra       |
 +----+-------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
-|  1 | PRIMARY     | ac_anchor | index  | PRIMARY       | PRIMARY | 4       | NULL                 |    2 | Using index |
-|  1 | PRIMARY     | ac_name   | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID |    1 | Using where |
-|  1 | PRIMARY     | ac_dob    | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID |    1 |             |
+|  1 | PRIMARY     | ac_anchor | index  | PRIMARY       | PRIMARY | 4       | NULL                 | 2    | Using index |
+|  1 | PRIMARY     | ac_name   | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID | 1    | Using where |
+|  1 | PRIMARY     | ac_dob    | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID | 1    |             |
 +----+-------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
 3 rows in set (0.01 sec)
 ```
@@ -35,8 +35,8 @@ EXPLAIN SELECT count(*) FROM actors WHERE ACNAM_name=’Gary Oldman’;
 +----+-------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
 | id | select_type | table     | type   | possible_keys | key     | key_len | ref                  | rows | Extra       |
 +----+-------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
-|  1 | PRIMARY     | ac_anchor | index  | PRIMARY       | PRIMARY | 4       | NULL                 |    2 | Using index |
-|  1 | PRIMARY     | ac_name   | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID |    1 | Using where |
+|  1 | PRIMARY     | ac_anchor | index  | PRIMARY       | PRIMARY | 4       | NULL                 | 2    | Using index |
+|  1 | PRIMARY     | ac_name   | eq_ref | PRIMARY       | PRIMARY | 4       | test.ac_anchor.AC_ID | 1    | Using where |
 +----+-------------+-----------+--------+---------------+---------+---------+----------------------+------+-------------+
 2 rows in set (0.01 sec)
 ```

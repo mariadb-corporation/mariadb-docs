@@ -14,7 +14,7 @@ description: >-
 
 ## Description
 
-Division operator. For exact-value operands, the scale of the result is the scale of the dividend plus the value of the [div\_precision\_increment](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#div_precision_increment) system variable, up to a maximum of 38. `div_precision_increment` is four by default, and can be set from 0 to 38. For example, `7/2` returns `3.5000`, and `1.00/3` returns `0.333333`.
+Division operator. For exact-value operands, the scale of the result is the scale of the dividend plus the value of the [div\_precision\_increment](../../../../server-management/variables-and-modes/server-system-variables.md#div_precision_increment) system variable, up to a maximum of 38. `div_precision_increment` is four by default, and can be set from 0 to 38. For example, `7/2` returns `3.5000`, and `1.00/3` returns `0.333333`.
 
 Dividing by zero returns `NULL`. When the [ERROR\_FOR\_DIVISION\_BY\_ZERO](../../../../server-management/variables-and-modes/sql_mode.md#error_for_division_by_zero) SQL mode is enabled, as it is by default, a division by zero also produces a warning. If [strict mode](../../../../server-management/variables-and-modes/sql_mode.md#strict_trans_tables) is also enabled, an `INSERT` or `UPDATE` that divides by zero fails with an error instead.
 
@@ -43,7 +43,7 @@ SELECT 300/7;
 +---------+
 ```
 
-Changing [div\_precision\_increment](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#div_precision_increment) for the session from the default of four to six:
+Changing [div\_precision\_increment](../../../../server-management/variables-and-modes/server-system-variables.md#div_precision_increment) for the session from the default of four to six:
 
 ```sql
 SET div_precision_increment = 6;

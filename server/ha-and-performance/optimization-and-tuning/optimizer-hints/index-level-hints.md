@@ -265,7 +265,7 @@ Disables [Index Condition Pushdown](../query-optimizations/index-condition-pushd
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table | type  | possible_keys | key      | key_len | ref  | rows | Extra                 |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL |    2 | Using index condition |
+|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL | 2    | Using index condition |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 
 -- Hint disables ICP, so there is no more "Using index condition" in the EXPLAIN output
@@ -273,7 +273,7 @@ Disables [Index Condition Pushdown](../query-optimizations/index-condition-pushd
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table | type  | possible_keys | key      | key_len | ref  | rows | Extra                 |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL |    2 |                       |
+|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL | 2    |                       |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 
 -- Same effect is achieved by specifying both table name and index name
@@ -281,7 +281,7 @@ Disables [Index Condition Pushdown](../query-optimizations/index-condition-pushd
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table | type  | possible_keys | key      | key_len | ref  | rows | Extra                 |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL |    2 |                       |
+|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL | 2    |                       |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 

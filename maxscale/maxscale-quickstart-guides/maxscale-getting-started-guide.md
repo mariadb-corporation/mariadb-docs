@@ -28,25 +28,32 @@ To understand MaxScale, familiarize yourself with these core components:
 {% step %}
 **Installation**
 
-MariaDB MaxScale is typically installed from the official MariaDB repositories.
+MariaDB MaxScale is installed from the MariaDB Enterprise MaxScale repository, which the `mariadb_es_repo_setup` script configures.
 
-**Add MariaDB Repository:**
+**Add the MariaDB Enterprise repository:**
 
-Use the MariaDB Repository Configuration Tool (search "MariaDB Repository Generator") to get specific instructions for your OS and MaxScale version.
+The script needs your Customer Download Token. Log in at [https://customers.mariadb.com/downloads/token/](https://customers.mariadb.com/downloads/token/), copy the token, and set it in your shell:
+
+```bash
+token="CUSTOMER_DOWNLOAD_TOKEN"
+```
+
+By default, the script also configures the MariaDB Enterprise Server and MariaDB Enterprise Tools repositories. On a host that only runs MaxScale, you can add `--skip-server --skip-enterprise-tools`. For all of the script's options, and how to verify the script before you run it, see [MariaDB Package Repository Setup and Usage](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
 
 **Installation for Debian/Ubuntu:**
 
 ```bash
 sudo apt update
 sudo apt install -y curl
-curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash
+curl -LsS https://dlm.mariadb.com/enterprise-release-helpers/mariadb_es_repo_setup | sudo bash -s -- --token="${token}" --apply
 sudo apt install -y maxscale
 ```
 
 **Installation for RHEL/Rocky Linux/Alma Linux:**
 
 ```bash
-curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | sudo bash
+sudo dnf install -y --allowerasing curl
+curl -LsS https://dlm.mariadb.com/enterprise-release-helpers/mariadb_es_repo_setup | sudo bash -s -- --token="${token}" --apply
 sudo dnf install -y maxscale
 ```
 {% endstep %}

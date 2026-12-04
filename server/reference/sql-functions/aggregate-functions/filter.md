@@ -22,7 +22,7 @@ The `FILTER` clause limits the rows that an [aggregate function](README.md) proc
 
 You can use `FILTER` with:
 
-* The built-in aggregate functions, such as [AVG](avg.md), [COUNT](count.md), [GROUP\_CONCAT](group_concat.md), [MAX](max.md), [MIN](min.md), [SUM](sum.md), the [BIT\_AND](bit_and.md), [BIT\_OR](bit_or.md), and [BIT\_XOR](bit_xor.md) functions, the standard deviation and variance functions, [JSON\_ARRAYAGG](../special-functions/json-functions/json_arrayagg.md), and [JSON\_OBJECTAGG](../special-functions/json-functions/json_objectagg.md). The `DISTINCT` option works as usual, for example `COUNT(DISTINCT category) FILTER (WHERE ...)`.
+* The built-in aggregate functions, such as [AVG](avg.md), [COUNT](count.md), [GROUP\_CONCAT](group_concat.md), [MAX](max.md), [MIN](min.md), [SUM](sum.md), the [BIT\_AND](bit_and.md), [BIT\_OR](bit_or.md), and [BIT\_XOR](bit_xor.md) functions, the standard deviation and variance functions, [JSON\_ARRAYAGG](json_arrayagg.md), and [JSON\_OBJECTAGG](json_objectagg.md). The `DISTINCT` option works as usual, for example `COUNT(DISTINCT category) FILTER (WHERE ...)`.
 * [Stored aggregate functions](../../../server-usage/stored-routines/stored-functions/stored-aggregate-functions.md) and aggregate function plugins.
 * Aggregate functions used as [window functions](../special-functions/window-functions/README.md). Write `FILTER` before `OVER`. The filter applies to the rows of each window.
 

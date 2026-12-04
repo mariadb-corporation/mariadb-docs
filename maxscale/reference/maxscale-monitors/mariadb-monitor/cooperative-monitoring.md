@@ -21,7 +21,7 @@ and similar features are not in use, to ensure that all monitors agree on the
 primary server.
 
 Cooperative monitoring
-uses [server locks](../../../../server/reference/sql-functions/secondary-functions/miscellaneous-functions/get_lock.md)
+uses [server locks](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-functions/secondary-functions/miscellaneous-functions/get_lock)
 for coordinating between monitors. When cooperating, the monitor regularly
 checks the status of a lock named _maxscale\_mariadbmonitor_ on every server and
 acquires it if free. If the monitor acquires a majority of locks, it is the
@@ -528,7 +528,7 @@ lost. This time ultimately depends on TCP keepalive settings on the machines
 running MariaDB Server.
 
 The TCP keepalive settings can be configured for just the server process. See
-[Server System Variables](../../../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tcp_keepalive_interval)
+[Server System Variables](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#tcp_keepalive_interval)
 for information on settings _tcp\_keepalive\_interval_, _tcp\_keepalive\_probes_ and
 _tcp\_keepalive\_time_. These settings can also be set on the operating system
 level, as described [here](https://www.tldp.org/HOWTO/TCP-Keepalive-HOWTO/usingkeepalive.html).

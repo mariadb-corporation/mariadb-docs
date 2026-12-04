@@ -146,7 +146,7 @@ docker exec --interactive --tty \
    --password
 ```
 
-To confirm the client is connected to the Docker container and the container is using the correct version of MariaDB Enterprise Server, query the [version](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#version) system variable with the [SHOW GLOBAL VARIABLES](../../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) statement:
+To confirm the client is connected to the Docker container and the container is using the correct version of MariaDB Enterprise Server, query the [version](../../variables-and-modes/server-system-variables.md#version) system variable with the [SHOW GLOBAL VARIABLES](../../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) statement:
 
 ```sql
 SHOW GLOBAL VARIABLES
@@ -182,7 +182,7 @@ mariadb --host=192.0.2.1 \
    --password
 ```
 
-To confirm the client is connected to the Docker container and the container is using the correct version of MariaDB Enterprise Server, query the [version](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#version) system variable with the [SHOW GLOBAL VARIABLES](../../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) statement:
+To confirm the client is connected to the Docker container and the container is using the correct version of MariaDB Enterprise Server, query the [version](../../variables-and-modes/server-system-variables.md#version) system variable with the [SHOW GLOBAL VARIABLES](../../../reference/sql-statements/administrative-sql-statements/show/show-variables.md) statement:
 
 ```sql
 SHOW GLOBAL VARIABLES

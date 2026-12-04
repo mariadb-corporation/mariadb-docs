@@ -35,7 +35,7 @@ Auto-generated from the canonical `server/reference/sql-functions/aggregate-func
 
 <!-- BEGIN GENERATED -->
 <!-- Extracted from server/reference/sql-functions/aggregate-functions -->
-<!-- 16 functions, 1 pages skipped on extraction failure -->
+<!-- 16 functions, 2 pages skipped on extraction failure -->
 
 ### AVG
 `AVG([DISTINCT] expr)`  

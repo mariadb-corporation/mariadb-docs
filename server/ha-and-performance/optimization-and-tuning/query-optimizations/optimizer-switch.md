@@ -6,7 +6,7 @@ description: >-
 
 # optimizer\_switch
 
-[optimizer\_switch](../system-variables/server-system-variables.md#optimizer_switch) is a server variable that one can use to enable/disable specific optimizations.
+[optimizer\_switch](../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch) is a server variable that one can use to enable/disable specific optimizations.
 
 ## Syntax
 

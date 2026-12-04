@@ -1,8 +1,8 @@
 ---
 description: >-
   The CMAPI status endpoint returns a JSON payload with detailed MariaDB
-  Enterprise Cluster status via HTTPS GET; available as the mcsStatus bash
-  alias from CS 5.5.2.
+  Enterprise Cluster status via HTTPS GET; also available
+  as the mcs status command and the mcsStatus bash alias.
 ---
 
 # status
@@ -17,7 +17,7 @@ Upon successful `status` call CMAPI returns JSON payload containing detailed inf
 
 Call made via HTTPS `GET`, with authentication via shared secret using the `x-api-key` header.
 
-Bash alias `mcsStatus` is available starting with ColumnStore 5.5.2.
+The `mcs status` command and the `mcsStatus` bash alias run the same call. The alias is available starting with ColumnStore 5.5.2.
 
 ## Examples
 
@@ -139,17 +139,25 @@ In this example, `jq` produces human-readable output from the returned JSON resp
 }
 ```
 
+### Executing the mcs Command
+
+Use the `mcs status` command to make the call without building the request yourself. By default, it returns the JSON response. In ColumnStore 25.10.5 and later, add `-h` (`--human-readable`) for plain-text output.
+
+```bash
+mcs status
+```
+
 ### Executing the Bash Alias
 
-Starting with Enterprise ColumnStore 5.5.2, if your `bash` shell is configured to source the `columnstoreAlias` shell script, this command can be executed using the `mcsStatus` alias. The alias executes `curl` and `jq`, so both programs must be installed on the system.
+Starting with Enterprise ColumnStore 5.5.2, if your `bash` shell is configured to source the `columnstoreAlias` shell script, you can also use the `mcsStatus` alias.
 
-The alias automatically retrieves the IP address for the primary node using the `mcsGetConfig` command. The alias automatically retrieves the API key by reading `/etc/columnstore/cmapi_server.conf`.
+In ColumnStore 25.10.5 and later, `mcsStatus` is an alias for `mcs status`.
+
+In earlier releases, the alias executes `curl` and `jq`, so both programs must be installed on the system. It automatically retrieves the IP address for the primary node using the `mcsGetConfig` command, and it automatically retrieves the API key by reading `/etc/columnstore/cmapi_server.conf`. In this case, `jq` produces human-readable output from the returned JSON response.
 
 ```bash
 mcsStatus
 ```
-
-In this example, `jq` produces human-readable output from the returned JSON response.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 

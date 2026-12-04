@@ -12,7 +12,7 @@ The [S3 storage engine](./) is read only and allows one to archive MariaDB table
 
 The S3 storage engine is [gamma maturity](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/release-criteria), so the following step can be omitted.
 
-On earlier releases, when it was [alpha maturity](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/release-criteria), it does not load by default on a stable release of the server due to the default value of the [plugin\_maturity](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#plugin_maturity) variable. Set to `alpha` (or below) in your config file to permit installation of the plugin:
+On earlier releases, when it was [alpha maturity](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/release-criteria), it does not load by default on a stable release of the server due to the default value of the [plugin\_maturity](../../../server-management/variables-and-modes/server-system-variables.md#plugin_maturity) variable. Set to `alpha` (or below) in your config file to permit installation of the plugin:
 
 ```ini
 [mariadbd]

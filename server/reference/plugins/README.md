@@ -21,8 +21,8 @@ MariaDB supports loading plugins at startup or runtime to extend functionality, 
 
 {% columns %}
 {% column %}
-{% content-ref url="information-on-plugins/list-of-plugins.md" %}
-[list-of-plugins.md](information-on-plugins/list-of-plugins.md)
+{% content-ref url="list-of-plugins.md" %}
+[list-of-plugins.md](list-of-plugins.md)
 {% endcontent-ref %}
 {% endcolumn %}
 

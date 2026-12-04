@@ -18,7 +18,7 @@ This function returns a string result with the concatenated non-NULL values from
 
 It returns NULL if all arguments are NULL, or there are no matching rows.
 
-The maximum returned length in bytes is determined by the [group\_concat\_max\_len](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#group_concat_max_len) server system variable, which defaults to 1M.
+The maximum returned length in bytes is determined by the [group\_concat\_max\_len](../../../server-management/variables-and-modes/server-system-variables.md#group_concat_max_len) server system variable, which defaults to 1M.
 
 If group\_concat\_max\_len <= 512, the return type is [VARBINARY](../../data-types/string-data-types/varbinary.md) or [VARCHAR](../../data-types/string-data-types/varchar.md); otherwise, the return type is the smallest [BLOB](../../data-types/string-data-types/blob.md) or [TEXT](../../data-types/string-data-types/text.md) type that can hold a result of that length. With the default `group_concat_max_len`, that is `MEDIUMBLOB` or `MEDIUMTEXT`. The choice between binary or non-binary types depends on the input.
 
@@ -56,8 +56,8 @@ This behavior applies from MariaDB 13.2.
 
 With `ORDER BY`, the rows of each group are sorted in memory. The memory used for sorting is limited to the larger of these two values:
 
-* [group\_concat\_max\_len](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#group_concat_max_len), or [max\_allowed\_packet](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) if that is smaller
-* The smaller of [tmp\_memory\_table\_size](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmp_memory_table_size) and [max\_heap\_table\_size](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_heap_table_size)
+* [group\_concat\_max\_len](../../../server-management/variables-and-modes/server-system-variables.md#group_concat_max_len), or [max\_allowed\_packet](../../../server-management/variables-and-modes/server-system-variables.md#max_allowed_packet) if that is smaller
+* The smaller of [tmp\_memory\_table\_size](../../../server-management/variables-and-modes/server-system-variables.md#tmp_memory_table_size) and [max\_heap\_table\_size](../../../server-management/variables-and-modes/server-system-variables.md#max_heap_table_size)
 
 With the default settings, the limit is 16 MB. The limit is never set so low that the sort cannot hold a few rows. Values of `BLOB` and `TEXT` arguments are not counted toward it.
 
@@ -65,7 +65,7 @@ When the sort reaches two thirds of the limit, the server discards the rows that
 
 Before MariaDB 13.2, the rows were only discarded once the strings being sorted added up to about 1024 times `group_concat_max_len`, which is 1 GB with the default settings, so a large group could use a lot of memory.
 
-[JSON\_ARRAYAGG()](../special-functions/json-functions/json_arrayagg.md) is implemented on top of `GROUP_CONCAT()`, so `JSON_ARRAYAGG()` with `ORDER BY` has the same memory limit and issues the same warning.
+[JSON\_ARRAYAGG()](json_arrayagg.md) is implemented on top of `GROUP_CONCAT()`, so `JSON_ARRAYAGG()` with `ORDER BY` has the same memory limit and issues the same warning.
 
 ## Examples
 

@@ -1445,6 +1445,8 @@ node unit list --status=DEPLOYED myunit
 
 Inspects the structure of a deployed unit, allowing you to view the contents and file structure of a specific deployment unit version.
 
+When security is enabled, the user needs the `READ_UNIT` privilege. For details, see [User Permissions and Roles](../security/user-permissions-and-roles.md#code-deployment).
+
 **Syntax**
 
 ```
