@@ -598,9 +598,10 @@ maxctrl call command binlogrouter cdc-sync CDC-Service conf=/etc/maxscale/stats.
   rows: duplicates collapse into one row, and deleting one of them deletes all.
 * Binary data (`BINARY`, `VARBINARY`, `BLOB`, `UUID`, `INET4`, `INET6`) and
   spatial data are stored as `NULL`.
-* Server compressed binary logs (`log_bin_compress=ON`) are not supported. Note that
-  this is different from local binlogrouter compression, which can be freely
-  used. Binlogrouter setting `compression_algorithm=zstandard`.
+* Binary logs compressed by the server (`log_bin_compress=ON`) are not
+  supported. Compression of the binlogrouter's own files,
+  [compression\_algorithm](maxscale-binlogrouter.md#compression_algorithm)`=zstandard`,
+  can be used freely.
 * `DECIMAL` values with more than 36 digits are stored as `DOUBLE`, so they
   lose precision.
 * The DDLs listed under [DDL](#ddl) as not supported are ignored.
