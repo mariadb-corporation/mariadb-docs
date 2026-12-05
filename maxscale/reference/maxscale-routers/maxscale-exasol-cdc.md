@@ -15,11 +15,16 @@ Exasol CDC is enabled by setting
 [odbc\_connection\_string](#odbc_connection_string) in a binlogrouter service,
 and started with [cdc-start](#starting-and-stopping).
 
-An existing database can be copied into Exasol with a [bulk copy](#bulk-copy).
+Existing tables are copied into Exasol with [cdc-sync](#copying-tables), both
+to load a new target and to add tables to a running replication.
 
 The replication position is stored in Exasol, in the table
-`maxscale_cdc.gtid_current_pos`, so replication resumes where it stopped after
-a restart of MaxScale.
+`maxscale_cdc.gtid_position`, so replication resumes where it stopped after
+a restart of MaxScale. The table has one row per service, so several services
+can replicate into the same Exasol database. Up to MaxScale 26.10.0 the
+position was in the table `maxscale_cdc.gtid_current_pos`. From 26.10.1 it is
+moved to `maxscale_cdc.gtid_position` when replication starts, and
+`maxscale_cdc.gtid_current_pos` remains as a view of it.
 
 Rows are collected into batches, called cycles, limited by
 [odbc\_perf\_max\_buffered\_rows](#odbc_perf_max_buffered_rows) and
@@ -39,6 +44,14 @@ Replicated tables must use a transactional storage engine, normally InnoDB.
 The Exasol user of the connection must be able to create, alter and drop
 schemas and tables. If users are replicated, it must also be able to create
 users and roles and to grant privileges.
+
+Exasol CDC cannot be used when
+[config\_sync\_cluster](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/global-settings.md#config_sync_cluster)
+is set: a binlogrouter service with `odbc_connection_string` then fails to
+start.
+
+Exasol CDC does not start until the binlogrouter has read
+`lower_case_table_names` from the primary, see [Table Names](#table-names).
 
 ## Settings
 
@@ -90,6 +103,27 @@ ignored.
 odbc_include_tables=shop.orders,shop.customers,stats.*
 ```
 
+[cdc-sync](#copying-tables) adds the tables it copies to this list.
+
+### `odbc_exclude_tables`
+
+* Type: stringlist
+* Mandatory: No
+* Dynamic: No
+* Default: `""`
+* Description: The schemas and tables not to replicate
+
+**From MaxScale 26.10.1.** The tables not to replicate, `schema.table`, or
+`schema.*` for all tables of a schema. Exclude wins over
+[`odbc_include_tables`](#odbc_include_tables) and
+[`odbc_insert_only_tables`](#odbc_insert_only_tables).
+```
+odbc_include_tables=shop.*
+odbc_exclude_tables=shop.sessions
+```
+
+[cdc-sync](#copying-tables) removes the tables it copies from this list.
+
 ### `odbc_insert_only_tables`
 
 * Type: stringlist
@@ -111,7 +145,8 @@ not listed, its data remains in Exasol under the new name, but deletes and
 DDL on it are then replicated as for any other table.
 
 A table listed here is replicated even if it is not listed in
-[`odbc_include_tables`](#odbc_include_tables).
+[`odbc_include_tables`](#odbc_include_tables), unless it is listed in
+[`odbc_exclude_tables`](#odbc_exclude_tables).
 
 A `DROP DATABASE` is not replicated if any of its tables, or the schema
 itself with `schema.*`, is listed here. All tables of the schema are then
@@ -249,36 +284,47 @@ The largest amount of data (payload) sent to Exasol in one network request.
 ## Starting and Stopping
 
 ```
-maxctrl call command binlogrouter cdc-start <service> [gtid=<gtid> | bulk-copy=<file>]
+maxctrl call command binlogrouter cdc-start <service> [gtid=<gtid>]
 maxctrl call command binlogrouter cdc-stop <service>
 ```
-A new Exasol CDC is stopped until `cdc-start` is run. Whether it is running or
-stopped is remembered over restarts of MaxScale, in the file `cdc-state.json` in
-the binlog directory.
+A new Exasol CDC is stopped until `cdc-start` or [cdc-sync](#copying-tables) is
+run. Whether it is running or stopped is remembered over restarts of MaxScale,
+in the file `cdc-state.json` in the binlog directory.
 
 * Without arguments, `cdc-start` continues from the position stored in Exasol.
   If Exasol has no stored position, replication starts from the first binary
   log of the binlogrouter.
 * `gtid=<gtid>` starts replicating from the given GTID. Only the changes after
   it reach Exasol, so to get all the data, the binary logs must go back to when
-  it was created; otherwise use `bulk-copy`.
-* `bulk-copy=<file>` copies the source into Exasol first, see
-  [Bulk Copy](#bulk-copy).
+  it was created; otherwise use [cdc-sync](#copying-tables).
 
-`gtid` and `bulk-copy` cannot be given together.
+`cdc-stop` also pauses a `cdc-sync` job, and `cdc-start` resumes it. While a
+job is replaying or merging, `cdc-start gtid=<gtid>` is refused.
 
-## Bulk Copy
+**In MaxScale 26.10.0,** `cdc-start` also took `bulk-copy=<file>`. From
+26.10.1 the copy is done with `cdc-sync conf=<file>`, which takes the same file.
 
-A bulk copy creates the tables of a MariaDB server in Exasol, copies their
-rows, and stores the GTID position of the server in Exasol. Replication then
-continues from that position.
+## Copying Tables
+
+**From MaxScale 26.10.1.**
+
+```
+maxctrl call command binlogrouter cdc-sync <service> conf=<file>
+maxctrl call command binlogrouter cdc-sync <service>
+maxctrl call command binlogrouter cdc-sync <service> cancel
+```
+
+`cdc-sync conf=<file>` copies tables from a MariaDB server into Exasol and adds
+them to the replicated tables. It is used both for the first load of a new
+target and to add tables while replication runs. Only one job can run at a
+time.
 
 The source must be a replica of the primary the binlogrouter replicates from,
 and it must not change during the copy: stop its replication and set it
 `read_only`. The copy refuses to start if replication is running on the source,
 and fails if the GTID position of the source changes during the copy. The
 binlogrouter must still have the binary logs from the position of the source
-onwards. This means that the binlogrouter should be started before the source
+onwards, so the binlogrouter must be replicating before the source
 replication is stopped.
 
 The copy is described in a JSON file on the MaxScale host:
@@ -300,12 +346,70 @@ The copy is described in a JSON file on the MaxScale host:
 * A schema given as a string is copied in full; with `tables`, only those tables
   are copied.
 
-The file is read when `cdc-start` is run, so an error in it fails the command.
+The file is read when `cdc-sync` is run, so an error in it fails the command.
+It is then copied into the binlog directory as `sync.conf`, readable only by
+MaxScale, and removed when the job ends; later changes to the original file do
+not affect the job.
 
-A table that already exists in Exasol is dropped and copied again, unless it
-has more than 10000 rows and the same number of rows as in the source. Such a
-table is left as is, so running an interrupted copy again does not copy the
-large tables that it already completed.
+`cdc-sync` is refused if:
+* the binlogrouter is not replicating from the primary,
+* a `cdc-start gtid=<gtid>` has not yet reached Exasol,
+* the source is not frozen, or the binary logs do not reach back to its
+  position,
+* a table is not on the source, for example because it is a view,
+* a table is in [`odbc_insert_only_tables`](#odbc_insert_only_tables), whose
+  retained rows the copy would lose,
+* a table would still be excluded after the copy by a `schema.*` in
+  [`odbc_exclude_tables`](#odbc_exclude_tables).
+
+`cdc-sync` starts Exasol CDC if it is stopped.
+
+### First Load
+
+When Exasol has no replication position, the tables are copied first, and
+replication then starts from the position of the source.
+
+### Adding Tables
+
+When Exasol already has a position, the copy runs next to the replication of the
+other tables. A table in the file that was already replicated is dropped in
+Exasol and copied again. When the copy is done, the changes made to the copied
+tables since the position of the source are applied from the binary logs; the
+replication of the other tables pauses meanwhile. Once the copied tables have
+caught up, all tables are replicated together.
+
+The binary log that contains the position of the source is kept from purge
+until then, so the binary logs may grow while a large copy runs.
+
+### The Table Lists
+
+When the job is done, the copied tables are added to
+[`odbc_include_tables`](#odbc_include_tables), unless it is empty, and removed
+from [`odbc_exclude_tables`](#odbc_exclude_tables). The lists are saved as a
+runtime change of the service, which overrides the configuration file at the
+next start of MaxScale.
+
+With
+[persist\_runtime\_changes](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/global-settings.md#persist_runtime_changes)`=false`,
+the lists are kept in `cdc-state.json` instead and override the configuration
+at every start. A warning at startup shows the lists in effect; copying them
+into the configuration file is up to the user.
+
+### Failures
+
+If the copy fails, replication of the other tables continues and the job waits,
+with the error in the `sync` object of the [diagnostics](#monitoring). Fix the
+cause and run `cdc-sync <service>` without arguments to copy again, or cancel
+the job with `cdc-sync <service> cancel`. Only a job that is copying can be
+cancelled. Tables of a cancelled job that were replicated before it started
+have missed changes since, so they are added to `odbc_exclude_tables` and named
+in a warning; sync them again to replicate them.
+
+The job survives a restart of MaxScale and continues where it was. A table that
+already exists in Exasol is copied again, unless it has more than 10000 rows
+and the same number of rows as in the source and either this job copied it or
+it was not replicated before. Such a table is left as is, so a copy that runs
+again does not copy the large tables that it already completed.
 
 ## Users and Grants
 
@@ -316,14 +420,18 @@ maxctrl call command binlogrouter cdc-copy-users <service> host=<host> [port=<po
 ```
 Copies the users and roles of a MariaDB server into Exasol, with their grants.
 The `user` and `password` of the service are used for connecting to the server.
-Users and roles that already exist in Exasol are skipped.
+Users and roles that already exist in Exasol are skipped. **From MaxScale
+26.10.1,** the copy is one transaction: if it fails, no users or roles are
+left in Exasol.
 
 The progress is shown as `copy_users` in the [diagnostics](#monitoring).
 
 ### Replicating Users
 
 With [odbc\_manage\_user\_grants](#odbc_manage_user_grants), `CREATE USER`,
-`DROP USER`, `CREATE ROLE`, `DROP ROLE`, `GRANT` and `REVOKE` are replicated.
+`DROP USER`, `CREATE ROLE`, `DROP ROLE`, `GRANT` and `REVOKE` are replicated,
+and from MaxScale 26.10.1 also `RENAME USER` and
+`REVOKE ALL PRIVILEGES, GRANT OPTION`.
 
 * The host part of a user is dropped: `'bob'@'%'` and `'bob'@'10.0.0.1'` are
   both the user `bob` in Exasol.
@@ -338,35 +446,54 @@ Replicated:
 * `CREATE TABLE`, `CREATE TABLE ... LIKE`, `DROP TABLE`, `TRUNCATE TABLE`,
   `RENAME TABLE`
 * `ALTER TABLE ... ADD [COLUMN]`, `DROP [COLUMN]`, `RENAME COLUMN`
+* From MaxScale 26.10.1:
+  * `CREATE OR REPLACE DATABASE` and `CREATE OR REPLACE TABLE`
+  * `ALTER TABLE ... MODIFY`, `CHANGE` and `RENAME TO`
+  * `ADD [COLUMN] IF NOT EXISTS` and `DROP [COLUMN] IF EXISTS`
+  * An `ALTER TABLE` with several changes, such as `ADD c INT, DROP d`
 
-Ignored, as indexes and constraints are not replicated:
-* `ADD INDEX`, `ADD KEY`, `ADD UNIQUE`, `ADD PRIMARY KEY`, `ADD FOREIGN KEY`,
-  `ADD CONSTRAINT`, `DROP INDEX`
+Ignored, as they have no effect on Exasol:
+* Indexes, keys and constraints: `ADD INDEX`, `ADD KEY`, `ADD UNIQUE`,
+  `ADD PRIMARY KEY`, `ADD FOREIGN KEY`, `ADD CONSTRAINT`, `ADD CHECK`, their
+  `DROP` forms, and `RENAME INDEX`
+* `ALTER COLUMN ... SET DEFAULT` and `DROP DEFAULT`
+* Table options such as `ENGINE`, `COMMENT`, `AUTO_INCREMENT`, `ROW_FORMAT`,
+  `CHARSET`, `COLLATE`, `ALGORITHM` and `LOCK`, and `FORCE` and `ORDER BY`
 
-**Not supported.** These statements are ignored, so the table in Exasol no
-longer matches the one in MariaDB. Replication may then stop at a later row
-that does not fit.
-* `ALTER TABLE ... MODIFY` and `CHANGE`, that is, changing the type of a column
-* `ALTER TABLE ... RENAME TO`
-* An `ALTER TABLE` with more than one kind of change, such as `ADD c INT, DROP d`
-* `ALTER TABLE ... ALGORITHM=...` or `LOCK=...`
-* `DROP COLUMN IF EXISTS`
-* `CREATE OR REPLACE TABLE` and `CREATE OR REPLACE DATABASE`, which leave the
-  existing table or schema as it is
+A changed column type is converted as in [Type Mapping](#type-mapping); Exasol
+must be able to convert the existing values to it.
+
+**Not supported.** These statements are ignored, so the table in Exasol may no
+longer match the one in MariaDB. Replication may then stop at a later row
+that does not fit. An ignored `ALTER TABLE` or `CREATE TABLE` on a replicated
+table is logged as a warning.
 * Partition operations
-* `ALTER USER`, `SET PASSWORD`, `RENAME USER`
+* `ALTER USER`, `SET PASSWORD`
 * Views, triggers, stored routines, events and sequences
+
+## Table Names
+
+**From MaxScale 26.10.1.** The binlogrouter reads `lower_case_table_names`
+from the primary. When it is `1`, the primary writes table names to the binary
+logs in lower case, so the table lists and the tables in a `cdc-sync` file are
+lower-cased to match. Exasol CDC does not start before the value is known, which
+is the case once the binlogrouter has connected to the primary.
+
+If a new primary has a different `lower_case_table_names`, the error is logged
+and Exasol CDC stops, as the table names no longer match those already
+replicated.
 
 ## Type Mapping
 
 | MariaDB | Exasol |
 |---|---|
 | `TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, `BIGINT`, `YEAR`, `BIT` | `DECIMAL(n,0)` |
-| `DECIMAL(p,s)` | `DECIMAL(p,s)`, at most 36 digits |
+| `DECIMAL(p,s)`, at most 36 digits | `DECIMAL(p,s)` |
+| `DECIMAL(p,s)`, more than 36 digits | `DOUBLE`, from MaxScale 26.10.1 |
 | `FLOAT`, `DOUBLE` | `DOUBLE` |
 | `DATE` | `DATE` |
-| `DATETIME`, `TIMESTAMP` | `TIMESTAMP` |
-| `TIME` | `TIMESTAMP` on 1970-01-01 |
+| `DATETIME`, `TIMESTAMP` | `TIMESTAMP`; `TIMESTAMP` in UTC |
+| `TIME` | `TIMESTAMP` counted from 1970-01-01 00:00:00 |
 | `CHAR(n)`, `VARCHAR(n)` | `CHAR(n)`, `VARCHAR(n)` |
 | `TEXT`, `JSON` | `VARCHAR(2000000)` |
 | `ENUM`, `SET` | `VARCHAR` |
@@ -374,6 +501,20 @@ that does not fit.
 | Spatial types | `GEOMETRY`, always `NULL` |
 
 An empty string is stored as `NULL`, as Exasol does not distinguish the two.
+
+**From MaxScale 26.10.1**, values that Exasol cannot store no longer stop
+replication:
+* Text in a character set other than UTF-8 is converted to UTF-8. A column in a
+  character set the operating system cannot convert, such as `keybcs2`, is
+  stored as `NULL` with a warning.
+* A zero date or timestamp, such as `0000-00-00` or `2024-00-15`, is stored as
+  `NULL`.
+* A `DOUBLE` beyond ±1.7976e308, the largest value Exasol stores, is stored as
+  ±1.7976e308 with a warning.
+* Text longer than 2,000,000 characters is cut to 2,000,000 characters with a
+  warning.
+* A `CHAR(0)`, `VARCHAR(0)`, `ENUM('')` or `SET('')` column is created with
+  length 1.
 
 ## Errors
 
@@ -396,6 +537,7 @@ The state of Exasol CDC is in the `CDC` object of the service diagnostics,
 | Field | Meaning |
 |---|---|
 | `state` | `stopped`, `copying`, `connecting` or `replicating` |
+| `sync` | The `cdc-sync` job, if there is one, see below |
 | `stats.cycles` | Batches applied |
 | `stats.rows` | Rows applied |
 | `stats.rows_per_cycle` | Average rows per batch |
@@ -405,7 +547,19 @@ The state of Exasol CDC is in the `CDC` object of the service diagnostics,
 | `stats.cycle_time_avg_ms` | Average time to apply a batch |
 | `copy_users` | Progress of `cdc-copy-users` |
 
-Statistics per table:
+The `sync` object, **from MaxScale 26.10.1:**
+
+| Field | Meaning |
+|---|---|
+| `phase` | `copying`, `replaying` or `merged` |
+| `entries` | The tables of the `cdc-sync` file |
+| `copy_end_gtid` | The GTID position of the source |
+| `current_gtid` | The position the copied tables are caught up to before they are replicated with the others |
+| `copied` | The tables copied so far |
+| `include`, `exclude` | The table lists once the job is done |
+| `copy_error` | Why the copy failed, see [Failures](#failures) |
+
+Statistics per table, and the `sync` object:
 ```
 maxctrl call command binlogrouter cdc-stats <service>
 maxctrl call command binlogrouter cdc-reset-stats <service>
@@ -429,7 +583,13 @@ odbc_case=insensitive
 
 First start, copying the database:
 ```
-maxctrl call command binlogrouter cdc-start CDC-Service bulk-copy=/etc/maxscale/copy.json
+maxctrl call command binlogrouter cdc-sync CDC-Service conf=/etc/maxscale/copy.json
+```
+
+Later, adding the tables of another schema, with `/etc/maxscale/stats.json`
+listing `"schemas": ["stats"]`:
+```
+maxctrl call command binlogrouter cdc-sync CDC-Service conf=/etc/maxscale/stats.json
 ```
 
 ## Limitations
@@ -438,10 +598,21 @@ maxctrl call command binlogrouter cdc-start CDC-Service bulk-copy=/etc/maxscale/
   rows: duplicates collapse into one row, and deleting one of them deletes all.
 * Binary data (`BINARY`, `VARBINARY`, `BLOB`, `UUID`, `INET4`, `INET6`) and
   spatial data are stored as `NULL`.
-* Compressed binary logs (`log_bin_compress=ON`) are not supported.
-* `TIME` values that are negative or 24 hours or more are not stored correctly.
-* `DECIMAL` values with more than 36 digits do not fit.
+* Server compressed binary logs (`log_bin_compress=ON`) are not supported. Note that
+  this is different from local binlogrouter compression, which can be freely
+  used. Binlogrouter setting `compression_algorithm=zstandard`.
+* `DECIMAL` values with more than 36 digits are stored as `DOUBLE`, so they
+  lose precision.
 * The DDLs listed under [DDL](#ddl) as not supported are ignored.
+* `ALTER TABLE ... DROP COLUMN` stops replication when the column is part of a
+  multi-column primary key, or when the table had no primary key when Exasol
+  CDC created it.
+* `RENAME TABLE` into another database stops replication.
+* A `cdc-sync` copy fails on a table with a zero date, a `DOUBLE` beyond
+  ±1.7976e308, text longer than 2,000,000 characters, or a
+  `DECIMAL ... UNSIGNED` column.
+* [config\_sync\_cluster](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/global-settings.md#config_sync_cluster)
+  is not supported.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

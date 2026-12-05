@@ -21,6 +21,8 @@ If archiving is started from a primary that still has all its history intact, a 
 
 File compression preserves disk space and makes archiving faster. All binlogs except the very last one, which is the one being logged to, can be compressed. The overhead of reading from a compressed binlog is small, and is typically only needed when a replica goes down, reconnects and is far enough behind the current GTID that an older file needs to be opened.
 
+Purge and archive stop at the oldest binlog that is in use. Besides the files replicas are reading, that is the binlog [Exasol CDC](maxscale-exasol-cdc.md) is reading and, while a [cdc-sync](maxscale-exasol-cdc.md#copying-tables) job runs, the binlog that contains the position of its copy.
+
 There is no automated way as of yet for the binlogrouter to use archived files, but should the need arise files can be copied from the archive to the binlog directory. See ['Modifying binlog files manually'](maxscale-binlogrouter.md#modifying-binlog-files-manually).
 
 The related configuration options, which are explained in more detail in the configuration section are:
