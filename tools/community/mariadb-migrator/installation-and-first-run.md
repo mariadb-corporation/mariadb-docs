@@ -10,10 +10,10 @@ description: >-
 **MariaDB tool.** The MySQL to MariaDB Migrator is proprietary MariaDB software, provided free to MariaDB customers and partners under approved usage terms.
 {% endhint %}
 
-The MySQL to MariaDB Migrator is available from the [MariaDB community downloads page](https://mariadb.com/downloads/community/) in two forms:
+The MySQL to MariaDB Migrator is available in two forms:
 
-* **The single-file bundle** (`mariadb-migrator.pyz`), recommended. It carries its own Python dependencies, so it needs no `pip`, no virtual environment, and no network access on the host, which makes it suitable for air-gapped environments. It is architecture-independent.
-* **The release archive** (`.tar.gz` or `.zip`), the full source tree. It bootstraps its own Python environment on the first run.
+* **The single-file bundle** (`mariadb-migrator.pyz`), recommended, from the [MariaDB community downloads page](https://mariadb.com/downloads/community/). It carries the Python packages the tool depends on, so it needs no `pip`, no virtual environment, and no network access on the host, which makes it suitable for air-gapped environments. It is architecture-independent. It doesn't include Python itself: the host still needs Python, bash, and the `mariadb` client (see [Prerequisites](#prerequisites)), and on an air-gapped host they have to come from the OS image or an internal repository.
+* **The release archive** (`MariaDB-migrator-<version>.tar.gz`), the full source tree, attached to the [GitHub release](https://github.com/mariadb-corporation/Mysql-to-MariaDB-Migration/releases). It bootstraps its own Python environment on the first run and installs its dependencies from PyPI, so it needs network access on the first run.
 
 Both run the same tool, with the same menu and the same configuration. Download the latest version, for example `1.6.0`.
 
@@ -50,7 +50,7 @@ cd MariaDB-migrator
 ./mariadb-migrator
 ```
 
-The `.zip` archive is equivalent: `unzip` it, then change into the extracted directory and run `./mariadb-migrator`.
+The examples in this documentation run the single-file bundle, `./mariadb-migrator.pyz`. With the release archive, run `./mariadb-migrator` from the extracted directory instead, with the same options and environment variables.
 
 ### The mariadb-mtk Engine
 
@@ -61,8 +61,8 @@ The data-transfer engine `mariadb-mtk` used by [Parallel Restartable Streaming C
 ### Required
 
 * **MariaDB must be installed and running on the target host before you run the tool.** The migrator verifies the target version during preflight, but it does not install MariaDB.
-* **bash 4.4 or later** on macOS hosts. The system `/bin/bash` on macOS is version 3.2, which the launcher rejects. Install a current bash with `brew install bash`, and invoke the launcher with it, for example `"$(brew --prefix)/bin/bash" ./mariadb-migrator`.
-* **Python 3.9 or later** on the host that runs the migrator. The single-file bundle carries its Python dependencies with it. The release archive creates a project-local virtual environment (`.venv`) on the first run and installs its Python dependencies into it automatically — no manual `pip install` is needed. For the release archive on Debian and Ubuntu, install the venv module first: `sudo apt-get install -y python3-venv`.
+* **bash 4.4 or later** on the host that runs the migrator, for the migration phase scripts. Linux distributions ship it. The system `/bin/bash` on macOS is version 3.2, which the migrator rejects: install a current bash with `brew install bash`. The single-file bundle uses the first `bash` on your `PATH`. With the release archive, invoke the launcher with the new bash, for example `"$(brew --prefix)/bin/bash" ./mariadb-migrator`.
+* **Python 3.9 or later** on the host that runs the migrator. Neither form includes a Python interpreter. The single-file bundle carries its Python packages and uses the host's Python directly. The release archive creates a project-local virtual environment (`.venv`) on the first run and installs its Python dependencies into it automatically — no manual `pip install` is needed. For the release archive on Debian and Ubuntu, install the venv module first: `sudo apt-get install -y python3-venv`.
 * **The `mariadb` client** on the host that runs the migrator, used for connectivity, version, and database checks. If it is missing, the launcher detects your platform and offers to install it on the first run. You can also install it manually, for example with `dnf install mariadb`, `apt-get install mariadb-client`, `zypper install mariadb-client`, or `brew install mariadb`.
 * **Network connectivity** from the host that runs the migrator to both the source MySQL server and the target MariaDB server. The exception is Offline Copy (`staged`) in its `dump_only` or `load_only` phase, which only needs connectivity to one side.
 * For **[Parallel Restartable Streaming Copy](migrate-with-parallel-restartable-streaming-copy.md)** (`two_step`), the `mariadb-mtk` engine must be installed by extracting its release archive:

@@ -15,10 +15,10 @@ The MySQL to MariaDB Migrator offers four migration modes. This page describes h
 
 ## Selecting a Mode
 
-Run the launcher interactively:
+Run the migrator interactively:
 
 ```bash
-./mariadb-migrator
+./mariadb-migrator.pyz
 ```
 
 It first offers two top-level choices:
@@ -37,7 +37,7 @@ Select a migration mode:
   4) Replication (binlog)                                [ONLINE]
 ```
 
-The assess, plan, and run phases are also reachable non-interactively with the `--assess`, `--plan`, and `--run` flags; run `./mariadb-migrator --help` for the full list. Command-line flags bypass the menu.
+The assess, plan, and run phases are also reachable non-interactively with the `--assess`, `--plan`, and `--run` flags; run `./mariadb-migrator.pyz --help` for the full list. Command-line flags bypass the menu.
 
 {% hint style="info" %}
 The internal mode identifiers — `one_step`, `two_step`, `staged`, and `binlog` — are the canonical form used in the configuration file, the `MODE` environment variable, and the `--mode <id>` command-line option.
@@ -110,13 +110,13 @@ Other characteristics:
 
 ```bash
 # On the source host:
-STAGED_PHASE=dump_only STAGED_DUMP_DIR=/mnt/transfer/dumps ./mariadb-migrator
+STAGED_PHASE=dump_only STAGED_DUMP_DIR=/mnt/transfer/dumps ./mariadb-migrator.pyz
 
 # Transfer the directory:
 scp -r /mnt/transfer/dumps target-host:/mnt/load/
 
 # On the target host:
-STAGED_PHASE=load_only STAGED_DUMP_DIR=/mnt/load/dumps ./mariadb-migrator
+STAGED_PHASE=load_only STAGED_DUMP_DIR=/mnt/load/dumps ./mariadb-migrator.pyz
 ```
 
 {% hint style="warning" %}
@@ -157,7 +157,7 @@ A prompt — `Run ANALYZE TABLE on target after load? (y/n)` — appears during 
 * The migration fails by default if the target database already exists. Set `ALLOW_TARGET_DB_OVERWRITE=1` only when an overwrite is intentional. (For `staged` `load_only`, the database list comes from the manifest, and the same overwrite check applies before the load begins.)
 * `root` source and target users are blocked by default; set `ALLOW_ROOT_USERS=1` to allow them.
 * Offline Copy per-database load resume is not supported. If a multi-database load fails partway through, drop the partially loaded databases on the target and re-run with `STAGED_PHASE=load_only`.
-* The migrator is built and tested for Linux on x86-64 and ARM64, and for macOS on ARM64 (Apple silicon). macOS hosts require bash 4.4 or newer; see [Installation and First Run](installation-and-first-run.md#prerequisites).
+* The migrator is built and tested for Linux on x86-64 and ARM64, and for macOS, where all migration modes are supported. macOS hosts require bash 4.4 or newer; see [Installation and First Run](installation-and-first-run.md#prerequisites).
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
