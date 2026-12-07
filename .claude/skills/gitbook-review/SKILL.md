@@ -31,7 +31,8 @@ changed lines. The review sorts changes; it doesn't revert commits.
    whole in #1625; real content had to be restored in #1627, and GITBOOK-199 put the
    reformatting back. Revert single pages only, and only when §4 says so.
 3. **Never revert or edit a page a scheduled sync rewrites.** The Community Tools pages
-   (`tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`) are copied byte for
+   (`tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`,
+   `tools/community/mariadb-rest-service/`) are copied byte for
    byte every weekday by `sync-community-tools-docs.yml`; the Plugin API pages
    (`server/reference/plugins/api-plugin/`) are regenerated daily by
    `sync-server-api-plugin-docs.yml`. The next sync PR restores a hand edit. A change meant

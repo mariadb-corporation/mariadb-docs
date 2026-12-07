@@ -4,19 +4,17 @@
     "mariadb-ai-plugins": {
       "title": "MariaDB AI Plugins",
       "repo": "mariadb-corporation/ai-plugins",
-      "ref": "main",
-      "exclude": [
-        "mcp-tool-reference/rest-tools.md",
-        "features/rest-endpoints-with-mariadb-rest-service.md"
-      ]
+      "ref": "main"
     },
     "mariadb-shell": {
       "title": "MariaDB Shell",
       "repo": "mariadb-corporation/mariadb-shell",
-      "ref": "main",
-      "exclude": [
-        "mcp-server/rest-daemon-tools.md"
-      ]
+      "ref": "main"
+    },
+    "mariadb-rest-service": {
+      "title": "MariaDB REST Service",
+      "repo": "mariadb-corporation/mariadb-shell",
+      "ref": "main"
     }
   },
   "synced": {
