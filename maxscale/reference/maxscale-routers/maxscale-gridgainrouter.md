@@ -157,6 +157,33 @@ The minimum is 100ms.
 The interval affects how soon it is noticed that GridGain cannot be reached,
 and that it can be reached again.
 
+### `statement_failure_errors`
+
+{% hint style="info" %}
+This setting is available from MaxScale 26.10.1.
+{% endhint %}
+
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `none`, `full`
+* Default: `none`
+* Description: Sets whether the error of a statement that GridGain rejected is reported in the statement failures.
+
+Specifies whether the errors that GridGain returned are reported in the
+[statement failures](#statement-failures).
+
+* `none`: The error is not reported, only its SQLSTATE.
+* `full`: The error is reported as GridGain returned it.
+
+The error is not reported by default, as it may contain values of the
+statement. In particular, when GridGain cannot parse a statement, the error
+contains the whole statement.
+
+The errors are stored as GridGain returned them and the setting is
+applied when they are reported. Thus, a change of the setting also affects
+the errors of the statements that have already been collected.
+
 ## Schemas
 
 A client must specify a default schema when it connects, for instance
@@ -377,6 +404,10 @@ output of `maxctrl show service`, has the following fields.
   * `last_failure`: The time of the last poll that showed that GridGain
     cannot be reached, or `null`.
   * `last_error`: The error of that poll, or `null`.
+* `untranspiled_statements`: The statements that could not be transpiled,
+  but that the backend executed as they were. As the router does not
+  transpile the statements in a way that can fail, the count is always 0
+  and there are never any statements.
 * `statement_failures`: The statements that GridGain could not handle, see
   [Statement Failures](#statement-failures).
 
@@ -393,15 +424,16 @@ between MariaDB and GridGain.
 
 A statement is stored in its canonical form, that is, with its values
 replaced by `?`. Thus statements that differ only in their values are
-counted as one, and the values are not stored with the statement. Note that
-the error is stored as GridGain returned it, and that it may quote a value
-of the statement.
+counted as one, and the values are not stored with the statement. The
+error that GridGain returned may contain values and is by default not
+reported, see [statement\_failure\_errors](#statement_failure_errors).
 
 A failed statement is not collected if the reason does not depend on
-GridGain, that is, if the connection was lost, the statement was killed, a
-transaction was rolled back due to a conflict, or a constraint was violated.
-A statement that timed out in GridGain is collected, as GridGain reports
-that with the general SQLSTATE `HY000`.
+GridGain, that is, if the connection was lost, the statement was killed by
+SmartRouter, a transaction was rolled back due to a conflict, or a
+constraint was violated. A statement that timed out in GridGain, or that a
+client killed with `KILL QUERY`, is collected, as GridGain reports those
+with the general SQLSTATE `HY000`.
 
 * `transpilation_failures`: Always 0.
 * `backend_failures`: The number of statements that GridGain rejected.
@@ -412,9 +444,11 @@ that with the general SQLSTATE `HY000`.
     4096 bytes is truncated, which is shown by a trailing `...`.
   * `origin`: Always `backend`.
   * `count`: How many times the statement has failed.
-  * `sqlstate`: The SQLSTATE returned by GridGain at the first failure, or
-    `null`.
-  * `error`: The error returned by GridGain at the first failure.
+  * `sqlstate`: The SQLSTATE returned by GridGain at the first failure.
+  * `error`: The error returned by GridGain at the first failure, or `null`
+    unless [statement\_failure\_errors](#statement_failure_errors) is
+    `full`.
+  * `transpilation_error`: Always `null`.
   * `last_seen`: The time of the last failure.
 
 At most 100 different statements are stored. The failures of further

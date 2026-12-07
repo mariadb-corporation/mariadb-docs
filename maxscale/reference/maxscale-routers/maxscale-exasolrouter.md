@@ -410,6 +410,57 @@ This setting is available from MaxScale 26.10.
 This setting has been deprecated since MaxScale 26.10.1 and is an alias of
 [poll\_interval](#poll_interval).
 
+### `statement_failure_errors`
+
+{% hint style="info" %}
+This setting is available from MaxScale 26.10.1.
+{% endhint %}
+
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `none`, `full`
+* Default: `none`
+* Description: Sets whether the error of a statement that Exasol rejected, and the message of the preprocessor if the statement could not be transpiled, are reported.
+
+Specifies whether the errors that Exasol returned are reported in the
+[statement failures](#statement-failures).
+
+* `none`: The error is not reported, only its SQLSTATE.
+* `full`: The error is reported as Exasol returned it.
+
+The setting applies in the same way to the message of the preprocessor
+when a statement could not be transpiled. With `none` only the type of its
+error is reported and with `full` also its message, which may quote the
+statement.
+
+The error is not reported by default, as it may contain values of the
+statement. Exasol quotes the value in some errors, for instance when a
+string cannot be converted to a number.
+
+The errors are stored as Exasol returned them and the setting is
+applied when they are reported. Thus, a change of the setting also affects
+the errors of the statements that have already been collected.
+
+### `collect_untranspiled_statements`
+
+{% hint style="info" %}
+This setting is available from MaxScale 26.10.1.
+{% endhint %}
+
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
+* Mandatory: No
+* Dynamic: Yes
+* Default: `false`
+* Description: Sets whether the statements that could not be transpiled, but that Exasol executed as they were, are stored.
+
+Specifies whether the
+[untranspiled statements](#untranspiled-statements) are stored and
+reported, and not only counted. Storing them costs some processing each
+time such a statement is executed, so the setting is intended to be
+enabled when the count shows that there are such statements and it is to
+be found out which they are.
+
 ## Transformations
 
 ### `COM_INIT_DB`
@@ -745,6 +796,9 @@ of `maxctrl show service`, has the following fields. **From MaxScale
   * `last_error`: The error of the last failed poll, or `null`.
   * `consecutive_failures`: The number of failed polls since the last
     successful one.
+* `untranspiled_statements`: The statements that could not be transpiled,
+  but that Exasol executed as they were, see
+  [Untranspiled Statements](#untranspiled-statements).
 * `statement_failures`: The statements that Exasol could not handle, see
   [Statement Failures](#statement-failures).
 
@@ -761,9 +815,9 @@ between MariaDB and Exasol.
 
 A statement is stored in its canonical form, that is, with its values
 replaced by `?`. Thus statements that differ only in their values are
-counted as one, and the values are not stored with the statement. Note that
-the error is stored as Exasol returned it, and that it may quote a value
-of the statement.
+counted as one, and the values are not stored with the statement. The
+error that Exasol returned may contain values and is by default not
+reported, see [statement\_failure\_errors](#statement_failure_errors).
 
 A failed statement is not collected if the reason does not depend on
 Exasol, that is, if the connection was lost, the statement timed out or
@@ -771,28 +825,78 @@ was killed, a transaction was rolled back due to a conflict, or a constraint
 was violated.
 
 * `transpilation_failures`: The number of statements that could not be
-  transpiled. Only `preprocessor=internal` can cause these. Such a
-  statement is sent to Exasol as it is.
-* `backend_failures`: The number of statements that Exasol rejected.
+  transpiled and that Exasol then rejected. Only `preprocessor=internal`
+  can cause these. A statement that cannot be transpiled is sent to Exasol
+  as it is, and if Exasol handles it, it is not a failure, see
+  [Untranspiled Statements](#untranspiled-statements).
+* `backend_failures`: The number of other statements that Exasol rejected.
 * `not_stored`: The number of failures of statements that were not stored,
   see below.
 * `statements`: The statements, the one that has failed most often first.
   * `statement`: The statement in canonical form. A statement longer than
     4096 bytes is truncated, which is shown by a trailing `...`.
   * `origin`: `transpilation` if the statement could not be transpiled, see
-    [Preprocessing](#preprocessing), and `backend` if Exasol rejected it.
+    [Preprocessing](#preprocessing), and Exasol rejected it as the client
+    sent it, otherwise `backend`.
   * `count`: How many times the statement has failed.
-  * `sqlstate`: The SQLSTATE returned by Exasol at the first failure, or
-    `null`.
-  * `error`: The error of the first failure. If the origin is `backend`, the
-    error returned by Exasol, otherwise the type of the error of the
-    preprocessor.
+  * `sqlstate`: The SQLSTATE returned by Exasol at the first failure.
+  * `error`: The error returned by Exasol at the first failure, or `null`
+    unless [statement\_failure\_errors](#statement_failure_errors) is
+    `full`.
+  * `transpilation_error`: If the origin is `transpilation`, what the
+    preprocessor reported at the first failure, usually the type of its
+    error, such as `ParseError`. If
+    [statement\_failure\_errors](#statement_failure_errors) is `full`, the
+    type is followed by the message of the error. `null` if the origin is
+    `backend`.
   * `last_seen`: The time of the last failure.
 
 At most 100 different statements are stored. The failures of further
 statements are counted, but the statements are not stored. The collected
 statements are cleared with `maxctrl clear statistics <service>`, which also
 makes room for new ones. They are also lost when MaxScale is restarted.
+
+### Untranspiled Statements
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+A statement that cannot be transpiled is sent to Exasol as the client sent
+it, see [Preprocessing](#preprocessing). If Exasol rejects it, it is
+reported as a [statement failure](#statement-failures). If Exasol executes
+it, the client gets a result and nothing has failed, but as the statement
+was not adapted to Exasol, the result may differ from the one MariaDB
+would have returned. For instance, the order of the rows may differ if the
+statement sorts on a column that contains `NULL` values. The field
+`untranspiled_statements` tells whether there are such statements.
+
+Only `preprocessor=internal` can cause these.
+
+* `count`: The number of statements that could not be transpiled and that
+  Exasol executed as they were. It is always maintained.
+* `not_stored`: The number of such statements that were not stored,
+  although the storing was enabled, see below.
+* `statements`: The statements, the one that has occurred most often
+  first. Empty unless
+  [collect\_untranspiled\_statements](#collect_untranspiled_statements) is
+  or has been enabled.
+  * `statement`: The statement in canonical form. A statement longer than
+    4096 bytes is truncated, which is shown by a trailing `...`.
+  * `count`: How many times the statement has been executed untranspiled
+    while the storing was enabled.
+  * `transpilation_error`: What the preprocessor reported the first time,
+    usually the type of its error, such as `ParseError`. If
+    [statement\_failure\_errors](#statement_failure_errors) is `full`, the
+    type is followed by the message of the error, which may quote the
+    statement.
+  * `last_seen`: The time the statement was last executed untranspiled
+    while the storing was enabled.
+
+At most 100 different statements are stored, separately from the statement
+failures. Further statements are counted, but not stored. The counter and
+the statements are cleared with `maxctrl clear statistics <service>`. They
+are also lost when MaxScale is restarted.
 
 ## Limitations
 
