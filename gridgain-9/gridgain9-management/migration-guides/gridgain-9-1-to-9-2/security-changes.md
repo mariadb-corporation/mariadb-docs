@@ -1,6 +1,6 @@
 ---
 description: >-
-  Security changes in the GridGain 9.1 to 9.2 upgrade: case-sensitive user and role names, the role migration, LDAP role mappings, and index privileges.
+  Security changes in the GridGain 9.1 to 9.2 upgrade: case-sensitive user and role names, the role migration, LDAP role mappings, index privileges, and the recovery token.
 ---
 
 # Security and Authorization Changes
@@ -148,6 +148,21 @@ Other `roleMapping` rules in 9.2:
 - LDAP group names stay case-insensitive: the directory group `Admins` matches the mapping `ADMINS` and `admins`.
 - A directory group with no `roleMapping` entry grants no roles, as in 9.1.29.
 - A mapping to the built-in role `system` is rejected on both 9.1.29 and 9.2, so a directory group cannot grant the super role.
+
+## Recovery Commands Require a Recovery Token
+
+GridGain 9.2 requires a node-local recovery token for `recovery cluster reset` and `recovery cluster migrate` on a node that has not initialized authentication, for example when the Metastorage group is lost. Without the token, the node responds with HTTP status `401`.
+
+{% hint style="info" %}
+**9.1 behavior.** A 9.1 node accepts these requests without credentials, and it has no recovery token. The 9.1 CLI has no `--recovery-token-file` option. A 9.1 node ignores the `recovery.token` file and the `X-GridGain-Recovery-Token` header, so you can prepare scripts and files before every node is upgraded.
+{% endhint %}
+
+To keep the recovery commands working in a disaster:
+
+- Provision the file `recovery.token` in the work directory of every node that you may need to contact for recovery, and restart the node so that it reads the file.
+- Add the `--recovery-token-file` option to the scripts that run the recovery commands, or send the `X-GridGain-Recovery-Token` header in REST calls. Use the 9.2 CLI for this. A 9.1 CLI cannot send the token, so its requests to a 9.2 node that has not initialized authentication fail with `401`, which the CLI reports as `Authentication error`.
+
+After authentication is initialized on a node, the node no longer uses the token. If security is enabled, the usual authentication and the `RESET_CLUSTER` or `MIGRATE_CLUSTER` privileges apply. See [Recovery Token](../../disaster-recovery/system-groups-recovery.md#recovery-token).
 
 ## Row-Level Security Policies
 

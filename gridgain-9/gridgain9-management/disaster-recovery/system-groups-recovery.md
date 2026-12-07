@@ -34,6 +34,36 @@ Exercise caution when applying disaster recovery commands to system node groups.
 When authorization is enabled, `recovery cluster reset` requires the `RESET_CLUSTER` privilege, and `recovery cluster migrate` requires the `MIGRATE_CLUSTER` privilege on the old cluster, the one that `--old-cluster-url` points to. Without the privilege, the request fails with HTTP status `403`. See [User Permissions and Roles](../../security/user-permissions-and-roles.md#cluster-management).
 {% endhint %}
 
+{% hint style="warning" %}
+Before authentication is initialized on a node, for example when the Metastorage group is lost, `recovery cluster reset` and `recovery cluster migrate` require a node-local _recovery token_. Without it, the node rejects the request with HTTP status `401`. Provision the token before you need it. See [Recovery Token](#recovery-token). GridGain 9.1 does not need the token.
+{% endhint %}
+
+## Recovery Token
+
+A node that has not initialized authentication cannot check cluster credentials, because they are stored in the Metastorage. To keep recovery possible and still protect the recovery endpoints, the node checks a token stored on the node itself.
+
+To provision a token on a node:
+
+1. Create the file `recovery.token` in the node work directory. It must contain a single token of printable ASCII characters, with no spaces, up to 4096 bytes. Whitespace around the token is ignored.
+2. Restart the node. The node reads the file once, at start. If the file is missing or invalid, the node still starts, but it rejects reset and migrate requests until authentication is initialized.
+
+Pass the token with the request:
+
+- CLI: use the `--recovery-token-file` option of `recovery cluster reset` and `recovery cluster migrate`.
+- REST: send the `X-GridGain-Recovery-Token` header with `POST /management/v1/recovery/cluster/reset` or `POST /management/v1/recovery/cluster/migrate`.
+
+The token must be the one provisioned on the node that receives the request: the node in `--url` for `reset`, and the node in `--old-cluster-url` for `migrate`. For `migrate`, the token is sent only to the old cluster node. The request to `--new-cluster-url` uses your usual CLI credentials.
+
+Once authentication is initialized on the node, the node no longer uses the token, and the token grants no privileges. If security is enabled, a request that carries only the token gets `401`. Use cluster credentials instead. The `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege then applies, as described above.
+
+{% hint style="info" %}
+Use HTTPS when you send the token, so that it is not transmitted in clear text. The CLI does not follow redirects for token requests and hides the token in `--verbose` output.
+{% endhint %}
+
+{% hint style="info" %}
+**GridGain 9.1 and earlier.** These versions have no recovery token. A node that has not initialized authentication accepts `recovery cluster reset` and `recovery cluster migrate` without credentials, the 9.1 CLI has no `--recovery-token-file` option, and a `recovery.token` file or the `X-GridGain-Recovery-Token` header has no effect. The 9.2 CLI accepts the option when it talks to a 9.1 node and the node ignores it. If you work with a 9.2 node, use the 9.2 CLI or the REST header: a 9.1 CLI cannot send the token, and the request fails with `401`. The CLI reports this as `Authentication error`.
+{% endhint %}
+
 ## Checking System Group State
 
 Before you apply any recovery command, check which nodes hold the leader of each system group and whether the group still has a quorum. You can use this information to restart only the leader of a stuck group instead of the whole cluster, and to confirm that a majority is actually lost before you run `recovery cluster reset`.
@@ -158,7 +188,7 @@ The full schemas are in the OpenAPI specification of the management API.
 If CMG loses majority:
 
 1. Restart CMG nodes to restore the lost majority.
-2. If the above fails, forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<node-url> --cluster-management-group=<new-cmg-nodes>`.
+2. If the above fails, forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<node-url> --cluster-management-group=<new-cmg-nodes> [--recovery-token-file=<path>]`.
 
    The command is sent to the node indicated by the `--url` parameter, which must belong to the `new-cmg-nodes` RAFT group. This node becomes the _Repair Conductor_, and it initiates the `reset` procedure.
 
@@ -168,7 +198,7 @@ If CMG loses majority:
    - The Repair Conductor does not have all the information it needs to start the procedure.
 3. If some nodes were down or were unavailable due to a network partition (and hence did not participate in the repair):
    1. Start these nodes (or restore network connectivity and restart them).
-   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node>`.
+   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node> [--recovery-token-file=<path>]`.
 
 ## Metastorage Group
 
@@ -177,7 +207,7 @@ If MG loses majority:
 1. Restart MG nodes (or at least their RAFT nodes inside GridGain nodes).
 2. If the above fails:
    1. Make sure that every node that could be started had started and joined the cluster.
-   2. Forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<existing-node-url> [--cluster-management-group=<new-cmg-nodes>] --metastorage-replication-factor=N`.
+   2. Forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<existing-node-url> [--cluster-management-group=<new-cmg-nodes>] --metastorage-replication-factor=N [--recovery-token-file=<path>]`.
 
       `N` is the requested number of the voting RAFT nodes in the MG after repair. If you omit `--cluster-management-group`, the command takes the current CMG voting members set from the CMG leader; if CMG is not available, the command fails.
 
@@ -186,7 +216,7 @@ If MG loses majority:
       If the Repair Conductor fails to repair MG, the procedure has to be repeated manually (there is no failover).
 3. If some nodes were down or were unavailable due to a network partition (and hence did not participate in the repair):
    1. Start these nodes (or restore network connectivity and restart them).
-   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node>`.
+   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node> [--recovery-token-file=<path>]`.
 
 {% hint style="info" %}
 If one of the nodes has a revision in its metastorage that is not present on any of the nodes that had participated in the repair, this means that its metastorage has diverged from the MG leader's metastorage. Such a node will not be allowed to join the cluster. Its startup will fail with `MetastorageDivergedException (error code META-7)`. Remove the data from the above metastorage-divergent node and have it join the cluster as a blank node.

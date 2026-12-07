@@ -44,6 +44,7 @@ Do all of the following before you stop or upgrade any node. Only the backup on 
    - Make sure that applications, scripts, and connection settings use exactly that name. It works on both versions, and a 9.2 node rejects other spellings as soon as it joins.
    - Check that every LDAP `roleMapping` spells its roles exactly as stored, and prepare the uppercase values to apply right after the conversion. You cannot change the mappings during a rolling upgrade. See [LDAP Role Mappings](security-changes.md#ldap-role-mappings).
    - Check the role names for case-only duplicates, such as `Reader` and `READER`. The role migration that runs on first start fails if two role names differ only in case. See [Role Names Are Migrated to Uppercase](security-changes.md#role-names-are-migrated-to-uppercase).
+   - Provision a recovery token on each node, and update the scripts that run `recovery cluster reset` or `recovery cluster migrate`. Without the token, these commands fail with `401` on a node that has not initialized authentication. See [Recovery Commands Require a Recovery Token](security-changes.md#recovery-commands-require-a-recovery-token).
 7. *Update the applications.* Move them to Java 21 or later, replace `PartitionManager` and `RecordSupportInternal`, and test them against the 9.2 client libraries. See [Client and API Changes](clients-and-apis.md), [Project Setup](../../../gridgain9-development/project-setup.md), and [Client Upgrade](../../upgrade/client-upgrade.md).
 8. *Back up the data.* See [Back Up the Data](#back-up-the-data).
 

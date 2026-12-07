@@ -1735,7 +1735,7 @@ Initiates recovery of the CMG and/or Metastorage group. This command can be used
 **Syntax**
 
 ```
-recovery cluster reset [--cluster-management-group=<cmgNodeNames>] [--metastorage-replication-factor=<metastorageReplicationFactor>] [--url=<clusterUrl>] [--profile=<profileName>] [--verbose]
+recovery cluster reset [--cluster-management-group=<cmgNodeNames>] [--metastorage-replication-factor=<metastorageReplicationFactor>] [--url=<clusterUrl>] [--profile=<profileName>] [--recovery-token-file=<path>] [--verbose]
 ```
 
 **Parameters**
@@ -1746,6 +1746,7 @@ recovery cluster reset [--cluster-management-group=<cmgNodeNames>] [--metastorag
 | `‑‑metastorage‑replication‑factor` | Option | No | Number of nodes in the voting member set of the Metastorage RAFT group. |
 | `‑‑url` | Option | No | URL of cluster endpoint. |
 | `‑‑profile` | Option | No | Local CLI profile name. |
+| `‑‑recovery‑token‑file` | Option | No | File containing the recovery token for the target node. Required before authentication is initialized on that node. Available starting with GridGain 9.2. See [Recovery Token](../gridgain9-management/disaster-recovery/system-groups-recovery.md#recovery-token). |
 | `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
 
 **Example**
@@ -1769,7 +1770,7 @@ Migrates nodes missed during repair to repaired cluster.
 **Syntax**
 
 ```
-recovery cluster migrate --old-cluster-url=<oldClusterUrl> --new-cluster-url=<newClusterUrl> [--verbose]
+recovery cluster migrate --old-cluster-url=<oldClusterUrl> --new-cluster-url=<newClusterUrl> [--recovery-token-file=<path>] [--verbose]
 ```
 
 **Parameters**
@@ -1778,6 +1779,7 @@ recovery cluster migrate --old-cluster-url=<oldClusterUrl> --new-cluster-url=<ne
 |---|---|---|---|
 | `‑‑old‑cluster‑url` | Option | Yes | URL of old cluster endpoint (nodes of this cluster will be migrated to a new cluster). |
 | `‑‑new‑cluster‑url` | Option | Yes | URL of new cluster endpoint (nodes of old cluster will be migrated to this cluster). |
+| `‑‑recovery‑token‑file` | Option | No | File containing the recovery token for the old cluster node. The token is sent only to the old cluster node. Required before authentication is initialized on that node. Available starting with GridGain 9.2. See [Recovery Token](../gridgain9-management/disaster-recovery/system-groups-recovery.md#recovery-token). |
 | `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
 
 **Example**
