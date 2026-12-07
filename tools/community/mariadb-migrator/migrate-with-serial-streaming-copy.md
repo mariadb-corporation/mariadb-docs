@@ -33,7 +33,7 @@ You need a source **MySQL 8.0 or 8.4** server with the database you want to migr
 
 You also need **admin credentials** on both servers that can connect from the migrator host, create and drop databases, and run dump and restore operations. Avoid `root`; the migrator blocks `root` by default.
 
-Finally, the migrator host needs **Python 3.9 or later** and the **`mariadb` client**. The launcher bootstraps its own Python environment and offers to install the client if it is missing. On Debian or Ubuntu, install the venv module first with `sudo apt-get install -y python3-venv`. The optional `pv` tool improves progress visibility during the transfer but is not required.
+Finally, the migrator host needs **Python 3.9 or later**, **bash 4.4 or later**, and the **`mariadb` client**. The migrator offers to install the client if it is missing. With the release archive on Debian or Ubuntu, install the venv module first with `sudo apt-get install -y python3-venv`. The optional `pv` tool improves progress visibility during the transfer but is not required.
 
 ## Step 1: Download and Start the Migrator
 
@@ -189,7 +189,7 @@ For a scripted, non-interactive run, set the connection details as environment v
 MODE=one_step \
 SRC_HOST=mysql.example.com SRC_PORT=3306 SRC_ADMIN_USER=migadmin SRC_ADMIN_PASS=... SRC_DB=sakila \
 TGT_HOST=mariadb.example.com TGT_PORT=3306 TGT_ADMIN_USER=migadmin TGT_ADMIN_PASS=... \
-./mariadb-migrator --run
+./mariadb-migrator.pyz --run
 ```
 
 See [Environment Variables](environment-variables.md) for the full list.
