@@ -353,13 +353,41 @@ checked: 2026-11-23.
 
 ## Handing over
 
-At the end of your week, post in #docs-internal:
+On the last working day of your week, post a handover in #docs-internal and mention the next
+person. Copy this template and fill in each line, or delete the lines that don't apply:
 
-- digest posts still waiting for review (with links),
-- PRs you're in the middle of, and what each one is waiting for,
-- anything you filed or escalated.
+```
+Docs duty handover:
+• State now: <for each runbook check, clear or what's waiting, with links: digest posts to review,
+  failed workflows, held-back announcements, unlabeled PRs, open bot PRs, parked runs to approve,
+  error-page sync, skill bugs, GitBook imports; plus Dependabot, the link audit or the PDF
+  snapshot if they fell in your week>
+• In flight: <PRs you're in the middle of and what each one waits for; anything you filed or
+  escalated>
+• Going into next week: <open PRs (how many are older than 30 days) and who they wait on; what's
+  due: Monday heartbeats, a link audit, Dependabot or a PDF snapshot>
+• Tip: <one thing you learned this week that the next person can use>
+Over to you, @<next person>
+```
 
-The next person starts from that post and the last ✅ in #docs-notifications.
+"Clear" counts as information: list the checks you made even when nothing was waiting, so the
+next person knows what they don't have to look at again. A good example, a handover
+from 2026-12-04:
+
+> Docs duty handover:
+> • State now: all runbook checks clear: no digest posts waiting, no failed workflows, no
+>   held-back announcements, no unlabeled PRs, no open bot PRs, nothing parked to approve,
+>   error-sync healthy, no open skill bugs, GitBook imports green. Dependabot had nothing, and
+>   the link audit is done.
+> • Going into next week: 26 open PRs (7 older than 30 days), waiting on their authors or
+>   owners. Monday: check the six heartbeats, then the bot PRs.
+> Tip 1: a quiet #docs-notifications Tuesday to Friday is normal. A missing Monday heartbeat is
+> the real alarm.
+> Tip 2: before committing a fix straight to main, check the ticket for an open PR that already
+> does it.
+
+The next person replies to take over, then starts from that post and the last ✅ in
+#docs-notifications.
 
 ## Keeping this runbook current
 
