@@ -58,6 +58,22 @@ In GridGain 9, you can create and maintain configuration in either HOCON or JSON
 
 You can then use the profile (in this case, `aimemory`) in your distribution zone configuration.
 
+## Out-of-Memory Errors
+
+When a storage profile runs out of memory for new pages, the node reports error `IGN-STORAGE-3` with the message `Out of memory in data region`. Try the following:
+
+* Increase `maxSizeBytes` of the storage profile.
+* Lower the low watermark settings (`gc.lowWatermark.dataAvailabilityTimeMillis`, `gc.lowWatermark.updateIntervalMillis`). Deleted rows and dropped tables free their memory only after the [low watermark](../low-watermark-and-gc.md) passes them.
+* Enable eviction in the storage profile (`eviction.mode`):
+  * `HISTORY_ONLY` evicts old row versions.
+  * `RANDOM` also evicts live rows, which are lost.
+
+{% hint style="warning" %}
+Eviction in `RANDOM` mode removes live data.
+{% endhint %}
+
+For persistent profiles, increase `sizeBytes` of the storage profile.
+
 ## Log Storage Budget
 
 Volatile table partitions use [Raft](../../raft-consensus.md) for consensus. Each partition maintains a Raft log. You can configure the number of log entries kept in memory by allocating a _log storage budget_.
