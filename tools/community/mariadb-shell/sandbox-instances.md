@@ -86,7 +86,7 @@ Deploys a plain, standalone instance: no replication or GTID settings are config
 | `sandboxDir` | string | See [Sandbox Directory](#sandbox-directory) | Directory under which the sandbox directory, named after the port, is created. |
 | `allowRootFrom` | string | `%` | Host pattern for an additional `root` account with all privileges, for connections from other hosts. An empty string creates no such account. |
 | `serverId` | integer | Not set | Value for `server_id`. A standalone instance doesn't need one. |
-| `ssl` | Boolean | `true`; `false` for MariaDB Server on Windows | Generate certificates and enable TLS. See [TLS](#tls). |
+| `ssl` | Boolean | `true`; `false` for a MariaDB Server build for Windows that uses wolfSSL | Generate certificates for the sandbox. With `false`, the server uses a self-signed certificate of its own. See [TLS](#tls). |
 | `opensslPath` | string | Searched | Path to the `openssl` executable, or to a directory that contains it. Ignored for MySQL Server. |
 | `mariadbdPath` | string | Searched on the `PATH` | Path to the `mariadbd` or `mysqld` binary, or to the top directory of the server binaries, such as an unpacked server package. |
 | `mariadbdOptions` | list of strings | `[]` | Additional server options for the `[mysqld]` group of the option file, as `"name=value"` or `"name"`. They are applied after the TLS and network settings, so they can override them, `bind_address` included. An option replaces the default of the same name whatever its spelling, so `bind-address` or `loose_bind_address` also replaces `bind_address`. You can't override `port`. |
@@ -193,10 +193,12 @@ By default, a sandbox serves TLS connections with certificates that are generate
 * **MariaDB Server.** The plugin creates a private certificate authority, a server certificate, and a client certificate in the sandbox directory, valid for 10 years. The `[mysqld]` group points the server at the CA and server certificate, and the `[client]` group points clients at the CA and client certificate.
 * **MySQL Server.** The server generates its own certificates in the data directory while it is initialized, and the plugin uses those.
 
-To deploy without TLS, set `ssl` to `false`. For MariaDB Server, the option file then contains `skip_ssl`, because recent MariaDB Server versions enable TLS on their own and refuse to start when they can't load a key.
+To deploy without generated certificates, set `ssl` to `false`. The sandbox still serves TLS, with a self-signed certificate that the server makes itself: MariaDB Server 11.4 and later does that when it starts, and MySQL Server while it is initialized. No `openssl` tool is needed then. A MariaDB Server older than 11.4 has no certificate of its own, so with `ssl` set to `false` it runs without TLS: the option file contains `skip_ssl`, and `deploy()` prints a note.
+
+A connection without a scheme, such as `root@localhost:3310`, is a `mariadb://` connection, which requires TLS and verifies the server certificate (see [Encrypted Connections](connecting/encrypted-connections.md)). The `root` accounts of a MariaDB sandbox prove the certificate through their password, so that works with either kind of certificate. For a MySQL sandbox, connect with a `mysql://` URI, and to a sandbox without TLS with `ssl-mode=DISABLED`; `deploy()` prints the URI to use.
 
 {% hint style="info" %}
-**Windows:** For MariaDB Server on Windows, `ssl` defaults to `false`, and `deploy()` prints a note. The MariaDB Server builds for Windows use the bundled wolfSSL library, whose server side doesn't complete TLS handshakes with MariaDB Shell or with other clients. Set `ssl` to `true` only for a MariaDB Server build that uses OpenSSL. MySQL Server on Windows, and all servers on Linux and macOS, use TLS by default.
+**Windows:** The sandbox server packages that MariaDB Shell installs (see [Sandbox Server Packages](#sandbox-server-packages)) use OpenSSL and serve TLS like on other platforms. The stock MariaDB Server builds for Windows use the bundled wolfSSL library instead, whose server side doesn't complete TLS handshakes with MariaDB Shell or with other clients. For such a build, `ssl` defaults to `false`, the sandbox runs without TLS, and `deploy()` prints a note. The plugin recognizes a wolfSSL build by the missing OpenSSL libraries (`libssl*.dll`) next to the server.
 {% endhint %}
 
 On Windows, `mariadb-install-db.exe` doesn't accept an option file, so the boilerplate is created with the default InnoDB file sizes. The sandbox's own option file still applies the small sizes, and the redo log shrinks when the sandbox first starts.

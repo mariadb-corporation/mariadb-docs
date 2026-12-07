@@ -419,24 +419,19 @@ spec:
   storage:
     azureBlob:
       containerName: physicalbackup
-      serviceURL: https://examplestorageaccount.blob.core.windows.net # Format is: `https://%s.blob.core.windows.net/` where `%s` is the storage account name. The container goes in `containerName`.
+      serviceURL: https://physicalbackup.blob.core.windows.net # Format is: `https://%s.blob.core.windows.net/` where `%s` is the containerName
       prefix: mariadb
-      storageAccountName: examplestorageaccount
+      storageAccountName: exampleStorageAccount
       storageAccountKey:
         name: azurite-key
         key: storageAccountKey
-      # Required for public Azure endpoints. See the notes below.
-      tls:
-        enabled: true
-        caSecretKeyRef:
-          name: azurite-certs
-          key: cert.pem
+      # Optional.
+      # tls:
+      #   enabled: true
+      #   caSecretKeyRef:
+      #     name: azurite-certs
+      #     key: cert.pem
 ```
-
-The operator image that runs the backup Job doesn't include a CA certificate bundle. Because of this, uploads to public Azure endpoints (`*.blob.core.windows.net`) fail with `x509: certificate signed by unknown authority` unless you supply a CA through `azureBlob.tls`. Keep the following in mind when you configure `tls`:
-
-* `tls.caSecretKeyRef` only takes effect when `tls.enabled` is `true`. Without `enabled: true`, the operator ignores the Secret and the backup fails as if no CA were set.
-* The CA file replaces the trusted root certificates instead of adding to them. The PEM in the Secret, whether a single certificate or a concatenated bundle, becomes the complete set of roots trusted for Azure Blob traffic. It must contain every root that the endpoint's certificate chains to.
 
 Alternatively, you may choose to omit the `storageAccountKey` and `storageAccountName` if you are using [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
 

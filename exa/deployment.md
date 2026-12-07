@@ -45,12 +45,14 @@ MariaDB Exa is powered by [Exasol](https://www.exasol.com/), and both modes use 
 {% tabs %}
 {% tab title="Local storage" %}
 * Ubuntu 22.04+ or RHEL 8+. Other Linux distributions might work, but are not tested or guaranteed.
+* A root partition of at least 50 GB on each machine that runs Exasol. For the operating system, files, and logs, 100 GB or more is recommended.
 * A static public IP address. Without one, the deployment will not work after a restart.
 * Open ports: `8563` (default database port) and `8443` (admin UI).
 {% endtab %}
 
 {% tab title="AWS S3" %}
 * An AWS key pair with permissions for CloudFormation, S3 buckets, EC2 instances, security groups, and subnets.
+* A root partition of at least 50 GB on each machine that runs Exasol. For the operating system, files, and logs, 100 GB or more is recommended.
 * Open ports: `8563` (default database port) and `8443` (admin UI).
 {% endtab %}
 {% endtabs %}
