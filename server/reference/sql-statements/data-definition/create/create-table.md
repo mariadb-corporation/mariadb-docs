@@ -608,7 +608,7 @@ For each individual table you create (or alter), you can set some table options.
 <OPTION_NAME> = <option_value>, [<OPTION_NAME> = <option_value> ...]
 ```
 
-The equal sign is optional for the options the server supports. [Engine-defined options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md), such as `PAGE_COMPRESSED`, need it.
+The equal sign is optional for the options the server supports, except `TABLESPACE`, which doesn't accept it. [Engine-defined options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md), such as `PAGE_COMPRESSED`, need it.
 
 Some options are supported by the server and can be used for all tables, no matter what storage engine they use; other options can be specified for all storage engines, but have a meaning only for some engines. Also, engines can [extend CREATE TABLE with new options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md).
 
