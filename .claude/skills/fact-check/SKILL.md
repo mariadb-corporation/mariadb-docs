@@ -46,7 +46,7 @@ Which source backs which section:
 | `galera-cluster/**` | `server` (`sql/wsrep*`, `scripts/wsrep_sst_*`); the Galera library itself is **not** available → claims about it are unverifiable |
 | `maxscale/**` | `maxscale` (**private**) |
 | `tools/enterprise/mariadb-enterprise-operator/**` | `enterprise-operator` (**private**) |
-| `tools/community/mariadb-shell/**`, AI plugins | `mariadb-shell`, `ai-plugins` — but fixes go **upstream**, not in this repo (root `CLAUDE.md`) |
+| `tools/community/mariadb-shell/**`, `mariadb-rest-service/**`, AI plugins | `mariadb-shell`, `ai-plugins` — but fixes go **upstream**, not in this repo (root `CLAUDE.md`) |
 
 ColumnStore check (the submodule is often not initialized):
 

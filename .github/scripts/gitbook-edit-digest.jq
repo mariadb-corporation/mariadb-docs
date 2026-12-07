@@ -58,6 +58,8 @@ def generated_pages:
    {prefix: "tools/community/mariadb-ai-plugins/",
     fix: "It is copied from mariadb-corporation/ai-plugins every weekday by sync-community-tools-docs.yml, whose next PR restores it. Don't revert it. A change meant seriously goes under docs-ref/content/ in that repo (dev-docs/cookbook-community-tools-sync.md)."},
    {prefix: "tools/community/mariadb-shell/",
+    fix: "It is copied from mariadb-corporation/mariadb-shell every weekday by sync-community-tools-docs.yml, whose next PR restores it. Don't revert it. A change meant seriously goes under docs-ref/content/ in that repo (dev-docs/cookbook-community-tools-sync.md)."},
+   {prefix: "tools/community/mariadb-rest-service/",
     fix: "It is copied from mariadb-corporation/mariadb-shell every weekday by sync-community-tools-docs.yml, whose next PR restores it. Don't revert it. A change meant seriously goes under docs-ref/content/ in that repo (dev-docs/cookbook-community-tools-sync.md)."}];
 
 def generated_lines:
