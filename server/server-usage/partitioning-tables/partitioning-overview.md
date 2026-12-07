@@ -884,7 +884,9 @@ These bugs affect options set for individual partitions:
 
 * Up to MariaDB 11.8, `ALTER TABLE t FORCE` and `TRUNCATE TABLE` rebuild an InnoDB partition with the page compression of the table instead of its own `PAGE_COMPRESSED` option ([MDEV-42340](https://jira.mariadb.org/browse/MDEV-42340)).
 * From MariaDB 12.3, running `ALTER TABLE t COMMENT='x'` on a table in which a partition has `PAGE_COMPRESSED=1`, such as the example table above, crashes the server ([MDEV-42314](https://jira.mariadb.org/browse/MDEV-42314)).
-* `ALTER TABLE ... CONVERT PARTITION ... TO TABLE` loses the `PAGE_COMPRESSED` or `CONNECTION` option of the partition: the new table is page-compressed, but its table definition doesn't say so ([MDEV-42332](https://jira.mariadb.org/browse/MDEV-42332)).
+* `ALTER TABLE ... CONVERT PARTITION ... TO TABLE` loses the `PAGE_COMPRESSED` or `CONNECTION` option of the partition ([MDEV-42332](https://jira.mariadb.org/browse/MDEV-42332)):
+  * With `PAGE_COMPRESSED`, the new table is page-compressed, but its table definition doesn't say so.
+  * With `CONNECTION`, the new FederatedX table can't be opened: `SELECT` and `SHOW CREATE TABLE` on it fail with `server name: '' doesn't exist!`.
 * Up to MariaDB 11.8, [OQGraph](../storage-engines/oqgraph-storage-engine/) uses the `data_table` of the table for every partition and ignores the `data_table` set for a partition ([MDEV-33183](https://jira.mariadb.org/browse/MDEV-33183)).
 * From MariaDB 13.1, `ADAPTIVE_HASH_INDEX` is accepted for a partition and shown by `SHOW CREATE TABLE`, but it has no effect ([MDEV-42423](https://jira.mariadb.org/browse/MDEV-42423)).
 
