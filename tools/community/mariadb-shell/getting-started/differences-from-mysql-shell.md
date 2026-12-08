@@ -29,7 +29,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
-| Upgrade Checker (`util.checkForServerUpgrade`) | Encodes MySQL Server upgrade rules. |
+| Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` and the upgrade checks of a dump with `ocimds` | Encodes MySQL Server upgrade rules. |
 | Binary log utilities (`util.dumpBinlogs`, `util.loadBinlogs`) | Built on the MySQL binary log client API and event library. |
 | `util.upgradeAuthMethod` | Migrates accounts away from `mysql_native_password`, which remains the default and is not deprecated in MariaDB Server. |
 | The `random`, `dual`, and `discardOld` options of `util.change_password` | Use MySQL 8.0 account statements that MariaDB Server does not have. See [Password Change Utility](../utilities/password-change-utility.md). |
@@ -51,7 +51,7 @@ The dump utilities refuse the `ocimds` and `compatibility` options when the sour
 MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client features have no equivalent:
 
 * A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client: it requires TLS and verifies the server certificate, and treats `ssl-mode=PREFERRED` and `REQUIRED` as fallbacks, with a warning. A `mysql://` connection keeps MySQL Shell's TLS behavior. See [Encrypted Connections](../connecting/encrypted-connections.md).
-* Query attributes are not supported. If you set them, the shell ignores them and prints a warning.
+* Query attributes are not supported: there is no `\query_attributes` command and no `session.set_query_attributes()`.
 
 ## New in MariaDB Shell
 
