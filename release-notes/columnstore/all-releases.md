@@ -35,6 +35,7 @@ description: A list of all MariaDB ColumnStore releases
 
 | Version                       | Release Date | Release Status |
 | ----------------------------- | ------------ | -------------- |
+| [23.02.26](23.02/23.02.26.md) | 2026-12-08   | Stable (GA)    |
 | [23.02.25](23.02/23.02.25.md) | 2026-11-02   | Stable (GA)    |
 | [23.02.24](23.02/23.02.24.md) | 2026-09-28   | Stable (GA)    |
 | [23.02.23](23.02/23.02.23.md) | 2026-08-02   | Stable (GA)    |
