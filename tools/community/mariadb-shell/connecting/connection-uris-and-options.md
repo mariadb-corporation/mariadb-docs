@@ -168,10 +168,10 @@ MariaDB Shell logs in with whichever authentication plugin the account uses; you
 | `ed25519` | `client_ed25519` |
 | `parsec` | `parsec` |
 | `pam` | `dialog`, or `mysql_clear_password` when the server sets `pam_use_cleartext_plugin` |
-| `gssapi` | `auth_gssapi_client`. On Linux it uses the system Kerberos libraries (`libgssapi_krb5.so.2`, from the `krb5-libs` or `libgssapi-krb5-2` package). |
+| `gssapi` | `auth_gssapi_client`. On Linux it uses the system Kerberos libraries (`libgssapi_krb5.so.2`, from the `krb5-libs` or `libgssapi-krb5-2` package). It logs in with your Kerberos ticket, so with `auth-method=auth_gssapi_client` MariaDB Shell doesn't ask for a password. |
 | `caching_sha2_password`, `sha256_password` | `caching_sha2_password`, `sha256_password` |
 
-If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`.
+If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`. MySQL Shell's own client plugins, `authentication_kerberos_client`, `authentication_ldap_sasl_client`, `authentication_oci_client` and `authentication_openid_connect_client`, are not included: naming one in `auth-method` is an error. For Kerberos with MariaDB Server, use `auth_gssapi_client`.
 
 #### Plugins That Send the Password Unencrypted
 

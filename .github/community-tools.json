@@ -25,13 +25,13 @@
       ]
     },
     "mariadb-shell": {
-      "commit": "16d11b599db7283fdff6a03b2426fb723af4a401",
+      "commit": "054ac8f393b743b27271db5bf9b9dbed2d177c9e",
       "assets": [
         "mcp-login.webp"
       ]
     },
     "mariadb-rest-service": {
-      "commit": "16d11b599db7283fdff6a03b2426fb723af4a401",
+      "commit": "054ac8f393b743b27271db5bf9b9dbed2d177c9e",
       "assets": [
         "mariadb-rest-service/MrsFeatureOverview.svg",
         "mariadb-rest-service/MrsForAppDevelopment.svg",

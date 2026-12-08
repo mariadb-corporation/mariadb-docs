@@ -78,7 +78,6 @@ Several options have more than one name:
 | `-?`, `--help` | Show the option list and exit. |
 | `-V`, `--version` | Show the version of MariaDB Shell, its platform, and the version of MariaDB Connector/C it was built with, and exit. |
 | `--` | Start [command line integration](using-mariadb-shell/command-line-integration.md). The arguments that follow are `<object> <method> [arguments]`. In the shell, `\? cmdline` describes the argument syntax. |
-| `--execution-context=<id>` | Set a custom execution context, an identifier that is reported with option values. Intended for tools that run the shell. |
 
 ## Execution and Batch Options
 
