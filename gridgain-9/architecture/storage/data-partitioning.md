@@ -116,6 +116,8 @@ RAFT maintains a log of all operations. Each operation is assigned a log index, 
 
 When a replica falls behind, the mechanism for catching up depends on how far behind it is. If the lag is small, the replica catches up via log replication, receiving the operations it missed directly from the log. If the lag is large, the replica first receives a full snapshot of the current state, then catches up with any operations that occurred after the snapshot.
 
+Snapshots are taken once an hour, as set by the `ignite.system.properties.raftSnapshotIntervalSecs` node property, and also when the RAFT log of persistent partitions on a node exceeds [`softPartitionsLogSizeLimitBytes`](../../reference/configuration/node-configuration-parameters.md#soft-disk-usage-limits). This limit balances disk space against snapshot frequency. Frequent snapshots force [checkpoints](engines/native-persistent-storage.md#checkpointing) and keep less log, so even a short node restart can require a full snapshot. Set the limit to hold the RAFT log that a node writes in two snapshot intervals, so that it triggers snapshots only at write peaks.
+
 This is why the `Catching-up` and `Snapshot installation` [partition states](../../gridgain9-management/disaster-recovery/data-recovery.md#local-partition-states) exist.
 
 ### Monitoring RAFT Health
