@@ -444,7 +444,7 @@ When the exception happens, GridGain 9 provides a UUID of the specific exception
 | --- | --- | --- |
 | `IGN-STORAGE-1` | A disaster has occurred, followed by an attempt to recover from the disaster. This caused inconsistent index state in the cluster metadata. | Wait until the index is rebuilt automatically. |
 | `IGN-STORAGE-2` | A disaster has occurred, which led to data corruption in the persistent storage. | Restore the data from a backup or introduce a new node instead of the broken one (this may lead to data loss if the replication factor is too low). |
-| `IGN-STORAGE-3` | A storage profile has run out of memory for new pages. | Increase `maxSizeBytes` (volatile profiles) or `sizeBytes` (persistent profiles) of the storage profile. For volatile profiles, see [Out-of-Memory Errors](../../architecture/storage/engines/in-memory-storage.md#out-of-memory-errors). |
+| `IGN-STORAGE-3` | A storage profile has run out of memory for new pages. | Increase `aimem.maxSizeBytes` (volatile profiles) or `profiles.aipersist.sizeBytes` (persistent profiles). For details, see Out-of-Memory Errors for [volatile](../../architecture/storage/engines/in-memory-storage.md#out-of-memory-errors) and [persistent](../../architecture/storage/engines/native-persistent-storage.md#out-of-memory-errors) profiles. |
 
 ## Table Exceptions
 
