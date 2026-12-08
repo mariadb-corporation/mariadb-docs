@@ -17,6 +17,7 @@ GridGain provides the ability to create snapshots of data stored cluster-wide th
 There are currently the following limitations on snapshots:
 
 - Incremental snapshots cannot include tables or structures on volatile storage. See [Snapshots of Volatile Storage](#snapshots-of-volatile-storage).
+- Snapshots cannot include caches. See [Snapshot Scope](#snapshot-scope).
 - Only one snapshot restore operation can run in the cluster at a time.
 - A snapshot in progress is cancelled if rebalance starts on a table included in the snapshot.
 - GridGain 9 has no built-in snapshot scheduler. Schedule snapshots with an external tool. See [Snapshot Frequency](#snapshot-frequency).
@@ -81,7 +82,7 @@ A full snapshot includes tables and structures on [volatile storage](../../archi
 Unable to create incremental snapshot: tables or structures [PUBLIC.EVENTS, PUBLIC.SESSIONS] are on volatile storage, which supports only full snapshots. Create a full snapshot, or an incremental snapshot that neither includes nor depends on them.
 ```
 
-An incremental snapshot with `--all` includes them too. In a cluster with data on volatile storage, create incremental snapshots with `--tables`, and list only tables on persistent storage. The base full snapshot can still include the tables on volatile storage.
+Because `--all` includes them, an incremental snapshot with `--all` fails too. In a cluster with data on volatile storage, create incremental snapshots with `--tables`, and list only tables on persistent storage. The base full snapshot can still include the tables on volatile storage.
 
 ## Creating Snapshots in the Past
 
