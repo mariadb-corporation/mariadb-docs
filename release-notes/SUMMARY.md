@@ -1407,6 +1407,7 @@
     * [MaxScale 26.10.0 Release Notes](maxscale/26.10/26.10.0.md)
     * [MaxScale 26.10 Changelog](maxscale/26.10/26.10-changelog.md)
   * [MariaDB MaxScale 25.10 Release Notes](maxscale/25.10/README.md)
+    * [MaxScale 25.10.5 Release Notes](maxscale/25.10/25.10.5.md)
     * [MaxScale 25.10.4 Release Notes](maxscale/25.10/25.10.4.md)
     * [MaxScale 25.10.3 Release Notes](maxscale/25.10/25.10.3.md)
     * [MaxScale 25.10.2 Release Notes](maxscale/25.10/25.10.2.md)
