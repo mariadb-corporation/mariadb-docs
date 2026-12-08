@@ -60,19 +60,29 @@ You can then use the profile (in this case, `aimemory`) in your distribution zon
 
 ## Out-of-Memory Errors
 
-When a storage profile runs out of memory for new pages, the node reports error `IGN-STORAGE-3` with the message `Out of memory in data region`. Try the following:
+When a storage profile runs out of memory for new pages, the node reports error `IGN-STORAGE-3` with the message `Out of memory in data region`.
 
-* Increase `maxSizeBytes` of the storage profile.
-* Lower the low watermark settings (`gc.lowWatermark.dataAvailabilityTimeMillis`, `gc.lowWatermark.updateIntervalMillis`). Deleted rows and dropped tables free their memory only after the [low watermark](../low-watermark-and-gc.md) passes them.
-* Enable eviction in the storage profile (`eviction.mode`):
-  * `HISTORY_ONLY` evicts old row versions.
-  * `RANDOM` also evicts live rows, which are lost.
-
-{% hint style="warning" %}
-Eviction in `RANDOM` mode removes live data.
+{% hint style="info" %}
+In GridGain 9.1, this error is reported with the code `IGN-STORAGE-3` starting with 9.1.28. Earlier 9.1 versions report it as `IGN-CMN-65535` with a generic hint. The recommendations below apply to both.
 {% endhint %}
 
-For persistent profiles, increase `sizeBytes` of the storage profile.
+### Volatile Profiles
+
+For a volatile profile (`aimem`), try the following:
+
+* Increase `maxSizeBytes` of the profile.
+* Lower the low watermark settings, `ignite.gc.lowWatermark.dataAvailabilityTimeMillis` and `ignite.gc.lowWatermark.updateIntervalMillis`. Deleted rows and dropped tables free their memory only after the [low watermark](../low-watermark-and-gc.md) passes them. These are cluster configuration settings. Lower values shorten the period during which read-only transactions and time-travel queries can read historical data, so see [Low Watermark and Garbage Collection](../low-watermark-and-gc.md) before changing them.
+* Enable eviction by setting `eviction.mode` in the profile:
+  * `HISTORY_ONLY` evicts old row versions.
+  * `RANDOM` also evicts live rows.
+
+{% hint style="warning" %}
+Eviction in `RANDOM` mode permanently removes live data.
+{% endhint %}
+
+### Persistent Profiles
+
+For a persistent profile (`aipersist`), increase `sizeBytes` of the profile.
 
 ## Log Storage Budget
 

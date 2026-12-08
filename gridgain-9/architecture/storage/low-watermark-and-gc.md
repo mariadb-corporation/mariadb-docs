@@ -38,7 +38,7 @@ The low watermark is the single retention boundary for all historical and obsole
 * Obsolete versions of row-level security policies.
 * Transaction resources that are no longer needed.
 
-For volatile storage profiles, this also determines when the memory used by deleted rows and dropped tables becomes available again. If a volatile profile runs out of memory after large deletes, see [Out-of-Memory Errors](engines/in-memory-storage.md#out-of-memory-errors).
+For volatile storage profiles, the low watermark also determines when the memory used by deleted rows and dropped tables becomes available again. If a volatile profile runs out of memory after large deletes, see [Out-of-Memory Errors](engines/in-memory-storage.md#out-of-memory-errors).
 
 The low watermark also defines the consistency boundary for operations that read or reconstruct historical data. None of the following can read or recover data older than the low watermark:
 
