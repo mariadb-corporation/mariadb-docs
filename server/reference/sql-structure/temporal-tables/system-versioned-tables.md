@@ -215,6 +215,35 @@ This statement-level behavior applies to the default timestamp-based versioning.
 
 See [MDEV-23446](https://jira.mariadb.org/browse/MDEV-23446) for related discussion.
 
+A history row is written only if the old version lasted longer than zero time, that is, if its `row_start` is earlier than the timestamp of the `UPDATE`. Several `UPDATE` statements on the same row at the same timestamp therefore keep only the last version, without a warning:
+
+```sql
+CREATE OR REPLACE TABLE t (a INT) WITH SYSTEM VERSIONING;
+SET @@timestamp = UNIX_TIMESTAMP('2020-01-01 00:00:00');
+INSERT INTO t VALUES (1);
+UPDATE t SET a = 2;
+UPDATE t SET a = 3;
+SET @@timestamp = DEFAULT;
+
+SELECT a, row_start, row_end FROM t FOR SYSTEM_TIME ALL;
++------+----------------------------+----------------------------+
+| a    | row_start                  | row_end                    |
++------+----------------------------+----------------------------+
+|    3 | 2020-01-01 00:00:00.000000 | 2106-02-07 06:28:15.999999 |
++------+----------------------------+----------------------------+
+```
+
+`DELETE` behaves differently: a row that is inserted and deleted at the same timestamp is kept as a history row whose `row_start` and `row_end` are equal, as in the example under [SELECT](#select). [Loading Existing History](loading-existing-history.md) refuses such a row (error 4112). When you replay changes at one-second resolution, give each version of a row its own timestamp, for example by setting `@@timestamp` with microseconds.
+
+History rows can't be changed. An `UPDATE` with `FOR SYSTEM_TIME ALL` (or any other `FOR SYSTEM_TIME` clause) on the table being updated fails with a misleading message:
+
+```sql
+UPDATE t FOR SYSTEM_TIME ALL SET a = 5;
+ERROR 1099 (HY000): Table 't' was locked with a READ lock and can't be updated
+```
+
+To remove history rows, use [DELETE HISTORY](#removing-old-history).
+
 ### Querying Historical Data
 
 #### `SELECT`
@@ -632,9 +661,7 @@ To protect the integrity of the history, this statement requires a special [DELE
 With InnoDB, `DELETE HISTORY` does not make the table file smaller. The space is freed when the table is rebuilt. On a system-versioned table, [OPTIMIZE TABLE](../../../ha-and-performance/optimization-and-tuning/optimizing-tables/optimize-table.md) does this only when [system\_versioning\_alter\_history](#system_versioning_alter_history) is set to `KEEP`. Otherwise it reports `Operation failed` in its result rows, while the statement itself succeeds.
 {% endhint %}
 
-The [TRUNCATE TABLE](../../sql-statements/table-statements/truncate-table.md) statement drops all historical records from a system-versioned table.
-
-Historic data is protected from `TRUNCATE` statements, as per the SQL standard, and an [Error 4137](../../error-codes/mariadb-error-codes-4100-to-4199/e4137.md) is instead raised:
+[TRUNCATE TABLE](../../sql-statements/table-statements/truncate-table.md) can't be used to remove history. Historic data is protected from `TRUNCATE` statements, as per the SQL standard, and [Error 4137](../../error-codes/mariadb-error-codes-4100-to-4199/e4137.md) is raised instead. Use `DELETE HISTORY` to remove history:
 
 ```sql
 TRUNCATE t;
@@ -677,9 +704,9 @@ A number of system variables are related to system-versioned tables:
 
 #### `system_versioning_asof`
 
-* Description: If set to a specific timestamp value, an implicit `FOR SYSTEM_TIME AS OF` clause will be applied to all queries. This is useful if one wants to do many queries for history at the specific point in time. Set it to `'DEFAULT'` to restore the default behavior. Has no effect on DML, so queries such as [INSERT .. SELECT](../../sql-statements/data-manipulation/inserting-loading-data/insert-select.md) and [REPLACE .. SELECT](../../sql-statements/data-manipulation/changing-deleting-data/replace.md) need to state AS OF explicitly.
+* Description: If set to a specific timestamp value, an implicit `FOR SYSTEM_TIME AS OF` clause will be applied to all queries. This is useful if one wants to do many queries for history at the specific point in time. Set it to `DEFAULT` to restore the default behavior. Applies to `SELECT` statements only. It has no effect on DML or on queries inside other statements, so statements such as [INSERT .. SELECT](../../sql-statements/data-manipulation/inserting-loading-data/insert-select.md), [REPLACE .. SELECT](../../sql-statements/data-manipulation/changing-deleting-data/replace.md), [CREATE TABLE .. SELECT](../../sql-statements/data-definition/create/create-table.md#create-table-...-select), and `SET @v = (SELECT ...)` read current data unless they state `FOR SYSTEM_TIME AS OF` explicitly.
 
-**Note**: You need to use quotes around the name `'DEFAULT'` when setting the session value, unquoted literal `DEFAULT` will restore the current global value instead.
+**Note**: Write `DEFAULT` without quotes. `SET system_versioning_asof = DEFAULT` turns the implicit `AS OF` off for the session, even when the global value is set to a timestamp. A quoted `'DEFAULT'` fails with error 1231.
 
 * Command line: None
 * Scope: Global, Session
