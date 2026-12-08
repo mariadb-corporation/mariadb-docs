@@ -16,7 +16,7 @@ GridGain provides the ability to create snapshots of data stored cluster-wide th
 
 There are currently the following limitations on snapshots:
 
-- Snapshots can only be created on [Native persistent](../../architecture/storage/engines/native-persistent-storage.md) and [rocksDB](../../architecture/storage/engines/rocksdb-persistent-storage.md) primary storages.
+- Incremental snapshots cannot include tables or structures on volatile storage. See [Snapshots of Volatile Storage](#snapshots-of-volatile-storage).
 - Only one snapshot restore operation can run in the cluster at a time.
 - A snapshot in progress is cancelled if rebalance starts on a table included in the snapshot.
 - GridGain 9 has no built-in snapshot scheduler. Schedule snapshots with an external tool. See [Snapshot Frequency](#snapshot-frequency).
@@ -25,9 +25,17 @@ There are currently the following limitations on snapshots:
 
 Since snapshots store all data, it may be preferable to only create a snapshot of data you need. You can use the following parameters to configure snapshot scope:
 
-- `--all` - creates a snapshot of all tables and [distributed maps](../../gridgain9-development/data-structures/distributed-maps.md) and [sequences](../../gridgain9-development/sql/sql-api.md#using-sequences). This is a standalone flag that does not accept arguments, and is not compatible with other scope parameters.
+- `--all` - creates a snapshot of all tables except caches, and of all [distributed maps](../../gridgain9-development/data-structures/distributed-maps.md) and [sequences](../../gridgain9-development/sql/sql-api.md#using-sequences). This is a standalone flag that does not accept arguments, and is not compatible with other scope parameters.
 - `--tables` - comma-separated list of tables that will be included in the snapshot. Any structures required for the specified tables will be included in the snapshot automatically. Incompatible with `--all`.
 - `--structures` - comma-separated list of [distributed structures](../../gridgain9-development/data-structures/distributed-maps.md) and [sequences](../../gridgain9-development/sql/sql-api.md#using-sequences) that will be included in the snapshot. Any system tables required for the specified structures will be included in the snapshot automatically. Incompatible with `--all`.
+
+Snapshots do not include [caches](../../gridgain9-development/caches.md). If `--tables` lists a cache, the `cluster snapshot create` command fails with the following error:
+
+```
+Caches cannot be saved in snapshots: [PUBLIC.SESSION_CACHE]. List the tables to save without them.
+```
+
+To create the snapshot, remove the caches that the error names from `--tables` and run the command again.
 
 ## Snapshot Sizing
 
@@ -64,6 +72,16 @@ cluster snapshot create --type=incremental --tables=PERSON
 ```
 
 You cannot add more tables to the snapshot when creating an incremental snapshot. You need to have the same tables in it as in the base snapshot created before.
+
+## Snapshots of Volatile Storage
+
+A full snapshot includes tables and structures on [volatile storage](../../architecture/storage/engines/in-memory-storage.md), and restoring it brings back their data. If an incremental snapshot includes any of them, the `cluster snapshot create` command fails with the following error:
+
+```
+Unable to create incremental snapshot: tables or structures [PUBLIC.EVENTS, PUBLIC.SESSIONS] are on volatile storage, which supports only full snapshots. Create a full snapshot, or an incremental snapshot that neither includes nor depends on them.
+```
+
+An incremental snapshot with `--all` includes them too. In a cluster with data on volatile storage, create incremental snapshots with `--tables`, and list only tables on persistent storage. The base full snapshot can still include the tables on volatile storage.
 
 ## Creating Snapshots in the Past
 
