@@ -2,7 +2,10 @@
 
 ### Overview
 
-MariaDB Monitor monitors a Primary-Replica replication cluster. It probes the
+MariaDB Monitor monitors a Primary-Replica replication cluster. It also
+monitors multiprimary groups, in which servers replicate from each other in a
+ring, such as a dual-master pair, and selects one server of the group as the
+primary (see [Primary selection](#primary-selection)). It probes the
 state of the backends and assigns server roles such as primary and replica, which
 are used by the routers when deciding where to route a query. It can also modify
 the replication cluster by performing failover, switchover and rejoin.
@@ -514,8 +517,9 @@ following:
 6. Run the commands in `demotion_sql_file`.
 7. Flush the binary log (FLUSH LOGS) so that all events are on disk.
 8. Wait for the new primary to catch up with the old primary.
-9. Promote new primary and redirect replicas as in failover steps 3 and 4. Also
-   redirect the demoted old primary.
+9. Promote new primary and redirect replicas as in failover steps 3 and 4, except
+   that the new primary removes all of its replica connections, not only the
+   one to the old primary. Also redirect the demoted old primary.
 10. Check that all replicas are replicating.
 
 Similar to failover, switchover is considered successful if the new primary was
@@ -708,11 +712,23 @@ several replicas). Using these commands with complicated topologies
 (multiple primaries, relays, circular replication) may give unpredictable results
 and should be tested before use on a production system.
 
-Switchover and failover only understand simple topologies. They will not work if
-the cluster has multiple primaries, relay primaries, or if the topology is circular.\
+This includes multiprimary groups, such as a dual-master pair. MariaDB Monitor
+selects one primary from the group, but failover and switchover don't keep the
+group multiprimary:
+
+* **Failover** removes only the new primary's replica connection to the failed
+  primary. The old primary keeps its replica connection to the new primary, so
+  when it comes back, it replicates from the new primary.
+* **Switchover** removes all of the new primary's replica connections and
+  redirects the old primary to replicate from the new primary.
+
+Either way, the servers end up in primary-replica replication. MaxScale doesn't
+re-create the ring. To restore it, configure the new primary to replicate from
+the old primary again.
+
 The server cluster is assumed to be well-behaving with no significant
 replication lag (within `failover_timeout`/`switchover_timeout`) and all
-commands that modify the cluster (such as "STOP SLAVE", "CHANGE MASTER",\
+commands that modify the cluster (such as "STOP SLAVE", "CHANGE MASTER",
 "START SLAVE") complete in a few seconds (faster than `backend_read_timeout`
 and `backend_write_timeout`).
 
