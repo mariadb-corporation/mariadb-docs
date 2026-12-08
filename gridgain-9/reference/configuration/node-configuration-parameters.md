@@ -524,6 +524,8 @@ Both differ from the hard limits in several important ways:
 - **Scope is per-node, with separate accounting for persistent and volatile partitions.** One accounting is maintained for all persistent partitions' RAFT log on the node, and a separate one for all volatile partitions' spillout. The limit is not tracked per partition.
 - **Soft and hard limits are independent.** The soft limit does not coordinate with the hard limit. If reactive compaction cannot keep up with the write rate, the hard limit will eventually trip and start rejecting client writes. Set the soft limits comfortably below the hard limits so that reclaim has time to operate before admission control engages.
 
+Under typical load, the RAFT log is compacted on the schedule set by the `ignite.system.properties.raftSnapshotIntervalSecs` node property, once an hour by default. Set the soft limits high enough that they trigger compaction only at write peaks. Too frequent compaction makes a node that restarts or falls behind receive a [full snapshot](../../architecture/storage/data-partitioning.md#log-replication-and-snapshots) of its partitions instead of the missing log entries.
+
 |Property|Default|Description|Acceptable Values|
 |---|---|---|---|
 |disruptor.logManagerStripes|4|The number of disruptors for RAFT log manager.|1 - Integer.MAX_VALUE|
@@ -533,7 +535,7 @@ Both differ from the hard limits in several important ways:
 |installSnapshotTimeoutMillis|2147483647|The maximum period allowed for transferring a RAFT snapshot to a recipient and installing it.|1 - inf|
 |logStorage.hardPartitionsDataDriveUsageLimitBytes|9223372036854775807|Hard limit, in bytes, on the disk space used on the drive that hosts persistent partition data. Once exceeded, the node rejects client writes. Default is `Long.MAX_VALUE` (effectively unlimited).|1 - Long.MAX_VALUE|
 |logStorage.hardPartitionsLogDriveUsageLimitBytes|9223372036854775807|Hard limit, in bytes, on the disk space used on the drive that hosts the partitions RAFT log. Once exceeded, the node rejects client writes. Default is `Long.MAX_VALUE` (effectively unlimited).|1 - Long.MAX_VALUE|
-|logStorage.softPartitionsLogSizeLimitBytes|21474836470|Soft limit, in bytes, on the total size of all persistent partitions' RAFT log storage files. Once exceeded, log storage compaction is triggered to reclaim disk space. A lower value saves disk space but makes RAFT snapshots more frequent, see [Log Replication and Snapshots](../../architecture/storage/data-partitioning.md#log-replication-and-snapshots).|1 - Long.MAX_VALUE|
+|logStorage.softPartitionsLogSizeLimitBytes|21474836470|Soft limit, in bytes, on the total size of all persistent partitions' RAFT log storage files. Once exceeded, log storage compaction is triggered to reclaim disk space.|1 - Long.MAX_VALUE|
 |logStorage.softPartitionsLogSpilloutSizeLimitBytes|21474836470|Soft limit, in bytes, on the total size of all volatile partitions' RAFT log spillout files. Once exceeded, log storage compaction is triggered to reclaim disk space.|1 - Long.MAX_VALUE|
 |logYieldStrategy|false|If true, the non-blocking strategy is used in the Disruptor of log manager.|true, false|
 |maxInflightOverflowRate|1.3|Maximum percent of inflights overflow rate. Used for partitions throttling. Default value 1.3 allows 30% overflow.|1.0 - 2.0|
