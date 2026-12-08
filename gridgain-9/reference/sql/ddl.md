@@ -67,6 +67,8 @@ Diagram(Start({type:'complex'}),Optional(Choice(0,Sequence(Terminal('EXPIRE'),Te
   - `stale rows fraction` - fraction of the table that must change for query execution plan to be recreated automatically. Overrides `ignite.sql.createTable.staleRowsFraction`. Default value is `0.2`.
   - `row level security` - enables (`ON`) or disables (`OFF`) [row-level security](../../security/row-level-security.md) on the table. If omitted, row-level security is disabled. This is equivalent to creating the table and then running `ALTER TABLE ... SET ROW LEVEL SECURITY ON`. Available only in GridGain 9 Enterprise and Ultimate editions; setting it requires the `MANAGE_RLS` privilege on the table.
 
+The name `__PARTITION_ID` is reserved for the [partition virtual column](../../gridgain9-development/sql/sql-api.md#partition-specific-selects) and cannot be used as a column name.
+
 {% hint style="info" %}
 Secondary storage profiles and distribution zones are only available as part of the HTAP add-on license.
 {% endhint %}
@@ -252,6 +254,8 @@ Diagram(Start({type:'complex'}),NonTerminal('column_definition_or_list'))
 
 - `IF EXISTS` - do not throw an error if a table with the specified table name does not exist.
 - `IF NOT EXISTS` - do not throw an error if a column with the specified column name already exists.
+
+The name `__PARTITION_ID` is reserved for the [partition virtual column](../../gridgain9-development/sql/sql-api.md#partition-specific-selects) and cannot be used as a column name.
 
 **Examples:**
 
