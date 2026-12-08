@@ -417,6 +417,7 @@ input file:       capture_2024-09-06_090002.cx
 
 ## Limitations
 
+* Binary protocol prepared statements are not captured as prepared statements and instead the execution of them is transformed into the text protocol equivalent of the query. This means that there are slight differences in protocol level behavior but the database traffic itself is largely unaffected ([MXS-7918](https://jira.mariadb.org/browse/MXS-7918)).
 * `KILL` commands do not work correctly during replay and may kill the wrong session ([MXS-5056](https://jira.mariadb.org/browse/MXS-5056))
 * `COM_STMT_BULK_EXECUTE` is not captured ([MXS-5057](https://jira.mariadb.org/browse/MXS-5057))
 * `COM_STMT_EXECUTE` that uses a cursor is replayed without a cursor ([MXS-5059](https://jira.mariadb.org/browse/MXS-5059))
