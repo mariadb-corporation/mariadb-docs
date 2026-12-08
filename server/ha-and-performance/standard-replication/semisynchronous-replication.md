@@ -309,14 +309,14 @@ Either way, the point is that the primary can supply transactions again after a 
 
 #### `rpl_semi_sync_master_trace_level`
 
-* Description: The tracing level for semi-sync replication. This variable is deprecated because the levels did not trace anything since merging the semi-sync plugin to the server.
+* Description: The tracing level for semi-sync replication. Has no effect: semi-synchronous replication ignores the tracing level since it became part of the server. Deprecated with no replacement, and will be removed in a future release.
 * Command line: `--rpl-semi-sync-master-trace-level[=#]`
 * Scope: Global
 * Dynamic: Yes
 * Data Type: `numeric`
 * Default Value: `32`
 * Range: `0` to `18446744073709551615`
-* Deprecated: 13.3
+* Deprecated: MariaDB 13.3.0
 
 #### `rpl_semi_sync_master_wait_no_slave`
 
@@ -381,14 +381,14 @@ Either way, the point is that the primary can supply transactions again after a 
 
 #### `rpl_semi_sync_slave_trace_level`
 
-* Description: The tracing level for semi-sync replication. This variable is deprecated because the levels did not trace anything since merging the semi-sync plugin to the server.
-* Command line: `--rpl-semi-sync-slave-trace_level[=#]`
+* Description: The tracing level for semi-sync replication. Has no effect: semi-synchronous replication ignores the tracing level since it became part of the server. Deprecated with no replacement, and will be removed in a future release.
+* Command line: `--rpl-semi-sync-slave-trace-level[=#]`
 * Scope: Global
 * Dynamic: Yes
 * Data Type: `numeric`
 * Default Value: `32`
 * Range: `0` to `18446744073709551615`
-* Deprecated: 13.3
+* Deprecated: MariaDB 13.3.0
 
 ## Options
 
