@@ -309,17 +309,14 @@ Either way, the point is that the primary can supply transactions again after a 
 
 #### `rpl_semi_sync_master_trace_level`
 
-* Description: The tracing level for semi-sync replication. Four levels are defined:
-  * `1`: General level, including for example time function failures.
-  * `16`: More detailed level, with more verbose information.
-  * `32`: Net wait level, including more information about network waits.
-  * `64`: Function level, including information about function entries and exits.
+* Description: The tracing level for semi-sync replication. This variable is deprecated because the levels did not trace anything since merging the semi-sync plugin to the server.
 * Command line: `--rpl-semi-sync-master-trace-level[=#]`
 * Scope: Global
 * Dynamic: Yes
 * Data Type: `numeric`
 * Default Value: `32`
 * Range: `0` to `18446744073709551615`
+* Deprecated: 13.3
 
 #### `rpl_semi_sync_master_wait_no_slave`
 
@@ -384,13 +381,14 @@ Either way, the point is that the primary can supply transactions again after a 
 
 #### `rpl_semi_sync_slave_trace_level`
 
-* Description: The tracing level for semi-sync replication. The levels are the same as for [rpl\_semi\_sync\_master\_trace\_level](semisynchronous-replication.md#rpl_semi_sync_master_trace_level).
+* Description: The tracing level for semi-sync replication. This variable is deprecated because the levels did not trace anything since merging the semi-sync plugin to the server.
 * Command line: `--rpl-semi-sync-slave-trace_level[=#]`
 * Scope: Global
 * Dynamic: Yes
 * Data Type: `numeric`
 * Default Value: `32`
 * Range: `0` to `18446744073709551615`
+* Deprecated: 13.3
 
 ## Options
 
