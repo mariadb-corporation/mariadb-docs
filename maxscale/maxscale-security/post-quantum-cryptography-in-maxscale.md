@@ -5,7 +5,7 @@ description: >-
 
 # Post-Quantum Cryptography in MaxScale for Database Connections
 
-Similar to the MariaDB server, MaxScale also links against OpenSSL. On any OS with OpenSSL 3.5.0 or newer, post-quantum cryptography for TLS 1.3 is automatically enabled. For background, see [Post-Quantum Cryptography in MariaDB TLS]({server}/security/encryption/data-in-transit-encryption/post-quantum-cryptography-in-mariadb-tls).
+Similar to the MariaDB server, MaxScale also links against OpenSSL. On any OS with OpenSSL 3.5.0 or newer, post-quantum cryptography for TLS 1.3 is automatically enabled. For background, see [Post-Quantum Cryptography in MariaDB TLS](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-in-transit-encryption/post-quantum-cryptography-in-mariadb-tls).
 
 ## Post-Quantum Cryptography for the REST-API
 
