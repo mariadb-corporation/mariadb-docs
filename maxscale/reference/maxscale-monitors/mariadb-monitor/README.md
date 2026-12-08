@@ -9,7 +9,10 @@ description: >-
 
 ## Overview
 
-MariaDB Monitor monitors a Primary-Replica replication cluster. It probes the
+MariaDB Monitor monitors a Primary-Replica replication cluster. It also
+monitors multiprimary groups, in which servers replicate from each other in a
+ring, such as a dual-master pair, and selects one server of the group as the
+primary (see [Primary selection](#primary-selection)). It probes the
 states of the servers and assigns server roles such as primary and
 replica. Routers use the roles to decide where to route a query. MariaDB Monitor
 can also modify the replication cluster by performing failover, switchover,
