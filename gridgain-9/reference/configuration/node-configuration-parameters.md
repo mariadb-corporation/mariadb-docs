@@ -524,6 +524,20 @@ Both differ from the hard limits in several important ways:
 - **Scope is per-node, with separate accounting for persistent and volatile partitions.** One accounting is maintained for all persistent partitions' RAFT log on the node, and a separate one for all volatile partitions' spillout. The limit is not tracked per partition.
 - **Soft and hard limits are independent.** The soft limit does not coordinate with the hard limit. If reactive compaction cannot keep up with the write rate, the hard limit will eventually trip and start rejecting client writes. Set the soft limits comfortably below the hard limits so that reclaim has time to operate before admission control engages.
 
+When the RAFT log of persistent partitions exceeds `softPartitionsLogSizeLimitBytes`, the node takes a RAFT snapshot of each persistent partition. The snapshot flushes the partition data to disk and truncates the RAFT log of the partition. A soft limit that is too low for your write rate has these effects:
+
+- **A replica catches up from the RAFT log only while the log has the entries it missed.** If the leader truncated these entries, it sends the replica a [full snapshot](../../architecture/storage/data-partitioning.md#log-replication-and-snapshots) of the partition. A full snapshot takes much more time than log replication.
+- **A low limit makes truncations frequent.** If the node writes `softPartitionsLogSizeLimitBytes` of RAFT log in a few minutes, it truncates the logs every few minutes. Then even a short node restart, for example during a rolling upgrade, causes a full snapshot of every partition on that node. If a full snapshot takes more time than the interval between truncations, the snapshot is out of date when it completes, and the leader sends a new one.
+
+Partitions also truncate their RAFT logs on a schedule, once an hour by default. To change the interval, set the `ignite.system.properties.raftSnapshotIntervalSecs` node property, in seconds. Set the soft limit so that the node does not reach it between scheduled truncations:
+
+1. Estimate how much RAFT log the node writes in two snapshot intervals at peak load, two hours by default. To estimate it, see [Sizing the RAFT Log](../../architecture/storage/capacity-planning.md#sizing-the-raft-log).
+2. Set `softPartitionsLogSizeLimitBytes` to this value or higher, and reserve this disk space on the drive that hosts the partitions RAFT log.
+
+If you increase `raftSnapshotIntervalSecs`, increase the soft limit by the same factor. Otherwise the node reaches the soft limit before the interval ends.
+
+To check the soft limit, find this message in the node log: `Compacting persistent partitions log storage as current size exceeds the threshold`. If the message appears more often than once per snapshot interval, increase the soft limit.
+
 |Property|Default|Description|Acceptable Values|
 |---|---|---|---|
 |disruptor.logManagerStripes|4|The number of disruptors for RAFT log manager.|1 - Integer.MAX_VALUE|
