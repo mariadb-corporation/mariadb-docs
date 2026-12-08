@@ -524,7 +524,7 @@ Both differ from the hard limits in several important ways:
 - **Scope is per-node, with separate accounting for persistent and volatile partitions.** One accounting is maintained for all persistent partitions' RAFT log on the node, and a separate one for all volatile partitions' spillout. The limit is not tracked per partition.
 - **Soft and hard limits are independent.** The soft limit does not coordinate with the hard limit. If reactive compaction cannot keep up with the write rate, the hard limit will eventually trip and start rejecting client writes. Set the soft limits comfortably below the hard limits so that reclaim has time to operate before admission control engages.
 
-Under typical load, the RAFT log is compacted on the schedule set by the `ignite.system.properties.raftSnapshotIntervalSecs` node property, once an hour by default. Set the soft limits high enough that they trigger compaction only at write peaks. Too frequent compaction makes a node that restarts or falls behind receive a [full snapshot](../../architecture/storage/data-partitioning.md#log-replication-and-snapshots) of its partitions instead of the missing log entries.
+Under typical load, the RAFT log is compacted on the schedule set by the `ignite.system.properties.raftSnapshotIntervalSecs` node property, once an hour by default. Set `softPartitionsLogSizeLimitBytes` and `softPartitionsLogSpilloutSizeLimitBytes` high enough that they trigger compaction only at write peaks. If a node falls behind for the duration of two compactions, it has to install a [full RAFT snapshot](../../architecture/storage/data-partitioning.md#log-replication-and-snapshots), so frequent compactions are not recommended.
 
 |Property|Default|Description|Acceptable Values|
 |---|---|---|---|
