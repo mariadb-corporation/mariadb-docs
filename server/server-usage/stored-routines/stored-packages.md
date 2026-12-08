@@ -13,9 +13,9 @@ A stored package groups related stored procedures and functions, and the variabl
 * The **body**, created with [CREATE PACKAGE BODY](../../reference/sql-statements/data-definition/create/create-package-body.md), defines those routines. It can also declare package variables and private routines, and end with an initialization section.
 
 {% hint style="info" %}
-From MariaDB 11.4, stored packages can be used in any SQL mode. Before MariaDB 11.4, they're available only when [Oracle SQL\_MODE](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md) is set.
+From MariaDB 11.4, stored packages can be used in default mode. Before MariaDB 11.4, they're available only when [Oracle SQL\_MODE](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md) is set.
 
-In Oracle mode, a package uses the PL/SQL dialect. In other modes, it uses the same SQL/PSM syntax as standalone [stored procedures](stored-procedures/) and [stored functions](stored-functions/). The examples on this page use the default mode.
+In default mode, a package uses the same SQL/PSM syntax as standalone [stored procedures](stored-procedures/) and [stored functions](stored-functions/). In [Oracle mode](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), a package uses the PL/SQL dialect. The examples on this page use default mode.
 {% endhint %}
 
 ## Why Use Packages

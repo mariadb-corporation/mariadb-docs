@@ -24,7 +24,56 @@ The `CREATE PACKAGE` statement can be used when [Oracle SQL\_MODE](../../../../e
 {% endtab %}
 {% endtabs %}
 
-In [Oracle SQL mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), the PL/SQL dialect is used, while if Oracle mode is not set (the default), SQL/PSM is used.
+In default mode, SQL/PSM is used. In [Oracle SQL mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), the PL/SQL dialect is used.
+
+## Syntax (default mode)
+
+```sql
+CREATE
+    [ OR REPLACE]
+    [DEFINER = { user | CURRENT_USER | role | CURRENT_ROLE }]
+    PACKAGE [ IF NOT EXISTS ]
+    [ db_name . ] package_name
+    [ package_characteristic ... ]
+    [ package_specification_element ... ]
+END
+
+
+package_characteristic:
+    COMMENT 'string'
+  | SQL SECURITY { DEFINER | INVOKER }
+
+
+package_specification_element:
+    FUNCTION package_specification_function ;
+  | PROCEDURE package_specification_procedure ;
+
+
+package_specification_function:
+    func_name [ ( func_param [, func_param]... ) ]
+    RETURNS type
+    [ package_routine_characteristic... ]
+
+package_specification_procedure:
+    proc_name [ ( proc_param [, proc_param]... ) ]
+    [ package_routine_characteristic... ]
+
+func_param:
+    [ IN | OUT | INOUT ] param_name type
+
+proc_param:
+    [ IN | OUT | INOUT ] param_name type
+
+type:
+    Any valid MariaDB explicit or anchored data type
+
+
+package_routine_characteristic:
+      COMMENT  'string'
+    | LANGUAGE SQL
+    | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
+    | SQL SECURITY { DEFINER | INVOKER }
+```
 
 ## Syntax (Oracle mode)
 
@@ -46,8 +95,8 @@ package_characteristic:
 
 
 package_specification_element:
-    FUNCTION_SYM package_specification_function ;
-  | PROCEDURE_SYM package_specification_procedure ;
+    FUNCTION package_specification_function ;
+  | PROCEDURE package_specification_procedure ;
   | type_declaration ;
 
 
@@ -77,60 +126,13 @@ package_routine_characteristic:
     | SQL SECURITY { DEFINER | INVOKER }
 ```
 
-## Syntax (non-Oracle mode)
-
-```sql
-CREATE
-    [ OR REPLACE]
-    [DEFINER = { user | CURRENT_USER | role | CURRENT_ROLE }]
-    PACKAGE [ IF NOT EXISTS ]
-    [ db_name . ] package_name
-    [ package_characteristic ... ]
-    [ package_specification_element ... ]
-END
-
-
-package_characteristic:
-    COMMENT 'string'
-  | SQL SECURITY { DEFINER | INVOKER }
-
-
-package_specification_element:
-    FUNCTION_SYM package_specification_function ;
-  | PROCEDURE_SYM package_specification_procedure ;
-
-
-package_specification_function:
-    func_name [ ( func_param [, func_param]... ) ]
-    RETURNS type
-    [ package_routine_characteristic... ]
-
-package_specification_procedure:
-    proc_name [ ( proc_param [, proc_param]... ) ]
-    [ package_routine_characteristic... ]
-
-func_param:
-    param_name [ IN | OUT | INOUT | IN OUT ] type
-
-proc_param:
-    param_name [ IN | OUT | INOUT | IN OUT ] type
-
-type:
-    Any valid MariaDB explicit or anchored data type
-
-
-package_routine_characteristic:
-      COMMENT  'string'
-    | LANGUAGE SQL
-    | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
-    | SQL SECURITY { DEFINER | INVOKER }
-```
-
 ## Description
 
 `CREATE PACKAGE` creates the specification for a stored package (a collection of logically related stored objects). A stored package specification declares public routines (procedures and functions) of the package, but does not implement these routines.
 
 A package whose specification was created by the `CREATE PACKAGE` statement, should later be implemented using the [CREATE PACKAGE BODY](create-package-body.md) statement.
+
+`OR REPLACE` and `IF NOT EXISTS` cannot be used together.
 
 If the `OR REPLACE` clause is used and the package exists, its specification is replaced and the existing package body is dropped, so you must create the body again with `CREATE PACKAGE BODY`. Existing privileges on the package and on its body are kept, unlike with [DROP PACKAGE](../drop/drop-package.md) followed by `CREATE PACKAGE`. See [Stored Routine Privileges](../../../../server-usage/stored-routines/stored-functions/stored-routine-privileges.md#dropping-stored-routines).
 
@@ -180,8 +182,24 @@ Using the type requires the `EXECUTE` privilege on the `PACKAGE`. No privileges 
 
 ## Examples
 
+### Default mode
+
 ```sql
-SET sql_mode=ORACLE; # unnecessary from MariaDB 11.4
+DELIMITER $$
+CREATE OR REPLACE PACKAGE employee_tools
+  FUNCTION getSalary(eid INT) RETURNS DECIMAL(10,2);
+  PROCEDURE raiseSalary(eid INT, amount DECIMAL(10,2));
+  PROCEDURE raiseSalaryStd(eid INT);
+  PROCEDURE hire(ename TEXT, esalary DECIMAL(10,2));
+END
+$$
+DELIMITER ;
+```
+
+### Oracle mode
+
+```sql
+SET sql_mode=ORACLE;
 DELIMITER $$
 CREATE OR REPLACE PACKAGE employee_tools AS
   FUNCTION getSalary(eid INT) RETURN DECIMAL(10,2);
