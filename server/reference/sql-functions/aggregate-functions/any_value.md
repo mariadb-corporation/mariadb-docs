@@ -24,6 +24,8 @@ It is an [aggregate function](./), and so can be used with the [GROUP BY](../../
 
 The main use of `ANY_VALUE()` is with the [ONLY\_FULL\_GROUP\_BY](../../../server-management/variables-and-modes/sql_mode.md#only_full_group_by) SQL mode, which rejects queries that select a column that isn't in the `GROUP BY` clause and isn't passed to an aggregate function. Wrapping such a column in `ANY_VALUE()` satisfies that rule, and documents in the query that you don't care which row's value is returned.
 
+Without `ONLY_FULL_GROUP_BY`, which isn't set by default, you don't need `ANY_VALUE()`: selecting the column directly, as in `SELECT b, a FROM t GROUP BY b`, also returns a value from an undetermined row of each group (see [GROUP BY](../../sql-statements/data-manipulation/selecting-data/group-by.md)). `ANY_VALUE()` gives the same result, keeps the query valid if `ONLY_FULL_GROUP_BY` is set, and documents that any row's value is acceptable.
+
 The `DISTINCT` keyword is accepted, but it doesn't change the result.
 
 `ANY_VALUE()` can be used as a [window function](../special-functions/window-functions/), and it supports the `FILTER (WHERE ...)` clause, which limits the rows the function considers.
