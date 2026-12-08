@@ -173,6 +173,26 @@ dcr create --name replication_ssl --source-cluster-address=127.0.0.1:10800 --key
 dcr start --name replication_ssl --schema=PUBLIC --all
 ```
 
+If you create the replication through the REST API, pass the same settings in the `sslConfig` object of the `POST /management/v1/dcr/replications` request:
+
+```bash
+curl -X POST -H "Content-Type: application/json" http://localhost:10300/management/v1/dcr/replications \
+  -d '{
+    "name": "replication_ssl",
+    "sourceClusterAddresses": ["127.0.0.1:10800"],
+    "sslConfig": {
+      "keyStorePath": "path-to-keystore",
+      "keyStorePassword": "myPass",
+      "trustStorePath": "path-to-truststore",
+      "trustStorePassword": "myPass"
+    }
+  }'
+```
+
+{% hint style="warning" %}
+The replication connects to the source cluster over SSL/TLS whenever the `sslConfig` object is present in the request, whatever it contains. This includes an empty object (`"sslConfig": {}`) and an object with an `enabled` property (`"sslConfig": {"enabled": false}`); `sslConfig` has no `enabled` property. If the source cluster does not use SSL/TLS, omit `sslConfig` from the request completely. In the CLI, the same applies to the keystore and truststore options: passing any of them enables SSL/TLS for the connection.
+{% endhint %}
+
 ### Restricting Source Cluster Addresses
 
 By default, a replication can connect to any source cluster address. The only addresses refused by default are IP addresses in the link-local, any-local, and multicast ranges, and the IP addresses of known cloud instance metadata services. Host names are not checked: GridGain does not resolve them, so a host name is accepted even if it resolves to one of these addresses. To limit the addresses that replications on the replica cluster can connect to, set the `ignite.dcr.sourceClusterAddressAllowList` cluster configuration property:
