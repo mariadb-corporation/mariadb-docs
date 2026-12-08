@@ -158,6 +158,10 @@ The function parameter quantifiers for `IN`, `OUT`, `INOUT`, and `IN OUT` are su
 {% endtab %}
 {% endtabs %}
 
+{% hint style="info" %}
+`IN OUT` (two words) is available only in [Oracle SQL mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md). In default mode, use `INOUT`.
+{% endhint %}
+
 `OUT`, `INOUT` and its equivalent `IN OUT`, are only valid if called from `SET` and not `SELECT`. These quantifiers are especially useful for creating functions and procedures with more than one return value. This allows functions and procedures to be more complex and nested.
 
 ## Package-Wide Type Declarations
