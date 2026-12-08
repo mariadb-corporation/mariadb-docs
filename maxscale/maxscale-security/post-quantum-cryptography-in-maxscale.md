@@ -11,7 +11,7 @@ Like MariaDB Server, MaxScale links against OpenSSL. On any OS with OpenSSL 3.5.
 
 ## Post-Quantum Cryptography for the REST API
 
-Post-quantum cryptography for the REST API is not enabled by default in all versions. To enable it, set [admin\_ssl\_cipher](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/global-settings.md#admin_ssl_cipher) in the `[maxscale]` section of `maxscale.cnf`:
+Post-quantum cryptography for the REST API is not enabled by default. To enable it, set [admin\_ssl\_cipher](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/global-settings.md#admin_ssl_cipher) in the `[maxscale]` section of `maxscale.cnf`:
 
 {% code title="maxscale.cnf" %}
 ```ini
@@ -20,7 +20,7 @@ admin_ssl_cipher=NORMAL:-GROUP-ALL:+GROUP-MLKEM768:+GROUP-MLKEM1024:+GROUP-SECP2
 ```
 {% endcode %}
 
-Post-quantum cryptography requires that the version of GnuTLS in the OS is GnuTLS 3.8.10 or newer.
+Post-quantum cryptography requires that the version of GnuTLS in the OS is GnuTLS 3.8.10 or newer and that it was built with support for post-quantum cryptography.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
