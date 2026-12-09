@@ -53,6 +53,12 @@ See [Replication Compatibility Between MariaDB and MySQL](replication-compatibil
 * [Function Differences Between MariaDB Rolling and MySQL 8.4 LTS](function-differences-between-mariadb-and-mysql/function-differences-between-mariadb-rolling-and-mysql-8-4-lts.md)
 * [System Variable Differences Between MariaDB Rolling and MySQL 8.4 LTS](system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-rolling-and-mysql-8-4-lts.md)
 
+### Incompatibilities between [MariaDB 12.3](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/12.3/mariadb-12.3-changes-and-improvements) and MySQL 8.4 LTS
+
+* See [Incompatibilities and Feature Differences Between MariaDB 12.3 and MySQL 8.4 LTS](incompatibilities-and-feature-differences-between-mariadb-12-3-and-mysql-8-4-lts.md) for details.
+* [Function Differences Between MariaDB 12.3 and MySQL 8.4 LTS](function-differences-between-mariadb-and-mysql/function-differences-between-mariadb-12.3-and-mysql-8.4-lts.md)
+* [System Variable Differences Between MariaDB 12.3 and MySQL 8.4 LTS](system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-12.3-and-mysql-8.4-lts.md)
+
 ### Incompatibilities between [MariaDB 11.8](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.8/what-is-mariadb-118) and MySQL 8.0
 
 * See [Incompatibilities and Feature Differences Between MariaDB 11.8 and MySQL 8.0](incompatibilities-and-feature-differences-between-mariadb-11-8-and-mysql-8.md) for details.
