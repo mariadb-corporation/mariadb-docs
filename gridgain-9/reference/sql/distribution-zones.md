@@ -197,7 +197,7 @@ NonTerminal('zone_parameter', {href:'./grammar-reference/#zone_parameter'}),
 Terminal(')')
 ),
 NonTerminal('zone_parameter', {href:'./grammar-reference/#zone_parameter'})
-) -->
+)) -->
 
 **Keywords and parameters**
 
