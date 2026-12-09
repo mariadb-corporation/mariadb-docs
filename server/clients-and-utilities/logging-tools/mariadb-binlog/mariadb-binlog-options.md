@@ -37,9 +37,11 @@ Directory where the [character sets](../../../reference/data-types/string-data-t
 
 Convert [InnoDB-based binary log](../../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) files to traditional (legacy) binary log files, for example to downgrade to a server that cannot read the InnoDB-based format. Available from MariaDB 13.2.
 
-Input files must be InnoDB-based binary logs. Use `-r` to set a prefix for the output file names; the default prefix is `legacy_log`. Output files are named _prefix_`.000001`, _prefix_`.000002`, and so on. A new output file is started when the current one reaches `--max-binlog-size`, and each time the input records a server restart, so the number of output files does not necessarily match the number of input files. The converted files have no event checksums and are not encrypted.
+Input files must be InnoDB-based binary logs. Use `-r` to set a prefix for the output file names; the default prefix is `legacy_log`. Output files are named _prefix_`.000001`, _prefix_`.000002`, and so on. An existing file with the same name as an output file is overwritten without a warning. A new output file is started at the first GTID event after the current one has reached `--max-binlog-size`, and each time the input records a server restart, so the number of output files does not necessarily match the number of input files. The converted files have no event checksums and are not encrypted.
 
-This option cannot be combined with `--read-from-remote-server`, `--raw`, `--flashback`, `--database`, `--table`, `--start-position`, `--stop-position`, `--start-datetime`, `--stop-datetime`, `--offset`, `--do-domain-ids`, `--ignore-domain-ids`, `--do-server-ids`, `--ignore-server-ids`, `--server-id`, `--rewrite-db`, or `--skip-annotate-row-events`. GTID values are not supported for `--start-position` or `--stop-position`. Default value: `FALSE`
+Converting the active InnoDB binary log file of a running server fails with the error `Failed to read initial GTID state from the header of the innodb binlog file`. Run `FLUSH BINARY LOGS` or shut the server down cleanly before converting.
+
+This option cannot be combined with `--read-from-remote-server`, `--raw`, `--flashback`, `--database`, `--table`, `--start-position`, `--stop-position`, `--start-datetime`, `--stop-datetime`, `--offset`, `--do-domain-ids`, `--ignore-domain-ids`, `--do-server-ids`, `--ignore-server-ids`, `--server-id`, `--rewrite-db`, or `--skip-annotate-row-events`. Default value: `FALSE`
 
 {% hint style="warning" %}
 Options other than those listed above are not rejected, but most have no effect in this mode and no warning is printed (for example `--verbose`, `--short-form`, `--stop-never`). [MDEV-42265](https://jira.mariadb.org/browse/MDEV-42265) tracks adding a warning.
@@ -129,7 +131,7 @@ Prepare local temporary files for [LOAD DATA INFILE](../../../reference/sql-stat
 
 #### --max-binlog-size=_size_
 
-Maximum size of the legacy binary log files written by `--convert-engine-binlog`. Because legacy binary logs cannot exceed 4 GB, the maximum value is 4 GB. Available from MariaDB 13.2. Default value: `1073741824` (1 GB)
+Maximum size of the legacy binary log files written by `--convert-engine-binlog`. The size is checked at transaction boundaries: a new file is started at the first GTID event after the current file has reached this size, so a file can be larger than the value. The value is rounded down to a multiple of 4096 without a message. The minimum is 4096, and a smaller value is adjusted to 4096 with a warning. Because legacy binary logs cannot exceed 4 GB, the maximum is 4 GB, and a larger value is adjusted to 4294967296. Without `--convert-engine-binlog`, this option has no effect. Available from MariaDB 13.2. Default value: `1073741824` (1 GB)
 
 #### --no-defaults
 
