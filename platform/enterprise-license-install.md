@@ -38,8 +38,11 @@ see [MariaDB Package Repository Setup](https://app.gitbook.com/o/diTpXxF5WsbHqTR
      warning Event. It never blocks reconciliation, so it does not enforce a license and is
      correctly not in the table.
      Enterprise Server (10.6-enterprise, 12.3-enterprise): no license key check in the source.
-     Still unverified, with no local source: whether MCP Server or Enterprise Manager checks a key
-     (item 1 of DOCS-7180), and the AI RAG startup check. -->
+     MCP Server (Vijay Mullangi, 2026-12-09, group DM; he writes "I think"): only the AI RAG
+     container checks the key, and MCP Server does not work if AI RAG is not reachable. So MCP
+     Server has no check of its own, but it depends on a licensed AI RAG.
+     Still unverified, with no local source: whether Enterprise Manager checks a key (item 1 of
+     DOCS-7180), and whether a check is planned for it. -->
 
 ## License keys
 
