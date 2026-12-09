@@ -26,10 +26,11 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Feature | Reason |
 | --- | --- |
 | JavaScript mode (`--js`, `\js`) and the GraalVM runtime | The JavaScript engine is not shipped. Python is the only scripting language. |
-| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
+| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, the `db` global variable that holds the current schema of an X session, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
-| Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` and the upgrade checks of a dump with `ocimds` | Encodes MySQL Server upgrade rules. |
+| Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` | Encodes MySQL Server upgrade rules. |
+| Migration to MySQL HeatWave Service: the dump options `ocimds`, `compatibility`, and `lakehouseTarget`, the load options `heatwaveLoad`, `convertInnoDbVectorStore`, and `lakehouseSource`, and the handling of a HeatWave target, such as excluding its system accounts and schemas when loading and checking it for compatibility when copying | HeatWave is a MySQL cloud service. A dump made by MariaDB Shell never needs the conversions MySQL Shell made for it, and a dump that MySQL Shell made for HeatWave with InnoDB vector store tables, or redirected to another location, is refused. |
 | Binary log utilities (`util.dumpBinlogs`, `util.loadBinlogs`) | Built on the MySQL binary log client API and event library. |
 | `util.upgradeAuthMethod` | Migrates accounts away from `mysql_native_password`, which remains the default and is not deprecated in MariaDB Server. |
 | The `random`, `dual`, and `discardOld` options of `util.change_password` | Use MySQL 8.0 account statements that MariaDB Server does not have. See [Password Change Utility](../utilities/password-change-utility.md). |
@@ -42,9 +43,9 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | The client authentication plugins that MySQL Shell bundles: Kerberos (`authentication_kerberos_client`), LDAP SASL (`authentication_ldap_sasl_client`), OCI IAM (`authentication_oci_client`), and OpenID Connect (`authentication_openid_connect_client`), and the options that configure them | They implement MySQL Server authentication methods. MariaDB Shell authenticates through MariaDB Connector/C, and the only plugin file it ships in `lib/mariadb/plugins` is `caching_sha2_password`. |
 | The `--where` option of the built-in `threads` report | Relies on the X DevAPI expression parser. The option is accepted but raises a "not supported in this build" error. |
 
-### Dump and Load Options for MySQL HeatWave Service
+### Dump and Load Options for MySQL-only Features
 
-The dump utilities refuse the `ocimds` and `compatibility` options when the source server is MariaDB, because they rewrite DDL and accounts for MySQL HeatWave Service. Features that only apply to MySQL sources, such as invisible primary key generation, JavaScript stored programs, data masking, `BULK LOAD`, histograms, and Lakehouse targets, are not applied to MariaDB dumps. See [Limitations](../utilities/dump-and-load/limitations.md).
+Features that only apply to MySQL sources, such as invisible primary key generation, JavaScript stored programs, data masking, `BULK LOAD`, and histograms, are not applied to MariaDB dumps. See [Limitations](../utilities/dump-and-load/limitations.md).
 
 ### Connector Differences
 

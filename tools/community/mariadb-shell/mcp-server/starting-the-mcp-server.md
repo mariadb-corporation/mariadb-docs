@@ -26,6 +26,8 @@ Configure the connections and directories the server may access before you start
 
 ## Options
 
+The options are those of [`mcp.start_server()`](../api-reference/mcp.md#start_server) in the API Reference.
+
 | Option | Default | Description |
 | --- | --- | --- |
 | `--transport=<name>` | `streamable-http` | The MCP transport: `stdio` or `streamable-http`. See [Transports](#transports). |

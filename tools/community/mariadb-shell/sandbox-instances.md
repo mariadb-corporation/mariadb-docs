@@ -61,6 +61,8 @@ Instance localhost:3310 successfully deleted.
 
 ## Functions
 
+The [API Reference](api-reference/sandbox.md) has the built-in help of every function, with all of its options.
+
 | Function | Description |
 | --- | --- |
 | `sandbox.deploy(port[, options])` | Creates, initializes, and starts a new sandbox. |

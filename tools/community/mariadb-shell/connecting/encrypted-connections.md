@@ -54,7 +54,21 @@ To check whether a session is encrypted, run `\status`. The `SSL` line shows the
 
 ## SSL Modes
 
-The `ssl-mode` option (`--ssl-mode`) accepts five values. Connector/C has no direct equivalent of this option, so MariaDB Shell maps each value onto the connector's own settings, according to the scheme.
+<!-- help: Connection > SSL Mode -->
+
+The ssl-mode option accepts the following values:
+
+* DISABLED
+* PREFERRED
+* REQUIRED
+* VERIFY\_CA
+* VERIFY\_IDENTITY
+
+With a mariadb:// URI, or none, the default requires TLS and verifies the server certificate, as the mariadb client does. PREFERRED and REQUIRED are not modes of that client: they fall back, with a warning, to the default and to TLS without a certificate check. With a mysql:// URI, the default is PREFERRED, as in MySQL Shell.
+
+<!-- /help -->
+
+The command-line option is `--ssl-mode`. Connector/C has no direct equivalent of this option, so MariaDB Shell maps each value onto the connector's own settings, according to the scheme.
 
 ### `mariadb://` and Connections Without a Scheme
 
@@ -186,10 +200,13 @@ mariadb-shell 'mariadb://app@db1.example.com/shop?ssl-mode=VERIFY_IDENTITY' \
 
 ## Protocol Versions and Ciphers
 
-| Option | Description |
-| --- | --- |
-| `tls-version` | A comma-separated list of the TLS versions to allow. The valid versions are `TLSv1.2` and `TLSv1.3`, in any letter case. `TLSv1.0` and `TLSv1.1` in a list, as in an older server's `tls_version`, are ignored with a warning. Any other value makes the connection fail. |
-| `ssl-cipher` | A colon-separated list of the ciphers to allow, in OpenSSL syntax. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
+<!-- help: Connection > TLS Version -->
+
+The tls-version option accepts TLSv1.2, TLSv1.3, or both, separated by a comma, in any letter case. TLSv1.0 and TLSv1.1 in a list are ignored with a warning; any other value makes the connection fail.
+
+<!-- /help -->
+
+`TLSv1.0` and `TLSv1.1` turn up in a list copied from an older server's `tls_version`. The `ssl-cipher` option takes a colon-separated list of the ciphers to allow, in OpenSSL syntax. With OpenSSL, the list also selects the TLS 1.3 cipher suites.
 
 For example, to restrict a connection to TLS 1.2 with one cipher:
 

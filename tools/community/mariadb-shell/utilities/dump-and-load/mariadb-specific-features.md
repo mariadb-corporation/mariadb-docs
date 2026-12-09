@@ -29,7 +29,7 @@ A dump made from a MariaDB server can only be loaded into a MariaDB server, and 
 | MariaDB | MySQL | Refused |
 | MySQL | MariaDB | Refused |
 
-The dump options `ocimds` and `compatibility` exist only for MySQL HeatWave Service and are refused for a MariaDB source. The same applies to other MySQL-only features listed in the built-in help, such as data masking policies, library objects, Lakehouse targets, and `BULK LOAD`: they have no effect on MariaDB.
+MariaDB Shell has no dump options for MySQL HeatWave Service (`ocimds`, `compatibility`, `lakehouseTarget`). Other MySQL-only features listed in the built-in help, such as data masking policies, library objects, and `BULK LOAD`, have no effect on MariaDB.
 
 ## Objects
 
