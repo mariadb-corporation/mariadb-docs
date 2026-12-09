@@ -22,6 +22,7 @@ Recovery starts only after the failed nodes leave the logical topology of the cl
 | 2 or 3 nodes | 20 seconds |
 | 4 to 7 nodes | 30 seconds |
 | 8 to 15 nodes | 40 seconds |
+| 16 to 31 nodes | 50 seconds |
 
 Detecting the failure takes slightly longer than the suspicion timeout. The reconfiguration and the election of a new leader that follow take much less time.
 
