@@ -398,7 +398,7 @@ To stop encrypting new Raft log files, set `encrypt_binlog` to `OFF` and restart
 
 ## XA Transactions
 
-`XA COMMIT` and `XA ROLLBACK` are fully supported. Standard Galera Cluster XA syntax and semantics apply — there are no Raft-specific differences in behavior.
+`XA COMMIT` and `XA ROLLBACK` are fully supported. The XA syntax and semantics of MariaDB Enterprise Cluster apply (see [XA Transactions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/transactions/xa-transactions)) — there are no Raft-specific differences in behavior.
 
 ## Non-Blocking Operations (NBO)
 
