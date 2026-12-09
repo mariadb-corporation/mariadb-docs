@@ -66,7 +66,7 @@ Terminal(";")
 * `zone_name` - the name of the distribution zone. An unquoted name is case-insensitive and is stored in upper case, and a name in double quotes is case-sensitive. See [zone_parameter](grammar-reference.md#zone_parameter) for details. Zones are not schema-scoped, so the name must be a simple identifier: a schema-qualified name such as `a.b.c` is rejected with a parse error. In GridGain 9.1, a schema-qualified name is accepted and only its last part is used. The zone must exist before you create a table in it.
 * `STORAGE PROFILES` - Required. Comma-separated list of the profiles of the storage engines to use.
 * `PARTITIONS` - the number of partitions the data is divided into. Partitions are then split between nodes for storage. For tables that use the `MODULO` partition function, choose a number that fits the colocation key values. See [Placement of Dense Key Values](../../architecture/storage/data-partitioning.md#placement-of-dense-key-values).
-* `REPLICAS` - the number of copies of each partition. Specify `ALL` to keep a replica of every partition on each node in the cluster.
+* `REPLICAS` - the number of copies of each partition. Specify `ALL` to keep a replica of every partition on each data node of the zone.
 * `NODES FILTER` - specifies the nodes that can be used to store data in the distribution zone based on node attributes. You can configure node attributes by using the CLI. Filter uses JSONPath rules. Missing attributes are treated as `null`: for example, `$[?(@.storage != 'SSD']` will also include nodes without the `storage` attribute specified.
 It's also possible to combine multiple attribute-related expressions in one filter using:
 
@@ -180,27 +180,23 @@ ALTER ZONE IF EXISTS exampleZone RENAME TO renamedZone;
 
 ```bnf
 ALTER ZONE [ IF EXISTS ] zone_name
-  { SET [(] parameter [, parameter]... [)] | SET parameter }
+  SET { ( zone_parameter [, zone_parameter]... ) | zone_parameter }
 ```
 
 <!-- Diagram(
 Terminal('ALTER ZONE'),
 Optional(Terminal('IF EXISTS')),
 NonTerminal('zone_name'),
+Terminal('SET'),
 Choice(0,
 Sequence(
-Terminal('SET'),
-Optional('('),
+Terminal('('),
 OneOrMore(
-NonTerminal('parameter', {href:'./grammar-reference/#parameter'}),
+NonTerminal('zone_parameter', {href:'./grammar-reference/#zone_parameter'}),
 ','),
-Optional(')')
+Terminal(')')
 ),
-Sequence(
-Terminal('SET'),
-NonTerminal('parameter', {href:'./grammar-reference/#parameter'})
-)
-)
+NonTerminal('zone_parameter', {href:'./grammar-reference/#zone_parameter'})
 ) -->
 
 **Keywords and parameters**
@@ -209,7 +205,7 @@ NonTerminal('parameter', {href:'./grammar-reference/#parameter'})
 * `zone_name` - a name of the distribution zone. Must be a simple identifier. In GridGain 9.1, a schema-qualified name is accepted and only its last part is used.
 * `SET` - assigns values to any or all of the following parameters:
   - `PARTITIONS` - the number of partitions.
-  - `REPLICAS` - the number of copies of each partition.
+  - `REPLICAS` - the number of copies of each partition, or `ALL`.
   - `NODES FILTER` - specifies the nodes that can be used to store data in the distribution zone based on node attributes.
   - `REPLICA FILTER ATTRIBUTE` - the name of the node attribute that defines [fault domains](../../architecture/storage/distribution-zones.md#fault-domains). At least one node in the cluster must have the attribute, match the node filter, and have all storage profiles of the distribution zone. Available starting with GridGain 9.2.
   - `AUTO SCALE OFF` - disables the automatic distribution zone adjustment for both `AUTO SCALE UP` and `AUTO SCALE DOWN`.

@@ -310,7 +310,7 @@ Parameters:
 
 Referenced by:
 
-- [ALTER ZONE](distribution-zones.md#alter-zone)
+- [COPY INTO](operational-commands.md#copy-into)
 
 ## project_item
 
@@ -662,8 +662,8 @@ Choice(0,
 Sequence(Terminal('PARTITIONS'), NonTerminal('integer')),
 Sequence(Terminal('REPLICAS'), Choice(0, NonTerminal('integer'), Terminal('ALL'))),
 Sequence(Terminal('QUORUM SIZE'), NonTerminal('integer')),
-Sequence(Terminal('NODES FILTER'), NonTerminal('filter')),
-Sequence(Terminal('REPLICA FILTER ATTRIBUTE'), NonTerminal('attribute')),
+Sequence(Terminal('NODES FILTER'), Terminal("'filter'")),
+Sequence(Terminal('REPLICA FILTER ATTRIBUTE'), Terminal("'attribute'")),
 Sequence(Terminal('AUTO SCALE UP'), Choice(0, NonTerminal('integer'), Terminal('OFF'))),
 Sequence(Terminal('AUTO SCALE DOWN'), Choice(0, NonTerminal('integer'), Terminal('OFF'))),
 Terminal('AUTO SCALE OFF'),
@@ -697,6 +697,7 @@ In this example, the zone is stored as `test_zone`. You must quote it with the s
 Referenced by:
 
 - [CREATE ZONE](distribution-zones.md#create-zone)
+- [ALTER ZONE](distribution-zones.md#alter-zone-set)
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
