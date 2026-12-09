@@ -213,6 +213,7 @@
         * [Using CONNECT - Virtual and Special Columns](server-usage/storage-engines/connect/using-connect/using-connect-virtual-and-special-columns.md)
       * [Installing CONNECT](server-usage/storage-engines/connect/installing-the-connect-storage-engine.md)
       * [CONNECT Create Table Options](server-usage/storage-engines/connect/connect-create-table-options.md)
+      * [CONNECT OPTION\_LIST Options](server-usage/storage-engines/connect/connect-option-list-options.md)
       * [CONNECT Data Types](server-usage/storage-engines/connect/connect-data-types.md)
       * [CONNECT Table Types](server-usage/storage-engines/connect/connect-table-types/README.md)
         * [CONNECT Table Types Overview](server-usage/storage-engines/connect/connect-table-types/connect-table-types-overview.md)
