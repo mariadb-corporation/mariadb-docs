@@ -415,6 +415,29 @@ To stop using encryption on the GCache file, stop the server, set `encrypt_binlo
 encrypt_binlog=OFF
 ```
 
+### Disabling Data-at-Rest Encryption on All Nodes
+
+Encryption is configured separately on each node, so you disable data-at-rest encryption on every node of the cluster. The procedure for each kind of data is on its own page:
+
+| Data | Procedure |
+| ---- | --------- |
+| InnoDB tablespaces and redo log | [InnoDB: Disabling Encryption](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/innodb-encryption/disabling-innodb-encryption) |
+| Aria tables | [Aria: Disabling Encryption](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/aria-encryption/aria-disabling-encryption) |
+| Binary log and relay log | [Managing Binary Log Encryption](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/managing-binary-log-encryption#disabling-encryption) |
+| GCache (Enterprise Server) | [Disabling GCache Encryption](#disabling-gcache-encryption) |
+
+For an overview of the steps on a single server, see [Disabling Data-at-Rest Encryption](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/data-at-rest-encryption-tde-fundamentals#disabling-data-at-rest-encryption).
+
+Galera Cluster treats the settings and the statements in those procedures differently:
+
+* **System variables:** Galera does not replicate `SET GLOBAL` statements. Set variables such as `innodb_encrypt_tables` and `innodb_encryption_threads` on each node, and change each node's configuration file as well.
+* **Variables that need a restart:** `encrypt_binlog` is read-only. Change it in the configuration file and restart the node. The same variable also controls GCache encryption, as described in [Disabling GCache Encryption](#disabling-gcache-encryption).
+* **`ALTER TABLE ... ENCRYPTED=NO`:** this is a DDL statement. With the default `wsrep_osu_method` of `TOI`, Galera replicates it to all nodes, so run it on one node only. With `wsrep_osu_method=RSU`, the statement runs only on the node where you issue it.
+
+{% hint style="warning" %}
+Keep the key management plugin and its keys configured on every node until the data is decrypted on all nodes. For physical SST methods, all nodes need the same encryption keys, because the donor node copies encrypted data files to the joiner node and the joiner node must be able to decrypt them. See [SSTs and Data at Rest Encryption](high-availability/state-snapshot-transfers-ssts-in-galera-cluster/introduction-to-state-snapshot-transfers-ssts.md#ssts-and-data-at-rest-encryption).
+{% endhint %}
+
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
 {% @marketo/form formId="4316" %}
