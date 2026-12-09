@@ -35,16 +35,19 @@ When authorization is enabled, `recovery cluster reset` requires the `RESET_CLUS
 {% endhint %}
 
 {% hint style="warning" %}
-Before authentication is initialized on a node, for example when the Metastorage group is lost, `recovery cluster reset` and `recovery cluster migrate` require a node-local _recovery token_. Without it, the node rejects the request with HTTP status `401`. Provision the token before you need it. See [Recovery Token](#recovery-token). GridGain 9.1 does not need the token.
+Before a node has loaded the cluster's authentication settings, `recovery cluster reset` and `recovery cluster migrate` require a node-local _recovery token_, whether or not security is enabled. Provision the token while the node is healthy. See [Recovery Token](#recovery-token). GridGain 9.1 does not need the token.
 {% endhint %}
 
 ## Recovery Token
 
-A node that has not initialized authentication cannot check cluster credentials, because they are stored in the Metastorage. To keep recovery possible and still protect the recovery endpoints, the node checks a token stored on the node itself.
+A node that has not initialized authentication cannot check cluster credentials, because they are stored in the Metastorage. This happens, for example, when the Metastorage group is lost. To keep recovery possible and still protect the recovery endpoints, the node checks a token stored on the node itself. Without a valid token, the node rejects the request with HTTP status `401`.
 
 To provision a token on a node:
 
-1. Create the file `recovery.token` in the node work directory. It must contain a single token of printable ASCII characters, with no spaces, up to 4096 bytes. Whitespace around the token is ignored.
+1. Create the file `recovery.token` in the node work directory. The file must meet these rules:
+   - It is a regular file of at most 4096 bytes, including whitespace and a trailing newline.
+   - It contains a single token of printable ASCII characters, with no spaces inside the token.
+   - Whitespace around the token is ignored.
 2. Restart the node. The node reads the file once, at start. If the file is missing or invalid, the node still starts, but it rejects reset and migrate requests until authentication is initialized.
 
 Pass the token with the request:
@@ -54,14 +57,23 @@ Pass the token with the request:
 
 The token must be the one provisioned on the node that receives the request: the node in `--url` for `reset`, and the node in `--old-cluster-url` for `migrate`. For `migrate`, the token is sent only to the old cluster node. The request to `--new-cluster-url` uses your usual CLI credentials.
 
-Once authentication is initialized on the node, the node no longer uses the token, and the token grants no privileges. If security is enabled, a request that carries only the token gets `401`. Use cluster credentials instead. The `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege then applies, as described above.
+Before authentication is initialized, a request with a valid token is accepted on its own: it needs no user name and no `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege. Anyone who has the token can reset or migrate the cluster through that node, so keep the file readable only by the node's operating system user and do not reuse the token across clusters.
+
+Once authentication is initialized on the node, the node no longer accepts the token, and the token grants no privileges. If security is enabled, a request that carries only the token gets `401`. Omit `--recovery-token-file`, because the CLI does not send your cluster credentials together with the token, and use cluster credentials instead. The `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege then applies, as described above.
+
+If the node rejects the token, the CLI prints the reason sent by the node, under the heading `Unknown error`:
+
+- `A valid node-local recovery token is required before authentication initializes.`: the token is wrong, the file was not read at start, or the file is invalid. Check the node log for `recovery token file was rejected`.
+- `Authentication is initialized on this node; the recovery token is no longer accepted. Use cluster credentials.`: run the command again without `--recovery-token-file`.
+
+If you run the command without the option on a node that still requires the token, the CLI prints `Authentication error` and suggests checking the user name and password. In this case, add the option.
 
 {% hint style="info" %}
 Use HTTPS when you send the token, so that it is not transmitted in clear text. The CLI does not follow redirects for token requests and hides the token in `--verbose` output.
 {% endhint %}
 
 {% hint style="info" %}
-**GridGain 9.1 and earlier.** These versions have no recovery token. A node that has not initialized authentication accepts `recovery cluster reset` and `recovery cluster migrate` without credentials, the 9.1 CLI has no `--recovery-token-file` option, and a `recovery.token` file or the `X-GridGain-Recovery-Token` header has no effect. The 9.2 CLI accepts the option when it talks to a 9.1 node and the node ignores it. If you work with a 9.2 node, use the 9.2 CLI or the REST header: a 9.1 CLI cannot send the token, and the request fails with `401`. The CLI reports this as `Authentication error`.
+**GridGain 9.1 and earlier.** These versions have no recovery token. A node that has not initialized authentication accepts `recovery cluster reset` and `recovery cluster migrate` without credentials, the 9.1 CLI has no `--recovery-token-file` option, and a `recovery.token` file or the `X-GridGain-Recovery-Token` header has no effect. A 9.2 CLI can send the option to a 9.1 node, which ignores it. To reach a 9.2 node that has not initialized authentication, use the 9.2 CLI or the REST header: a 9.1 CLI cannot send the token, so the request fails with `401`, which the CLI reports as `Authentication error`.
 {% endhint %}
 
 ## Checking System Group State

@@ -151,18 +151,18 @@ Other `roleMapping` rules in 9.2:
 
 ## Recovery Commands Require a Recovery Token
 
-GridGain 9.2 requires a node-local recovery token for `recovery cluster reset` and `recovery cluster migrate` on a node that has not initialized authentication, for example when the Metastorage group is lost. Without the token, the node responds with HTTP status `401`.
+GridGain 9.2 requires a node-local recovery token for `recovery cluster reset` and `recovery cluster migrate` on a node that has not initialized authentication, for example when the Metastorage group is lost. This applies whether or not security is enabled. Without the token, the node responds with HTTP status `401`.
 
 {% hint style="info" %}
-**9.1 behavior.** A 9.1 node accepts these requests without credentials, and it has no recovery token. The 9.1 CLI has no `--recovery-token-file` option. A 9.1 node ignores the `recovery.token` file and the `X-GridGain-Recovery-Token` header, so you can prepare scripts and files before every node is upgraded.
+**9.1 behavior.** A 9.1 node accepts these requests without credentials and ignores the `recovery.token` file and the `X-GridGain-Recovery-Token` header, so you can prepare scripts and files before every node is upgraded.
 {% endhint %}
 
 To keep the recovery commands working in a disaster:
 
 - Provision the file `recovery.token` in the work directory of every node that you may need to contact for recovery, and restart the node so that it reads the file.
-- Add the `--recovery-token-file` option to the scripts that run the recovery commands, or send the `X-GridGain-Recovery-Token` header in REST calls. Use the 9.2 CLI for this. A 9.1 CLI cannot send the token, so its requests to a 9.2 node that has not initialized authentication fail with `401`, which the CLI reports as `Authentication error`.
+- Add the `--recovery-token-file` option to the scripts that run the recovery commands, or send the `X-GridGain-Recovery-Token` header in REST calls. Use the 9.2 CLI for this, because the 9.1 CLI has no `--recovery-token-file` option.
 
-After authentication is initialized on a node, the node no longer uses the token. If security is enabled, the usual authentication and the `RESET_CLUSTER` or `MIGRATE_CLUSTER` privileges apply. See [Recovery Token](../../disaster-recovery/system-groups-recovery.md#recovery-token).
+Before authentication is initialized, a valid token is enough on its own, without a user or privilege, so keep the file readable only by the node's operating system user. After authentication is initialized on a node, the node no longer accepts the token, and you run the commands without `--recovery-token-file`. If security is enabled, the usual authentication and the `RESET_CLUSTER` or `MIGRATE_CLUSTER` privileges apply. See [Recovery Token](../../disaster-recovery/system-groups-recovery.md#recovery-token).
 
 ## Row-Level Security Policies
 
