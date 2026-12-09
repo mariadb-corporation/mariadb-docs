@@ -48,15 +48,21 @@ compress
 {% endtab %}
 {% endtabs %}
 
-The `compression` option and `--compress` accept the following values, in any letter case:
+<!-- help: Connection Compression -->
 
-| Value | Effect |
-| --- | --- |
-| `REQUIRED`, `true`, `1` | Compression on. `-C` without a value means `REQUIRED`. |
-| `PREFERRED` | Compression on. |
-| `DISABLED`, `false`, `0` | Compression off. This is the default. |
+Connection compression is governed by the "compression" connection option. Compressed connections use zlib.
 
-MariaDB Server compresses the classic protocol with zlib. Connector/C negotiates compression with the server during the handshake, and `REQUIRED` and `PREFERRED` behave the same.
+"compression" accepts following values:
+
+* REQUIRED: connection will be established with compression enabled.
+* PREFERRED: same as REQUIRED.
+* DISABLED: (default) connection will be established without compression.
+
+For convenience "compression" also accepts Boolean: 'True', 'False', '1', and '0' values which map to REQUIRED and DISABLED respectively.
+
+<!-- /help -->
+
+`--compress` accepts the same values as the `compression` option, in any letter case, and `-C` without a value means `REQUIRED`. Connector/C negotiates compression with the server during the handshake.
 
 To confirm that a session is compressed, check the `Compression` session status variable:
 

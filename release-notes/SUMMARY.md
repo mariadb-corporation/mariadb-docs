@@ -1589,6 +1589,7 @@
     * [MariaDB ColumnStore 23.10.1 Release Notes](columnstore/23.10/23.10.1.md)
     * [MariaDB ColumnStore 23.10.0 Release Notes](columnstore/23.10/23.10.0.md)
   * [MariaDB ColumnStore 23.02 Release Notes](columnstore/23.02/README.md)
+    * [MariaDB ColumnStore 23.02.26 Release Notes](columnstore/23.02/23.02.26.md)
     * [MariaDB ColumnStore 23.02.25 Release Notes](columnstore/23.02/23.02.25.md)
     * [MariaDB ColumnStore 23.02.24 Release Notes](columnstore/23.02/23.02.24.md)
     * [MariaDB ColumnStore 23.02.23 Release Notes](columnstore/23.02/23.02.23.md)

@@ -87,7 +87,7 @@ SET @@system_versioning_insert_history = 0;
 
 ### 4. Check for Gaps and Overlaps
 
-The server refuses a version that ends before it starts (error 4112), but it does not compare versions of the same key with each other. Two versions that cover the same time are both stored, and `AS OF` then returns two rows for one primary key. This query must return `0`:
+The server refuses a version that doesn't end after it starts (error 4112), but it does not compare versions of the same key with each other. Two versions that cover the same time are both stored, and `AS OF` then returns two rows for one primary key. This query must return `0`:
 
 ```sql
 SELECT COUNT(*) AS gaps_or_overlaps

@@ -22,7 +22,7 @@ The `util.debug` object provides three collectors that gather diagnostic informa
 | `util.debug.collect_high_load_diagnostics()` | Repeated snapshots of performance metrics over a period, for a server that is under heavy load. |
 | `util.debug.collect_slow_query_diagnostics()` | Runs one query and collects its execution plan, optimizer trace, and the performance metrics during its execution. |
 
-The details on this page come from the built-in help (`\? util.debug`) and the source of the `debug` plugin.
+The details on this page come from the built-in help (`\? util.debug`, also in the [API Reference](../api-reference/util/util-debug.md)) and the source of the `debug` plugin.
 
 ## Common Behavior
 

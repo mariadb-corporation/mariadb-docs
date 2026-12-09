@@ -13,9 +13,30 @@ High availability mode is a consistency option for distribution zones that prior
 
 When a distribution zone uses high availability mode, GridGain continuously monitors the health of partition replicas. For each partition, it tracks which replicas are currently available and compares this against the configured replica assignments. When GridGain detects that a partition has lost its majority of replicas, it initiates automatic recovery.
 
-The recovery process reconfigures the partition's RAFT group to include only the currently available replicas. This allows the partition to establish a new majority with fewer members and resume processing read and write operations. The reconfiguration happens without user intervention and typically completes within several seconds, up to 15 seconds in unfavorable network conditions. This includes the time needed for detecting the failure, performing the reconfiguration, and electing a new leader.
+The recovery process reconfigures the partition's RAFT group to include only the currently available replicas. This allows the partition to establish a new majority with fewer members and resume processing read and write operations. The reconfiguration happens without user intervention.
+
+Recovery starts only after the failed nodes leave the logical topology of the cluster. A node that is stopped gracefully leaves it immediately. A node that crashes or becomes unreachable leaves it only after the [suspicion timeout](../reference/configuration/node-configuration-parameters.md#suspicion-based-failure-node-detection), so in that case most of the recovery time is spent detecting the failure. The suspicion timeout grows with the cluster size. With the default settings, it is:
+
+| Cluster size | Suspicion timeout |
+|---|---|
+| 2 or 3 nodes | 20 seconds |
+| 4 to 7 nodes | 30 seconds |
+| 8 to 15 nodes | 40 seconds |
+| 16 to 31 nodes | 50 seconds |
+
+Detecting the failure takes slightly longer than the suspicion timeout. The reconfiguration and the election of a new leader that follow take much less time.
 
 During the recovery window, operations attempting to access the affected partition experience failures or timeouts. Applications should implement retry logic to handle these temporary failures. Once recovery completes, the partition becomes available again and operations succeed normally, though with a reduced number of replicas until the failed nodes return or rebalancing adds new replicas.
+
+{% hint style="warning" %}
+By default, a RAFT operation is retried for 10 seconds (`ignite.raft.retryTimeoutMillis` is `10000`). With the default settings, this is shorter than the suspicion timeout in any cluster of two or more nodes, so an operation that starts during the recovery window can fail even though the partition recovers later.
+
+To reduce these failures, set [`ignite.raft.retryTimeoutMillis`](../reference/configuration/node-configuration-parameters.md#raft-configuration) on every node to the suspicion timeout for your cluster size plus a margin, for example `30000` for 2 or 3 nodes, `40000` for 4 to 7 nodes, and `50000` for 8 to 15 nodes. This setting applies to all RAFT groups on the node, not only to high availability zones: with a larger value, operations on a partition that cannot recover by itself, such as one in a strong consistency zone that lost its majority, also wait longer before they fail.
+
+Operations in explicit read-write transactions are also limited by the transaction timeout: by default, a transaction is rolled back 30 seconds after it starts. In a cluster of 4 or more nodes, this is shorter than the time needed to detect the failure. To let such transactions survive the recovery window, also increase the transaction timeout to the expected transaction duration plus the recovery time, either for the whole cluster with [`ignite.transaction.readWriteTimeoutMillis`](../reference/configuration/cluster-configuration-parameters.md#transactions-configuration) or for a single transaction with `TransactionOptions.timeoutMillis()`. Operations outside explicit transactions are not limited by this timeout.
+
+Even with these settings, your application must retry operations that fail during the recovery window.
+{% endhint %}
 
 The system tracks the historical state of partition assignments to minimize data loss risks during recovery. When a minority of replicas continues after majority loss, it verifies that continuing with those replicas is the appropriate action. This tracking prevents scenarios where an outdated replica with stale data could incorrectly become the source of truth for the partition.
 
@@ -35,7 +56,7 @@ The choice between high availability mode and strong consistency mode affects ho
 
 Strong consistency mode follows standard RAFT behavior where a partition requires a majority of its replicas to remain available. With three replicas, losing two makes the partition unavailable. With five replicas, losing three makes it unavailable. The partition remains unavailable until you either restore enough failed nodes to recreate the majority or perform manual disaster recovery operations that explicitly accept potential data loss. Recovery times range from hours to days depending on how quickly you can restore nodes or complete recovery procedures.
 
-High availability mode automatically recovers from majority loss by reconfiguring partitions to continue with available replicas. The same failures that make strong consistency partitions unavailable trigger automatic recovery in high availability mode. Recovery typically completes within several seconds, up to 15 seconds in unfavorable network conditions, and the partition resumes normal operations with reduced replica count. The faster recovery trades off the possibility of data loss if the failed majority had recent writes that the surviving minority did not receive.
+High availability mode automatically recovers from majority loss by reconfiguring partitions to continue with available replicas. The same failures that make strong consistency partitions unavailable trigger automatic recovery in high availability mode. Recovery starts when the failed nodes leave the cluster topology: immediately for a node that is stopped gracefully, and after 20 seconds or more with the default settings for a node that crashes or becomes unreachable (see [How Automatic Recovery Works](#how-automatic-recovery-works)). The partition then resumes normal operations with reduced replica count. The faster recovery trades off the possibility of data loss if the failed majority had recent writes that the surviving minority did not receive.
 
 For single node failures or minority failures, both modes behave identically. The partition remains available using the surviving majority, and the system operates normally aside from reduced fault tolerance until the failed node returns. Leader election may cause 1 to 11 seconds of unavailability if the failed node was the leader, but this affects both modes equally.
 
@@ -45,7 +66,7 @@ Recovery operations differ significantly between the modes. Strong consistency m
 
 Choose strong consistency mode when data integrity is paramount, and you can tolerate extended unavailability during recovery. Use 5 or more replicas to improve fault tolerance while maintaining strict consistency guarantees.
 
-Choose high availability mode when continuous availability is more important than preventing all possible data loss. Caching layers, analytics data, session storage, and other regenerable data workloads benefit from automatic recovery. Plan for 3 replicas typically, which provides single-node fault tolerance and enables automatic recovery from dual-node failures within seconds.
+Choose high availability mode when continuous availability is more important than preventing all possible data loss. Caching layers, analytics data, session storage, and other regenerable data workloads benefit from automatic recovery. Plan for 3 replicas typically, which provides single-node fault tolerance and enables automatic recovery from dual-node failures.
 
 ## Configuring High Availability Mode
 
@@ -59,7 +80,7 @@ CREATE ZONE IF NOT EXISTS exampleZone (REPLICAS 3, CONSISTENCY MODE 'HIGH_AVAILA
 
 This creates a zone with three replicas configured for automatic recovery. Tables created in this zone inherit the high availability behavior. You cannot change a zone's consistency mode after creation - to switch modes, create a new zone and migrate your tables.
 
-When configuring high availability zones, consider the replica count carefully. With 3 replicas, the zone tolerates one node failure while maintaining normal operations, and automatically recovers from two node failures within seconds. The single remaining replica after recovery has no fault tolerance, so restoring failed nodes or adding new replicas becomes urgent. With 5 replicas, the zone tolerates two failures normally and can automatically recover from three failures, leaving 2 replicas after recovery for continued single-failure tolerance.
+When configuring high availability zones, consider the replica count carefully. With 3 replicas, the zone tolerates one node failure while maintaining normal operations, and automatically recovers from two node failures. The single remaining replica after recovery has no fault tolerance, so restoring failed nodes or adding new replicas becomes urgent. With 5 replicas, the zone tolerates two failures normally and can automatically recover from three failures, leaving 2 replicas after recovery for continued single-failure tolerance.
 
 You can verify the consistency mode of existing zones using system views:
 

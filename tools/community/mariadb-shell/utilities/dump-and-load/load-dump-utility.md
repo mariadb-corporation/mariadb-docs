@@ -18,7 +18,7 @@ description: >-
 For the load pipeline and how chunks are scheduled, see [How Dump and Load Work](how-dump-and-load-work.md).
 
 {% hint style="info" %}
-Load options for MySQL HeatWave Service and other MySQL-only features (`heatwaveLoad`, `convertInnoDbVectorStore`, `lakehouseSource`, `disableBulkLoad`, the library filters, and the `histogram` mode of `analyzeTables`) do not apply to a MariaDB target. The built-in help still lists them.
+MariaDB Shell has no load options for MySQL HeatWave Service (`heatwaveLoad`, `convertInnoDbVectorStore`, `lakehouseSource`), and refuses a dump that MySQL Shell made for HeatWave with InnoDB vector store tables or redirected to another location. The options for other MySQL-only features (`disableBulkLoad`, the library filters, and the `histogram` mode of `analyzeTables`) do not apply to a MariaDB target. The built-in help still lists them.
 {% endhint %}
 
 ## Syntax
@@ -41,10 +41,12 @@ Option names are accepted in camelCase (`--includeSchemas`) or kebab-case (`--in
 
 | Argument | Description |
 | --- | --- |
-| `url` | The dump location: a local directory (`/path` or `file:///path`), a `bucket/path` or `container/path` together with a bucket or container option, or an OCI pre-authenticated request. See [Object Storage](object-storage.md). Compressed files are decompressed transparently, and remote files are streamed. |
+| `url` | The dump location: a local directory (`/path` or `file:///path`), a `bucket/path` or `container/path` together with a bucket or container option, or an OCI pre-authenticated request. See [Object Storage](object-storage/README.md). Compressed files are decompressed transparently, and remote files are streamed. |
 | `options` | A dictionary of options, for example `{"threads": 8, "schema": "shop_restored"}`. |
 
 Load sessions inherit the connection options of the global session, such as TLS and compression.
+
+The API Reference has the built-in help of [`util.load_dump()`](../../api-reference/util.md#load_dump).
 
 ## Requirements
 
@@ -216,7 +218,7 @@ On a Galera node, `updateGtidSet` sets the position on that node only. Start the
 | `osBucketName` | string | not set | OCI Object Storage bucket. Related options: `osNamespace`, `ociConfigFile`, `ociProfile`, `ociAuth`. |
 | `azureContainerName` | string | not set | Azure Blob Storage container. Related options: `azureConfigFile`, `azureStorageAccount`, `azureStorageSasToken`. |
 
-See [Object Storage](object-storage.md).
+See [Object Storage](object-storage/README.md).
 
 ## Resuming an Interrupted Load
 

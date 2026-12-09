@@ -281,6 +281,40 @@ CREATE TABLE users (
    PAGE_COMPRESSION_LEVEL=9;
 ```
 
+`PAGE_COMPRESSION_LEVEL` requires `PAGE_COMPRESSED=1`. If a table has a compression level but compression is not enabled, InnoDB rejects the statement and issues the warning `InnoDB: PAGE_COMPRESSION_LEVEL requires PAGE_COMPRESSED`. For example, this statement fails with `ERROR 1005 ... errno: 140 "Wrong create options"`:
+
+```sql
+CREATE TABLE users (
+   user_id INT NOT NULL,
+   PRIMARY KEY(user_id)
+)
+   ENGINE=InnoDB
+   PAGE_COMPRESSION_LEVEL=5;
+```
+
+## Disabling InnoDB Page Compression
+
+To disable InnoDB page compression on a table, set the [PAGE\_COMPRESSED](../../../reference/sql-statements/data-definition/create/create-table.md#page_compressed) table option to `0` with [ALTER TABLE](../../../reference/sql-statements/data-definition/alter/alter-table/). This rebuilds the table.
+
+If the table was created with only `PAGE_COMPRESSED=1`, this is all that is needed:
+
+```sql
+ALTER TABLE users PAGE_COMPRESSED=0;
+```
+
+If the table also has an explicit [PAGE\_COMPRESSION\_LEVEL](../../../reference/sql-statements/data-definition/create/create-table.md#page_compression_level), the level stays set and conflicts with `PAGE_COMPRESSED=0`, because a compression level requires compression to be enabled. The statement fails:
+
+```sql
+ALTER TABLE users PAGE_COMPRESSED=0;
+ERROR 1478 (HY000): Table storage engine 'InnoDB' does not support the create option 'PAGE_COMPRESSION_LEVEL'
+```
+
+To disable compression on such a table, reset the level to `DEFAULT` in the same `ALTER TABLE` statement:
+
+```sql
+ALTER TABLE users PAGE_COMPRESSED=0 PAGE_COMPRESSION_LEVEL=DEFAULT;
+```
+
 ## Configuring the Failure Threshold and Maximum Padding
 
 InnoDB page compression can encounter compression failures.

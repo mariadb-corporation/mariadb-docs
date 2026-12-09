@@ -43,6 +43,7 @@
     * [Setting a Server to Maintenance Mode in MaxScale with MaxGUI](maxscale-management/maxgui/maxgui-setting-a-server-to-maintenance-mode-in-maxscale-with-maxgui.md)
 * [MaxScale Security](maxscale-security/README.md)
   * [Securing Your MaxScale Deployment](maxscale-security/securing-your-maxscale-deployment.md)
+  * [Post-Quantum Cryptography in MaxScale](maxscale-security/post-quantum-cryptography-in-maxscale.md)
   * [Authentication Modules](maxscale-security/authentication-modules.md)
   * [MaxScale Authentication](maxscale-security/maxscale-authentication/README.md)
     * [Native Authenticator](maxscale-security/maxscale-authentication/native-authenticator.md)
