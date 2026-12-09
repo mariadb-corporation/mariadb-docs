@@ -308,33 +308,9 @@ Parameters:
 - `parameter_name` - the name of the parameter.
 - `parameter_value` - the value of the parameter.
 
-When a parameter is specified, you can provide it as a literal value or as an identifier. For example:
-
-```sql
-CREATE ZONE test_zone;
-CREATE TABLE test_table (id INT PRIMARY KEY, val INT) ZONE test_zone;
-```
-
-In this case, `test_zone` is the identifier, and is used as an identifier. When used like this, the parameters are not case-sensitive.
-
-```sql
-CREATE ZONE "test_zone";
-CREATE TABLE test_table (id INT PRIMARY KEY, val INT) ZONE 'test_zone';
-```
-
-In this case, `test_zone` is created as a literal value, and is used as a literal. When used like this, the parameter is case-sensitive.
-
-```sql
-CREATE ZONE test_zone;
-CREATE TABLE test_table (id INT PRIMARY KEY, val INT) ZONE `TEST_ZONE`;
-```
-
-In this case, `test_zone` is created as an identifier, and is case-insensitive. As such, when `TEST_ZONE` is used as a literal, it still matches the identifier.
-
 Referenced by:
 
-- [CREATE ZONE](distribution-zones.md#create-zone)
-- [ALTER ZONE](distribution-zones.md#alter-zone)
+- [COPY INTO](operational-commands.md#copy-into)
 
 ## project_item
 
@@ -519,6 +495,24 @@ Referenced by:
 - [CREATE INDEX](ddl.md#create-index)
 - [constraint](#constraint)
 
+## storage_profile
+
+```bnf
+'profile_name'
+```
+
+<!-- Diagram(
+Terminal("'profile_name'")
+) -->
+
+Parameters:
+
+- `profile_name` - the name of a storage profile, as a non-empty string in single quotes. The profile must exist on the cluster nodes.
+
+Referenced by:
+
+- [CREATE ZONE](distribution-zones.md#create-zone)
+
 ## table_expression
 
 ```bnf
@@ -648,6 +642,62 @@ Terminal(')'),
 Referenced by:
 
 - [query](#query)
+
+## zone_parameter
+
+```bnf
+{ PARTITIONS integer
+| REPLICAS { integer | ALL }
+| QUORUM SIZE integer
+| NODES FILTER 'filter'
+| REPLICA FILTER ATTRIBUTE 'attribute'
+| AUTO SCALE UP { integer | OFF }
+| AUTO SCALE DOWN { integer | OFF }
+| AUTO SCALE OFF
+| CONSISTENCY MODE { 'STRONG_CONSISTENCY' | 'HIGH_AVAILABILITY' } }
+```
+
+<!-- Diagram(
+Choice(0,
+Sequence(Terminal('PARTITIONS'), NonTerminal('integer')),
+Sequence(Terminal('REPLICAS'), Choice(0, NonTerminal('integer'), Terminal('ALL'))),
+Sequence(Terminal('QUORUM SIZE'), NonTerminal('integer')),
+Sequence(Terminal('NODES FILTER'), Terminal("'filter'")),
+Sequence(Terminal('REPLICA FILTER ATTRIBUTE'), Terminal("'attribute'")),
+Sequence(Terminal('AUTO SCALE UP'), Choice(0, NonTerminal('integer'), Terminal('OFF'))),
+Sequence(Terminal('AUTO SCALE DOWN'), Choice(0, NonTerminal('integer'), Terminal('OFF'))),
+Terminal('AUTO SCALE OFF'),
+Sequence(Terminal('CONSISTENCY MODE'), Choice(0, Terminal("'STRONG_CONSISTENCY'"), Terminal("'HIGH_AVAILABILITY'")))
+)) -->
+
+The meaning, values and defaults of each parameter are described under [CREATE ZONE](distribution-zones.md#create-zone). `AUTO SCALE OFF` turns off both `AUTO SCALE UP` and `AUTO SCALE DOWN`.
+
+`CONSISTENCY MODE` is accepted only by `CREATE ZONE`. `ALTER ZONE` rejects it. `REPLICA FILTER ATTRIBUTE` is available starting with GridGain 9.2.
+
+A zone name, in `CREATE ZONE` and in the `ZONE` clause of `CREATE TABLE`, is an identifier. It is either unquoted or enclosed in double quotes. Single quotes and backticks are not accepted.
+
+An unquoted identifier is case-insensitive and is stored in upper case:
+
+```sql
+CREATE ZONE test_zone STORAGE PROFILES ['default'];
+CREATE TABLE test_table (id INT PRIMARY KEY, val INT) ZONE test_zone;
+```
+
+In this example, the zone is stored as `TEST_ZONE`. `ZONE test_zone` and `ZONE TEST_ZONE` refer to the same zone.
+
+A double-quoted identifier is case-sensitive and keeps the case you wrote:
+
+```sql
+CREATE ZONE "test_zone" STORAGE PROFILES ['default'];
+CREATE TABLE test_table2 (id INT PRIMARY KEY, val INT) ZONE "test_zone";
+```
+
+In this example, the zone is stored as `test_zone`. You must quote it with the same case every time you refer to it. `"test_zone"` and `test_zone` are different zones, and `ZONE "Test_Zone"` fails with `Distribution zone with name 'Test_Zone' not found`.
+
+Referenced by:
+
+- [CREATE ZONE](distribution-zones.md#create-zone)
+- [ALTER ZONE](distribution-zones.md#alter-zone-set)
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
