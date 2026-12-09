@@ -82,10 +82,20 @@ Available from MariaDB 13.2.
 Binary logs written by a server that uses [InnoDB-based binary logs](../../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) cannot be read by servers that only support the legacy format. To convert them, for example before a downgrade, use `--convert-engine-binlog`:
 
 ```bash
-mariadb-binlog --convert-engine-binlog -r output_legacy_binlog input1.ibb input2.ibb
+mariadb-binlog --convert-engine-binlog -r master-bin \
+               binlog-000000.ibb binlog-000001.ibb
 ```
 
-This writes `output_legacy_binlog.000001`, `output_legacy_binlog.000002`, and so on. See [--convert-engine-binlog](mariadb-binlog-options.md#convert-engine-binlog) for the restrictions.
+Pass one or more files, all of them in sequence. This writes `master-bin.000001`, and further files such as `master-bin.000002` when the output reaches `--max-binlog-size` or the input records a server restart. The number of output files does not necessarily match the number of input files.
+
+The converter does not create a binary log index file. A server started with `--log-bin=master-bin` ignores converted files that no index lists. To make the server use them, create `master-bin.index` in the same directory, with one converted file per line, in order:
+
+```
+./master-bin.000001
+./master-bin.000002
+```
+
+Convert the active InnoDB binary log file of a running server only after `FLUSH BINARY LOGS`, or after shutting the server down cleanly. See [--convert-engine-binlog](mariadb-binlog-options.md#convert-engine-binlog) for the restrictions.
 
 ## See Also
 
