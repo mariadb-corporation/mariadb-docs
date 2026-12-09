@@ -26,7 +26,7 @@ Starting with this release, the `TRANSACTIONAL_SNAPSHOT` cache atomicity mode is
 
 ### Optional Jetty 12 REST Connector
 
-With this release, GridGain ships a Jetty 12-based REST connector as an optional module. The connector requires Java 17 or later and is provided in addition to the default REST connector, so existing deployments continue to work unchanged. The optional module supports XML configuration and HTTPS/SSL. For details, see the [Jetty 12 REST Module](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/restapi#jetty-12-rest-module-java-17) documentation.
+With this release, GridGain ships a Jetty 12-based REST connector as an optional module. The connector requires Java 17 or later and is provided in addition to the default REST connector, so existing deployments continue to work unchanged. The optional module supports XML configuration and HTTPS/SSL.
 
 ### Configurable Thread Pool Sizes
 

@@ -41,6 +41,24 @@ cluster config update --url http://localhost:10300 ignite.sql.statementMemoryQuo
 
 If the statement memory quota is exceeded, the query is interrupted and the `SQL query ran out of memory: Statement quota was exceeded` error is returned.
 
+### Memory Quota Block Size
+
+A query does not take memory from the node memory quota one row at a time. It reserves memory in blocks, and the `sql.memoryQuotaBlockSize` cluster configuration property sets the block size. The default is 512 KB. When a query needs memory on a node, it reserves one block from the node quota and uses it up before it reserves the next one. The query keeps its blocks until it completes or its cursor is closed.
+
+As a result, every query that uses memory on a node holds at least one block of that node's quota, even if it needs only a few bytes. The node memory quota divided by the block size is the maximum number of such queries that can run on the node at the same time. For example, if `sql.nodeMemoryQuota` is `1G` and the block size is `1M`, the node can run up to 1024 queries in parallel. A query counts as running until its cursor is closed, so close result sets as soon as you no longer need them. If more queries run at the same time, some of them fail with the `SQL query ran out of memory: Node quota was exceeded` error, even if each of them needs very little memory.
+
+To let more queries run in parallel on each node, decrease the block size. The block size is set in kilobytes, megabytes, or gigabytes; percentages are not supported:
+
+```bash
+cluster config update --url http://localhost:10300 ignite.sql.memoryQuotaBlockSize="128k"
+```
+
+The new block size applies to queries that start after the change. A node restart is not required.
+
+A smaller block lets more queries share the node quota, but a memory-intensive query has to reserve blocks more often, which adds synchronization overhead. A larger block has the opposite effect. The block size is never larger than the statement memory quota.
+
+You can also set the block size for an individual statement in the Java, .NET, and JDBC clients. For more information, see [Memory Quota Block Size](../../gridgain9-development/sql/sql-api.md#memory-quota-block-size).
+
 ## Memory Offloading
 
 Sometimes, it may be necessary to run queries that require more space than is available in memory. By default, these queries will reach a memory quota and fail. To avoid this, you can enable memory offloading on the cluster. If enabled, any data that is required for the query and cannot fit into memory will instead be stored on disk. This will cause the query to be executed slower, but be able to handle larger amounts of data.
