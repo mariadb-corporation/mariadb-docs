@@ -1746,7 +1746,7 @@ recovery cluster reset [--cluster-management-group=<cmgNodeNames>] [--metastorag
 | `‑‑metastorage‑replication‑factor` | Option | No | Number of nodes in the voting member set of the Metastorage RAFT group. |
 | `‑‑url` | Option | No | URL of cluster endpoint. |
 | `‑‑profile` | Option | No | Local CLI profile name. |
-| `‑‑recovery‑token‑file` | Option | No | File containing the recovery token for the target node. Required if that node has not yet initialized authentication; omit it after that. Available starting with GridGain 9.2. See [Recovery Token](../gridgain9-management/disaster-recovery/system-groups-recovery.md#recovery-token). |
+| `‑‑recovery‑token‑file` | Option | No | File containing the recovery token of the node in `--url`. Required when that node is in the `starting` state. Omit it when the node is in the `started` state. Available from GridGain 9.2. See [Recovery Token](../gridgain9-management/disaster-recovery/system-groups-recovery.md#recovery-token). |
 | `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
 
 **Example**
@@ -1779,7 +1779,7 @@ recovery cluster migrate --old-cluster-url=<oldClusterUrl> --new-cluster-url=<ne
 |---|---|---|---|
 | `‑‑old‑cluster‑url` | Option | Yes | URL of old cluster endpoint (nodes of this cluster will be migrated to a new cluster). |
 | `‑‑new‑cluster‑url` | Option | Yes | URL of new cluster endpoint (nodes of old cluster will be migrated to this cluster). |
-| `‑‑recovery‑token‑file` | Option | No | File containing the recovery token for the old cluster node. The token is sent only to the old cluster node. Required if that node has not yet initialized authentication; omit it after that. Available starting with GridGain 9.2. See [Recovery Token](../gridgain9-management/disaster-recovery/system-groups-recovery.md#recovery-token). |
+| `‑‑recovery‑token‑file` | Option | No | File containing the recovery token of the node in `--old-cluster-url`. The token is sent only to that node. Required when that node is in the `starting` state. Omit it when the node is in the `started` state. Available from GridGain 9.2. See [Recovery Token](../gridgain9-management/disaster-recovery/system-groups-recovery.md#recovery-token). |
 | `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
 
 **Example**

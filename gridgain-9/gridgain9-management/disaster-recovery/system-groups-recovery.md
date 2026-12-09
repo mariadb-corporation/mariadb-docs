@@ -35,45 +35,114 @@ When authorization is enabled, `recovery cluster reset` requires the `RESET_CLUS
 {% endhint %}
 
 {% hint style="warning" %}
-Before a node has loaded the cluster's authentication settings, `recovery cluster reset` and `recovery cluster migrate` require a node-local _recovery token_, whether or not security is enabled. Provision the token while the node is healthy. See [Recovery Token](#recovery-token). GridGain 9.1 does not need the token.
+From GridGain 9.2, `recovery cluster reset` and `recovery cluster migrate` need a recovery token when the node that receives the command is in the `starting` state. See [Recovery Token](#recovery-token).
 {% endhint %}
 
 ## Recovery Token
 
-A node that has not initialized authentication cannot check cluster credentials, because they are stored in the Metastorage. This happens, for example, when the Metastorage group is lost. To keep recovery possible and still protect the recovery endpoints, the node checks a token stored on the node itself. Without a valid token, the node rejects the request with HTTP status `401`.
+A node that cannot reach a majority of the CMG or of the Metastorage group stays in the `starting` state. In this state, the node cannot check cluster credentials. It accepts `recovery cluster reset` and `recovery cluster migrate` only with a recovery token, whether or not security is enabled. The recovery token is a secret that you store in a file on the node.
 
-To provision a token on a node:
+Only the node that receives the command needs the token. That node forwards the command to the other nodes, and they need no token.
 
-1. Create the file `recovery.token` in the node work directory. The file must meet these rules:
-   - It is a regular file of at most 4096 bytes, including whitespace and a trailing newline.
-   - It contains a single token of printable ASCII characters, with no spaces inside the token.
-   - Whitespace around the token is ignored.
-2. Restart the node. The node reads the file once, at start. If the file is missing or invalid, the node still starts, but it rejects reset and migrate requests until authentication is initialized.
+| Command | Node that receives the command |
+|---|---|
+| `recovery cluster reset` | The node in `--url`. |
+| `recovery cluster migrate` | The node in `--old-cluster-url`. This node is always in the `starting` state, because it cannot join the repaired cluster. |
 
-Pass the token with the request:
+The node in `--new-cluster-url` of `migrate` is in the `started` state. The CLI sends that node your cluster credentials, with or without `--recovery-token-file`.
 
-- CLI: use the `--recovery-token-file` option of `recovery cluster reset` and `recovery cluster migrate`.
-- REST: send the `X-GridGain-Recovery-Token` header with `POST /management/v1/recovery/cluster/reset` or `POST /management/v1/recovery/cluster/migrate`.
+### Run a Recovery Command
 
-The token must be the one provisioned on the node that receives the request: the node in `--url` for `reset`, and the node in `--old-cluster-url` for `migrate`. For `migrate`, the token is sent only to the old cluster node. The request to `--new-cluster-url` uses your usual CLI credentials.
+1. Check the state of the node that receives the command:
 
-Before authentication is initialized, a request with a valid token is accepted on its own: it needs no user name and no `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege. Anyone who has the token can reset or migrate the cluster through that node, so keep the file readable only by the node's operating system user and do not reuse the token across clusters.
+   ```
+   node status --url=<node-url>
+   ```
 
-Once authentication is initialized on the node, the node no longer accepts the token, and the token grants no privileges. If security is enabled, a request that carries only the token gets `401`. Omit `--recovery-token-file`, because the CLI does not send your cluster credentials together with the token, and use cluster credentials instead. The `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege then applies, as described above.
+   The output contains `state: starting` or `state: started`.
 
-If the node rejects the token, the CLI prints the reason sent by the node, under the heading `Unknown error`:
+2. Choose the next step by the state:
+   - `started`: Run the command without `--recovery-token-file`, and skip the remaining steps. If security is enabled, the command uses your cluster credentials and needs the `RESET_CLUSTER` or `MIGRATE_CLUSTER` privilege. Do not pass the option. With it, the CLI sends the token in place of your credentials, and a node with security enabled rejects the command.
+   - `starting`, and the node has a token that you [provisioned in advance](#provision-tokens-in-advance): Go to step 7.
+   - `starting`, and the node has no token: Continue with step 3.
 
-- `A valid node-local recovery token is required before authentication initializes.`: the token is wrong, the file was not read at start, or the file is invalid. Check the node log for `recovery token file was rejected`.
-- `Authentication is initialized on this node; the recovery token is no longer accepted. Use cluster credentials.`: run the command again without `--recovery-token-file`.
+3. On the node, as the operating system user that runs the node, generate a random token and save it as `recovery.token` in the node work directory:
 
-If you run the command without the option on a node that still requires the token, the CLI prints `Authentication error` and suggests checking the user name and password. In this case, add the option.
+   ```
+   (umask 077; openssl rand -hex 32 > <work-dir>/recovery.token)
+   ```
+
+4. Check that the file is readable only by that user. The node does not check the file permissions.
+
+5. Restart the node. The node reads the file only when it starts.
+
+6. Check the state of the node again, as in step 1. A node that could not finish starting before the restart returns to the `starting` state. If the state is `started`, run the command without `--recovery-token-file`, as described in step 2.
+
+7. Copy the token to a file on the machine where you run the CLI.
+
+8. Run the command with `--recovery-token-file` set to the path of that copy. Examples:
+
+   ```
+   recovery cluster reset --url=<node-url> --cluster-management-group=<new-cmg-nodes> --recovery-token-file=<token-file>
+   recovery cluster migrate --old-cluster-url=<old-node-url> --new-cluster-url=<new-node-url> --recovery-token-file=<token-file>
+   ```
+
+Over REST, send the token in the `X-GridGain-Recovery-Token` header of `POST /management/v1/recovery/cluster/reset` or `POST /management/v1/recovery/cluster/migrate`.
+
+If the command fails, see [Errors](#errors).
+
+### Protect the Token
+
+While the node is in the `starting` state, a valid token is enough to run the command. The node does not check credentials or privileges. Anyone who has the token can reset or migrate the cluster through that node.
+
+- Use HTTPS, so that the token is not sent in clear text.
+- Keep the copy for the CLI in a secure place.
+- After recovery, delete the token file on the node and the copy for the CLI, unless you keep tokens provisioned in advance.
+
+The CLI does not follow redirects for requests that carry the token, and it hides the token in `--verbose` output.
+
+### Provision Tokens in Advance
+
+Provisioning in advance is optional. It removes the restart from the recovery procedure.
+
+While the cluster is healthy, follow steps 3 and 4 of [Run a Recovery Command](#run-a-recovery-command) on every node. Use a different token for each node. Keep the copies for the CLI in a secure place.
+
+You do not need to restart the nodes. A node in the `started` state does not use the token. A node can be in the `starting` state only after a restart, and it reads the file at that restart.
+
+To change a token, replace the file. The node uses the new token from its next start.
+
+### Token File Format
+
+The file on the node and the file that you pass to the CLI follow the same rules:
+
+- The file is a regular file of at most 4096 bytes.
+- The file holds one token of printable ASCII characters, with no whitespace inside the token.
+- Whitespace around the token, including a trailing newline, is ignored.
+
+If the file on the node is missing or invalid, the node still starts. It then rejects `reset` and `migrate` until it reaches the `started` state. The node log shows the cause:
+
+| Node log message | Cause |
+|---|---|
+| `recovery token file is absent` | The file is missing. |
+| `recovery token file was rejected` | The file is invalid. |
+
+### Errors
+
+When the node rejects a command that carries a token, the CLI prints `Unknown error` and the message from the node.
+
+| CLI output | Cause | Action |
+|---|---|---|
+| `Unknown error` with `A valid node-local recovery token is required before authentication initializes.` | The token does not match the file on the node, the node was not restarted after the file was written, or the file on the node is invalid. | Check the node log for the messages in [Token File Format](#token-file-format). Restart the node if the file was written after the last start. Compare the copy for the CLI with the file on the node. |
+| `Unknown error` with `Authentication is initialized on this node; the recovery token is no longer accepted. Use cluster credentials.` | The node no longer accepts the token. The node is in the `started` state, or is about to reach it. `node status` can show `starting` for a short time after the node stops accepting the token. | Run the command again without `--recovery-token-file`. |
+| `Authentication error`, and the node is in the `starting` state | The command has no `--recovery-token-file`. | Follow [Run a Recovery Command](#run-a-recovery-command). |
+| A message that starts with `Couldn't read recovery token file`, or a rule from [Token File Format](#token-file-format) | The CLI cannot read its copy of the token, or the copy breaks that rule. | Fix the path or the copy, and run the command again. |
 
 {% hint style="info" %}
-Use HTTPS when you send the token, so that it is not transmitted in clear text. The CLI does not follow redirects for token requests and hides the token in `--verbose` output.
-{% endhint %}
+**GridGain 9.1 and earlier.** These versions have no recovery token. A 9.1 node in the `starting` state accepts `reset` and `migrate` without credentials. The 9.1 CLI has no `--recovery-token-file` option.
 
-{% hint style="info" %}
-**GridGain 9.1 and earlier.** These versions have no recovery token. A node that has not initialized authentication accepts `recovery cluster reset` and `recovery cluster migrate` without credentials, the 9.1 CLI has no `--recovery-token-file` option, and a `recovery.token` file or the `X-GridGain-Recovery-Token` header has no effect. A 9.2 CLI can send the option to a 9.1 node, which ignores it. To reach a 9.2 node that has not initialized authentication, use the 9.2 CLI or the REST header: a 9.1 CLI cannot send the token, so the request fails with `401`, which the CLI reports as `Authentication error`.
+During a rolling upgrade, do not pass `--recovery-token-file` to a 9.1 node. With the option, the CLI does not send your credentials, and a 9.1 node in the `started` state with security enabled rejects the command.
+
+A 9.2 node in the `starting` state needs the token. Use the 9.2 CLI, or send the token in the REST header `X-GridGain-Recovery-Token`.
 {% endhint %}
 
 ## Checking System Group State
@@ -197,10 +266,12 @@ The full schemas are in the OpenAPI specification of the management API.
 
 ## Cluster Management Group
 
+In the commands below, add `--recovery-token-file` only when the node that receives the command is in the `starting` state. See [Run a Recovery Command](#run-a-recovery-command).
+
 If CMG loses majority:
 
 1. Restart CMG nodes to restore the lost majority.
-2. If the above fails, forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<node-url> --cluster-management-group=<new-cmg-nodes> [--recovery-token-file=<path>]`.
+2. If the above fails, forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<node-url> --cluster-management-group=<new-cmg-nodes> [--recovery-token-file=<token-file>]`.
 
    The command is sent to the node indicated by the `--url` parameter, which must belong to the `new-cmg-nodes` RAFT group. This node becomes the _Repair Conductor_, and it initiates the `reset` procedure.
 
@@ -210,7 +281,7 @@ If CMG loses majority:
    - The Repair Conductor does not have all the information it needs to start the procedure.
 3. If some nodes were down or were unavailable due to a network partition (and hence did not participate in the repair):
    1. Start these nodes (or restore network connectivity and restart them).
-   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node> [--recovery-token-file=<path>]`.
+   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node> [--recovery-token-file=<token-file>]`.
 
 ## Metastorage Group
 
@@ -219,7 +290,7 @@ If MG loses majority:
 1. Restart MG nodes (or at least their RAFT nodes inside GridGain nodes).
 2. If the above fails:
    1. Make sure that every node that could be started had started and joined the cluster.
-   2. Forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<existing-node-url> [--cluster-management-group=<new-cmg-nodes>] --metastorage-replication-factor=N [--recovery-token-file=<path>]`.
+   2. Forcefully assign a new majority using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster reset --url=<existing-node-url> [--cluster-management-group=<new-cmg-nodes>] --metastorage-replication-factor=N [--recovery-token-file=<token-file>]`.
 
       `N` is the requested number of the voting RAFT nodes in the MG after repair. If you omit `--cluster-management-group`, the command takes the current CMG voting members set from the CMG leader; if CMG is not available, the command fails.
 
@@ -228,7 +299,7 @@ If MG loses majority:
       If the Repair Conductor fails to repair MG, the procedure has to be repeated manually (there is no failover).
 3. If some nodes were down or were unavailable due to a network partition (and hence did not participate in the repair):
    1. Start these nodes (or restore network connectivity and restart them).
-   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node> [--recovery-token-file=<path>]`.
+   2. Migrate these nodes to the repaired cluster using the following [CLI command](../../reference/cli-tool.md#disaster-recovery-commands) (manually or via REST): `recovery cluster migrate --old-cluster-url=<url-of-old-cluster-node> --new-cluster-url=<url-of-new-cluster-node> [--recovery-token-file=<token-file>]`.
 
 {% hint style="info" %}
 If one of the nodes has a revision in its metastorage that is not present on any of the nodes that had participated in the repair, this means that its metastorage has diverged from the MG leader's metastorage. Such a node will not be allowed to join the cluster. Its startup will fail with `MetastorageDivergedException (error code META-7)`. Remove the data from the above metastorage-divergent node and have it join the cluster as a blank node.

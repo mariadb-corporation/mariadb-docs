@@ -75,7 +75,7 @@ The `CREATE ZONE` syntax, system view columns, and other syntax and behavior cha
 {% endcolumn %}
 
 {% column %}
-Case-sensitive user and role names, the role migration, LDAP role mappings, index privileges, and the recovery token for the recovery commands. Check your user names, roles, and LDAP mappings before you upgrade, and provision recovery tokens.
+Case-sensitive user and role names, the role migration, LDAP role mappings, index privileges, and the recovery token for the recovery commands. Check your user names, roles, and LDAP mappings before you upgrade, and update your recovery runbooks.
 {% endcolumn %}
 {% endcolumns %}
 
