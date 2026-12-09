@@ -12,27 +12,28 @@ description: >-
 
 The MySQL to MariaDB Migrator is available in two forms:
 
-* **The single-file bundle** (`mariadb-migrator.pyz`), recommended, from the [MariaDB community downloads page](https://mariadb.com/downloads/community/). It carries the Python packages the tool depends on, so it needs no `pip`, no virtual environment, and no network access on the host, which makes it suitable for air-gapped environments. It is architecture-independent. It doesn't include Python itself: the host still needs Python, bash, and the `mariadb` client (see [Prerequisites](#prerequisites)), and on an air-gapped host they have to come from the OS image or an internal repository.
+* **The single-file bundle** (`mariadb-migrator-<version>.pyz`), recommended, from the [MariaDB community downloads page](https://mariadb.com/downloads/community/). It carries the Python packages the tool depends on, so it needs no `pip`, no virtual environment, and no network access on the host, which makes it suitable for air-gapped environments. It is architecture-independent. It doesn't include Python itself: the host still needs Python, bash, and the `mariadb` client (see [Prerequisites](#prerequisites)), and on an air-gapped host they have to come from the OS image or an internal repository.
 * **The release archive** (`MariaDB-migrator-<version>.tar.gz`), the full source tree, attached to the [GitHub release](https://github.com/mariadb-corporation/Mysql-to-MariaDB-Migration/releases). It bootstraps its own Python environment on the first run and installs its dependencies from PyPI, so it needs network access on the first run.
 
 Both run the same tool, with the same menu and the same configuration. Download the latest version, for example `1.6.0`.
 
 ### Single-File Bundle
 
-Create a working directory for the migration, place the bundle in it, and run it from there:
+Create a working directory for the migration, place the bundle in it, rename it to `mariadb-migrator.pyz`, and run it from there:
 
 ```bash
 mkdir -p ~/migration && cd ~/migration
-# place mariadb-migrator.pyz here
+# place mariadb-migrator-<version>.pyz here
+mv mariadb-migrator-<version>.pyz mariadb-migrator.pyz
 chmod +x mariadb-migrator.pyz
 ./mariadb-migrator.pyz
 ```
 
 The first run unpacks the tool to `~/.local/share/mariadb-migrator/<version>/` and goes straight to the menu. Your files stay in the working directory: the configuration is read from `./config`, and all artifacts, logs, and reports are written to `./artifacts`.
 
-Run the bundle from a directory set aside for the migration, not from your home directory. `config/` and `artifacts/` are created beside the bundle, and `artifacts/` grows with every run. One directory per migration keeps each migration's reports and logs together.
+Run the bundle from a directory set aside for the migration, not from your home directory. `config/` and `artifacts/` are created in the directory you run it from, and `artifacts/` grows with every run. One directory per migration keeps each migration's reports and logs together.
 
-Unpacked older versions are removed when you run a newer bundle. To reset completely, delete `~/.local/share/mariadb-migrator`; it is rebuilt on the next run.
+When you run a newer bundle, unpacked older versions are removed once they are more than 24 hours old. To reset completely, delete `~/.local/share/mariadb-migrator`; it is rebuilt on the next run.
 
 The bundle includes the license notices for the Python packages it carries. `LICENSE.md` and `third-party-licenses.txt` are unpacked with the tool, and you can read them without running it:
 
