@@ -755,13 +755,13 @@ With the [InnoDB](../../../../server-usage/storage-engines/innodb/) storage engi
 
 ### PAGE\_COMPRESSED
 
-`PAGE_COMPRESSED` is used to enable [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables.
+`PAGE_COMPRESSED` is used to enable [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables. To disable it on a table that has a [PAGE\_COMPRESSION\_LEVEL](create-table.md#page_compression_level), reset the level in the same statement. See [Disabling InnoDB Page Compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md#disabling-innodb-page-compression).
 
 ### PAGE\_COMPRESSION\_LEVEL
 
-`PAGE_COMPRESSION_LEVEL` is used to set the compression level for [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables. The table must also have the [PAGE\_COMPRESSED](create-table.md#page_compressed) table option set to `1`.
+`PAGE_COMPRESSION_LEVEL` is used to set the compression level for [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables. The table must also have the [PAGE\_COMPRESSED](create-table.md#page_compressed) table option set to `1`; otherwise the statement fails with a "Wrong create options" error (`errno: 140`).
 
-Valid values for `PAGE_COMPRESSION_LEVEL` are 1 (the best speed) through 9 (the best compression), .
+Valid values for `PAGE_COMPRESSION_LEVEL` are 1 (the best speed) through 9 (the best compression). Use `DEFAULT` to remove an explicit level, which is required when you disable `PAGE_COMPRESSED` on a table that has one.
 
 ### PASSWORD
 
