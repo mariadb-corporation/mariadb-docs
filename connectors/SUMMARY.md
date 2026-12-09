@@ -250,6 +250,7 @@
   * [About MariaDB Connector/ODBC](mariadb-connector-odbc/mariadb-connector-odbc-guide.md)
   * [Building MariaDB Connector/ODBC from Source](mariadb-connector-odbc/building-mariadb-connectorodbc-from-source.md)
   * [Creating a Data Source with MariaDB Connector/ODBC](mariadb-connector-odbc/creating-a-data-source-with-mariadb-connectorodbc.md)
+  * [Parameter Arrays and Bulk Execution](mariadb-connector-odbc/parameter-arrays-and-bulk-execution.md)
 * [Connector/Python](mariadb-connector-python/README.md)
   * [About Connector/Python](mariadb-connector-python/mariadb-connector-python-guide.md)
   * [Installation](mariadb-connector-python/install.md)
