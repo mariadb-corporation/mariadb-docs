@@ -650,6 +650,7 @@ Referenced by:
 | REPLICAS { integer | ALL }
 | QUORUM SIZE integer
 | NODES FILTER 'filter'
+| REPLICA FILTER ATTRIBUTE 'attribute'
 | AUTO SCALE UP { integer | OFF }
 | AUTO SCALE DOWN { integer | OFF }
 | AUTO SCALE OFF
@@ -662,6 +663,7 @@ Sequence(Terminal('PARTITIONS'), NonTerminal('integer')),
 Sequence(Terminal('REPLICAS'), Choice(0, NonTerminal('integer'), Terminal('ALL'))),
 Sequence(Terminal('QUORUM SIZE'), NonTerminal('integer')),
 Sequence(Terminal('NODES FILTER'), NonTerminal('filter')),
+Sequence(Terminal('REPLICA FILTER ATTRIBUTE'), NonTerminal('attribute')),
 Sequence(Terminal('AUTO SCALE UP'), Choice(0, NonTerminal('integer'), Terminal('OFF'))),
 Sequence(Terminal('AUTO SCALE DOWN'), Choice(0, NonTerminal('integer'), Terminal('OFF'))),
 Terminal('AUTO SCALE OFF'),
@@ -669,6 +671,8 @@ Sequence(Terminal('CONSISTENCY MODE'), Choice(0, Terminal("'STRONG_CONSISTENCY'"
 )) -->
 
 The meaning, values and defaults of each parameter are described under [CREATE ZONE](distribution-zones.md#create-zone). `AUTO SCALE OFF` turns off both `AUTO SCALE UP` and `AUTO SCALE DOWN`.
+
+`CONSISTENCY MODE` is accepted only by `CREATE ZONE`. `ALTER ZONE` rejects it. `REPLICA FILTER ATTRIBUTE` is available starting with GridGain 9.2.
 
 A zone name, in `CREATE ZONE` and in the `ZONE` clause of `CREATE TABLE`, is an identifier. It is either unquoted or enclosed in double quotes. Single quotes and backticks are not accepted.
 
