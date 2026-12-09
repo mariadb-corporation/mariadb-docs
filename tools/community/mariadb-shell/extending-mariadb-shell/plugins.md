@@ -337,7 +337,7 @@ mariadb-shell root@localhost -- schemaTools find-columns %email% --schema=shop -
 
 ## Managing Plugins from Repositories
 
-The `plugins` global object installs plugins that are published in a plugin repository: a JSON manifest that lists plugins, their versions, and download URLs. MariaDB Shell doesn't register any repository by default, so `plugins.list()` shows nothing until you add one.
+The `plugins` global object installs plugins that are published in a plugin repository: a JSON manifest that lists plugins, their versions, and download URLs. MariaDB Shell doesn't register any repository by default, so `plugins.list()` shows nothing until you add one. The API Reference documents [`plugins`](../api-reference/plugins.md) and [`plugins.repositories`](../api-reference/plugins/plugins-repositories.md).
 
 | Function | Description |
 | --- | --- |

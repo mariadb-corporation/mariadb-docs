@@ -56,6 +56,8 @@ See [Command Line Integration](../../using-mariadb-shell/command-line-integratio
 
 If the target connection fails, the copy stops with `Could not connect to the target instance: ...` before it reads anything from the source. When the target URI has no password and none is stored, the shell prompts for it in interactive mode.
 
+The API Reference has the built-in help of [`util.copy_instance()`](../../api-reference/util.md#copy_instance), [`util.copy_schemas()`](../../api-reference/util.md#copy_schemas), and [`util.copy_tables()`](../../api-reference/util.md#copy_tables).
+
 ## Requirements
 
 * A global session to the source server. Without one, the copy raises an error.
@@ -143,7 +145,7 @@ Options marked as not accepted are rejected with `Invalid options: <name>`.
 The following dump and load options do not apply to a copy and are rejected: all remote storage options, `compression`, the data format options (`dialect`, `fields*`, `linesTerminatedBy`), `targetVersion`, `loadDdl`, `loadData`, `loadUsers`, `progressFile`, `resetProgress`, `waitDumpTimeout`, `showMetadata`, `backgroundThreads`, `characterSet` and `createInvisiblePKs`. `copy_schemas` also rejects the schema and user filters; `copy_tables` rejects every include and exclude filter except those for triggers.
 
 {% hint style="info" %}
-MySQL HeatWave Service options are not available for MariaDB sources. The built-in help lists `compatibility`, which is refused for a MariaDB source, and `ocimds` is not accepted at all. The library filters, `allowDataMasking` and `dataMaskingPolicies` have no effect on MariaDB.
+MariaDB Shell does not run the compatibility checks for a MySQL HeatWave Service target: it copies to one as to any other server, and has no `compatibility` option. The library filters, `allowDataMasking` and `dataMaskingPolicies` have no effect on MariaDB.
 {% endhint %}
 
 ## Examples

@@ -148,8 +148,8 @@ How sequences, packages, roles, system-versioned tables, MariaDB data types, `BA
 
 {% columns %}
 {% column %}
-{% content-ref url="object-storage.md" %}
-[object-storage.md](object-storage.md)
+{% content-ref url="object-storage/README.md" %}
+[object-storage/README.md](object-storage/README.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
