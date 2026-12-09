@@ -348,11 +348,26 @@ To perform a live migration, follow these steps:
 4. Promote this replica to be the new primary.
 5. Stop the remaining replicas one at a time, update their configuration to the new binlog format, and restart them.
 
+### Converting to the Traditional Binlog Format
+
+{% hint style="info" %}
+Available from MariaDB 13.2.
+{% endhint %}
+
+InnoDB-based binary log files (`.ibb`) can be converted to traditional binary log files with [mariadb-binlog --convert-engine-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/mariadb-binlog-options.md#convert-engine-binlog). The converted files can be read by tools and servers that support only the traditional format, for example before a downgrade or for 3rd-party programs that read binlog files directly.
+
+```bash
+mariadb-binlog --convert-engine-binlog -r master-bin \
+               /path/to/binlog-000000.ibb /path/to/binlog-000001.ibb
+```
+
+Pass all the files in sequence. The converter does not detect a skipped file, and the output then silently lacks its transactions. Convert the active file of a running server only after `FLUSH BINARY LOGS`, or after shutting the server down cleanly. Conversion produces new traditional binlog files only; it does not switch the server back to the traditional format and does not change the data directory. For the restrictions, the naming of the output files, and how to make a server use them, see [--convert-engine-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/mariadb-binlog-options.md#convert-engine-binlog) and [Using mariadb-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/using-mariadb-binlog.md#converting-an-innodb-based-binary-log-to-the-legacy-format).
+
 ## Using the New Binlog with 3rd-Party Programs
 
 The new binlog uses a different on-disk format than the traditional binlog. The format of individual replication events is the same; however, the files stored on disk are page-based, and each page encapsulates event data to support splitting events into multiple pieces.
 
-Existing 3rd-party programs that read binlog files directly will need to be modified to support the new format. Until then, such programs require using the traditional binlog format.
+Existing 3rd-party programs that read binlog files directly will need to be modified to support the new format. Until then, such programs require using the traditional binlog format. From MariaDB 13.2, [mariadb-binlog --convert-engine-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/mariadb-binlog-options.md#convert-engine-binlog) can convert the new binlog files to the traditional format for such programs.
 
 The protocol for reading binlog data from a running server (e.g., for a connecting replica) is mostly unchanged. Existing programs that read binlog events from a running server may be able to function unmodified. Similarly, `mariadb-binlog --read-from-remote-server` works as usual.
 
