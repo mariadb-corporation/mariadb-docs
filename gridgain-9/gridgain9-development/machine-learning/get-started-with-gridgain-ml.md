@@ -13,7 +13,7 @@ This section provides a complete, working example of deploying and using a senti
 GridGain ML uses [Deep Java Library (DJL)](https://djl.ai/) as its inference runtime. To keep the GridGain package size small, the ML engine native libraries (PyTorch, TensorFlow, ONNX Runtime) are not bundled with the distribution and are automatically downloaded on the first inference. For air-gapped environments, you must make them available before the node starts, see the options below.
 
 {% hint style="info" %}
-ONNX Runtime on Windows requires the Microsoft JDKs or JDKs where MSVC runtime's version above 14.38.33142.0. For more information, see the [GitHub discussion](https://github.com/microsoft/onnxruntime/discussions/23971).
+ONNX Runtime on Windows requires the Microsoft JDKs or JDKs where MSVC runtime's version above 14.38.33142.0.
 {% endhint %}
 
 ### Compatible native library versions
@@ -194,7 +194,7 @@ cluster unit deploy sentiment-model \
 cluster unit list
 ```
 
-For more information about code deployment, see the [Code Deployment](../code-deployment.md) article.
+For more information about code deployment, see the [Code Deployment](../distributed-computing-and-services/code-deployment.md) article.
 
 ## Step 3: Run Your First Prediction
 
