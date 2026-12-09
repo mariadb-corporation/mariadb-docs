@@ -131,7 +131,7 @@ The following IAM policy grants these permissions. Replace `YOUR_BUCKET_NAME` wi
 ```
 
 {% hint style="warning" %}
-If you remove `s3:ListBucket` or `s3:PutObject`, or deny them in a bucket policy, scheduled external backups fail the bucket check that runs before each backup. Without `s3:GetObject`, MariaDB Cloud cannot read the backup inventory or restore from the bucket, so existing backups might not appear in the backup list even though the files are still in your bucket.
+If you remove `s3:ListBucket` or `s3:PutObject`, or deny them in a bucket policy, scheduled external backups fail the bucket check that runs before each backup. Without `s3:GetObject`, MariaDB Cloud cannot read the backup inventory or restore from the bucket, so your external backups no longer appear in the backup list, even though the files are still in your bucket.
 {% endhint %}
 
 {% hint style="info" %}
