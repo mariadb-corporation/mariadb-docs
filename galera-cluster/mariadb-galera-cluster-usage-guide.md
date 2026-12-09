@@ -432,11 +432,27 @@ Galera Cluster treats the settings and the statements in those procedures differ
 
 * **System variables:** Galera does not replicate `SET GLOBAL` statements. Set variables such as `innodb_encrypt_tables` and `innodb_encryption_threads` on each node, and change each node's configuration file as well.
 * **Variables that need a restart:** `encrypt_binlog` is read-only. Change it in the configuration file and restart the node. The same variable also controls GCache encryption, as described in [Disabling GCache Encryption](#disabling-gcache-encryption).
-* **`ALTER TABLE ... ENCRYPTED=NO`:** this is a DDL statement. With the default `wsrep_osu_method` of `TOI`, Galera replicates it to all nodes, so run it on one node only. With `wsrep_osu_method=RSU`, the statement runs only on the node where you issue it.
+* **`ALTER TABLE ... ENCRYPTED=NO`:** this is a DDL statement. With the default `wsrep_osu_method` of `TOI`, Galera replicates it to all nodes, so run it on one node only. With `wsrep_osu_method=RSU`, the statement runs only on the node where you issue it. Running it on a busy cluster under `TOI` is supported without extra restrictions.
 
 {% hint style="warning" %}
 Keep the key management plugin and its keys configured on every node until the data is decrypted on all nodes. For physical SST methods, all nodes need the same encryption keys, because the donor node copies encrypted data files to the joiner node and the joiner node must be able to decrypt them. See [SSTs and Data at Rest Encryption](high-availability/state-snapshot-transfers-ssts-in-galera-cluster/introduction-to-state-snapshot-transfers-ssts.md#ssts-and-data-at-rest-encryption).
 {% endhint %}
+
+#### Disable Encryption Across the Cluster
+
+A supported way to remove encryption from a whole cluster is:
+
+1. Stop all nodes except one.
+2. On the remaining node, disable data-at-rest encryption by following the procedures in the table above.
+3. Force an SST on each of the other nodes, so that they receive the decrypted data from the remaining node. See [Introduction to SSTs](high-availability/state-snapshot-transfers-ssts-in-galera-cluster/introduction-to-state-snapshot-transfers-ssts.md).
+
+A node that still has encryption enabled in its configuration can join the cluster by IST or SST from a donor whose data is already fully decrypted.
+
+{% hint style="info" %}
+A Galera node never reuses encrypted GCache content after a restart, whatever the encryption setting is after the restart.
+{% endhint %}
+
+<!-- TODO (DOCS-7142): the steps above were confirmed by Jan Lindstrom (Galera Engineer) in #galera on 2026-12-09: a node never reuses encrypted GCache content after a restart; a node with encryption still enabled can join by IST or SST from a fully decrypted donor; ALTER TABLE ... ENCRYPTED=NO under TOI is supported on a busy cluster without extra restrictions; and "stop all nodes but one, decrypt, then force SST on the others" is a supported way to decrypt a cluster. He did not know whether the key management plugin can be removed from a decrypted node while other nodes are still encrypted, so the warning above keeps the conservative rule. The docs have no how-to for forcing an SST (the grastate.dat pages are about bootstrapping): add the concrete steps once they are confirmed. -->
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
