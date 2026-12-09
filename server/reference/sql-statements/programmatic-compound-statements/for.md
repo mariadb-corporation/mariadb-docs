@@ -80,6 +80,8 @@ In an integer range `FOR` loop, MariaDB will compare the lower bound and upper b
 
 If REVERSE is specified, the counter is decremented, and the upper bound value needs to be less than or equal for the loop to continue.
 
+The loop variable, or the record variable in a cursor `FOR` loop, is declared in an implicit block around the loop. It exists only inside the loop and cannot be used after `END FOR`.
+
 In a cursor `FOR` loop, the statements run once for each row that the cursor returns. Each row is available in the record variable `record_name`, and you read its columns as `record_name.column_name`. The cursor is closed when the loop ends, so a `FETCH` on an explicit cursor after its loop fails with `ERROR 24000: Cursor is not open`.
 
 * In an explicit cursor loop, the cursor is declared with `DECLARE ... CURSOR` before the loop, and the loop opens it. If the cursor has parameters, pass the arguments as `cursor_name(arguments)`.
