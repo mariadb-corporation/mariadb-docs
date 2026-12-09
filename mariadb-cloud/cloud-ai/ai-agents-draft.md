@@ -25,6 +25,20 @@ To ask questions about your own documents or database from an application, use [
 
 <!-- TODO: confirm the free usage hint (1M tokens/month) still applies to the built-in agents after the launch. -->
 
+## Open the Agent Chat
+
+Select the sparkle icon in the header of the portal to open the agent chat. It opens as a panel on the right side of the page, and it is available on every page of the portal. Use the list at the top of the panel to choose an agent: the built-in agents, and each of your knowledge bases that has the status **Ready**.
+
+<!-- TODO (DOCS-7262): the picker in Egor's 2026-12-08 walkthrough lists Developer Agent, DBA Agent and the knowledge bases, with no Data Agent. The UI source still defines a Data Agent (skysql-ui-client src/composables/useAssistantChat.ts:95 @ 1d0ae134), but the list of system agents comes from the backend (getAgents), so the source cannot say whether it is still returned. Ask Egor (yes or no): do database knowledge bases replace the Data Agent? Until then the built-in agent names are not listed in this section. -->
+
+## Chat with a Knowledge Base
+
+Choose a knowledge base in the list to ask it questions in plain language. For a database knowledge base, the answers come from querying it. For a document knowledge base, the answers come from its documents. Select **Open knowledge base** next to the list to go to the knowledge base.
+
+A chat with a knowledge base is not saved. It is cleared when you reload the page.
+
+<!-- TODO (DOCS-7262): Egor (2026-12-08, 03:16 to 03:24) said a document knowledge base is a single-shot conversation with no multi-turn discussion. The UI code does not match: the document knowledge base chat creates a retrieval session and sends its session key with each question (useAssistantChat.ts sendDocumentKbMessage), and the database knowledge base chat reuses the key "on follow-ups" to keep the conversation (sendDatabaseKbMessage). Ask Egor (yes or no): does a document knowledge base chat keep the conversation history across questions? Do not document "single-shot" until this is answered. Strings: skysql-ui-client src/locales/en.json copilot.kb*. -->
+
 ## Developer Agent
 
 The Developer Agent works like a coding assistant that knows MariaDB Cloud and MariaDB. Ask it how to do something instead of searching the documentation.
@@ -43,7 +57,7 @@ The Data Agent answers questions about the data in a connected service. It turns
 
 To try it without your own data, select the demo database as the data source. It is a MariaDB server with sample data.
 
-<!-- TODO: confirm with Egor how the Data Agent relates to database knowledge bases after the launch (both turn questions into SQL). -->
+<!-- TODO: confirm with Egor how the Data Agent relates to database knowledge bases after the launch (both turn questions into SQL). See the TODO under Open the Agent Chat (DOCS-7262). -->
 
 ## DBA Agent
 
