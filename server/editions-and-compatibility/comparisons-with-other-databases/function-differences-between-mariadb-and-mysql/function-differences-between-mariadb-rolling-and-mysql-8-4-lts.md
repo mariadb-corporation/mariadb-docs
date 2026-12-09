@@ -1,6 +1,12 @@
-# Function Differences Between MariaDB Rolling and MySQL 8.0
+---
+description: >-
+  Functions that exist only in MariaDB Rolling or only in MySQL 8.4 LTS, listed
+  by category.
+---
 
-The following is a list of all function differences between [MariaDB 12.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/12.2/mariadb-12.2-changes-and-improvements) Rolling Release, and MySQL 8.0. It is based on functions available in the MySQL 8.0.39 and the [MariaDB 12.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/12.2/mariadb-12.2-changes-and-improvements) releases. For a more complete list of differences, see [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.0](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md)
+# Function Differences Between MariaDB Rolling and MySQL 8.4 LTS
+
+The following is a list of function differences between MariaDB Rolling Release and MySQL 8.4 LTS. The list was first compiled from the functions in MariaDB 12.2 and MySQL 8.0.39. It has since been updated for the changes in [MariaDB 13.2.1](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/13.2/13.2.1) and MySQL 8.4.13. For a more complete list of differences, see [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.4 LTS](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md)
 
 ## Present in MariaDB Only
 
@@ -26,20 +32,22 @@ The following is a list of all function differences between [MariaDB 12.2](https
 * [ADD\_MONTHS](../../../reference/sql-functions/date-time-functions/add_months.md)
 * [CHR](../../../reference/sql-functions/string-functions/chr.md)
 * [DECODE\_ORACLE](../../../reference/sql-functions/secondary-functions/encryption-hashing-and-compression-functions/decode.md)
-* [DES\_DECRYPT](../../../reference/sql-functions/secondary-functions/encryption-hashing-and-compression-functions/des_decrypt.md)
-* [DES\_ENCRYPT](../../../reference/sql-functions/secondary-functions/encryption-hashing-and-compression-functions/des_encrypt.md)
 * [KDF](../../../reference/sql-functions/secondary-functions/encryption-hashing-and-compression-functions/kdf.md)
 * [LENGTHB](../../../reference/sql-functions/string-functions/lengthb.md)
 * [NATURAL\_SORT\_KEY](../../../reference/sql-functions/string-functions/natural_sort_key.md)
 * [NVL](../../../reference/sql-functions/control-flow-functions/ifnull.md) (Synonym for IFNULL)
 * [NVL2](../../../reference/sql-functions/control-flow-functions/nvl2.md)
+* [OLD\_VALUE](../../../reference/sql-functions/secondary-functions/miscellaneous-functions/old-value.md)
 * [SFORMAT](../../../reference/sql-functions/string-functions/sformat.md)
 * [SYS\_GUID](../../../reference/sql-functions/secondary-functions/miscellaneous-functions/sys_guid.md)
 * [TO\_CHAR](../../../reference/sql-functions/string-functions/to_char.md)
+* [TO\_DATE](../../../reference/sql-functions/date-time-functions/to_date.md)
 * [TO\_NUMBER](../../../reference/sql-functions/numeric-functions/to_number.md)
 * [TRIM\_ORACLE](../../../reference/sql-functions/string-functions/trim.md)
 * [TRUNC](../../../reference/sql-functions/date-time-functions/trunc.md)
 * [VALUE](../../../reference/sql-functions/secondary-functions/miscellaneous-functions/values-value.md) - the VALUES() function was renamed after MariaDB introduced Table Value Constructors.
+* [XXH3](../../../reference/sql-functions/numeric-functions/xxh3.md)
+* [XXH32](../../../reference/sql-functions/numeric-functions/xxh32.md)
 
 ### Geographic
 
@@ -154,7 +162,6 @@ MariaDB and MySQL have differing [GTID](../../../ha-and-performance/standard-rep
 * GTID\_SUBSET
 * GTID\_SUBTRACT
 * WAIT\_FOR\_EXECUTED\_GTID\_SET
-* WAIT\_UNTIL\_SQL\_THREAD\_AFTER\_GTIDS
 
 ### Geographic
 
@@ -193,21 +200,23 @@ MariaDB and MySQL have differing [GTID](../../../ha-and-performance/standard-rep
 
 ### Miscellaneous
 
-* ANY\_VALUE ([MDEV-10426](https://jira.mariadb.org/browse/MDEV-10426))
 * ASYNCHRONOUS\_CONNECTION\_FAILOVER\_ADD\_SOURCE
 * ASYNCHRONOUS\_CONNECTION\_FAILOVER\_DELETE\_SOURCE
-* FORMAT\_BYTES ([MDEV-19629](https://jira.mariadb.org/browse/MDEV-19629))
 * GROUPING ([MDEV-32789](https://jira.mariadb.org/browse/MDEV-32789))
+* ICU\_VERSION
 * PS\_THREAD\_ID ([MDEV-19629](https://jira.mariadb.org/browse/MDEV-19629))
 * PS\_CURRENT\_THREAD\_ID
 * SOURCE\_POS\_WAIT
+* STATEMENT\_DIGEST
+* STATEMENT\_DIGEST\_TEXT
 * VALIDATE\_PASSWORD\_STRENGTH ([MDEV-25703](https://jira.mariadb.org/browse/MDEV-25703))
+* VERSION\_WITH\_UPDATE
 
 ## See Also
 
-* [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.0](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md)
+* [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.4 LTS](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md)
 * [Function Differences Between MariaDB 11.8 and MySQL 8.0](function-differences-between-mariadb-11.8-and-mysql-8.0.md)
-* [System Variable Differences Between MariaDB Rolling and MySQL 8.0](../system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-rolling-and-mysql-8-0.md)
+* [System Variable Differences Between MariaDB Rolling and MySQL 8.4 LTS](../system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-rolling-and-mysql-8-4-lts.md)
 * [MariaDB versus MySQL - Compatibility](../mariadb-vs-mysql-compatibility.md)
 * [MariaDB versus MySQL - Features](../mariadb-vs-mysql-features.md)
 
