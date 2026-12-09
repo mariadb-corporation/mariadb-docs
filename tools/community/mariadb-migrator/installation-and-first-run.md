@@ -12,7 +12,7 @@ description: >-
 
 The MySQL to MariaDB Migrator is available in two forms:
 
-* **The single-file bundle** (`mariadb-migrator-<version>.pyz`), recommended, from the [MariaDB community downloads page](https://mariadb.com/downloads/community/). It carries the Python packages the tool depends on, so it needs no `pip`, no virtual environment, and no network access on the host, which makes it suitable for air-gapped environments. It is architecture-independent. It doesn't include Python itself: the host still needs Python, bash, and the `mariadb` client (see [Prerequisites](#prerequisites)), and on an air-gapped host they have to come from the OS image or an internal repository.
+* **The single-file bundle** (`mariadb-migrator-<version>.pyz`), recommended, from the [MariaDB Migration Tools downloads page](https://mariadb.com/downloads/community/migration-tools/). It carries the Python packages the tool depends on, so it needs no `pip`, no virtual environment, and no network access on the host, which makes it suitable for air-gapped environments. It is architecture-independent. It doesn't include Python itself: the host still needs Python, bash, and the `mariadb` client (see [Prerequisites](#prerequisites)), and on an air-gapped host they have to come from the OS image or an internal repository.
 * **The release archive** (`MariaDB-migrator-<version>.tar.gz`), the full source tree, attached to the [GitHub release](https://github.com/mariadb-corporation/Mysql-to-MariaDB-Migration/releases). It bootstraps its own Python environment on the first run and installs its dependencies from PyPI, so it needs network access on the first run.
 
 Both run the same tool, with the same menu and the same configuration. Download the latest version, for example `1.6.0`.
@@ -55,7 +55,7 @@ The examples in this documentation run the single-file bundle, `./mariadb-migrat
 
 ### The mariadb-mtk Engine
 
-The data-transfer engine `mariadb-mtk` used by [Parallel Restartable Streaming Copy](migrate-with-parallel-restartable-streaming-copy.md) is a separate download for both forms, available from the same [MariaDB community downloads page](https://mariadb.com/downloads/community/). See [Prerequisites](#prerequisites) below.
+The data-transfer engine `mariadb-mtk` used by [Parallel Restartable Streaming Copy](migrate-with-parallel-restartable-streaming-copy.md) is a separate download for both forms, available from the same [MariaDB Migration Tools downloads page](https://mariadb.com/downloads/community/migration-tools/). See [Prerequisites](#prerequisites) below.
 
 ## Prerequisites
 
@@ -72,7 +72,7 @@ The data-transfer engine `mariadb-mtk` used by [Parallel Restartable Streaming C
   tar -xzf mariadb-mtk-<version>_<x86_64/arm_64>_linux.tar.gz
   ```
 
-  It is available from the [MariaDB community downloads page](https://mariadb.com/downloads/community/). Set the `SQLINESDATA_BIN` environment variable to the full path of the `mariadb-mtk` binary.
+  It is available from the [MariaDB Migration Tools downloads page](https://mariadb.com/downloads/community/migration-tools/). Set the `SQLINESDATA_BIN` environment variable to the full path of the `mariadb-mtk` binary.
 
 {% hint style="info" %}
 `pv` is recommended for live progress visibility but is optional. When it is missing, [Offline Copy](migrate-with-offline-copy.md) (`staged`) falls back to a 60-second file-size probe and [Serial Streaming Copy](migrate-with-serial-streaming-copy.md) (`one_step`) falls back to a 60-second heartbeat.
