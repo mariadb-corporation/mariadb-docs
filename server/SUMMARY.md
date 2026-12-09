@@ -1246,7 +1246,7 @@
     * [Geometry](reference/sql-structure/geometry/README.md)
       * [Geometry Hierarchy](reference/sql-structure/geometry/geometry-hierarchy.md)
       * [Geometry Types](reference/sql-structure/geometry/geometry-types.md)
-      * [GIS Features](reference/sql-structure/geometry/gis-features-in-533.md)
+      * [GIS Features](reference/sql-structure/geometry/gis-features.md)
       * [GIS Resources](reference/sql-structure/geometry/gis-resources.md)
       * [SPATIAL INDEX](reference/sql-structure/geometry/spatial-index.md)
     * [NoSQL](reference/sql-structure/nosql/README.md)
