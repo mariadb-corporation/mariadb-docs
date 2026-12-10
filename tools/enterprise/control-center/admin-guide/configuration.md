@@ -56,7 +56,7 @@ Use one of the above methods to set the configuration parameters.
 | `compute.grid.task-execution-timeout` | Task execution timeout in milliseconds. | 60000 |
 | `compute.grid.task-pull-timeout` | Task pull timeout in milliseconds. | 60000 |
 | `control.agent.secret-validation.enabled` | Enables cluster secret validation on handshake. | true |
-| `control.base-url` | Control Center URL for links in notifications. If the frontend and the backend have different hosts/ports, set the frontend URI as a value (for example, https://example.com:1234). | |
+| `control.base-url` | Control Center URL for links in notifications and for the address GridGain 9 clusters use to send metrics and events. Defaults to `http://localhost:3000`. If the frontend and the backend have different hosts/ports, set the frontend URI as a value (for example, https://example.com:1234). | |
 | `control.browsers.allowed-origins` | Comma-separated allowed origins for WebSocket browsers endpoint. | |
 | `control.cache.backups` | The number of backups for all partitioned caches, configured via control.repositories.configurations.* properties. | |
 | `control.license.filestorage` | Enables file watcher for license updates. | false |
