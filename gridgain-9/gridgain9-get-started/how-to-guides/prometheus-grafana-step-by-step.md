@@ -7,7 +7,7 @@ description: >-
 
 ## Prerequisites
 
-- **GridGain 9.1.28** or later
+- **GridGain 9.2**
 - [**Grafana OSS**](https://grafana.com/docs/grafana/latest/setup-grafana/) 12.4.0
 - [**Prometheus**](https://prometheus.io/download/) server 3.1.0
 
@@ -106,7 +106,7 @@ Once configured, Grafana starts receiving GridGain metrics from Prometheus. For 
 
 To help you quickly start collecting and visualizing GridGain metrics, we have prepared a pre-configured sample dashboard that you can import into Grafana. This dashboard provides a structured view of key cluster metrics, making it easier to monitor performance in real time.
 
-1. Download the [sample dashboard JSON file](../../.gitbook/assets/gg9_dashboard_9.1.28.json).
+1. Download the [sample dashboard JSON file](../../.gitbook/assets/gg9_dashboard_9.2.json).
 2. Go to **Dashboards** → **Create Dashboard**, click **Import Dashboard**, and upload the file. When Grafana asks for the Prometheus data source, select the one you added earlier.
 
    ![Import dashboard in Grafana](../../.gitbook/assets/guides/monitor-gridgain9-prometheus-grafana/import_dashboard.png)
@@ -114,6 +114,10 @@ To help you quickly start collecting and visualizing GridGain metrics, we have p
 3. After a successful import, Grafana displays your cluster metrics.
 
    ![GridGain cluster metrics in Grafana](../../.gitbook/assets/guides/monitor-gridgain9-prometheus-grafana/metrics.png)
+
+{% hint style="info" %}
+Some panels stay empty until the feature they show is in use: **Rolling upgrade** shows data only during a [rolling upgrade](../../gridgain9-management/upgrade/rolling-upgrade.md), and the **DCR** panels show data only when [data center replication](../../gridgain9-management/data-center-replication/README.md) is running.
+{% endhint %}
 
 Now that your dashboard is set up, you have a comprehensive view of your GridGain metrics, enabling efficient monitoring, analysis, and performance tuning. To dive deeper into metrics and monitoring in GridGain, visit the corresponding [documentation section](../../gridgain9-management/monitoring/configuring-metrics.md).
 
