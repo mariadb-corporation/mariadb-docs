@@ -41,8 +41,15 @@ see [MariaDB Package Repository Setup](https://app.gitbook.com/o/diTpXxF5WsbHqTR
      MCP Server (Vijay Mullangi, 2026-12-09, group DM; he writes "I think"): only the AI RAG
      container checks the key, and MCP Server does not work if AI RAG is not reachable. So MCP
      Server has no check of its own, but it depends on a licensed AI RAG.
-     Still unverified, with no local source: whether Enterprise Manager checks a key (item 1 of
-     DOCS-7180), and whether a check is planned for it. -->
+     Enterprise Manager (Egor Ustinov): in #enterprise-manager on 2025-10-27 he wrote "There is no
+     actual license enforcement in the product. But it's available as part of Platform license."
+     (thread with Anders Karlsson, ts 1761563872.425309). Asked on 2026-12-10 in a DM whether that
+     is still true, he answered "Yes". So Enterprise Manager checks no key and is correctly not in
+     the table. No source check: the backend repo is not readable with the available GitHub login,
+     and mema-agent has no license code. Whether a check is planned was not asked. -->
+
+<!-- Item 1 of DOCS-7180 is now answered for both products. Still open before the unhide: item 3
+     (the GridGain 9 page, Igor) and item 4 (GridGain key format). -->
 
 ## License keys
 
