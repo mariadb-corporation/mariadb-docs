@@ -27,7 +27,7 @@ Not having a primary key will generate errors for resynchronizing tables via spi
 
 ### Can I use Spider on top of Galera shards?
 
-Yes, XA transactions can be disabled from Spider. Until Galera 4.0 fully supports xa transactions, spider can point to a maxscale proxy that can manage transparent node election in case of failure inside a shard group. Note that disabling XA will break cross shard WRITES in case of transaction ROLLBACK.\
+Yes, XA transactions can be disabled from Spider. MariaDB Community Server does not support XA transactions with Galera replication (see [XA Transactions](../../../reference/sql-statements/transactions/xa-transactions.md#mariadb-galera-cluster)). Spider can point to a maxscale proxy that can manage transparent node election in case of failure inside a shard group. Note that disabling XA will break cross shard WRITES in case of transaction ROLLBACK.\
 This architecture need to be used with care if you have a highly transactional workload that can generate cross shard deadlocks.
 
 ### What are the most used architectures for Spider HA?

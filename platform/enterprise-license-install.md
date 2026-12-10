@@ -29,11 +29,20 @@ Products not listed here do not require a license to run. MariaDB Enterprise Ser
 is authenticated at download time with a Customer Download Token rather than a license at runtime —
 see [MariaDB Package Repository Setup](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
 
-<!-- TODO (DOCS-6634): confirm the full product list with Allen Herrera. The Enterprise Platform
-     Plus key lists enterprise_kubernetes_operator and enterprise_mcp_server among its products
-     (#proj-gridgain-license-support, 2026-10-29). The Operator docs show the Operator only passes
-     the key to MaxScale and does not check one itself. Whether MCP Server or Enterprise Manager
-     checks a key is unverified. -->
+<!-- TODO (DOCS-6634, DOCS-7180): confirm the full product list with Allen Herrera. The Enterprise
+     Platform Plus key lists enterprise_kubernetes_operator and enterprise_mcp_server among its
+     products (#proj-gridgain-license-support, 2026-10-29).
+     Operator, checked in its source on origin/release-26.10.0 (not yet on origin/main): it embeds
+     the key in the MaxScale config (spec.licenseSecretKeyRef, or the operator-level default) and
+     also decodes the key, without verifying its signature, only to emit a MaxScaleLicenseExpired
+     warning Event. It never blocks reconciliation, so it does not enforce a license and is
+     correctly not in the table.
+     Enterprise Server (10.6-enterprise, 12.3-enterprise): no license key check in the source.
+     MCP Server (Vijay Mullangi, 2026-12-09, group DM; he writes "I think"): only the AI RAG
+     container checks the key, and MCP Server does not work if AI RAG is not reachable. So MCP
+     Server has no check of its own, but it depends on a licensed AI RAG.
+     Still unverified, with no local source: whether Enterprise Manager checks a key (item 1 of
+     DOCS-7180), and whether a check is planned for it. -->
 
 ## License keys
 

@@ -4,7 +4,7 @@ The following is a comparison of variables that either appear only in MariaDB 11
 
 {% include "../../../.gitbook/includes/mysql-8.0-has-been-a-bugfix....md" %}
 
-For a more complete list of differences, see [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.0](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md) and [Function Differences Between MariaDB Rolling and MySQL 8.0](../function-differences-between-mariadb-and-mysql/function-differences-between-mariadb-11.8-and-mysql-8.0.md)
+For a more complete list of differences, see [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.4 LTS](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md) and [Function Differences Between MariaDB Rolling and MySQL 8.4 LTS](../function-differences-between-mariadb-and-mysql/function-differences-between-mariadb-11.8-and-mysql-8.0.md)
 
 ## Comparison Table
 
@@ -14,7 +14,7 @@ For a more complete list of differences, see [Incompatibilities and Feature Diff
 
 * [System Variable Differences Between MariaDB 11.4 and MySQL 8.0](system-variable-differences-between-mariadb-11-4-and-mysql-8-0.md)
 * [Incompatibilities and Feature Differences Between MariaDB 11.3 and MySQL 8.0](../incompatibilities-and-feature-differences-between-mariadb-and-mysql-unmaint/incompatibilities-and-feature-differences-between-mariadb-11-3-and-mysql-8.md)
-* [Function Differences Between MariaDB Rolling and MySQL 8.0](../function-differences-between-mariadb-and-mysql/function-differences-between-mariadb-11.8-and-mysql-8.0.md)
+* [Function Differences Between MariaDB Rolling and MySQL 8.4 LTS](../function-differences-between-mariadb-and-mysql/function-differences-between-mariadb-11.8-and-mysql-8.0.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

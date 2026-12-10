@@ -43,7 +43,7 @@ MariaDB provides flexible control over what is encrypted, though support and req
 
 {% hint style="info" %}
 **Enterprise Server** provides encryption for **Galera Cluster** via GCache.\
-How GCache encryption is enabled and disabled is detailed [on this page](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide#data-in-transit-encryption).
+How GCache encryption is enabled and disabled is detailed [on this page](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide#enabling-gcache-encryption). For the steps that are specific to disabling encryption on all nodes of a cluster, see [Disabling Data-at-Rest Encryption on All Nodes](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide#disabling-data-at-rest-encryption-on-all-nodes).
 {% endhint %}
 
 ## Limitations

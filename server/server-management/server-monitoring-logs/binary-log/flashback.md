@@ -11,9 +11,13 @@ Flashback is a feature that allows instances, databases or tables to be rolled b
 
 Flashback is supported only for DML statements ([INSERT](../../../reference/sql-statements/data-manipulation/inserting-loading-data/insert.md), [DELETE](../../../reference/sql-statements/data-manipulation/changing-deleting-data/delete.md), [UPDATE](../../../reference/sql-statements/data-manipulation/changing-deleting-data/update.md)). Flashback for DDL statements ([DROP](../../../reference/sql-statements/data-definition/drop/drop-table.md), [TRUNCATE](../../../reference/sql-statements/table-statements/truncate-table.md), [ALTER](../../../reference/sql-statements/data-definition/alter/alter-table/), etc.) is not supported. See [MDEV-10571](https://jira.mariadb.org/browse/MDEV-10571).
 
+{% hint style="warning" %}
+Flashback can only revert changes that are recorded in the binary log. Changes made by cascading foreign key actions, such as `ON DELETE CASCADE` or `ON UPDATE CASCADE`, are not written to the binary log as row events, so Flashback does not revert them. See [MDEV-12337](https://jira.mariadb.org/browse/MDEV-12337).
+{% endhint %}
+
 Flashback is achieved in MariaDB Server using existing support for full image format binary logs ([binlog\_row\_image=FULL](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_image)), so it supports all engines.
 
-The real work of Flashback is done by [mariadb-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/) with [`--flashback`](../../starting-and-stopping-mariadb/mariadbd-options.md#flashback). This causes events to be translated: `INSERT` to `DELETE`, `DELETE` to `INSERT`, and for `UPDATE` statements, the before and after images are swapped.
+The real work of Flashback is done by [mariadb-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/) with [`--flashback`](../../../clients-and-utilities/logging-tools/mariadb-binlog/mariadb-binlog-options.md). This causes events to be translated: `INSERT` to `DELETE`, `DELETE` to `INSERT`, and for `UPDATE` statements, the before and after images are swapped.
 
 {% hint style="info" %}
 When executing `mariadb-binlog` with `--flashback`, the Flashback events are stored in memory. Make sure your server has enough memory for this feature.
@@ -23,8 +27,6 @@ When executing `mariadb-binlog` with `--flashback`, the Flashback events are sto
 
 * [mariadb-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/) has the `--flashback` or `-B` option that makes it work in flashback mode.
 * [mariadbd](../../starting-and-stopping-mariadb/mariadbd-options.md) has the option [--flashback](../../starting-and-stopping-mariadb/mariadbd-options.md#flashback) that enables the binary log and sets `binlog_format=ROW`. It is not mandatory to use this option if you have already enabled those options directly.
-
-Do not use the `-v` or `-vv` options, as they add verbose information to the binary log which can cause problems when importing. See [MDEV-12066](https://jira.mariadb.org/browse/MDEV-12066) and [MDEV-12067](https://jira.mariadb.org/browse/MDEV-12067).
 
 ## Example
 
@@ -48,7 +50,7 @@ Then, by importing the output file (`mariadb < flashback.sql`), you can flash yo
 
 A common use case for Flashback is the following scenario:
 
-* You have one primary and two replicas, one started with `--flashback` (i.e., with binary logging enabled, using [binlog\_format=ROW](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_format), and [binlog\_row\_image=FULL](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_image)).
+* You have one primary and two replicas, one started with `--flashback` (that is, with binary logging enabled and [binlog\_format=ROW](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_format)). Leave [binlog\_row\_image](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_image) at its default, `FULL`.
 * Something goes wrong on the primary (like a wrong update or delete) and you would like to revert to a state of the database (or just a table) at a certain point in time.
 * Remove the flashback-enabled replica from replication.
 * Invoke [mariadb-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/) to find the exact log position of the first offending operation after the state you want to revert to.

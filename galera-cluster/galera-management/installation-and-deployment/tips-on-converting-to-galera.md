@@ -114,7 +114,7 @@ Galera's effective isolation level is a distributed variant of Snapshot Isolatio
 
 Set wsrep\_log\_conflicts to get errors put in the regular MySQL mysqld.err.
 
-XA transactions cannot be supported. (Galera is already doing a form of XA in order to do its thing.)
+XA transactions are not supported with Galera replication in MariaDB Community Server, where `XA START` fails. MariaDB Enterprise Server supports them from [10.6.4-1](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/enterprise-server/10.6/10.6.4-1). See [XA Transactions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/transactions/xa-transactions).
 
 ## Critical reads
 

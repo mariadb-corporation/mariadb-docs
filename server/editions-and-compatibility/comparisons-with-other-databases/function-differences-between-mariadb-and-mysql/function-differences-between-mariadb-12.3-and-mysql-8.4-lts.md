@@ -1,6 +1,12 @@
-# Function Differences Between MariaDB Rolling and MySQL 8.0
+---
+description: >-
+  Functions that exist only in MariaDB 12.3 or only in MySQL 8.4 LTS, listed by
+  category.
+---
 
-The following is a list of all function differences between [MariaDB 12.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/12.2/mariadb-12.2-changes-and-improvements) Rolling Release, and MySQL 8.0. It is based on functions available in the MySQL 8.0.39 and the [MariaDB 12.2](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/12.2/mariadb-12.2-changes-and-improvements) releases. For a more complete list of differences, see [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.0](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md)
+# Function Differences Between MariaDB 12.3 and MySQL 8.4 LTS
+
+The following is a list of function differences between MariaDB 12.3 and MySQL 8.4 LTS. It is based on the functions in [MariaDB 12.3.4](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/12.3/12.3.4) and MySQL 8.4.13. For a more complete list of differences, see [Incompatibilities and Feature Differences Between MariaDB 12.3 and MySQL 8.4 LTS](../incompatibilities-and-feature-differences-between-mariadb-12-3-and-mysql-8-4-lts.md)
 
 ## Present in MariaDB Only
 
@@ -36,6 +42,7 @@ The following is a list of all function differences between [MariaDB 12.2](https
 * [SFORMAT](../../../reference/sql-functions/string-functions/sformat.md)
 * [SYS\_GUID](../../../reference/sql-functions/secondary-functions/miscellaneous-functions/sys_guid.md)
 * [TO\_CHAR](../../../reference/sql-functions/string-functions/to_char.md)
+* [TO\_DATE](../../../reference/sql-functions/date-time-functions/to_date.md)
 * [TO\_NUMBER](../../../reference/sql-functions/numeric-functions/to_number.md)
 * [TRIM\_ORACLE](../../../reference/sql-functions/string-functions/trim.md)
 * [TRUNC](../../../reference/sql-functions/date-time-functions/trunc.md)
@@ -154,7 +161,6 @@ MariaDB and MySQL have differing [GTID](../../../ha-and-performance/standard-rep
 * GTID\_SUBSET
 * GTID\_SUBTRACT
 * WAIT\_FOR\_EXECUTED\_GTID\_SET
-* WAIT\_UNTIL\_SQL\_THREAD\_AFTER\_GTIDS
 
 ### Geographic
 
@@ -196,18 +202,21 @@ MariaDB and MySQL have differing [GTID](../../../ha-and-performance/standard-rep
 * ANY\_VALUE ([MDEV-10426](https://jira.mariadb.org/browse/MDEV-10426))
 * ASYNCHRONOUS\_CONNECTION\_FAILOVER\_ADD\_SOURCE
 * ASYNCHRONOUS\_CONNECTION\_FAILOVER\_DELETE\_SOURCE
-* FORMAT\_BYTES ([MDEV-19629](https://jira.mariadb.org/browse/MDEV-19629))
 * GROUPING ([MDEV-32789](https://jira.mariadb.org/browse/MDEV-32789))
+* ICU\_VERSION
 * PS\_THREAD\_ID ([MDEV-19629](https://jira.mariadb.org/browse/MDEV-19629))
 * PS\_CURRENT\_THREAD\_ID
 * SOURCE\_POS\_WAIT
+* STATEMENT\_DIGEST
+* STATEMENT\_DIGEST\_TEXT
 * VALIDATE\_PASSWORD\_STRENGTH ([MDEV-25703](https://jira.mariadb.org/browse/MDEV-25703))
+* VERSION\_WITH\_UPDATE
 
 ## See Also
 
-* [Incompatibilities and Feature Differences Between MariaDB Rolling and MySQL 8.0](../incompatibilities-and-feature-differences-between-mariadb-rolling-and-mysql.md)
+* [Incompatibilities and Feature Differences Between MariaDB 12.3 and MySQL 8.4 LTS](../incompatibilities-and-feature-differences-between-mariadb-12-3-and-mysql-8-4-lts.md)
 * [Function Differences Between MariaDB 11.8 and MySQL 8.0](function-differences-between-mariadb-11.8-and-mysql-8.0.md)
-* [System Variable Differences Between MariaDB Rolling and MySQL 8.0](../system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-rolling-and-mysql-8-0.md)
+* [System Variable Differences Between MariaDB 12.3 and MySQL 8.4 LTS](../system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-12.3-and-mysql-8.4-lts.md)
 * [MariaDB versus MySQL - Compatibility](../mariadb-vs-mysql-compatibility.md)
 * [MariaDB versus MySQL - Features](../mariadb-vs-mysql-features.md)
 
