@@ -116,7 +116,7 @@ All SST methods except `rsync` need a user account on the donor node. The [wsrep
 | SST method | MariaDB Community Server 11.6+ and MariaDB Enterprise Server 11.4+ | Earlier versions |
 | --- | --- | --- |
 | `rsync` | Not needed. | Not needed. |
-| `mariadb-backup` and custom SST scripts | Optional. If `wsrep_sst_auth` is empty, the donor creates a temporary user automatically. | Required. |
+| `mariabackup` and custom SST scripts | Optional. If `wsrep_sst_auth` is empty, the donor creates a temporary user automatically. | Required. |
 | `mysqldump` | Required, with the same value on the donor and the joiner. | Required. |
 
 #### Automatic SST user
