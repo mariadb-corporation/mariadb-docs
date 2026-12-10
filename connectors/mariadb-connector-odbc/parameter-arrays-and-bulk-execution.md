@@ -45,7 +45,7 @@ The status array and the return code of `SQLExecute()` differ between the two wa
 | | Bulk execution | One execution per row |
 | --- | --- | --- |
 | Success | Every entry of the status array is `SQL_PARAM_SUCCESS`. | The entry of each parameter set that succeeded is `SQL_PARAM_SUCCESS`. |
-| Failure | `SQLExecute()` returns `SQL_ERROR`, and every entry of the status array is `SQL_PARAM_DIAG_UNAVAILABLE`. The array does not tell you which row caused the error. | When the server rejects a row, the driver continues with the next one. `SQLExecute()` returns `SQL_SUCCESS_WITH_INFO` if some parameter sets succeeded, and `SQL_ERROR` if none did. |
+| Failure | `SQLExecute()` returns `SQL_ERROR`, and the whole array fails together: in a test on an InnoDB table, none of the rows was inserted. The status array does not tell you which row caused the error, so read the statement's diagnostic record with `SQLGetDiagRec()` instead. | When the server rejects a row, the driver continues with the next one. `SQLExecute()` returns `SQL_SUCCESS_WITH_INFO` if some parameter sets succeeded, and `SQL_ERROR` if none did. |
 | Skipped rows (`SQL_PARAM_IGNORE`) | Skipped. | Skipped. The status entry is `SQL_PARAM_UNUSED`. |
 
 ## Example: Column-Wise Array Binding
@@ -57,6 +57,9 @@ CREATE TABLE test.contacts (id INT PRIMARY KEY, name VARCHAR(20));
 ```
 
 ```c
+#ifdef _WIN32
+#include <windows.h>   /* must come before sql.h on Windows */
+#endif
 #include <stdio.h>
 #include <sql.h>
 #include <sqlext.h>
@@ -65,7 +68,9 @@ CREATE TABLE test.contacts (id INT PRIMARY KEY, name VARCHAR(20));
 #define NAME_LEN 20
 
 /* One array for each column. For the string column, a fixed-width
-   buffer for each row, and an indicator for each row. */
+   buffer for each row, and an indicator for each row. The arrays must stay
+   valid until the statement is executed and then freed or has its parameters
+   reset, so here they are file-scope, not local variables. */
 SQLINTEGER ids[ROWS]               = { 1, 2, 3 };
 SQLCHAR    names[ROWS][NAME_LEN]   = { "Ann", "Bob", "Cy" };
 SQLLEN     name_ind[ROWS]          = { SQL_NTS, SQL_NTS, SQL_NTS };
