@@ -71,13 +71,14 @@ If this is not done, then the replica IO thread will continue to use the previou
 ### Using Semisynchronous Replication with the InnoDB-Based Binary Log
 
 {% hint style="info" %}
-This is available from MariaDB 13.2. In MariaDB 12.3, enabling semisynchronous replication on a primary that uses the InnoDB-based binary log fails with the error `Semi-synchronous replication is not yet supported with --binlog-storage-engine`.
+This is available from MariaDB 13.2 and from MariaDB Enterprise Server 12.3.4-2. In MariaDB 12.3, and in Enterprise Server 12.3 before 12.3.4-2, enabling semisynchronous replication on a primary that uses the InnoDB-based binary log fails with the error `Semi-synchronous replication is not yet supported with --binlog-storage-engine`.
 {% endhint %}
 
 Semisynchronous replication works when the primary uses the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), with these restrictions:
 
 * Only the `AFTER_COMMIT` [wait point](#configuring-the-primary-wait-point) is available. It is the default, so you don't need to set it. `AFTER_SYNC` isn't supported, because it waits between the prepare and commit phases of the two-phase commit, and the InnoDB-based binary log doesn't use two-phase commit. Setting [rpl\_semi\_sync\_master\_wait\_point](#rpl_semi_sync_master_wait_point) to `AFTER_SYNC` fails with the error `rpl_semi_sync_master_wait_point=AFTER_SYNC is not available when --binlog-storage-engine is enabled`. If semisynchronous replication is enabled on the primary with `AFTER_SYNC` in an option file, the server doesn't start.
 * Semisynchronous replicas must run MariaDB 13.2 or later. In MariaDB 13.2, semisynchronous connections can identify transactions by their GTID, and a primary that uses the InnoDB-based binary log requires this. When an older replica with semisynchronous replication enabled connects, its replica I/O thread stops with error 1236 and the message `MariaDB >= 13.2.1 is required on semi-sync slave when master uses --binlog-storage-engine`. Upgrade the replica, or set `rpl_semi_sync_slave_enabled=OFF` on it to replicate asynchronously.
+* In MariaDB Enterprise Server 12.3, semisynchronous replicas of a primary that uses the InnoDB-based binary log must run Enterprise Server 12.3.4-2 or later. Community Server 12.3 replicas, and Enterprise Server replicas before 12.3.4-2, can't acknowledge transactions from such a primary. Unlike a MariaDB 13.2 primary, an Enterprise Server 12.3 primary doesn't refuse these replicas when they connect, so set `rpl_semi_sync_slave_enabled=OFF` on them. Asynchronous replication from Enterprise Server 12.3 to Community Server 12.3 works.
 
 ## Configuring the Primary Timeout
 
