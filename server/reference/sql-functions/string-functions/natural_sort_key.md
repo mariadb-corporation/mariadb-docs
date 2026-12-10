@@ -31,34 +31,6 @@ You can use also use `NATURAL_SORT_KEY` with [generated columns](../../sql-state
 ### Strings and Numbers
 
 ```sql
-CREATE TABLE t1 (c TEXT);
-
-INSERT INTO t1 VALUES ('b1'),('a2'),('a11'),('a1');
-
-SELECT c FROM t1;
-+------+
-| c    |
-+------+
-| b1   |
-| a2   |
-| a11  |
-| a1   |
-+------+
-
-SELECT c FROM t1 ORDER BY c;
-+------+
-| c    |
-+------+
-| a1   |
-| a11  |
-| a2   |
-| b1   |
-+------+
-```
-
-Unsorted, regular sort and natural sort:
-
-```sql
 TRUNCATE t1;
 
 INSERT INTO t1 VALUES 
