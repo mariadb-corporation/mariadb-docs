@@ -151,7 +151,7 @@ Other `roleMapping` rules in 9.2:
 
 ## Recovery Commands Require a Recovery Token
 
-A node stays in the `starting` state when it cannot reach a majority of the cluster management group or of the Metastorage group. In 9.2, a node in this state accepts `recovery cluster reset` and `recovery cluster migrate` only with a recovery token, whether or not security is enabled. In 9.1, such a node accepts the commands without credentials.
+A node that starts while it cannot reach a majority of the cluster management group or of the Metastorage group stays in the `starting` state. In 9.2, a node in this state accepts `recovery cluster reset` and `recovery cluster migrate` only with a recovery token, whether or not security is enabled. In 9.1, such a node accepts the commands without credentials.
 
 You do not need to provision tokens before the upgrade. You can provision a token on the node during recovery.
 

@@ -40,14 +40,14 @@ From GridGain 9.2, `recovery cluster reset` and `recovery cluster migrate` need 
 
 ## Recovery Token
 
-A node that cannot reach a majority of the CMG or of the Metastorage group stays in the `starting` state. In this state, the node cannot check cluster credentials. It accepts `recovery cluster reset` and `recovery cluster migrate` only with a recovery token, whether or not security is enabled. The recovery token is a secret that you store in a file on the node.
+A node that starts while it cannot reach a majority of the CMG or of the Metastorage group stays in the `starting` state. In this state, the node cannot check cluster credentials. It accepts `recovery cluster reset` and `recovery cluster migrate` only with a recovery token, whether or not security is enabled. The recovery token is a secret that you store in a file on the node.
 
 Only the node that receives the command needs the token. That node forwards the command to the other nodes, and they need no token.
 
 | Command | Node that receives the command |
 |---|---|
 | `recovery cluster reset` | The node in `--url`. |
-| `recovery cluster migrate` | The node in `--old-cluster-url`. This node is always in the `starting` state, because it cannot join the repaired cluster. |
+| `recovery cluster migrate` | The node in `--old-cluster-url`. This node is usually in the `starting` state, because it cannot join the repaired cluster. Check its state anyway. |
 
 The node in `--new-cluster-url` of `migrate` is in the `started` state. The CLI sends that node your cluster credentials, with or without `--recovery-token-file`.
 
@@ -124,7 +124,7 @@ If the file on the node is missing or invalid, the node still starts. It then re
 | Node log message | Cause |
 |---|---|
 | `recovery token file is absent` | The file is missing. |
-| `recovery token file was rejected` | The file is invalid. |
+| `recovery token file was rejected` | The file is invalid or the node cannot read it. |
 
 ### Errors
 
