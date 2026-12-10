@@ -428,6 +428,10 @@ Encryption is configured separately on each node, so you disable data-at-rest en
 
 For an overview of the steps on a single server, see [Disabling Data-at-Rest Encryption](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/data-at-rest-encryption-tde-fundamentals#disabling-data-at-rest-encryption).
 
+{% hint style="info" %}
+Running some nodes of a cluster with encryption and others without is not a recommended setup. Use these procedures to move the whole cluster to the decrypted state, and do not leave the cluster in a mixed state.
+{% endhint %}
+
 Galera Cluster treats the settings and the statements in those procedures differently:
 
 * **System variables:** Galera does not replicate `SET GLOBAL` statements. Set variables such as `innodb_encrypt_tables` and `innodb_encryption_threads` on each node, and change each node's configuration file as well.
@@ -448,11 +452,13 @@ A supported way to remove encryption from a whole cluster is:
 
 A node that still has encryption enabled in its configuration can join the cluster by IST or SST from a donor whose data is already fully decrypted.
 
+Instead of stopping all nodes except one, you can also decrypt the nodes one at a time. This works if you control where the SST comes from: the donor must be a node whose data is already decrypted. To do this, list only decrypted nodes in [wsrep\_sst\_donor](reference/galera-cluster-system-variables.md#wsrep_sst_donor) on the joining node, without a terminating comma, so that the donor-selection algorithm does not fall back to the other nodes.
+
 {% hint style="info" %}
 A Galera node never reuses encrypted GCache content after a restart, whatever the encryption setting is after the restart.
 {% endhint %}
 
-<!-- TODO (DOCS-7142): the steps above were confirmed by Jan Lindstrom (Galera Engineer) in #galera on 2026-12-09: a node never reuses encrypted GCache content after a restart; a node with encryption still enabled can join by IST or SST from a fully decrypted donor; ALTER TABLE ... ENCRYPTED=NO under TOI is supported on a busy cluster without extra restrictions; and "stop all nodes but one, decrypt, then force SST on the others" is a supported way to decrypt a cluster. He did not know whether the key management plugin can be removed from a decrypted node while other nodes are still encrypted, so the warning above keeps the conservative rule. The docs have no how-to for forcing an SST (the grastate.dat pages are about bootstrapping): add the concrete steps once they are confirmed. -->
+<!-- TODO (DOCS-7142): the steps above were confirmed by Jan Lindstrom (Galera Engineer) in #galera on 2026-12-09: a node never reuses encrypted GCache content after a restart; a node with encryption still enabled can join by IST or SST from a fully decrypted donor; ALTER TABLE ... ENCRYPTED=NO under TOI is supported on a busy cluster without extra restrictions; and "stop all nodes but one, decrypt, then force SST on the others" is a supported way to decrypt a cluster. He did not know whether the key management plugin can be removed from a decrypted node while other nodes are still encrypted, so the warning above keeps the conservative rule. The docs have no how-to for forcing an SST (the grastate.dat pages are about bootstrapping): add the concrete steps once they are confirmed. Ralf Gebhardt replied in the same thread on 2026-12-10 that running one node unencrypted and others encrypted is for sure not a recommended setup, and asked whether a rolling change to a decrypted setup was meant; the page now says a mixed cluster is not recommended. Jan Lindstrom then answered the rolling-decrypt question in the same thread (2026-12-10, 14:47): "It will work if you control where SST can be done, i.e. donor must be then decrypted node". The page says that and points to wsrep_sst_donor as the way to choose the donor; the "without a terminating comma" detail comes from the wsrep_sst_donor description in galera-cluster-system-variables.md, not from Jan. Nobody has said which donor an IST uses, so the page only talks about SST. -->
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
