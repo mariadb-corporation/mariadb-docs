@@ -121,9 +121,5 @@ no-standalone:
 # Release notes pages whose Post Download page follows in the next PR (DOCS-6962). Empty
 # between release rounds.
 pending-postdownload:
-  - path: release-notes/connectors/c/3.3/3.3.22.md
-    reason: "standalone release TODO-6526; Post Download page follows once these notes are live — DOCS-7203"
-  - path: release-notes/connectors/c/3.4/3.4.12.md
-    reason: "standalone release TODO-6526; Post Download page follows once these notes are live — DOCS-7203"
 
 url-path:
