@@ -57,6 +57,10 @@ $ rsync -avP /var/mariadb/backup dbserver2:/var/mariadb/backup
 
 ### Restore the Backup on the New Replica
 
+{% hint style="warning" %}
+The MariaDB Server must be stopped, and the `datadir` on the new replica must be empty. If you are rebuilding an existing replica, remove the old data files first. `mariadb-backup --copy-back` fails if the `datadir` is not empty. Leftover table files from an earlier installation could otherwise conflict with the restored data.
+{% endhint %}
+
 At this point, we can restore the backup to the `datadir`, as you normally would. For example:
 
 ```bash
