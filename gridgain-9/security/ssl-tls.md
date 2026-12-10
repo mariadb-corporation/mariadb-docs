@@ -247,6 +247,91 @@ In GridGain 9, you can create and maintain the configuration in either JSON or H
 }
 ```
 
+## Renewing Certificates Without a Restart
+
+By default a node reads its keystore and truststore files once, when the endpoint starts, and a renewed certificate is used only after the node is restarted.
+With certificate reload enabled, the node checks the files while it runs and uses the new ones for new connections.
+
+Reload is configured separately for each SSL configuration: the [network](../reference/configuration/node-configuration-parameters.md#network-configuration), the [client connector](../reference/configuration/node-configuration-parameters.md#client-connector-configuration), [REST](../reference/configuration/node-configuration-parameters.md#rest-configuration), the [OpenTelemetry metrics exporter](../gridgain9-management/monitoring/configuring-metrics.md) and the [webhook event sink](../gridgain9-development/events/working-with-events.md).
+
+### Enabling Certificate Reload
+
+Set `reloadEnabled` in the `ssl` section of the endpoint.
+The `reloadIntervalMillis` property sets how often the files are checked, from 1 second to 1 day; the default is 60 seconds.
+The example below is in the HOCON format:
+
+```javascript
+ignite {
+    clientConnector {
+        ssl {
+            enabled=true
+            reloadEnabled=true
+            reloadIntervalMillis=60000
+            keyStore {
+                path="/etc/gridgain9db/tls/keystore.p12"
+                passwordPath="/etc/gridgain9db/tls/keystore.password"
+            }
+        }
+    }
+}
+```
+
+The network, client connector and REST settings are node configuration, so add them to the node configuration file of every node and restart the node once for them to take effect.
+
+### How Reload Works
+
+- The node compares the content of the keystore file, the truststore file and their password files with what it loaded last. A change to any of them loads both stores again.
+- The new certificates are used for connections opened after the reload. Established connections are not closed and keep the certificates they were opened with.
+- Both stores are replaced together, so a connection never combines a new keystore with an old truststore.
+- If a file cannot be read or loaded, for example because it is half-written or its password does not match, the node keeps using the previous stores, logs an error on every check, and loads the files as soon as they are valid again.
+- A reload that would leave the keystore without a private key, or the truststore without a trusted certificate, is refused in the same way.
+- Symbolic links are followed, so the files of a mounted Kubernetes Secret, which Kubernetes updates by switching a link, are picked up.
+
+To renew a certificate, replace the files at the configured paths. The paths and the store types cannot change without a restart.
+
+{% hint style="info" %}
+Renew certificates ahead of their expiry.
+A renewed file is picked up within one check interval, and a connection opened before that still presents the previous certificate.
+{% endhint %}
+
+### Keystore Password in a File
+
+A keystore or truststore password can be read from a file instead of the configuration.
+Set `passwordPath` in the `keyStore` or `trustStore` section; `password` and `passwordPath` cannot both be set for the same store.
+
+- The file is UTF-8. Line breaks at its end are not part of the password.
+- The file is read every time the store is loaded. With `reloadEnabled`, a change to the password file loads the store again, so a renewed keystore may come with a new password.
+- Replace the keystore and its password file together. Until both match, the load fails and the node stays on the previous stores.
+
+### Replacing the Certificate Authority
+
+Renewing a certificate under the same certificate authority (CA) changes only the keystores.
+Replacing the CA also changes what every other party must trust, and nodes pick up new files at different moments within the check interval.
+If the new certificates and the new CA are distributed in one step, a node that has already reloaded presents a certificate the other nodes do not trust yet, and new connections between them fail.
+
+Replace a CA in three steps:
+
+1. Distribute a truststore that holds both the old and the new CA to every node and every client. Wait until all nodes have reloaded it and all clients use it.
+2. Distribute the keystores with the certificates issued by the new CA.
+3. When no certificate of the old CA is in use, distribute a truststore that holds only the new CA.
+
+### What Is Not Reloaded
+
+- Client applications, including the Java, .NET, C++, JDBC and ODBC clients, read their keystore and truststore once. Give them the new files and restart them or create the client again.
+- The CLI uses the stores from its own configuration. Give it the new files and restart an open interactive session.
+- Enabling or disabling SSL, the ports, ciphers, `clientAuth`, and the paths and types of the stores are read at startup.
+
+### Monitoring Reload
+
+Each reload is logged at the `INFO` level with the endpoint name:
+
+```text
+TLS key material reloaded [endpoint=clientConnector, keyStore=/etc/gridgain9db/tls/keystore.p12, certificates=1, trustStore=/etc/gridgain9db/tls/truststore.p12]
+```
+
+A failed check is logged at the `ERROR` level on every check until the files load, and says that the previous stores stay in use.
+Alert on these messages: a node that keeps failing to reload continues to present the old certificate until it expires.
+
 ## Example: Self-Signed Certificates for Development
 
 The following walkthrough creates a self-signed certificate for `localhost`, puts it in a JKS keystore, and configures a node and the CLI to use it over the REST endpoint.
