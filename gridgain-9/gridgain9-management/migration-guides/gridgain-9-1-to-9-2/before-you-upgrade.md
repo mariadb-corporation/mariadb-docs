@@ -105,6 +105,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | Role names are migrated to uppercase | You use roles. Two role names that differ only in case make the migration fail | Planning | [Role Names Are Migrated to Uppercase](security-changes.md#role-names-are-migrated-to-uppercase) |
 | LDAP role mappings | You map LDAP groups to roles | Config-only | [LDAP Role Mappings](security-changes.md#ldap-role-mappings) |
 | Index privileges | You grant `CREATE_INDEX` or `DROP_INDEX` | Config-only | [Index Privileges Are Checked on the Table](security-changes.md#index-privileges-are-checked-on-the-table) |
+| Recovery commands require a recovery token | You run or script `recovery cluster reset` or `recovery cluster migrate`, with or without security | Planning | [Recovery Commands Require a Recovery Token](security-changes.md#recovery-commands-require-a-recovery-token) |
 | Stopping a table that is already stopped returns an error | Your automation stops specific tables of a replication | Code | [Data Center Replication REST API](clients-and-apis.md#data-center-replication-rest-api) |
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

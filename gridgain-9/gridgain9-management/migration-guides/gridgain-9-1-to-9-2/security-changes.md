@@ -1,6 +1,6 @@
 ---
 description: >-
-  Security changes in the GridGain 9.1 to 9.2 upgrade: case-sensitive user and role names, the role migration, LDAP role mappings, and index privileges.
+  Security changes in the GridGain 9.1 to 9.2 upgrade: case-sensitive user and role names, the role migration, LDAP role mappings, index privileges, and the recovery token.
 ---
 
 # Security and Authorization Changes
@@ -148,6 +148,20 @@ Other `roleMapping` rules in 9.2:
 - LDAP group names stay case-insensitive: the directory group `Admins` matches the mapping `ADMINS` and `admins`.
 - A directory group with no `roleMapping` entry grants no roles, as in 9.1.29.
 - A mapping to the built-in role `system` is rejected on both 9.1.29 and 9.2, so a directory group cannot grant the super role.
+
+## Recovery Commands Require a Recovery Token
+
+A node that starts while it cannot reach a majority of the cluster management group or of the Metastorage group stays in the `starting` state. In 9.2, a node in this state accepts `recovery cluster reset` and `recovery cluster migrate` only with a recovery token, whether or not security is enabled. In 9.1, such a node accepts the commands without credentials.
+
+You do not need to provision tokens before the upgrade. You can provision a token on the node during recovery.
+
+Update your recovery runbooks and scripts to follow [Run a Recovery Command](../../disaster-recovery/system-groups-recovery.md#run-a-recovery-command):
+
+- Check the state of the node that receives the command.
+- If the node is in the `started` state, run the command without `--recovery-token-file`. If security is enabled, the command uses your cluster credentials.
+- If the node is in the `starting` state, provision a token on it, restart it, and pass the token with `--recovery-token-file`.
+
+Use the 9.2 CLI for a 9.2 node in the `starting` state, because the 9.1 CLI has no `--recovery-token-file` option. Do not pass the option to a 9.1 node. With the option, the CLI does not send your credentials.
 
 ## Row-Level Security Policies
 
