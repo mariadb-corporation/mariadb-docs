@@ -62,7 +62,7 @@ In 9.2, every launcher reads `GRIDGAIN9_OPTS` and ignores `JAVA_OPTS` without an
 - *Windows.* The launcher of 9.1 read `JAVA_OPTS`, so your options keep working only after you rename the variable.
 - *ZIP, DEB, RPM, and Docker.* The launchers of 9.1 never read `JAVA_OPTS`, so your options were not applied. After the rename, they take effect.
 
-The ZIP launcher of 9.1.29 already reads `GRIDGAIN9_OPTS`, so you can rename the variable before the upgrade:
+The ZIP launcher of 9.1.30 already reads `GRIDGAIN9_OPTS`, so you can rename the variable before the upgrade:
 
 ```bash
 export GRIDGAIN9_OPTS="-Duser.home=/tmp/gridgain-cli"

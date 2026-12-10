@@ -59,7 +59,7 @@ The stored name depends on how the user was created in 9.1:
 - A user that you created with the SQL, CLI, or REST user management commands is stored in lowercase.
 - A user that you wrote directly into the `users` list of the authentication provider in the cluster configuration is stored as written. A user with `username=Alice` stays `Alice`.
 
-`SHOW USERS` on 9.1 prints all names in uppercase, so it does not show the stored name. On 9.1.29, use one of the following, and read the `username` field of each user:
+`SHOW USERS` on 9.1 prints all names in uppercase, so it does not show the stored name. On 9.1.30, use one of the following, and read the `username` field of each user:
 
 - Run `cluster config show ignite.security.authentication`. If authentication is enabled, first set the CLI credentials with `cli config set ignite.auth.basic.username=<user> ignite.auth.basic.password=<password>`.
 - Call `GET /management/v1/configuration/cluster/ignite.security.authentication`.
@@ -146,8 +146,8 @@ Other `roleMapping` rules in 9.2:
 - A new mapping to a role that does not exist with exactly that spelling, for example `Admin`, is rejected with `Role "Admin" cannot be granted through the LDAP role mapping of group "ADMINS", provider "ldap": the role is not present in the authorization configuration`.
 - A stored old mapping does not block other configuration updates.
 - LDAP group names stay case-insensitive: the directory group `Admins` matches the mapping `ADMINS` and `admins`.
-- A directory group with no `roleMapping` entry grants no roles, as in 9.1.29.
-- A mapping to the built-in role `system` is rejected on both 9.1.29 and 9.2, so a directory group cannot grant the super role.
+- A directory group with no `roleMapping` entry grants no roles, as in 9.1.30.
+- A mapping to the built-in role `system` is rejected on both 9.1.30 and 9.2, so a directory group cannot grant the super role.
 
 ## Recovery Commands Require a Recovery Token
 

@@ -5,10 +5,10 @@ description: >-
 
 # What to Know Before Upgrading to GridGain 9.2
 
-Read this page before you upgrade a cluster from GridGain 9.1.29 to 9.2. It helps you choose an upgrade path, find the changes that affect you, and estimate the work. When you are ready, follow the [Upgrade Procedure](upgrade-procedure.md).
+Read this page before you upgrade a cluster from GridGain 9.1.30 to 9.2. It helps you choose an upgrade path, find the changes that affect you, and estimate the work. When you are ready, follow the [Upgrade Procedure](upgrade-procedure.md).
 
 {% hint style="info" %}
-This guide uses 9.1.29 for the primary starting version, 9.1.x for behavior across the 9.1 line, and 9.1 for a cluster or node that you work with.
+This guide uses 9.1.30 for the primary starting version, 9.1.x for behavior across the 9.1 line, and 9.1 for a cluster or node that you work with.
 {% endhint %}
 
 ## Supported Starting Versions
@@ -19,7 +19,7 @@ You can upgrade to 9.2 from the following 9.1.x releases.
 
 <summary>Show supported releases</summary>
 
-`9.1.21`, `9.1.22`, `9.1.23`, `9.1.24`, `9.1.25`, `9.1.26`, `9.1.27`, `9.1.28`, `9.1.29`
+`9.1.21`, `9.1.22`, `9.1.23`, `9.1.24`, `9.1.25`, `9.1.26`, `9.1.27`, `9.1.28`, `9.1.29`, `9.1.30`
 
 </details>
 
@@ -46,7 +46,7 @@ The right path depends on your 9.1 cluster and its applications:
 - *A removed configuration key stops the node.* A node refuses to start when its node configuration file contains a key that 9.2 does not know. See [Removed and Renamed Configuration Keys](configuration-and-storage.md#removed-and-renamed-configuration-keys).
 - *Tables on the RocksDB engine have no migration path.* Re-create them on another storage profile before you upgrade. See [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed).
 - *User names are case-sensitive as soon as a 9.2 node joins,* even before a rolling upgrade is committed. A login whose case differs from the stored name fails. See [User and Role Names Are Case-Sensitive](security-changes.md#user-and-role-names-are-case-sensitive).
-- *Data in `aimem` tables can be lost.* Both upgrade paths can lose the data of `aimem` tables, and snapshots do not cover them. Before you start the upgrade, make sure that you can reload the data from another source.
+- *Data in `aimem` tables can be lost.* Both upgrade paths can lose the data of `aimem` tables. 9.1 snapshots cannot include them. Before you start the upgrade, make sure that you can reload the data from another source.
 - *A rolling upgrade and a point-in-time recovery (PITR) cannot run at the same time.* Wait until one finishes before you start the other.
 
 ## Which Pages Apply to You

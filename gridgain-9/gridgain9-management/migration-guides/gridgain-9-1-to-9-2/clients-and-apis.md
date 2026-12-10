@@ -15,7 +15,7 @@ Upgrade the cluster before the clients, because an older client keeps working ag
 
 ## PartitionManager Removed
 
-The deprecated `PartitionManager` interface and the `Table.partitionManager()` method are removed. Use `PartitionDistribution`, which has the same methods, including the `Async` variants. `Table.partitionDistribution()` already exists in 9.1.29, so you can change the code before the upgrade. See [Table API](../../../gridgain9-development/table-api.md) and [Data Partitioning](../../../architecture/storage/data-partitioning.md).
+The deprecated `PartitionManager` interface and the `Table.partitionManager()` method are removed. Use `PartitionDistribution`, which has the same methods, including the `Async` variants. `Table.partitionDistribution()` already exists in 9.1.30, so you can change the code before the upgrade. See [Table API](../../../gridgain9-development/table-api.md) and [Data Partitioning](../../../architecture/storage/data-partitioning.md).
 
 In Java, change the call and the declared type:
 
@@ -27,7 +27,7 @@ PartitionManager manager = table.partitionManager();
 PartitionDistribution distribution = table.partitionDistribution();
 ```
 
-In .NET, `ITable.PartitionManager` and `IPartitionManager` are removed. Use `ITable.PartitionDistribution` and `IPartitionDistribution`, which keep the method names. `IPartitionDistribution` also has `GetPrimaryReplicasAsync(IClusterNode)` and `GetPartitionsAsync()`, which are available since 9.1.29.
+In .NET, `ITable.PartitionManager` and `IPartitionManager` are removed. Use `ITable.PartitionDistribution` and `IPartitionDistribution`, which keep the method names. `IPartitionDistribution` also has `GetPrimaryReplicasAsync(IClusterNode)` and `GetPartitionsAsync()`, which are available since 9.1.30.
 
 The C++ and Python clients do not have this API.
 
@@ -41,7 +41,7 @@ This section applies if you call the data center replication REST API (`/managem
 
 ### Rename Request Fields
 
-9.1 accepted two names for some request fields. 9.2 accepts only the current name and ignores an old one without an error, so the request is read as if the field were missing. The current names already work on 9.1.29, and responses do not change. The old names were not in the published REST specification, so most automation is not affected.
+9.1 accepted two names for some request fields. 9.2 accepts only the current name and ignores an old one without an error, so the request is read as if the field were missing. The current names already work on 9.1.30, and responses do not change. The old names were not in the published REST specification, so most automation is not affected.
 
 | Request | Old name | Name to use |
 | --- | --- | --- |

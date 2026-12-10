@@ -1,11 +1,11 @@
 ---
 description: >-
-  Step-by-step procedure for upgrading a GridGain 9.1.29 cluster to 9.2, with verification, troubleshooting, and a recovery path back to 9.1.
+  Step-by-step procedure for upgrading a GridGain 9.1.30 cluster to 9.2, with verification, troubleshooting, and a recovery path back to 9.1.
 ---
 
 # Upgrading a Cluster from GridGain 9.1 to 9.2
 
-This guide describes how to upgrade a GridGain 9.1.29 cluster to GridGain 9.2, and how to check that the upgrade worked.
+This guide describes how to upgrade a GridGain 9.1.30 cluster to GridGain 9.2, and how to check that the upgrade worked.
 
 Before you start, read [What to Know Before Upgrading](before-you-upgrade.md). It helps you choose between a full-cluster and a rolling upgrade and lists the changes that this guide refers to. If you have a staging cluster, rehearse the whole procedure there first.
 
@@ -17,7 +17,7 @@ A downgrade from 9.2 to 9.1 is not supported. To recover 9.1, see the [Recovery 
 
 Confirm all of the following before you start:
 
-- The cluster runs a supported 9.1.x release, 9.1.21 to 9.1.29. See [Supported Starting Versions](before-you-upgrade.md#supported-starting-versions).
+- The cluster runs a supported 9.1.x release, 9.1.21 to 9.1.30. See [Supported Starting Versions](before-you-upgrade.md#supported-starting-versions).
 - Java 21 or later is installed on every server host and on every host that runs the CLI. See [Java 21 or Later](platform-and-packaging.md#java-21-or-later).
 - A valid license is installed.
 - You chose an [upgrade path](before-you-upgrade.md#choose-your-upgrade-path) and scheduled the downtime or the SQL pause that it needs.
@@ -29,11 +29,11 @@ Confirm all of the following before you start:
 
 Do all of the following before you stop or upgrade any node. Only the backup on Enterprise Edition needs downtime.
 
-1. *Re-create the RocksDB tables.* If any zone or table uses a RocksDB storage profile, move it to another profile, wait for the dropped tables to be cleaned up, and remove the profile from every node. Do this on 9.1.29, before the upgrade. See [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed). For the storage engines that remain, see [Storage Engines and Profiles](../../../architecture/storage/engines/README.md).
-2. *Update the node configuration files.* Rename or delete every key from the tables in [Removed and Renamed Configuration Keys](configuration-and-storage.md#removed-and-renamed-configuration-keys), and remove the `replacementMode` property. A node does not start on 9.2 if its file contains an old key. 9.1.29 already accepts the new key names, so you can update the files now. Test the final files on a 9.2 node in a staging cluster. If you deploy with the `gridgain/gridgain9` Helm chart, also check the chart version. See [Helm Chart Versions](configuration-and-storage.md#helm-chart-versions).
+1. *Re-create the RocksDB tables.* If any zone or table uses a RocksDB storage profile, move it to another profile, wait for the dropped tables to be cleaned up, and remove the profile from every node. Do this on 9.1.30, before the upgrade. See [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed). For the storage engines that remain, see [Storage Engines and Profiles](../../../architecture/storage/engines/README.md).
+2. *Update the node configuration files.* Rename or delete every key from the tables in [Removed and Renamed Configuration Keys](configuration-and-storage.md#removed-and-renamed-configuration-keys), and remove the `replacementMode` property. A node does not start on 9.2 if its file contains an old key. 9.1.30 already accepts the new key names, so you can update the files now. Test the final files on a 9.2 node in a staging cluster. If you deploy with the `gridgain/gridgain9` Helm chart, also check the chart version. See [Helm Chart Versions](configuration-and-storage.md#helm-chart-versions).
 3. *Check the cluster configuration.* Run `cluster config show` and compare it with the same tables. If an old key is still there, fix it before you run `upgrade start`, because cluster configuration changes are blocked during a rolling upgrade.
 4. *Check `vars.env` and the CLI environment.* Check that `JVM_GC` in `vars.env` has a supported value. In the scripts that start the CLI, review `JAVA_OPTS`, and on Windows `GRIDGAIN9_EXIT_CONSOLE`. See [Platform and Packaging Changes](platform-and-packaging.md).
-5. *Update SQL and scripts.* The new forms below also work on 9.1.29.
+5. *Update SQL and scripts.* The new forms below also work on 9.1.30.
    - Replace `CREATE ZONE ... WITH` with `CREATE ZONE z (PARTITIONS 25, REPLICAS 3) STORAGE PROFILES ['default']`. See [CREATE ZONE Syntax](sql-changes.md#create-zone-syntax).
    - Replace zone names that include a schema, such as `public.my_zone`, with `my_zone`. See [Zone Names Are Simple Identifiers](sql-changes.md#zone-names-are-simple-identifiers).
    - Replace the removed system view columns, such as `system.tables.schema` or `system.zones.name`, with the new columns. See [System View Columns Removed](sql-changes.md#system-view-columns-removed).
@@ -56,6 +56,14 @@ On Ultimate Edition, take a full snapshot of all tables while the cluster is run
 cluster snapshot create --type=full --all
 cluster snapshot list
 ```
+
+In 9.1, `--all` fails if the cluster has a table on an `aimem` storage profile, because these versions cannot snapshot volatile storage. The command still prints that the snapshot has started, but the snapshot never appears in `cluster snapshot list`, and the node log has the error `Snapshot tombstones preservation is not supported for volatile storage`. List only the tables on persistent storage instead:
+
+```bash
+cluster snapshot create --type=full --tables=PUBLIC.ORDERS,PUBLIC.CUSTOMERS
+```
+
+The snapshot does not contain the `aimem` tables, so make sure that you can reload their data from another source.
 
 The snapshot is created in the background. If `cluster snapshot list` fails or does not show it, wait a few seconds and run it again. Write down the snapshot ID, and store snapshots outside the work directory if you can. See [Data Snapshots](../../snapshots/data-snapshots.md).
 
@@ -160,7 +168,7 @@ With the cluster running on 9.2, check the following:
 7. *Reconnect monitoring.* Update dashboards and alerts for the renamed storage profile metrics, which exist only in 9.2. See [Metric Changes](configuration-and-storage.md#metric-changes) and [Available Metrics](../../../reference/monitoring/metrics-list.md).
 
 {% hint style="info" %}
-The upgrade is complete when data, applications, and monitoring all check out under the production workload. Keep the backup and the 9.1 distribution until then. Afterward, on Ultimate Edition, take a first snapshot on 9.2 and check that it completes.
+The upgrade is complete when data, applications, and monitoring all check out under the production workload. Keep the backup and the 9.1 distribution until then. Afterward, on Ultimate Edition, take a first snapshot on 9.2 and check that it completes. In 9.2, a full snapshot of all tables includes the tables on volatile storage but not caches. See [Snapshots of Volatile Storage](../../snapshots/data-snapshots.md#snapshots-of-volatile-storage).
 {% endhint %}
 
 ## Troubleshooting
@@ -175,7 +183,7 @@ The tables list common errors during the upgrade, grouped by when you see them. 
 | The Windows installer reports that GridGain 9 requires Java 21 or newer | The machine-wide `JAVA_HOME` points at an older Java. | Point the machine-wide `JAVA_HOME` at Java 21 or later, and run the installer again. |
 | `Failed to parse HOCON: '<path>' configuration doesn't have the '<key>' sub-configuration` when a node starts | The node configuration file contains a key that 9.2 removed or renamed. | Rename or delete the key. See [Removed and Renamed Configuration Keys](configuration-and-storage.md#removed-and-renamed-configuration-keys). |
 | `Failed to parse HOCON: Polymorphic configuration type is not correct: rocksdb` when a node starts | A storage profile uses `engine = rocksdb`. | Re-create the zones and tables on another engine, and remove the profile. See [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed). |
-| `Table uses an unknown storage profile or engine` when a node starts, and the node stops | A table on a RocksDB profile still exists, or was dropped and not yet cleaned up. | Restore the 9.1 backup, finish the cleanup on 9.1.29, and upgrade again. See [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed) and [Recovery Path](#recovery-path). |
+| `Table uses an unknown storage profile or engine` when a node starts, and the node stops | A table on a RocksDB profile still exists, or was dropped and not yet cleaned up. | Restore the 9.1 backup, finish the cleanup on 9.1.30, and upgrade again. See [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed) and [Recovery Path](#recovery-path). |
 | A 9.1 node does not start with `Some node has already been validated with a different version` | A node on another version is trying to join a cluster that runs 9.2. | Start every node of the cluster on the same version, or start a rolling upgrade first. |
 
 ### Rolling Upgrade

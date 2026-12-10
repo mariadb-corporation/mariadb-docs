@@ -1,11 +1,11 @@
 ---
 description: >-
-  How to upgrade a GridGain 9.1.29 cluster and its applications to 9.2, with links to the step-by-step procedure, the planning page, and the reference pages for each change.
+  How to upgrade a GridGain 9.1.30 cluster and its applications to 9.2, with links to the step-by-step procedure, the planning page, and the reference pages for each change.
 ---
 
 # Upgrading from GridGain 9.1 to 9.2
 
-This guide describes how to upgrade a GridGain 9.1.29 cluster and its applications to GridGain 9.2. GridGain 9.2 raises the Java baseline to Java 21, removes the RocksDB storage engine and the legacy configuration key names, changes the SQL syntax and system views, and makes user and role names case-sensitive. For other supported starting releases, see [Supported Starting Versions](before-you-upgrade.md#supported-starting-versions).
+This guide describes how to upgrade a GridGain 9.1.30 cluster and its applications to GridGain 9.2. GridGain 9.2 raises the Java baseline to Java 21, removes the RocksDB storage engine and the legacy configuration key names, changes the SQL syntax and system views, and makes user and role names case-sensitive. For other supported starting releases, see [Supported Starting Versions](before-you-upgrade.md#supported-starting-versions).
 
 {% columns %}
 {% column %}
