@@ -81,15 +81,17 @@ On v2 the arguments differ (see the `jira` skill's mapping table): pass `issueTy
 `assignee="<accountId>"`, drop `contentFormat` (markdown is the default), and resolve an owner's
 handle with `executeRead(name="lookupJiraAccountId", cloudId, inputs={"query": ...})`.
 
-> DOCS has **no Bug issue type** — file a **Task** and tag it with the **`claude-skill-bug`**
+> File a **Task**, not a Bug: DOCS's Bug type is reserved for defects in published
+> documentation, and a broken skill is a tooling problem. Tag it with the **`claude-skill-bug`**
 > label so it's filterable. (No components on this project.)
 >
-> **Visibility — set an assignee.** An unassigned, label-only ticket may reach no one: the
-> `claude-skill-bug` label currently has no watcher or board filter. So **always set
+> **Visibility — set an assignee.** The ticket appears in the DOCS board's (30) backlog
+> like any other, but nothing there marks it as a skill bug, and nobody watches the
+> `claude-skill-bug` label. So **always set
 > `assignee_account_id`** (top-level param) — prefer the broken skill's owner (from its
 > `owners:` frontmatter, resolved via `lookupJiraAccountId` if it's a handle), else the current
-> user (`atlassianUserInfo()`). Tell the user the ticket relies on the label for discovery and
-> recommend a one-time saved filter / board column on `claude-skill-bug`.
+> user (`atlassianUserInfo()`). Tell the user the ticket relies on the assignee and the label
+> for discovery; a saved filter or board quick filter on `claude-skill-bug` would help.
 
 **Description template:**
 

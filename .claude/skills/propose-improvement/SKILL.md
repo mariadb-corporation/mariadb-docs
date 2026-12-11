@@ -109,10 +109,11 @@ createJiraIssue(   # tool prefix per the `jira` skill's connection table
 On v2 the arguments differ (see the `jira` skill's mapping table): pass `issueType="Task"` and
 `assignee="<accountId>"`, and drop `contentFormat` (markdown is the default).
 
-> **Visibility — assign it.** Like `claude-skill-bug`, the `claude-skill` label has no watcher or
-> board filter yet, so an unassigned ticket may reach no one. Assign the proposer (current user)
-> and tell them the ticket is discoverable via the label; recommend a one-time saved filter on
-> `claude-skill` for the team.
+> **Visibility — assign it.** Like `claude-skill-bug`, the `claude-skill` label has no watcher,
+> and on the DOCS board (30) the ticket sits in the backlog with no mark that it is a
+> proposal, so an unassigned ticket may reach no one. Assign the proposer (current user) and
+> tell them the ticket is discoverable via the label; a saved filter or board quick filter on
+> `claude-skill` would help the team.
 
 Description (short — the MD is the proposal; the ticket is the discussion thread):
 

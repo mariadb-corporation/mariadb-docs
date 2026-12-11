@@ -11,7 +11,9 @@ Run the **START** procedure in `.claude/skills/jira/SKILL.md` for the ticket in 
 Steps (see the skill for full detail and the exact tool payloads):
 1. Run the skill's **Setup** connection check first (confirm the Atlassian connection reaches
    `mariadbcorp.atlassian.net`).
-2. Fetch the ticket, display it, assign to the current user if unassigned.
+2. Fetch the ticket and display it. If it isn't `Confirmed` (triaged, ready for a writer) or
+   already in progress, say so and ask before starting. Assign to the current user if
+   unassigned.
 3. Reuse the current branch if it's already `DOCS-XXXX-…`, else confirm and cut
    `DOCS-XXXX-short-slug` from `origin/main` with `--no-track`.
 4. Transition to `IN PROGRESS` (match the live transition by name).

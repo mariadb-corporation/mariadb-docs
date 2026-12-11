@@ -4,27 +4,39 @@ Conventions reference for the `jira` skill, the `/jira-*` commands, and `doc-fro
 The skill (`.claude/skills/jira/SKILL.md`) is the source of truth for the exact tool payloads;
 this page is the human-facing overview.
 
-## The DOCS project (ground truth, verified 2026-06-12)
+## The DOCS project (ground truth, verified 2026-12-11)
 
 | | |
 |--|--|
 | Site | `mariadbcorp.atlassian.net` (cloudId `164b0d33-ee39-4b4d-b1d5-e71a97376560`) |
 | Project | `DOCS` — "Documentation", id `10037`, **team-managed** |
-| Issue types | **Task** (default), Epic, Subtask — no Bug/Improvement |
+| Board | [DOCS board](https://mariadbcorp.atlassian.net/jira/software/projects/DOCS/boards/30) (id 30). Kanban with a backlog: **no sprints** |
+| Issue types | **Task** (default), **Bug**, Epic, Subtask — no Improvement |
 | Create requires | only **Summary** (priority defaults to Major) |
 | Components / fix versions | not used |
+
+**Bug vs Task.** File a **Bug** for a defect in published documentation: something wrong,
+broken, or missing that a reader would hit. Everything else (new content, restructuring,
+clarification, tooling) is a **Task**.
 
 ### Workflow
 
 ```
-TODO ──▶ IN PROGRESS ──▶ Review ──▶ Closed
-            │                          ▲
-            └── On Hold / Needs Feedback / CANCELED / DUPLICATED
+TODO ──▶ Confirmed ──▶ IN PROGRESS ──▶ Review ──▶ Closed
+                           │                          ▲
+                           └── On Hold / Needs Feedback / CANCELED / DUPLICATED
 ```
 
+New tickets start in `TODO`. Triage moves a ticket to **`Confirmed`** once it is functionally
+triaged and a writer can start on it; `/jira-start` expects that state and asks before starting
+anything still in `TODO`.
+
+Board columns: CONFIRMED, NEEDS FEEDBACK, IN PROGRESS, IN REVIEW, CLOSED. `TODO` and `On Hold`
+tickets are in the board's backlog.
+
 All transitions are **global** (available from any status) and have **no required screen**.
-Transition by **name** (ids are stable hints): IN PROGRESS=21, Review=2, Closed=31, On Hold=6,
-Needs Feedback=5, TODO=11, CANCELED=3, DUPLICATED=4.
+Transition by **name** (ids are stable hints): Confirmed=9, IN PROGRESS=21, Review=2, Closed=31,
+On Hold=6, Needs Feedback=5, TODO=11, CANCELED=3, DUPLICATED=4.
 
 ## Connecting the MariaDB Jira
 

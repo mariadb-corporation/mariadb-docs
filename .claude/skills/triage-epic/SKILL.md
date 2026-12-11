@@ -1,6 +1,6 @@
 ---
 name: triage-epic
-description: Sweep a MariaDB DOCS release Epic for On Hold child tickets whose upstream MDEV development work has finished, and release them for writing. For each On Hold child it resolves the primary MDEV, checks the public jira.mariadb.org status/resolution and the local MariaDB source for merged commits, posts a short evidence-backed triage brief, and moves the ticket On Hold → TODO. Use when asked to "triage DOCS-XXXX", "triage the epic", "what's unblocked in the 13.1 epic", "which doc tickets are ready to write", or "sweep the On Hold tickets". Dry-run by default — never transitions anything without approval.
+description: Sweep a MariaDB DOCS release Epic for On Hold child tickets whose upstream MDEV development work has finished, and release them for writing. For each On Hold child it resolves the primary MDEV, checks the public jira.mariadb.org status/resolution and the local MariaDB source for merged commits, posts a short evidence-backed triage brief, and moves the ticket On Hold → Confirmed (ready for a writer). Use when asked to "triage DOCS-XXXX", "triage the epic", "what's unblocked in the 13.1 epic", "which doc tickets are ready to write", or "sweep the On Hold tickets". Dry-run by default — never transitions anything without approval.
 allowed-tools: Bash, Read, Grep, Glob, mcp__claude_ai_Atlassian_MCP__getJiraIssue, mcp__claude_ai_Atlassian_MCP__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_MCP__executeRead, mcp__claude_ai_Atlassian_MCP__addOrEditJiraIssueComment, mcp__claude_ai_Atlassian_MCP__transitionJiraIssue, mcp__claude_ai_Atlassian_MCP__getAccessibleAtlassianResources, mcp__atlassian-mariadb__getJiraIssue, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, mcp__atlassian-mariadb__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql, mcp__atlassian-mariadb__getJiraIssueRemoteIssueLinks, mcp__claude_ai_Atlassian_Rovo__getJiraIssueRemoteIssueLinks, mcp__atlassian-mariadb__addCommentToJiraIssue, mcp__claude_ai_Atlassian_Rovo__addCommentToJiraIssue, mcp__atlassian-mariadb__getTransitionsForJiraIssue, mcp__claude_ai_Atlassian_Rovo__getTransitionsForJiraIssue, mcp__atlassian-mariadb__transitionJiraIssue, mcp__claude_ai_Atlassian_Rovo__transitionJiraIssue, mcp__atlassian-mariadb__getAccessibleAtlassianResources, mcp__claude_ai_Atlassian_Rovo__getAccessibleAtlassianResources
 owners: [igusev]
 last_verified: 2026-09-08
@@ -16,7 +16,8 @@ lands. Nothing moves them back out automatically, so the epic silently accumulat
 ready to write.
 
 This skill sweeps the On Hold children, decides per ticket whether the upstream work is **done**,
-and — with your approval — posts a short evidence-backed brief and moves the ticket to **TODO**.
+and — with your approval — posts a short evidence-backed brief and moves the ticket to
+**Confirmed**, the status that tells writers they can start.
 
 It is **triage, not drafting.** The brief it posts is explicitly *not* source-verified prose; the
 rigorous pass is `/impact` then `/doc-ticket`. Jira conventions: `dev-docs/cookbook-jira-workflow.md`.
@@ -25,7 +26,7 @@ rigorous pass is `/impact` then `/doc-ticket`. Jira conventions: `dev-docs/cookb
 
 "Triage DOCS-XXXX", "triage the 13.1 epic", "which doc tickets are ready to write?", "sweep the On
 Hold tickets", "has the dev work for this epic landed yet?". Typically run periodically against the
-current release epic, before planning a sprint of doc work.
+current release epic, before planning the next round of doc work.
 
 Do **not** use it to close tickets, to write docs, or to touch the upstream MDEV.
 
@@ -90,7 +91,7 @@ Both **gitignored** (paths and preferences differ per machine):
     "release_branch_globs":      ["main", "1*.*", "preview-*"],
     "build_branch_globs":        ["bb-*"],
     "hold_status":               "On Hold",
-    "target_status":             "TODO"
+    "target_status":             "Confirmed"
   }
   ```
 
@@ -338,7 +339,7 @@ absence, and must never downgrade a ticket on its own.
 
 | Tier | Condition | Action |
 |------|-----------|--------|
-| **READY** | MDEV `resolution` ∈ `ready_resolutions` **and** a fix version matching `numbered_fixversion_regex` (`13.1.1`, not `13.1`) — **and** no revert found (or, in degraded mode, none checkable — flag it) | propose comment + On Hold → TODO |
+| **READY** | MDEV `resolution` ∈ `ready_resolutions` **and** a fix version matching `numbered_fixversion_regex` (`13.1.1`, not `13.1`) — **and** no revert found (or, in degraded mode, none checkable — flag it) | propose comment + On Hold → Confirmed |
 | **CANDIDATE** | MDEV unresolved, **and** real code evidence exists: a non-reverted subject commit on a release or `preview-*` ref; **or** commits only on `bb-*`; **or** a merged `MariaDB/server` PR | report with its evidence; ask per ticket |
 | **NOT READY** | **no code evidence anywhere** (whatever the MDEV status); **or** the work was reverted | leave On Hold, list with the reason |
 | **AMBIGUOUS** | MDEV unresolvable, conflicting keys, MDEV fetch failed | leave On Hold, list for a human |
@@ -437,13 +438,13 @@ Per approved ticket, in order:
    *Not source-verified — this is automated triage from ticket, Jira and commit metadata.
    Run `/impact DOCS-6237`, then `/doc-ticket DOCS-6237`, before writing.*
 
-   Moved On Hold → TODO by `triage-epic`.
+   Moved On Hold → Confirmed by `triage-epic`.
    ```
 
    Keep it to roughly ten lines. The closing disclaimer is **mandatory** — a later reader must not
    mistake a triage brief for verified fact.
 2. `getTransitionsForJiraIssue(cloudId, issueIdOrKey)`, match the transition by **name**
-   (`TODO`, id 11 — trust the live list), then `transitionJiraIssue`.
+   (`Confirmed`, id 9 — trust the live list), then `transitionJiraIssue`.
 3. If the comment succeeds and the transition fails, say so per ticket; do not retry blindly and do
    not leave the run reporting success.
 
@@ -454,12 +455,12 @@ that has the explanation and did not move.
 
 ```
 Epic DOCS-6084 — triage complete
-  On Hold examined: 11
-  promoted → TODO:  3   (DOCS-6237, DOCS-6387, DOCS-6229)
-  left On Hold:     7   (5 no evidence, 1 reverted, 1 stalled)
-  ambiguous:        1   (DOCS-6177 — description and remote link name different MDEVs)
-  flags:            2 series mismatches (DOCS-5943 → 13.0, DOCS-6246 → 13.2)
-  next:             /impact DOCS-6237
+  On Hold examined:     11
+  promoted → Confirmed: 3   (DOCS-6237, DOCS-6387, DOCS-6229)
+  left On Hold:         7   (5 no evidence, 1 reverted, 1 stalled)
+  ambiguous:            1   (DOCS-6177 — description and remote link name different MDEVs)
+  flags:                2 series mismatches (DOCS-5943 → 13.0, DOCS-6246 → 13.2)
+  next:                 /impact DOCS-6237
 ```
 
 State any bound you applied (a `maxResults` page you did not follow, tickets you skipped) — **no
