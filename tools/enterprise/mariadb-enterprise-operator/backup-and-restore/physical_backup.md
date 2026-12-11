@@ -381,7 +381,7 @@ spec:
         key: storageAccountKey
       tls:
         enabled: true
-        # Required on 26.6.4 to 26.6.7 and 26.10.0; on later versions, only needed for a private CA.
+        # Required on 26.6.7 and earlier and on 26.10.0; on later versions, only needed for a private CA.
         caSecretKeyRef:
           name: azurite-certs
           key: cert.pem
@@ -389,7 +389,7 @@ spec:
 
 In operator 26.6.8, 26.10.1, and later, the backup `Job` image trusts the public CA certificates. For a public Azure endpoint (`*.blob.core.windows.net`), set `tls.enabled: true` and omit `caSecretKeyRef`. A CA you provide through `tls.caSecretKeyRef` is added to the trusted roots instead of replacing them.
 
-In operator 26.6.4 to 26.6.7 and 26.10.0, the backup `Job` image doesn't include a CA certificate bundle, so a CA must be provided through `tls` even when connecting to public Azure endpoints. The referenced PEM, either a single certificate or a concatenated bundle, replaces the default trust store, so it must include every root certificate that the storage endpoint's chain uses.
+In operator 26.6.7 and earlier, and in 26.10.0, the backup `Job` image doesn't include a CA certificate bundle. A CA must be provided through `tls`, even for a public Azure endpoint, and the PEM you provide, either a single certificate or a concatenated bundle, replaces the default trust store, so it must include every root certificate that the storage endpoint's chain uses.
 
 In all versions, `caSecretKeyRef` is only used when `tls.enabled` is `true`; otherwise the `Secret` is ignored.
 
