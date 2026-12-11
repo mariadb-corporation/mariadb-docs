@@ -154,6 +154,7 @@ cluster config update "ignite.metrics.exporters=[
 
 - If you are using a custom connector for metrics, then in the `endpoint` field, enter the connector address that is reachable from the cluster nodes, followed by `/api`. The address must match `connector.base-url` as documented in the Cloud Connector [section](../cloud-connector/connect-cloud-connector.md#configure-cloud-connector).
 - If you prefer to use the embedded connector, then set the `endpoint` to the Control Center portal address, followed by `/api`.
+- The `cc_webhook_sink` event sink uses the same address, followed by `/api/v1/events`. See [Attaching a GridGain 9 Cluster](../../getting-started/connect/connect-gridgain9-cluster.md#start-the-cluster) for the default and how to change it.
 
 ## Updating Cluster Connection Settings
 
