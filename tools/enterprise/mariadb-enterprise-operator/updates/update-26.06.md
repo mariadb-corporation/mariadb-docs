@@ -9,7 +9,7 @@ description: >-
 This guide illustrates, step by step, how to update to `26.6.0` from previous versions. This guide only applies if you are updating from a version prior to `26.6.x`, otherwise you may upgrade directly (see [Helm](../installation/helm.md#updates) docs).
 
 {% hint style="warning" %}
-**The operator needs additional RBAC permissions in `26.6.0`.** A `helm upgrade` of the operator chart updates its RBAC resources for you. If you manage the operator RBAC yourself, or you deploy the operator through a GitOps tool and only change the image tag, add these rules before updating. Without them, the operator cannot reconcile `MariaDB` resources that use replication or Galera, and the update does not proceed. While the failure persists, the status of the `MariaDB` resource shows `Error reconciling RBAC: ...`.
+**The operator needs additional RBAC permissions in `26.6.0`.** A `helm upgrade` of the operator chart updates its RBAC resources for you. If you manage the operator RBAC yourself, or you deploy the operator through a GitOps tool and only change the image tag, add these rules before updating. Without them, the operator cannot reconcile `MariaDB` resources that use replication or Galera, and the update does not proceed. While the failure persists, the status of the `MariaDB` resource shows an error such as `Error reconciling RBAC: error reconciling Role: ... is attempting to grant RBAC permissions not currently held`.
 
 - `get` on `secrets`
 - `patch` on `pointintimerecoveries` (API group `enterprise.mariadb.com`)
