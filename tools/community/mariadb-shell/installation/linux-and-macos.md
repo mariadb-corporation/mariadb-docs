@@ -17,7 +17,7 @@ The `install.sh` script installs MariaDB Shell into your home directory from a G
 
 ## Requirements
 
-* Linux with glibc 2.34 or later, or macOS 15 or later (macOS 26 or later on Apple silicon). Linux distributions based on musl libc are not supported.
+* Linux with glibc 2.34 or later, or macOS 15 or later. Linux distributions based on musl libc are not supported.
 * An x86-64 or ARM64 CPU.
 * `curl`, `tar`, and `awk`.
 * `sha256sum` or `shasum`, to verify the download.

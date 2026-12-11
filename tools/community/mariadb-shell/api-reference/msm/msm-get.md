@@ -15,6 +15,8 @@ A collection of functions to get information about the database schema project.
 | [`deployment_script_versions()`](#deployment_script_versions) | Returns the versions that have a deployment script |
 | [`last_deployment_version()`](#last_deployment_version) | Returns the last deployment version of the database schema |
 | [`last_released_version()`](#last_released_version) | Returns the last released version of the database schema |
+| [`object_script()`](#object_script) | Returns the SQL script a new view, routine, trigger, event or sequence is started from |
+| [`object_script_templates()`](#object_script_templates) | Returns msm's templates of the scripts msm.get.objectScript fills |
 | [`object_templates()`](#object_templates) | Returns msm's templates of the objects a client adds with msm.set.schemaStatements |
 | [`online_alter_defaults()`](#online_alter_defaults) | Returns the online ALTER TABLE options msm uses where nothing is set |
 | [`online_alter_settings()`](#online_alter_settings) | Returns the project's online ALTER TABLE setting, and what it gives a table |
@@ -99,6 +101,53 @@ The last released version
 The kwargs parameter accepts the following options:
 
 * schema\_project\_path: String - The path to the schema project.
+
+## object_script()
+
+Returns the SQL script a new view, routine, trigger, event or sequence is started from
+
+```python
+msm.get.object_script(object_type, schema_name, object_name[, language][, kwargs])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `object_type` | String - view, procedure, function, trigger, event or sequence. |
+| `schema_name` | String - The schema the object goes into. |
+| `object_name` | String - The name of the object. |
+| `language` | String - The language of the object's body. SQL, the default, is the only one so far. |
+| `kwargs` | Dictionary - Additional options. |
+
+msm's template of the kind and language (msm.get.objectScriptTemplates), or the one given, filled with the names, each written between backticks with a backtick in it doubled. A name with a character MariaDB names cannot hold (outside the Basic Multilingual Plane, such as an emoji) is refused. Needs no connection.
+
+### Returns
+
+sql (the script), cursor ({line, column} where the cursor goes, at the start of the sample body) and selection\_end ({line, column}, the end of the sample body, so the first key typed replaces it). Lines and columns count from 0, a column in UTF-16 units; lines break at \\r\\n, \\n or a lone \\r. With a query given, the cursor is after it and nothing is selected; a template without ${cursor} puts the cursor at its end.
+
+The kwargs parameter accepts the following options:
+
+* table\_name: String - The table of a trigger: needed for a trigger, refused for the others.
+* query: String - For a view only, the SELECT it is of; its trailing delimiter is left out. Defaults to SELECT 1. Read with the MariaDB SQL language server's binary mariadb-lsp.
+* template: String - The template to fill in place of msm's: a string.Template taking the placeholders msm.get.objectScriptTemplates lists for the kind.
+* lsp\_path: String - The mariadb-lsp binary or its folder, for a query. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+
+## object_script_templates()
+
+Returns msm's templates of the scripts msm.get.objectScript fills
+
+```python
+msm.get.object_script_templates()
+```
+
+These scripts are run on a server as they are: CREATE OR REPLACE, the names schema-qualified, a DELIMITER where a body needs one, and statements that try the object out. They are not the templates of msm.get.objectTemplates, which are for a schema project's script.
+
+### Returns
+
+templates ({kind: {language: the script}}, kind one of view, procedure, function,
+
+` trigger, event, sequence, language SQL) and placeholders (for each kind, those it takes:`
+
+schema, name, table for a trigger, query for a view, and the marks cursor and cursor\_end). A template is a string.Template: ${schema}, $$ for a $.
 
 ## object_templates()
 
