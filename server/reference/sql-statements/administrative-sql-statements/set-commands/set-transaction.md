@@ -173,6 +173,34 @@ Distributed [XA transactions](../../transactions/xa-transactions.md) should alwa
 
 If the [innodb\_snapshot\_isolation](../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_snapshot_isolation) system variable is not set to `ON`, strictly speaking anything other than `READ UNCOMMITTED` is not clearly defined. While it is `ON`, an attempt to acquire a lock on a record that does not exist in the current read view raises an error and rolls the transaction back.
 
+The check needs a read view, and `START TRANSACTION`, `BEGIN`, and `BEGIN WORK` don't create one. InnoDB creates the read view later, so a change that another transaction commits before then isn't detected:
+
+* At `REPEATABLE READ`, the first consistent (non-locking) read creates the read view. If the transaction starts with an `UPDATE`, `DELETE`, or locking read, that statement works on the latest committed version of the rows, without an error.
+* At `SERIALIZABLE`, the read view is created when the first statement that accesses an InnoDB table starts ([MDEV-36330](https://jira.mariadb.org/browse/MDEV-36330), from MariaDB 10.6.23, 10.11.14, 11.4.8, 11.8.3, and 12.0.2). A change committed between `BEGIN` and that statement isn't detected.
+
+To create the read view when the transaction starts, use [START TRANSACTION WITH CONSISTENT SNAPSHOT](../../transactions/start-transaction.md#with-consistent-snapshot).
+
+For example, with `innodb_snapshot_isolation=ON` and a table `t0` that has one row, `c0=9`:
+
+```sql
+-- Session 1
+SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+BEGIN;
+
+-- Session 2
+UPDATE t0 SET c0=4;
+
+-- Session 1
+UPDATE t0 SET c0=1;
+COMMIT;
+```
+
+The `UPDATE` in session 1 succeeds and overwrites the change of session 2, because session 1 has no read view yet. If session 1 starts with `START TRANSACTION WITH CONSISTENT SNAPSHOT`, or reads from `t0` before session 2 commits, its `UPDATE` fails instead:
+
+```sql
+ERROR 1020 (HY000): Record has changed since last read in table 't0'; try restarting transaction
+```
+
 {% hint style="warning" %}
 The default of `innodb_snapshot_isolation` is not the same across supported releases. It is `ON` from MariaDB 11.6.2, and `OFF` in the earlier series that introduced it, which includes the 10.11 and 11.4 long-term releases. Advice to keep the default is therefore ambiguous; set the variable explicitly.
 {% endhint %}
@@ -207,10 +235,10 @@ It is not permitted to specify both `READ WRITE` and `READ ONLY` in the same sta
 
 Stay on the default `REPEATABLE READ` unless the application needs the semantics of a different level. `READ COMMITTED` is not a throughput setting in either direction: which level costs more depends on the shape of the workload, because the two differ in *when* a read view is opened.
 
-At `READ COMMITTED`, every statement opens its own read view. At `REPEATABLE READ`, all statements share the read view taken when the transaction started. That single difference cuts both ways:
+At `READ COMMITTED`, every statement opens its own read view. At `REPEATABLE READ`, all statements share the read view taken by the transaction's first consistent read. That single difference cuts both ways:
 
 * **Many short statements in a recently started transaction are more expensive at `READ COMMITTED`.** Opening a read view means collecting the identifiers of the read-write transactions that are currently active, and under high concurrency that collection is measurable. This is a common shape for web applications. [MDEV-21423](https://jira.mariadb.org/browse/MDEV-21423) reduced the cost from MariaDB 11.8.9 and 12.3.3 without removing it.
-* **Complex statements in a long-running transaction can be cheaper at `READ COMMITTED`.** Each statement is allowed to see more recent data, so rebuilding the row versions it needs walks less history. At `REPEATABLE READ` the read view stays fixed at the start of the transaction, and the older it gets, the further back through the undo history InnoDB has to walk to reconstruct the snapshot that a statement is entitled to see.
+* **Complex statements in a long-running transaction can be cheaper at `READ COMMITTED`.** Each statement is allowed to see more recent data, so rebuilding the row versions it needs walks less history. At `REPEATABLE READ` the read view stays fixed from the transaction's first consistent read, and the older it gets, the further back through the undo history InnoDB has to walk to reconstruct the snapshot that a statement is entitled to see.
 
 So measure the workload rather than assume a direction.
 
