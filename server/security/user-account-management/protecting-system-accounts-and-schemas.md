@@ -59,7 +59,7 @@ If an entry is malformed, the server refuses to start and logs an error such as:
 Invalid --system-users entry 'a b@c': expected ASCII user@host without spaces or quotes
 ```
 
-### What Is Protected
+### Protected Operations
 
 A session that is not a system session cannot do any of the following to a system account, even with `CREATE USER` or `GRANT OPTION`:
 
@@ -90,7 +90,7 @@ A `SQL SECURITY DEFINER` routine of a system account acts as that account, so a 
 
 Other accounts are unaffected: a non-system session can still create, alter, rename and drop ordinary accounts.
 
-### Who Is a System Session
+### System Sessions
 
 * Sessions that authenticated as a listed account (and `mariadb.sys@localhost`).
 * Server bootstrap, for example [mariadb-install-db](../../clients-and-utilities/deployment-tools/mariadb-install-db.md), and statements in an [init\_file](../../server-management/variables-and-modes/server-system-variables.md#init_file).
@@ -124,7 +124,7 @@ INSERT INTO mysql.db (host, db, user) VALUES ('a', 'b', 'c');
 ERROR 42000: Access denied: `mysql` is a system schema and can only be changed by a system account
 ```
 
-### What Is Denied
+### Denied Operations
 
 * `INSERT`, `REPLACE`, `UPDATE`, `DELETE`, `DELETE HISTORY`, [TRUNCATE TABLE](../../reference/sql-statements/table-statements/truncate-table.md) and [LOAD DATA](../../reference/sql-statements/data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-data-infile.md) on a table or view in a system schema, including multi-table statements, `INSERT ... SELECT` into it and `nextval()` on its sequences.
 * `CREATE`, `ALTER`, `DROP`, `RENAME` and `CREATE`/`DROP INDEX` for tables, views, triggers, routines and events in a system schema; `RENAME TABLE` into or out of one; `ALTER DATABASE` and `DROP DATABASE`.
