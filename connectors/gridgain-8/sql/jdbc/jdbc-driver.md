@@ -212,6 +212,8 @@ JDBC Thin Driver guards against concurrency. If concurrent access is detected, a
 [ownThread=<guard_owner_thread_name>, curThread=<current_thread_name>]",
 SQLSTATE="08006"
 ```
+
+To use the driver from many threads, give each thread its own connection, for example from a connection pool. The JDBC Client Driver has the same limitation but does not detect it. See [Thread Safety](jdbc-client-driver.md#thread-safety) on the JDBC Client Driver page.
 {% endhint %}
 
 ### Using SSL
