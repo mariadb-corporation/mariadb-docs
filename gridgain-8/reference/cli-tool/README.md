@@ -185,13 +185,13 @@ Use this command to set a cluster's state:
 {% tabs %}
 {% tab title="Linux/Unix" %}
 ```shell
-control.sh --set-state <state> [--yes]
+control.sh --set-state <state> [--force] [--yes]
 ```
 {% endtab %}
 
 {% tab title="Windows" %}
 ```shell
-control.bat --set-state <state> [--yes]
+control.bat --set-state <state> [--force] [--yes]
 ```
 {% endtab %}
 {% endtabs %}
@@ -201,7 +201,24 @@ The command arguments are as follows.
 |Argument|Description|Values|
 |---|---|---|
 |state|The state to put the cluster in.|- `ACTIVE` - sets the baseline topology of the cluster to the set of nodes available at the moment of activation. Activation is required only if you use [native persistence](../../architecture/storage/native-persistence.md).<br>- `INACTIVE` - deactivates the cluster.<br>- `ACTIVE_READ_ONLY` - sets cluster to read only mode: it will be active but cache updates will be denied.|
+|--force|Optional; applies only to `INACTIVE`. Deactivates the cluster even if it has in-memory caches. Must directly follow the state.||
 |--yes|Optional; if used, fast-forwards the command by automatically answering "yes" to all of the command's prompts.||
+
+If the cluster has in-memory caches, `--set-state INACTIVE` stops with an error that lists them, because deactivation clears their data. A cache counts as in-memory if its data region does not use native persistence and the cache is not configured with both read-through and write-through to an external store. System caches are not counted. To deactivate the cluster anyway, add `--force`:
+
+{% tabs %}
+{% tab title="Linux/Unix" %}
+```shell
+control.sh --set-state INACTIVE --force
+```
+{% endtab %}
+
+{% tab title="Windows" %}
+```shell
+control.bat --set-state INACTIVE --force
+```
+{% endtab %}
+{% endtabs %}
 
 ### state
 
