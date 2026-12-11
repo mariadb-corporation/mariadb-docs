@@ -24,7 +24,65 @@ The `CREATE PACKAGE BODY` statement can be used in [Oracle SQL\_MODE](../../../.
 {% endtab %}
 {% endtabs %}
 
-In Oracle mode, the PL/SQL dialect is used, while in non-Oracle mode, SQL/PSM is used.
+In default mode, SQL/PSM is used. In [Oracle SQL mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), the PL/SQL dialect is used.
+
+## Syntax (default mode)
+
+```sql
+CREATE [ OR REPLACE ]
+    [DEFINER = { user | CURRENT_USER | role | CURRENT_ROLE }]
+    PACKAGE BODY
+    [ IF NOT EXISTS ]
+    [ db_name . ] package_name
+    [ package_characteristic... ]
+    package_implementation_declare_section
+    [ statement ; [ statement ; ]... ]
+END
+
+
+package_characteristic:
+    COMMENT 'string'
+  | SQL SECURITY { DEFINER | INVOKER }
+
+
+package_implementation_declare_section:
+    package_implementation_item_declaration
+      [ package_implementation_item_declaration... ]
+      [ package_implementation_routine_definition... ]
+  | package_implementation_routine_definition
+      [ package_implementation_routine_definition... ]
+
+package_implementation_item_declaration:
+    variable_declaration ;
+
+variable_declaration:
+    DECLARE variable_name[,...] type [ DEFAULT expr ]
+
+package_implementation_routine_definition:
+    FUNCTION func_name [ ( func_param [, func_param]... ) ]
+      RETURNS type
+      [ package_routine_characteristic... ]
+      statement ;
+  | PROCEDURE proc_name [ ( proc_param [, proc_param]... ) ]
+      [ package_routine_characteristic... ]
+      statement ;
+
+func_param:
+    [ IN | OUT | INOUT ] param_name type
+
+proc_param:
+    [ IN | OUT | INOUT ] param_name type
+
+type:
+    Any valid MariaDB explicit or anchored data type
+
+
+package_routine_characteristic:
+      COMMENT  'string'
+    | LANGUAGE SQL
+    | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
+    | SQL SECURITY { DEFINER | INVOKER }
+```
 
 ## Syntax (Oracle mode)
 
@@ -82,7 +140,7 @@ package_routine_declaration:
           variable_declaration
         | condition_name CONDITION FOR condition_value
         | user_exception_name EXCEPTION
-        | CURSOR_SYM cursor_name
+        | CURSOR cursor_name
           [ ( cursor_formal_parameters ) ]
           IS select_statement
         ;
@@ -99,8 +157,8 @@ exception_handlers:
            exception_handler [exception_handler...]
 
 exception_handler:
-          WHEN_SYM condition_value [, condition_value]...
-            THEN_SYM statement ; [statement ;]...
+          WHEN condition_value [, condition_value]...
+            THEN statement ; [statement ;]...
 
 condition_value:
           condition_name
@@ -108,7 +166,7 @@ condition_value:
         | SQLWARNING
         | SQLEXCEPTION
         | NOT FOUND
-        | OTHERS_SYM
+        | OTHERS
         | SQLSTATE [VALUE] sqlstate_value
         | mariadb_error_code
 ```
@@ -116,6 +174,10 @@ condition_value:
 ## Description
 
 The `CREATE PACKAGE BODY` statement creates the package body for a stored package. The package specification must be previously created using the [CREATE PACKAGE](create-package.md) statement.
+
+`OR REPLACE` and `IF NOT EXISTS` cannot be used together.
+
+In default mode, a package body must contain at least one variable declaration or routine definition. Variable declarations must come before routine definitions. The initialization statements that follow the routine definitions are optional.
 
 A package body provides implementations of the package public routines and can optionally have:
 
@@ -134,6 +196,64 @@ If the `OR REPLACE` clause is used and the package body exists, it is replaced. 
 > For detailed syntax and examples, see [DECLARE TYPE](../../programmatic-compound-statements/declare-type.md).<br>
 
 ## Examples
+
+### Default mode
+
+```sql
+DELIMITER $$
+CREATE OR REPLACE PACKAGE employee_tools
+  FUNCTION getSalary(eid INT) RETURNS DECIMAL(10,2);
+  PROCEDURE raiseSalary(eid INT, amount DECIMAL(10,2));
+  PROCEDURE raiseSalaryStd(eid INT);
+  PROCEDURE hire(ename TEXT, esalary DECIMAL(10,2));
+END
+$$
+CREATE PACKAGE BODY employee_tools
+  -- package body variables
+  DECLARE stdRaiseAmount DECIMAL(10,2) DEFAULT 500;
+
+  -- private routines
+  PROCEDURE log(eid INT, ecmnt TEXT)
+    INSERT INTO employee_log (id, cmnt) VALUES (eid, ecmnt);
+
+  -- public routines
+  PROCEDURE hire(ename TEXT, esalary DECIMAL(10,2))
+  BEGIN
+    DECLARE eid INT;
+    INSERT INTO employee (name, salary) VALUES (ename, esalary);
+    SET eid= last_insert_id();
+    CALL log(eid, CONCAT('hire ', ename));
+  END;
+
+  FUNCTION getSalary(eid INT) RETURNS DECIMAL(10,2)
+  BEGIN
+    DECLARE nSalary DECIMAL(10,2);
+    SELECT salary INTO nSalary FROM employee WHERE id=eid;
+    CALL log(eid, CONCAT('getSalary id=', eid, ' salary=', nSalary));
+    RETURN nSalary;
+  END;
+
+  PROCEDURE raiseSalary(eid INT, amount DECIMAL(10,2))
+  BEGIN
+    UPDATE employee SET salary=salary+amount WHERE id=eid;
+    CALL log(eid, CONCAT('raiseSalary id=', eid, ' amount=', amount));
+  END;
+
+  PROCEDURE raiseSalaryStd(eid INT)
+  BEGIN
+    CALL raiseSalary(eid, stdRaiseAmount);
+    CALL log(eid, CONCAT('raiseSalaryStd id=', eid));
+  END;
+
+  -- initialization section: executed when the current session
+  -- accesses any of the package routines for the first time
+  CALL log(0, CONCAT('Session ', connection_id(), ' ', current_user(), ' started'));
+END
+$$
+DELIMITER ;
+```
+
+### Oracle mode
 
 ```sql
 SET sql_mode=ORACLE;
