@@ -17,7 +17,7 @@ configuration.
 ![](../../.gitbook/assets/redbrix.png)
 
 It requires the target database to be accessible from the Redbrix IP address over the designated server
-port, or, alternatively, there is a self-hosted option for when access to your database over the public
+port, or, alternatively, there is a Docker-based self-hosted option for when access to your database over the public
 internet is not an option. 
 
 Read more at [redbrix.io](https://redbrix.io).
