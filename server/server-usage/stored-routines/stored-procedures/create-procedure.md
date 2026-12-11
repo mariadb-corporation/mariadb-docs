@@ -158,7 +158,7 @@ CREATE PROCEDURE name ...;
 
 ### sql\_mode
 
-MariaDB stores the [sql\_mode](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#sql_mode) system variable setting that is in effect at the time a routine is created and always executes the routine with this setting in force, regardless of the server [SQL mode](../../../server-management/variables-and-modes/sql_mode.md) in effect when the routine is invoked.
+MariaDB stores the [sql\_mode](../../../server-management/variables-and-modes/server-system-variables.md#sql_mode) system variable setting that is in effect at the time a routine is created and always executes the routine with this setting in force, regardless of the server [SQL mode](../../../server-management/variables-and-modes/sql_mode.md) in effect when the routine is invoked.
 
 ### Character Sets and Collations
 
@@ -166,7 +166,7 @@ Procedure parameters can be declared with any character set/collation. If the ch
 
 ### Oracle Mode
 
-A subset of Oracle's PL/SQL language is supported in addition to the traditional SQL/PSM-based MariaDB syntax. See [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle) for details on changes when running Oracle mode.
+A subset of Oracle's PL/SQL language is supported in addition to the traditional SQL/PSM-based MariaDB syntax. See [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md) for details on changes when running Oracle mode.
 
 ## Examples
 

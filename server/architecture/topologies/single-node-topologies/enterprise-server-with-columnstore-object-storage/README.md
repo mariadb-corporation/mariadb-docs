@@ -34,7 +34,7 @@ The following components are deployed during this procedure:
 
 ### MariaDB Enterprise Server Components
 
-<table><thead><tr><th width="285.1112060546875">Component</th><th>Description</th></tr></thead><tbody><tr><td><a href="https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/rBEU9juWLfTDcdwF3Q14/">MariaDB Enterprise ColumnStore</a></td><td><ul><li>Columnar Storage Engine</li><li>Optimized for Online Analytical Processing (OLAP) workloads</li><li>S3-compatible object storage</li></ul></td></tr></tbody></table>
+<table><thead><tr><th width="285.1112060546875">Component</th><th>Description</th></tr></thead><tbody><tr><td><a href="https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/RaYUwfaLLE1EkMr1e8Ud">MariaDB Enterprise ColumnStore</a></td><td><ul><li>Columnar Storage Engine</li><li>Optimized for Online Analytical Processing (OLAP) workloads</li><li>S3-compatible object storage</li></ul></td></tr></tbody></table>
 
 ## Topology
 
@@ -63,7 +63,7 @@ The Enterprise ColumnStore node:
 
 * Receives queries from the application
 * Executes queries
-* Use [S3-compatible object storage](https://app.gitbook.com/s/rBEU9juWLfTDcdwF3Q14/mariadb-columnstore/clients-and-tools/storagemanager/certified-s3-object-storage-providers) for data
+* Use [S3-compatible object storage](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/RaYUwfaLLE1EkMr1e8Ud/clients-and-tools/storagemanager/certified-s3-object-storage-providers) for data
 
 ### High Availability
 
@@ -160,7 +160,7 @@ If you have any questions about using specific S3-compatible object storage with
 
 MariaDB Enterprise Server Configuration Management
 
-<table><thead><tr><th width="221.111083984375">Method</th><th>Description</th></tr></thead><tbody><tr><td>Configuration File</td><td>Configuration files (such as <code>/etc/my.cnf</code>) can be used to set <a href="../../../../ha-and-performance/optimization-and-tuning/system-variables/">system variables</a> and <a href="../../../../reference/full-list-of-mariadb-options-system-and-status-variables.md">options</a>. The server must be restarted to apply changes made to configuration files.</td></tr><tr><td>Command-line</td><td>The server can be started with command-line options that set <a href="../../../../ha-and-performance/optimization-and-tuning/system-variables/">system variables</a> and <a href="../../../../reference/full-list-of-mariadb-options-system-and-status-variables.md">options</a>.</td></tr><tr><td>SQL</td><td>Users can set <a href="../../../../ha-and-performance/optimization-and-tuning/system-variables/">system variables</a> that support dynamic changes on-the-fly using the <a href="../../../../reference/sql-statements/administrative-sql-statements/set-commands/set.md">SET</a> statement.</td></tr></tbody></table>
+<table><thead><tr><th width="221.111083984375">Method</th><th>Description</th></tr></thead><tbody><tr><td>Configuration File</td><td>Configuration files (such as <code>/etc/my.cnf</code>) can be used to set <a href="../../../../ha-and-performance/optimization-and-tuning/system-variables/">system variables</a> and <a href="../../../../server-management/variables-and-modes/full-list-of-mariadb-options-system-and-status-variables.md">options</a>. The server must be restarted to apply changes made to configuration files.</td></tr><tr><td>Command-line</td><td>The server can be started with command-line options that set <a href="../../../../ha-and-performance/optimization-and-tuning/system-variables/">system variables</a> and <a href="../../../../server-management/variables-and-modes/full-list-of-mariadb-options-system-and-status-variables.md">options</a>.</td></tr><tr><td>SQL</td><td>Users can set <a href="../../../../ha-and-performance/optimization-and-tuning/system-variables/">system variables</a> that support dynamic changes on-the-fly using the <a href="../../../../reference/sql-statements/administrative-sql-statements/set-commands/set.md">SET</a> statement.</td></tr></tbody></table>
 
 MariaDB Enterprise Server packages are configured to read configuration files from different paths, depending on the operating system. Making custom changes to Enterprise Server default configuration files is not recommended because custom changes may be overwritten by other default configuration files that are loaded later.
 

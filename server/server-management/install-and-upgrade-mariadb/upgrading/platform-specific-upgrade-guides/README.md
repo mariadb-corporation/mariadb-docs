@@ -37,8 +37,8 @@ Guide to upgrading MariaDB on Linux.
 
 {% columns %}
 {% column %}
-{% content-ref url="../upgrading-mariadb-on-windows.md" %}
-[upgrading-mariadb-on-windows.md](../upgrading-mariadb-on-windows.md)
+{% content-ref url="upgrading-mariadb-on-windows.md" %}
+[upgrading-mariadb-on-windows.md](upgrading-mariadb-on-windows.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -48,3 +48,5 @@ Guide to upgrading MariaDB on Windows using the MSI installer, supporting both m
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

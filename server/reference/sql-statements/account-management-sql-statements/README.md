@@ -141,8 +141,8 @@ Complete reference for SET PASSWORD in MariaDB. Complete syntax guide with all o
 
 {% columns %}
 {% column %}
-{% content-ref url="../../../set-session-authorization.md" %}
-[set-session-authorization.md](../../../set-session-authorization.md)
+{% content-ref url="set-session-authorization.md" %}
+[set-session-authorization.md](set-session-authorization.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -164,3 +164,5 @@ Sets the current role for the session. Learn how to enable none, or a specific r
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

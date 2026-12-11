@@ -355,46 +355,6 @@ This document includes all major features and changes between 10.6 ES and 11.4 E
 
 MariaDB Enterprise Server now supports descending indexes. Composite indexes can be used with differently ordered columns to get a significant performance boost in the corresponding `ORDER BY` use cases.
 
-## **Backported Features**
-
-* New, Detailed Replication Lag Representation
-* New Information Schema Table For Password Related Data
-* GTID binlog events now include the thread ID
-* Automatic SST user account management for Galera
-* PARSEC authentication plugin
-* Extended TIMESTAMP Maximum Value
-  * For 64 bit systems the maximum value for the TIMESTAMP data type has been extended from ‘`2038-01-19 03:14:07 UTC`’ to ‘`2106-02-07 06:28:15 UTC`’ without changing the storage format.
-  * System versioned tables use the maximum value of TIMESTAMP for their `row_end` field to indicate a currently valid value. These values should be changed changed to the new maximum value:
-    * `ALTER TABLE` can be used for this conversion
-    * A new option `--update-history` for mariadb-dump allows converting `row_end` values to the new maximum while running a dump
-* Option To Limit Disk Space Used For Temporary Files And Tables
-  * When internal in-memory temporary tables are reaching a memory limit, they need to be stored on disk in directories defined via the tmpdir system variable.
-  * Two new system variables have been added to define the maximum storage to be used for such temporary tables and other internally created temporary files:
-    * `max_tmp_session_space_usage` – to limit the disc storage used per session
-    * `max_tmp_total_space_usage` – to limit the total disc storage used by the MariaDB Server instance
-  * Any query which does result in exceeding the limit of temporary storage will return with an error.
-  * Two new status variables can be used to monitor the currently used storage:
-    * `tmp_space_used`
-    * `max_tmp_space_used`
-  * See also [Limiting Size of Created Disk Temporary Files and Tables Overview](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/limiting-size-of-created-disk-temporary-files-and-tables/limiting-size-of-created-disk-temporary-files-and-tables-overview). The space used per session is also shown in the view `process_list` in the information schema.
-* The Software Bill of Materials (SBOM) JSON file is generated in the downloads archive
-
-### [MariaDB Enterprise Server 11.4.5-3](11.4.5-3.md)
-
-{% include "../../.gitbook/includes/backported-features-11.4.5-3.md" %}
-
-### [MariaDB Enterprise Server 11.4.8-5](11.4.8-5.md)
-
-{% include "../../.gitbook/includes/backports-11.4.8-5.md" %}
-
-### [MariaDB Enterprise Server 11.4.9-6](11.4.9-6.md)
-
-{% include "../../.gitbook/includes/backports-11.8.5-2-and-11.4.9-6.md" %}
-
-### [MariaDB Enterprise Server 11.4.10-7](11.4.10-7.md)
-
-{% include "../../.gitbook/includes/backports-11.8.6-3-and-11.4.10-7.md" %}
-
 ## Operational Enhancements
 
 ### Schema and Partitioning Management / DDL
@@ -1035,6 +995,46 @@ MAX_MEMORY_USED: 392544
 
 * The SQL Error Log Plugin can be used to log errors sent to clients for later analysis. When option `sql_error_log_with_db_and_thread_info=ON` is set, the log file is now also showing thread id, and the current default schema for the error.
 
+## Backported Features
+
+* New, Detailed Replication Lag Representation
+* New Information Schema Table For Password Related Data
+* GTID binlog events now include the thread ID
+* Automatic SST user account management for Galera
+* PARSEC authentication plugin
+* Extended TIMESTAMP Maximum Value
+  * For 64 bit systems the maximum value for the TIMESTAMP data type has been extended from ‘`2038-01-19 03:14:07 UTC`’ to ‘`2106-02-07 06:28:15 UTC`’ without changing the storage format.
+  * System versioned tables use the maximum value of TIMESTAMP for their `row_end` field to indicate a currently valid value. These values should be changed changed to the new maximum value:
+    * `ALTER TABLE` can be used for this conversion
+    * A new option `--update-history` for mariadb-dump allows converting `row_end` values to the new maximum while running a dump
+* Option To Limit Disk Space Used For Temporary Files And Tables
+  * When internal in-memory temporary tables are reaching a memory limit, they need to be stored on disk in directories defined via the tmpdir system variable.
+  * Two new system variables have been added to define the maximum storage to be used for such temporary tables and other internally created temporary files:
+    * `max_tmp_session_space_usage` – to limit the disc storage used per session
+    * `max_tmp_total_space_usage` – to limit the total disc storage used by the MariaDB Server instance
+  * Any query which does result in exceeding the limit of temporary storage will return with an error.
+  * Two new status variables can be used to monitor the currently used storage:
+    * `tmp_space_used`
+    * `max_tmp_space_used`
+  * See also [Limiting Size of Created Disk Temporary Files and Tables Overview](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/limiting-size-of-created-disk-temporary-files-and-tables/limiting-size-of-created-disk-temporary-files-and-tables-overview). The space used per session is also shown in the view `process_list` in the information schema.
+* The Software Bill of Materials (SBOM) JSON file is generated in the downloads archive
+
+### [MariaDB Enterprise Server 11.4.5-3](11.4.5-3.md)
+
+{% include "../../.gitbook/includes/backported-features-11.4.5-3.md" %}
+
+### [MariaDB Enterprise Server 11.4.8-5](11.4.8-5.md)
+
+{% include "../../.gitbook/includes/backports-11.4.8-5.md" %}
+
+### [MariaDB Enterprise Server 11.4.9-6](11.4.9-6.md)
+
+{% include "../../.gitbook/includes/backports-11.8.5-2-and-11.4.9-6.md" %}
+
+### [MariaDB Enterprise Server 11.4.10-7](11.4.10-7.md)
+
+{% include "../../.gitbook/includes/backports-11.8.6-3-and-11.4.10-7.md" %}
+
 ## Security Vulnerabilities (CVE) Fixed in MariaDB Enterprise Server 11.4
 
 For a complete list of security vulnerabilities (CVE) fixed across all versions of MariaDB Enterprise Server, see the [Security Vulnerabilities Fixed in MariaDB Enterprise Server](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/cve/enterprise-server) page.
@@ -1053,6 +1053,8 @@ For a complete list of security vulnerabilities (CVE) fixed across all versions 
 | [CVE-2026-86047](https://www.cve.org/CVERecord?id=CVE-2026-86047) | 7.7                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-92262](https://www.cve.org/CVERecord?id=CVE-2026-92262) | 9.9                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-97380](https://www.cve.org/CVERecord?id=CVE-2026-97380) | 8.8                    | [11.4.13-10](11.4.13-10.md)    |
+| [CVE-2026-101770](https://www.cve.org/CVERecord?id=CVE-2026-101770) | 8.1                    | [11.4.13-10](11.4.13-10.md)    |
+| [CVE-2026-101797](https://www.cve.org/CVERecord?id=CVE-2026-101797) | 7.5                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-102523](https://www.cve.org/CVERecord?id=CVE-2026-102523) | 8.0                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-107814](https://www.cve.org/CVERecord?id=CVE-2026-107814) | 8.4                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-107815](https://www.cve.org/CVERecord?id=CVE-2026-107815) | 8.5                    | [11.4.13-10](11.4.13-10.md)    |

@@ -18,7 +18,7 @@ The MySQL to MariaDB Migrator automates end-to-end migrations from MySQL to Mari
 
 ## MariaDB AI Plugins
 
-MariaDB AI Plugins extend AI coding agents such as Claude Code, Codex, OpenCode, Pi, and Hermes Agent with knowledge about MariaDB and with access to MariaDB databases. A plugin contains agent skills with MariaDB-specific guidance on SQL, client tools, and connectors, and it connects the agent to MariaDB Server through the `mariadb-shell` MCP server.
+MariaDB AI Plugins extend AI coding agents such as Claude Code, Codex, OpenCode, Pi, Hermes Agent, Cursor, and GitHub Copilot in VS Code with knowledge about MariaDB and with access to MariaDB databases. A plugin contains agent skills with MariaDB-specific guidance on SQL, client tools, and connectors, and it connects the agent to MariaDB Server through the `mariadb-shell` MCP server.
 
 {% content-ref url="mariadb-ai-plugins/" %}
 [mariadb-ai-plugins](mariadb-ai-plugins/)
@@ -32,4 +32,14 @@ MariaDB Shell is an interactive client for MariaDB Server with SQL and Python mo
 [mariadb-shell](mariadb-shell/)
 {% endcontent-ref %}
 
+## MariaDB REST Service
+
+The MariaDB REST Service (MRS) exposes tables, views, stored routines, static content and server-side scripts of MariaDB Server as REST endpoints, defined with REST SQL statements in MariaDB Shell and served by the MariaDB REST Daemon.
+
+{% content-ref url="mariadb-rest-service/" %}
+[mariadb-rest-service](mariadb-rest-service/)
+{% endcontent-ref %}
+
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

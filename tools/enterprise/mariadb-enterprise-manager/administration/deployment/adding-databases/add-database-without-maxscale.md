@@ -3,7 +3,6 @@ description: >-
   Register a standalone MariaDB Server, or a primary/replica or Galera
   topology without MaxScale, in Enterprise Manager and link the monitoring
   agent on each server.
-hidden: true
 ---
 
 # Add a Database without MaxScale
@@ -30,6 +29,11 @@ sudo dnf install -y mema-agent
 ```bash
 # For Debian/Ubuntu
 sudo apt install -y mema-agent
+```
+
+```bash
+# For SLES
+sudo zypper install -y mema-agent
 ```
 
 2. Create the Enterprise Manager user (allows the Enterprise Manager server to connect remotely):

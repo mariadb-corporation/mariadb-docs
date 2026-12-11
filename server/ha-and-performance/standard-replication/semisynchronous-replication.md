@@ -68,6 +68,17 @@ START SLAVE IO_THREAD;
 
 If this is not done, then the replica IO thread will continue to use the previous setting.
 
+### Using Semisynchronous Replication with the InnoDB-Based Binary Log
+
+{% hint style="info" %}
+This is available from MariaDB 13.2. In MariaDB 12.3, enabling semisynchronous replication on a primary that uses the InnoDB-based binary log fails with the error `Semi-synchronous replication is not yet supported with --binlog-storage-engine`.
+{% endhint %}
+
+Semisynchronous replication works when the primary uses the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), with these restrictions:
+
+* Only the `AFTER_COMMIT` [wait point](#configuring-the-primary-wait-point) is available. It is the default, so you don't need to set it. `AFTER_SYNC` isn't supported, because it waits between the prepare and commit phases of the two-phase commit, and the InnoDB-based binary log doesn't use two-phase commit. Setting [rpl\_semi\_sync\_master\_wait\_point](#rpl_semi_sync_master_wait_point) to `AFTER_SYNC` fails with the error `rpl_semi_sync_master_wait_point=AFTER_SYNC is not available when --binlog-storage-engine is enabled`. If semisynchronous replication is enabled on the primary with `AFTER_SYNC` in an option file, the server doesn't start.
+* Semisynchronous replicas must run MariaDB 13.2 or later. In MariaDB 13.2, semisynchronous connections can identify transactions by their GTID, and a primary that uses the InnoDB-based binary log requires this. When an older replica with semisynchronous replication enabled connects, its replica I/O thread stops with error 1236 and the message `MariaDB >= 13.2.1 is required on semi-sync slave when master uses --binlog-storage-engine`. Upgrade the replica, or set `rpl_semi_sync_slave_enabled=OFF` on it to replicate asynchronously.
+
 ## Configuring the Primary Timeout
 
 In semisynchronous replication, the replica acknowledges receipt of a transaction's events only after it has written them to its relay log. Whether they have also been synced to disk at that point depends on [sync\_relay\_log](replication-and-binary-log-system-variables.md#sync_relay_log). If the replica does not acknowledge the transaction before a certain amount of time has passed, then a timeout occurs and the primary switches to asynchronous replication. This will be reflected in the primary's [error log](../../server-management/server-monitoring-logs/error-log.md) with messages like the following:
@@ -114,8 +125,6 @@ The wait point is configured by the [rpl\_semi\_sync\_master\_wait\_point](semis
 * `AFTER_SYNC`
 * `AFTER_COMMIT`&#x20;
 
-> When using the [InnoDB-based Binary Log](innodb-based-binary-log.md) (`--binary-storage-engine=innodb`), the `AFTER_SYNC` wait point is not supported. Only `AFTER_COMMIT` is available, since the traditional two-phase commit between the binary log and the InnoDB storage engine is no longer used.
-
 It can be set dynamically with [SET GLOBAL](../../reference/sql-statements/administrative-sql-statements/set-commands/set.md#global-session). For example:
 
 ```sql
@@ -131,10 +140,6 @@ rpl_semi_sync_master_wait_point=AFTER_SYNC
 ```
 
 When this variable is set to `AFTER_SYNC`, the primary performs the following steps:
-
-> The `AFTER_SYNC` wait point is only supported with the traditional binlog implementation and is not available when the
-> \
-> InnoDB-based Binary Log is enabled.
 
 1. Prepares the transaction in the storage engine.
 2. Syncs the transaction to the [binary log](../../server-management/server-monitoring-logs/binary-log/).
@@ -259,7 +264,7 @@ A replica that connects using [GTIDs](gtid/README.md), with `MASTER_USE_GTID` se
 
 Losing the primary and a replica at the same time is unlikely, so in practice the exposure is narrow. It is worth stating plainly, though, because GTID-based replication is the recommended configuration, so this is the case most deployments are in. What keeps the exposure small there is the primary's own durability, rather than anything on the replica: a crashed primary that has not lost committed transactions can supply them again once it is back.
 
-From MariaDB 12.3, the [InnoDB-based binary log](innodb-based-binary-log.md) (`binlog_storage_engine=innodb`) is the better way to get that durability, because the binary log is written through InnoDB's own crash recovery. With it, `sync_binlog` is not needed and is effectively ignored, and commit durability is controlled solely by [innodb\_flush\_log\_at\_trx\_commit](../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit). On a traditional file-based binary log, [sync\_binlog](replication-and-binary-log-system-variables.md#sync_binlog)`=1` is what provides it.
+From MariaDB 12.3, the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) (`binlog_storage_engine=innodb`) is the better way to get that durability, because the binary log is written through InnoDB's own crash recovery. With it, `sync_binlog` is not needed and is effectively ignored, and commit durability is controlled solely by [innodb\_flush\_log\_at\_trx\_commit](../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit). On a traditional file-based binary log, [sync\_binlog](replication-and-binary-log-system-variables.md#sync_binlog)`=1` is what provides it.
 
 ### Recommended Settings
 
@@ -274,7 +279,7 @@ On semisynchronous replicas that connect using binary log file and position coor
 
 On the primary:
 
-* From MariaDB 12.3, the [InnoDB-based binary log](innodb-based-binary-log.md) (`binlog_storage_engine=innodb`), with [innodb\_flush\_log\_at\_trx\_commit](../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit)`=1` (the default). `sync_binlog` does not apply here and is effectively ignored.
+* From MariaDB 12.3, the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) (`binlog_storage_engine=innodb`), with [innodb\_flush\_log\_at\_trx\_commit](../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit)`=1` (the default). `sync_binlog` does not apply here and is effectively ignored.
 * On a traditional file-based binary log, [sync\_binlog](replication-and-binary-log-system-variables.md#sync_binlog)`=1` together with `innodb_flush_log_at_trx_commit=1`.
 
 Either way, the point is that the primary can supply transactions again after a crash. This is what limits the exposure for replicas that connect using GTIDs, where relay logs are always purged when the replication threads start.
@@ -340,6 +345,7 @@ Either way, the point is that the primary can supply transactions again after a 
     3. Commits the transaction to the storage engine.
     4. Waits for acknowledgement from the replica.
     5. Returns an acknowledgement to the client.
+  * When the primary uses the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), only `AFTER_COMMIT` is available. See [Using Semisynchronous Replication with the InnoDB-Based Binary Log](semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
   * See [Configuring the Primary Wait Point](semisynchronous-replication.md#configuring-the-primary-wait-point) for more information.
 * Command line: `--rpl-semi-sync-master-wait-point=value`
 * Scope: Global

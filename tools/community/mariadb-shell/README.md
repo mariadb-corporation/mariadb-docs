@@ -183,6 +183,18 @@ Every command-line option of `mariadb-shell`.
 
 {% columns %}
 {% column %}
+{% content-ref url="api-reference/" %}
+[api-reference](api-reference/)
+{% endcontent-ref %}
+{% endcolumn %}
+
+{% column %}
+Every global object, module, and class of the Python API, function by function, from the built-in help.
+{% endcolumn %}
+{% endcolumns %}
+
+{% columns %}
+{% column %}
 {% content-ref url="files-and-environment-variables.md" %}
 [files-and-environment-variables.md](files-and-environment-variables.md)
 {% endcontent-ref %}
@@ -218,3 +230,5 @@ The license that MariaDB Shell is distributed under.
 {% endcolumns %}
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

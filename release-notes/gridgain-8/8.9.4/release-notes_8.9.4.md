@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.9.4 brings a number of bug fixes and improvements to performance of GridGain.
-hidden: true
+  Released on 2024-04-19.
 ---
 
 # GridGain 8.9.4 Release Notes
+
+**Release date:** 19 Apr 2024
 
 ## Overview
 
@@ -261,6 +263,10 @@ Starting with GridGain 8.8.17, the `GridGain.Ignite` dependency is not included 
 
 ## We Value Your Feedback
 
-Your comments and suggestions are always welcome. You can reach us here: docs@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
 
 Please visit the [documentation](https://gridgain.com/docs) for more information.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

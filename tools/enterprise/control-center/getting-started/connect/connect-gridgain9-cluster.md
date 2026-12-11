@@ -2,7 +2,6 @@
 description: >-
   Attaching a GridGain 9 cluster to Control Center, including secured clusters,
   Docker deployments, and NAT or load-balancer setups.
-hidden: true
 ---
 
 # Attaching a GridGain 9 Cluster
@@ -16,7 +15,7 @@ Make sure that Control Center supports the [specific GridGain 9 version](../../R
 You can attach as many clusters as your license supports.
 
 {% hint style="info" %}
-To attach a GridGain 8 cluster, follow [this instruction](connect-gridgain-cluster.md). To attach an Apache Ignite cluster, follow [this instruction](connect-ignite-cluster.md).
+To attach a GridGain 8 cluster, follow [this instruction](connect-gridgain-cluster.md).
 {% endhint %}
 
 ## Start the Cluster
@@ -26,8 +25,12 @@ To attach a GridGain 8 cluster, follow [this instruction](connect-gridgain-clust
 
 Cluster must have open ingress on REST and client ports (`10300` and `10800`, respectively, in the default configuration) for the Control Center backend to connect.
 
-{% hint style="info" %}
-While Control Center needs access to the GridGain nodes, these nodes also need to be able to reach Control Center to send metrics.
+{% hint style="warning" %}
+While Control Center needs access to the GridGain nodes, these nodes also need to reach Control Center to send metrics and events.
+
+Control Center writes its own address into the cluster configuration, including the `endpoint` of the `cc_webhook_sink` event sink. It takes this address from the `control.base-url` property in [`application.properties`](../../admin-guide/configuration.md). If the property is not set, the address defaults to `http://localhost:3000`, which nodes on other hosts cannot reach. Set `control.base-url` to a Control Center URL that every cluster node can reach.
+
+If you use a standalone [Cloud Connector](../../gg9/cloud-connector/connect-cloud-connector.md), set `connector.base-url` instead.
 {% endhint %}
 
 ## Enable Connection to Secured Clusters
@@ -97,3 +100,7 @@ Its status is `Uninitialized`. You must [initialize the cluster](../../gg9/dashb
       ip a
       ```
 2. Use the address, e.g., `http://192.168.1.16:10300`, to attach the cluster to Control Center.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

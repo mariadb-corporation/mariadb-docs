@@ -23,7 +23,7 @@ SST methods are supported via a scriptable interface. New SST methods could pote
 You can choose your SST method by setting the [wsrep\_sst\_method](../../reference/galera-cluster-system-variables.md#wsrep_sst_method) system variable. It can be changed dynamically with [SET GLOBAL](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/set-commands/set#global-session) on the node that you intend to be an SST donor. For example:
 
 ```sql
-SET GLOBAL wsrep_sst_method='mariadb-backup';
+SET GLOBAL wsrep_sst_method='mariabackup';
 ```
 
 It can also be set in a server [option group](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#option-groups) in an [option file](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#including-option-files) prior to starting up a node:
@@ -31,7 +31,7 @@ It can also be set in a server [option group](https://app.gitbook.com/s/SsmexDFP
 ```ini
 [mariadb]
 ...
-wsrep_sst_method = mariadb-backup
+wsrep_sst_method = mariabackup
 ```
 
 For an SST to work properly, the donor and joiner node must use the same SST method. Therefore, it is recommended to set [wsrep\_sst\_method](../../reference/galera-cluster-system-variables.md#wsrep_sst_method) to the same value on all nodes, since any node will usually be a donor or joiner node at some point.
@@ -58,7 +58,7 @@ The `rsync` method runs `rsync` in `--whole-file` mode, assuming that nodes are 
 * This SST method supports [GTID](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/gtid)
 * This SST method supports [Data at Rest Encryption](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/data-at-rest-encryption-tde-fundamentals).
 
-The rsync SST method does not support tables created with the [DATA DIRECTORY or INDEX DIRECTORY](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/create-table#data-directory-index-directory) clause. Use the [mariadb-backup SST method](mariadb-backup-sst-method.md) as an alternative to support this feature.
+The rsync SST method does not support tables created with the [DATA DIRECTORY or INDEX DIRECTORY](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-table#data-directory-index-directory) clause. Use the [mariadb-backup SST method](mariadb-backup-sst-method.md) as an alternative to support this feature.
 
 When using the mariadb-backup SST method with tables that contain a `DATA DIRECTORY` clause, ensure the joiner node has enough disk space to stage the entire SST payload, including data files located outside of `datadir`. The SST will fail if there is insufficient free space in the `datadir`.&#x20;
 
@@ -94,15 +94,13 @@ tcert = /etc/my.cnf.d/certificates/client-cert.pem
 
 You also need to run the certificate directory through [openssl rehash](mariadb-backup-sst-method.md).
 
-{% hint style="warning" %}
-**MariaDB Enterprise Server 12.3.3-0 Beta does not install `stunnel`.** Its packages list `stunnel` neither as a requirement nor as a recommendation, on RPM or DEB, so an encrypted rsync SST cannot work until you install `stunnel` yourself. Enterprise Server 11.8 and earlier shipped it as a recommended package.
-
-**MariaDB Community Server 12.3 is not affected the same way.** There, `stunnel` is a recommended package of `mariadb-server-galera`, so a default install includes it. It is left out only when you install with recommendations disabled — `apt --no-install-recommends`, or `dnf`/`yum` with `install_weak_deps=False`.
+{% hint style="info" %}
+`stunnel` is a recommended package, not a required one: of `MariaDB-server` in MariaDB Enterprise Server, and of `mariadb-server-galera` in MariaDB Community Server 12.3. A default install includes it. It is left out only when you install with recommendations disabled — `apt --no-install-recommends`, or `dnf`/`yum` with `install_weak_deps=False` — and an encrypted rsync SST then cannot work until you install `stunnel` yourself.
 {% endhint %}
 
 ### mysqldump
 
-This SST method runs mysqldump on the donor node and pipes the output to the [mariadb](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/clients-and-utilities/mariadb-client) client connected to the joiner node. The `mysqldump` SST method needs a username/password pair set in the [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) variable in order to get the dump. The donor node is blocked with a read lock during the SST. This is the slowest SST method.
+This SST method runs mysqldump on the donor node and pipes the output to the [mariadb](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/clients-and-utilities/mariadb-client) client connected to the joiner node. The `mysqldump` SST method needs a username/password pair set in the [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) variable, with the same value on the donor and the joiner, in order to get the dump. The automatic SST user is not available for this method (see [Authentication](#authentication)). The donor node is blocked with a read lock during the SST. This is the slowest SST method.
 
 * This SST method supports [GTID](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/gtid).
 * This SST method supports [Data at Rest Encryption](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-at-rest-encryption/data-at-rest-encryption-tde-fundamentals).
@@ -113,7 +111,23 @@ The `xtrabackup` and `xtrabackup-v2` SST methods, which used the third-party Per
 
 ## Authentication
 
-All SST methods except `rsync` require authentication via username and password. You can tell the client what username and password to use by setting the [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) system variable. It can be changed dynamically with [SET GLOBAL](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/set-commands/set#global-session) on the node that you intend to be a SST donor. For example:
+All SST methods except `rsync` need a user account on the donor node. The [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) system variable tells the SST which username and password to use. Whether you must set it depends on the SST method and the server version:
+
+| SST method | MariaDB Community Server 11.6+ and MariaDB Enterprise Server 11.4+ | Earlier versions |
+| --- | --- | --- |
+| `rsync` | Not needed. | Not needed. |
+| `mariabackup` and custom SST scripts | Optional. If `wsrep_sst_auth` is empty, the donor creates a temporary user automatically. | Required. |
+| `mysqldump` | Required, with the same value on the donor and the joiner. | Required. |
+
+#### Automatic SST user
+
+If `wsrep_sst_auth` is empty, the donor node creates a temporary user when the SST starts and drops it when the SST ends. The user is named `wsrep.sst.<timestamp>_<node_name>`, where `<timestamp>` is the UTC time in `yymmdd_HHMMSS` format and `<node_name>` is the value of [wsrep\_node\_name](../../reference/galera-cluster-system-variables.md#wsrep_node_name). The account is `@localhost` and has a generated password. It is granted `ALL PRIVILEGES ON *.*` with `GRANT OPTION`, because the server cannot know which privileges a given SST script needs.
+
+The `mysqldump` SST method cannot use the automatic user. The joiner node must accept the credentials that the donor uses, and it does not have the donor's temporary user. Set `wsrep_sst_auth` to the same value on both nodes.
+
+#### Setting the SST user manually
+
+To use an account that you manage yourself, set `wsrep_sst_auth`. It can be changed dynamically with [SET GLOBAL](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/set-commands/set#global-session) on the node that you intend to be a SST donor. For example:
 
 ```
 SET GLOBAL wsrep_sst_auth = 'mariadb-backup:password';

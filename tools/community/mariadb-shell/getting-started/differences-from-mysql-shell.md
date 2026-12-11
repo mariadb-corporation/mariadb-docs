@@ -26,28 +26,33 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Feature | Reason |
 | --- | --- |
 | JavaScript mode (`--js`, `\js`) and the GraalVM runtime | The JavaScript engine is not shipped. Python is the only scripting language. |
-| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
+| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, the `db` global variable that holds the current schema of an X session, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
-| Upgrade Checker (`util.checkForServerUpgrade`) | Encodes MySQL Server upgrade rules. |
+| Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` | Encodes MySQL Server upgrade rules. |
+| Migration to MySQL HeatWave Service: the dump options `ocimds`, `compatibility`, and `lakehouseTarget`, the load options `heatwaveLoad`, `convertInnoDbVectorStore`, and `lakehouseSource`, and the handling of a HeatWave target, such as excluding its system accounts and schemas when loading and checking it for compatibility when copying | HeatWave is a MySQL cloud service. A dump made by MariaDB Shell never needs the conversions MySQL Shell made for it, and a dump that MySQL Shell made for HeatWave with InnoDB vector store tables, or redirected to another location, is refused. |
 | Binary log utilities (`util.dumpBinlogs`, `util.loadBinlogs`) | Built on the MySQL binary log client API and event library. |
 | `util.upgradeAuthMethod` | Migrates accounts away from `mysql_native_password`, which remains the default and is not deprecated in MariaDB Server. |
 | The `random`, `dual`, and `discardOld` options of `util.change_password` | Use MySQL 8.0 account statements that MariaDB Server does not have. See [Password Change Utility](../utilities/password-change-utility.md). |
 | MySQL REST Service management | Specific to MySQL Router. |
 | `--register-factor` and FIDO/WebAuthn authentication | Use a MySQL authentication plugin. |
+| Multi-factor authentication: the `password2` and `password3` connection options and the `--password2` and `--password3` command-line options | MariaDB Connector/C has no multi-factor authentication. `password1` and `--password1` remain as aliases for the password. |
+| The `compression-algorithms` and `compression-level` connection options | MariaDB Connector/C compresses with zlib only and has no level setting. See [Compressed Connections](../connecting/compressed-connections.md). |
+| The `tls-ciphersuites` connection option and `--tls-ciphersuites` | MariaDB Connector/C has no setting for the TLS 1.3 cipher suites. With OpenSSL, `ssl-cipher` selects them too. |
+| The `get-server-public-key` connection option and `--get-server-public-key` | MariaDB Connector/C always asks the server for its RSA public key when it needs one, so the option has nothing to turn on. |
 | The client authentication plugins that MySQL Shell bundles: Kerberos (`authentication_kerberos_client`), LDAP SASL (`authentication_ldap_sasl_client`), OCI IAM (`authentication_oci_client`), and OpenID Connect (`authentication_openid_connect_client`), and the options that configure them | They implement MySQL Server authentication methods. MariaDB Shell authenticates through MariaDB Connector/C, and the only plugin file it ships in `lib/mariadb/plugins` is `caching_sha2_password`. |
 | The `--where` option of the built-in `threads` report | Relies on the X DevAPI expression parser. The option is accepted but raises a "not supported in this build" error. |
 
-### Dump and Load Options for MySQL HeatWave Service
+### Dump and Load Options for MySQL-only Features
 
-The dump utilities refuse the `ocimds` and `compatibility` options when the source server is MariaDB, because they rewrite DDL and accounts for MySQL HeatWave Service. Features that only apply to MySQL sources, such as invisible primary key generation, JavaScript stored programs, data masking, `BULK LOAD`, histograms, and Lakehouse targets, are not applied to MariaDB dumps. See [Limitations](../utilities/dump-and-load/limitations.md).
+Features that only apply to MySQL sources, such as invisible primary key generation, JavaScript stored programs, data masking, `BULK LOAD`, and histograms, are not applied to MariaDB dumps. See [Limitations](../utilities/dump-and-load/limitations.md).
 
 ### Connector Differences
 
 MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client features have no equivalent:
 
-* `--ssl-mode=REQUIRED` cannot be strictly enforced with every Connector/C version. When it cannot, the shell warns at connection time. See [Encrypted Connections](../connecting/encrypted-connections.md).
-* Query attributes, second and third authentication factors, compression algorithm selection, TLS 1.3 cipher suite selection, and server public key retrieval are not supported. If you set them, the shell ignores them and prints a warning.
+* A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client: it requires TLS and verifies the server certificate, and treats `ssl-mode=PREFERRED` and `REQUIRED` as fallbacks, with a warning. A `mysql://` connection keeps MySQL Shell's TLS behavior. See [Encrypted Connections](../connecting/encrypted-connections.md).
+* Query attributes are not supported: there is no `\query_attributes` command and no `session.set_query_attributes()`.
 
 ## New in MariaDB Shell
 
@@ -87,3 +92,5 @@ The Python module that plugins and scripts import from is still named `mysqlsh` 
 Every file that MariaDB Shell installs uses a MariaDB-specific name or path, and its configuration lives in its own directory. You can install MariaDB Shell and MySQL Shell on the same system and use them side by side.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

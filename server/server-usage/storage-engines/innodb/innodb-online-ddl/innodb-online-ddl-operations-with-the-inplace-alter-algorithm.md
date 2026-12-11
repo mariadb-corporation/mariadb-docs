@@ -652,7 +652,7 @@ This applies to [ALTER TABLE ... DROP INDEX](../../../../reference/sql-statement
 
 ### `ALTER TABLE ... ADD FOREIGN KEY`
 
-InnoDB supports adding foreign key constraints to a table with [ALGORITHM](../../../../reference/sql-statements/data-definition/alter/alter-table/#algorithm) set to `INPLACE`. In order to add a new foreign key constraint to a table with [ALGORITHM](../../../../reference/sql-statements/data-definition/alter/alter-table/#algorithm) set to `INPLACE`, the [foreign\_key\_checks](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#foreign_key_checks) system variable needs to be set to `OFF`. If it is set to `ON`, then `ALGORITHM=COPY` is required.
+InnoDB supports adding foreign key constraints to a table with [ALGORITHM](../../../../reference/sql-statements/data-definition/alter/alter-table/#algorithm) set to `INPLACE`. In order to add a new foreign key constraint to a table with [ALGORITHM](../../../../reference/sql-statements/data-definition/alter/alter-table/#algorithm) set to `INPLACE`, the [foreign\_key\_checks](../../../../server-management/variables-and-modes/server-system-variables.md#foreign_key_checks) system variable needs to be set to `OFF`. If it is set to `ON`, then `ALGORITHM=COPY` is required.
 
 This operation only changes the table's metadata, so the table does not have to be rebuilt.
 
@@ -937,12 +937,12 @@ ALTER TABLE tab ENGINE=InnoDB, ALGORITHM=INPLACE;
 Query OK, 0 rows affected (0.022 sec)
 ```
 
-This applies to [ALTER TABLE ... ENGINE=InnoDB](../../../../reference/sql-statements/data-definition/create/create-table.md#storage-engine) for [InnoDB](../) tables.
+This applies to [ALTER TABLE ... ENGINE=InnoDB](../../../../reference/sql-statements/data-definition/create/create-table.md#engine) for [InnoDB](../) tables.
 
 ### `OPTIMIZE TABLE ...`
 
 {% hint style="info" %}
-`OPTIMIZE TABLE` has no `ALGORITHM` clause. In MariaDB 11.4 and earlier, it uses the algorithm set by the [alter\_algorithm](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#alter_algorithm) system variable, as in the example below. From MariaDB 11.5, that variable is ignored ([MDEV-33655](https://jira.mariadb.org/browse/MDEV-33655)), and `OPTIMIZE TABLE` always uses the default algorithm.
+`OPTIMIZE TABLE` has no `ALGORITHM` clause. In MariaDB 11.4 and earlier, it uses the algorithm set by the [alter\_algorithm](../../../../server-management/variables-and-modes/server-system-variables.md#alter_algorithm) system variable, as in the example below. From MariaDB 11.5, that variable is ignored ([MDEV-33655](https://jira.mariadb.org/browse/MDEV-33655)), and `OPTIMIZE TABLE` always uses the default algorithm.
 {% endhint %}
 
 InnoDB supports optimizing a table with [ALGORITHM](../../../../reference/sql-statements/data-definition/alter/alter-table/#algorithm) set to `INPLACE`.

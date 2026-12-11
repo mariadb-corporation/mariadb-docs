@@ -219,7 +219,7 @@ The replay also requires a user account using which the captured traffic is repl
 
 ```
 CREATE USER 'maxreplay'@'%' IDENTIFIED BY 'replay-pw';
-GRANT ALL ON *.* TO 'maxreplay'@'%';
+GRANT ALL ON *.* TO 'maxreplay'@'%' WITH GRANT OPTION;
 ```
 
 **Restore for read-only Replay**
@@ -294,7 +294,7 @@ Directory under which capture directories are stored. Each capture directory has
 
 ### `start_capture`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Default: false
 * Mandatory: No
 * Dynamic: No
@@ -304,7 +304,7 @@ Start capture when maxscale starts.
 
 ### `capture_duration`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Default: 0s
 * Mandatory: No
 * Dynamic: No
@@ -314,7 +314,7 @@ Limit capture to this duration. If set to zero there is no limit.
 
 ### `capture_size`
 
-* Type: [size](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#sizes)
+* Type: [size](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#sizes)
 * Default: 0
 * Mandatory: No
 * Dynamic: No
@@ -417,6 +417,7 @@ input file:       capture_2024-09-06_090002.cx
 
 ## Limitations
 
+* Prepared statements that use the binary protocol are not captured as prepared statements. Each execution is captured as the text-protocol equivalent of the query, so the server receives text queries during replay instead of prepared-statement executions. Protocol-level behavior (such as prepared-statement reuse and `Com_stmt_*` status counters) differs slightly, but the database traffic is largely the same ([MXS-7918](https://jira.mariadb.org/browse/MXS-7918))
 * `KILL` commands do not work correctly during replay and may kill the wrong session ([MXS-5056](https://jira.mariadb.org/browse/MXS-5056))
 * `COM_STMT_BULK_EXECUTE` is not captured ([MXS-5057](https://jira.mariadb.org/browse/MXS-5057))
 * `COM_STMT_EXECUTE` that uses a cursor is replayed without a cursor ([MXS-5059](https://jira.mariadb.org/browse/MXS-5059))

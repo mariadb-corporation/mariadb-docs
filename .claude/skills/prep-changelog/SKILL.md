@@ -24,7 +24,8 @@ Proposal and rationale: `dev-docs/skill-proposals/0002-prep-changelog.md` (DOCS-
   differently. See *Repo-setup scripts*.
 - **Doesn't:** write the release notes page, the Post Download page, `all-releases.md`, or the
   `latest-*` / `most-recent-*` includes. Those belong to the same round, so list them as remaining
-  work at the end, but leave them alone.
+  work at the end, but leave them alone. The Post Download page is a separate, later PR, merged
+  once the release notes are live (see Step 5).
 - **Never runs** `mariadb.org-tools/release/prep-changelog`, or a connector developer's
   `git pull && git checkout` recipe, in anyone's working clone. The script does `git checkout
   <branch>` then `git reset --hard <rev>` with no error handling: an unfetched branch makes the
@@ -63,7 +64,7 @@ Search by summary if the DOCS ticket doesn't name the TODO (`project=TODO AND su
 | Connector/ODBC | Yes, `Connector/ODBC X.Y.Z … GA Release` | `ver=`, `branch=`, `commit=` blocks, one per series |
 | C, C++, J, Node.js, Python, R2DBC | Usually none | Developers release straight from tags; use the tags |
 
-**The release date** comes from Daniel's "Releases Published" comment on the TODO ticket, not the
+**The release date** comes from dbart's "Releases Published" comment on the TODO ticket, not the
 planned date in its description, which slips. If the round has not shipped, the date is unknown:
 see *Unreleased rounds* below.
 
@@ -234,7 +235,7 @@ Copy the template page and change only what belongs to the release:
 7. **The footer**: keep the template's footer as it is. License lines differ by product and are not
    the skill's to change.
 
-**Enterprise Server is scaffold-and-paste.** Daniel runs the generator, which is not in this repo,
+**Enterprise Server is scaffold-and-paste.** dbart runs the generator, which is not in this repo,
 and its output is the changelog's bullet list. Build steps 1–4 from the previous Enterprise
 changelog (prefix filename `changelog-<ver>.md`, `hidden: true`), leave a clearly marked gap, and
 **ask for the paste**. Then check it: no unescaped `<` outside code spans (DOCS-6717), no `*`
@@ -331,9 +332,14 @@ Run `docs-check` (or `.claude/hooks/doc-lint.sh <files>`) on every changed file,
   TODO ticket, `merge-base`)
 - the `--verify` result on the template, and every warning with what you did about it
 - the files changed
-- what the round still needs that this skill does not do: release notes page, Post Download page,
-  `all-releases.md`, `latest-*` and `most-recent-*` includes, and release-day updates if
-  unreleased
+- what the round still needs that this skill does not do: release notes page, `all-releases.md`,
+  `latest-*` and `most-recent-*` includes, and release-day updates if unreleased. Then, as a
+  **second PR** once the release notes are live (hidden or published), the Post Download page and
+  its `platform/SUMMARY.md` entry. They never go in the same merge as the notes, because GitBook
+  resolves their cross-space links when they sync. The release notes PR carries a
+  `pending-postdownload:` entry in `.claude/hooks/doc-lint-allow.yml` for each new release notes
+  page, and the Post Download PR deletes those entries (DOCS-6962, `dev-docs/cookbook-pre-pr.md`
+  § 1a)
 
 Put the range and the verify result in the PR body too. It is the only record of how the list was
 made.

@@ -21,11 +21,20 @@ Every connection that MariaDB Shell opens is described by the same set of connec
 
 ## URI Syntax
 
-A connection URI has the following parts. Only the host, or a socket path, is required.
+<!-- help: Connection > Connection Data -->
 
-```text
-[scheme://][user[:password]@]host[:port][/schema][?option=value[&option=value...]]
-```
+The connection data may be specified in the following formats:
+
+* A URI string
+* A dictionary with the connection options
+
+A basic URI string has the following format:
+
+\[scheme://\]\[user\[:password\]@\]&lt;host\[:port\]\|socket&gt;\[/schema\]\[?option=value&option=value...\]
+
+<!-- /help -->
+
+Only the host, or a socket path, is required. The parts of a URI, and what MariaDB Shell uses when one is left out:
 
 | Part | Description | Default |
 | --- | --- | --- |
@@ -50,11 +59,24 @@ mariadb+ssh://dba@db1.example.com
 
 ### Schemes
 
-MariaDB Shell names itself by the `mariadb` scheme. The `mysql` scheme means exactly the same thing, so URIs that you wrote for MySQL Shell keep working. Both select the classic client/server protocol, which MariaDB Shell uses for every connection.
+<!-- help: Connection Types > (introduction) -->
 
-You can leave the scheme out. A URI without a scheme also opens a classic session. The only difference is the local transport: a `mariadb://` or `mysql://` URI for `localhost` without a port uses the default Unix socket, while a URI without a scheme uses TCP. See [Sockets and Named Pipes](sockets-and-named-pipes.md).
+The options specified in the connection data determine the type of connection to be used.
 
-The scheme extension `+ssh`, as in `mariadb+ssh://` or `mysql+ssh://`, tunnels the connection through SSH. See [SSH Tunnels](ssh-tunnels.md).
+The scheme option defines the protocol to be used on the connection, the following are the accepted values:
+
+* mariadb: for connections using the MariaDB client-server protocol, the default.
+* mysql: the same as mariadb, so that URIs written for MySQL Shell keep working.
+
+Either scheme takes the +ssh extension, as in mariadb+ssh://user@host, to connect through an SSH tunnel to that host. The ssh-\* options of the URI then configure the tunnel.
+
+In general, the Shell connects to the server using TCP connections, unless the connection data contains the options required to create a Unix-domain socket or Windows named pipe connection.
+
+<!-- /help -->
+
+Both schemes select the classic client/server protocol, which MariaDB Shell uses for every connection. You can leave the scheme out. A URI without a scheme also opens a classic session. The only difference is the local transport: a `mariadb://` or `mysql://` URI for `localhost` without a port uses the default Unix socket, while a URI without a scheme uses TCP. See [Sockets and Named Pipes](sockets-and-named-pipes.md).
+
+For tunnels, see [SSH Tunnels](ssh-tunnels.md).
 
 Any other scheme is rejected:
 
@@ -72,7 +94,23 @@ To connect to an account that has no password without being prompted, use `--no-
 
 ### URL Encoding
 
-Each part of a URI may contain only letters, digits, and the characters `-._~!$'()*+;`. Encode any other character as `%` followed by its two-digit hexadecimal code. Common cases:
+<!-- help: Connection > URL Encoding -->
+
+URL encoded values only accept alphanumeric characters and the next symbols: -.\_~!$'()\*+;
+
+Any other character must be URL encoded.
+
+URL encoding is done by replacing the character being encoded by the sequence: %XX
+
+Where XX is the hexadecimal ASCII value of the character being encoded.
+
+If host is a literal IPv6 address it should be enclosed in "\[" and "\]" characters.
+
+If host is a literal IPv6 address with zone ID, the '%' character separating address from the zone ID needs to be URL encoded.
+
+<!-- /help -->
+
+Common cases:
 
 | Character | Encoded |
 | --- | --- |
@@ -96,7 +134,7 @@ mariadb://dba@db1?ssl-mode=VERIFY_CA&ssl-ca=%2Fetc%2Fmysql%2Fcerts%2Fca.pem
 
 ### IPv6 Addresses
 
-Enclose a literal IPv6 address in square brackets. If the address has a zone ID, encode the `%` that separates it from the address as `%25`:
+For example, with `%25` for the `%` before a zone ID:
 
 ```text
 mariadb://dba@[::1]:3306
@@ -105,28 +143,110 @@ mariadb://dba@[fe80::1%25en0]:3306/shop
 
 ## Connection Options
 
-Add options to the query string of a URI, separated by `&`, or use them as keys of a connection dictionary. Option names are case-insensitive, and each option may appear only once. Values in a URI must be URL-encoded.
+Add options to the query string of a URI, separated by `&`, or use them as keys of a connection dictionary.
 
-| Option | Description |
-| --- | --- |
-| `ssl-mode`, `ssl-ca`, `ssl-capath`, `ssl-cert`, `ssl-key`, `ssl-crl`, `ssl-crlpath`, `ssl-cipher`, `tls-version`, `tls-ciphersuites` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
-| `connect-timeout` | How long to wait for the server, in milliseconds. `0` waits indefinitely. Default: the `connectTimeout` shell option, 10 seconds. |
-| `compression`, `compression-algorithms`, `compression-level` | Protocol compression. See [Compressed Connections](compressed-connections.md). |
-| `connection-attributes` | Key-value pairs that the server records for the session. See [Connection Attributes](#connection-attributes). |
-| `local-infile` | Whether the client allows `LOAD DATA LOCAL INFILE`. See [Local Data Loading](#local-data-loading). |
-| `ssh-host`, `ssh-user`, `ssh-port`, `ssh-identity-file`, `ssh-config-file` | SSH tunnel settings, valid only with a `+ssh` scheme. See [SSH Tunnels](ssh-tunnels.md). |
+<!-- help: Connection Options -->
+
+The following options are valid for use either in a URI or in a dictionary:
+
+* ssl-mode: The SSL mode to be used in the connection.
+* ssl-ca: The path to the X509 certificate authority file in PEM format.
+* ssl-capath: The path to the directory that contains the X509 certificate authority files in PEM format.
+* ssl-cert: The path to the SSL public key certificate file in PEM format.
+* ssl-key: The path to the SSL private key file in PEM format.
+* ssl-crl: The path to file that contains certificate revocation lists.
+* ssl-crlpath: The path of directory that contains certificate revocation list files.
+* ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to SHA-512). Requires TLS, and is checked instead of the certificate authority and the host name.
+* ssl-fplist: The path to a file with the accepted server certificate fingerprints, one per line. Requires TLS, and is checked instead of the certificate authority and the host name.
+* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites.
+* tls-version: List of protocols permitted for secure connections.
+* auth-method: Authentication method.
+* enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
+* server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Used by the sha256\_password and caching\_sha2\_password authentication plugins on a connection without TLS.
+* connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
+* compression: Enable compression in client/server protocol.
+* connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
+* local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+* net-buffer-length: The buffer size for TCP/IP and socket communication.
+* client-interactive: Enable/disable interactive mode for the session.
+* can-handle-expired-passwords: Enable handling of expired account passwords.
+
+When these options are defined in a URI, their values must be URL encoded.
+
+The following options are also valid when a dictionary is used:
+
+### Base Connection Options
+
+* uri: a URI string.
+* scheme: the protocol to be used on the connection.
+* user: the user name to be used on the connection.
+* password: the password. If omitted or set to `null`, a stored password is used if available; otherwise, it is prompted for.
+* no-password: if `true`, sets an empty password and prevents prompting for it.
+* password1: alias for password. Takes precedence over password.
+* host: the hostname or IP address to be used on the connection.
+* port: the port to be used in a TCP connection.
+* socket: the socket file name to be used on a connection through unix sockets.
+* schema: the schema to be selected once the connection is done.
+
+### SSH Tunnel Connection Options
+
+* ssh: a SSHURI string used when SSH tunnel is required.
+* ssh-password: the password the be used on the SSH connection.
+* ssh-identity-file: the key file to be used on the SSH connection.
+* ssh-identity-file-password: the SSH key file password.
+* ssh-config-file: the SSH configuration file, default is the value of shell.options\['ssh.configFile'\]
+
+{% hint style="warning" %}
+The connection options have precedence over options specified in the connection options uri
+{% endhint %}
+
+The connection options are case insensitive and can only be defined once.
+
+If an option is defined more than once, an error will be generated.
+
+<!-- /help -->
+
+Where the options are explained in more detail:
+
+* `ssl-*` and `tls-version`: [Encrypted Connections](encrypted-connections.md).
+* `connect-timeout`: its default is the `connectTimeout` shell option, 10 seconds unless you change it.
+* `compression`: [Compressed Connections](compressed-connections.md).
+* `connection-attributes`, `local-infile`, `auth-method` and `enable-cleartext-plugin`: the sections below.
+* The `ssh` options, which are valid only with a `+ssh` scheme: [SSH Tunnels](ssh-tunnels.md).
 
 ### Connection Attributes
 
-MariaDB Shell sends attributes that identify the client when it connects, such as `program_name` with the value `mariadb-shell`. MariaDB Server stores them in the Performance Schema tables `session_connect_attrs` and `session_account_connect_attrs`, if the Performance Schema is enabled. You can add your own attributes to tag the sessions of a job or an application.
+<!-- help: Connection Attributes -->
 
-In a URI, write the attributes as a comma-separated list in square brackets:
+Connection attributes are key-value pairs to be sent to the server at connect time. They are stored at the following PERFORMANCE\_SCHEMA tables:
+
+* session\_account\_connect\_attrs: attributes for the current session, and other sessions associated with the session account.
+* session\_connect\_attrs: attributes for all sessions.
+
+These attributes should be defined when creating a session and are immutable during the life-time of the session.
+
+To define connection attributes on a URI, the connection-attributes should be defined as part of the URI as follows:
+
+root@localhost:port/schema?connection-attributes=\[att1=value1,att2=val2,...\]
+
+Note that the characters used for the attribute name and value must follow the URI standard, this is, if the character is not allowed it must be percent encoded.
+
+To define connection attributes when creating a session using a dictionary the connection-attributes option should be defined, its value can be set in the following formats:
+
+* Array of "key=value" pairs.
+* Dictionary containing the key-value pairs.
+
+Note that the connection-attribute values are expected to be strings, if other data type is used in the dictionary, the string representation of the used data will be stored on the database.
+
+<!-- /help -->
+
+MariaDB Shell also sends attributes that identify the client, such as `program_name` with the value `mariadb-shell`. MariaDB Server stores attributes only if the Performance Schema is enabled. Add your own to tag the sessions of a job or an application, for example in a URI:
 
 ```text
 mariadb://etl@db1/shop?connection-attributes=[job=nightly-load,team=data]
 ```
 
-In a dictionary, use a list of `key=value` strings or a nested dictionary. Values are stored as strings.
+Or in a dictionary:
 
 ```python
 session = shell.open_session({
@@ -143,7 +263,7 @@ FROM performance_schema.session_connect_attrs
 WHERE PROCESSLIST_ID = CONNECTION_ID();
 ```
 
-Attributes are fixed for the lifetime of a session. To stop MariaDB Shell from sending its own attributes, set `connection-attributes=false`. Connector/C still sends its built-in attributes, such as `_client_name` and `_os`.
+To stop MariaDB Shell from sending its own attributes, set `connection-attributes=false`. Connector/C still sends its built-in attributes, such as `_client_name` and `_os`.
 
 ### Local Data Loading
 
@@ -158,6 +278,12 @@ With local loading turned off, the statement fails with error 4166, `The used co
 
 ### Authentication Plugins
 
+<!-- help: Connection > Authentication method -->
+
+The name of the authentication plugin the login starts with, for example client\_ed25519. The server can switch the login to another plugin.
+
+<!-- /help -->
+
 MariaDB Shell logs in with whichever authentication plugin the account uses; you only give the password. `mysql_native_password` is built in. The other client plugins are loaded from `lib/mariadb/plugins` in the installation directory, or from the directory set by `--mysql-plugin-dir` or the `mysqlPluginDir` shell option.
 
 | Account plugin (`IDENTIFIED VIA`) | Client plugin |
@@ -166,10 +292,27 @@ MariaDB Shell logs in with whichever authentication plugin the account uses; you
 | `ed25519` | `client_ed25519` |
 | `parsec` | `parsec` |
 | `pam` | `dialog`, or `mysql_clear_password` when the server sets `pam_use_cleartext_plugin` |
-| `gssapi` | `auth_gssapi_client`. On Linux it uses the system Kerberos libraries (`libgssapi_krb5.so.2`, from the `krb5-libs` or `libgssapi-krb5-2` package). |
+| `gssapi` | `auth_gssapi_client`. On Linux it uses the system Kerberos libraries (`libgssapi_krb5.so.2`, from the `krb5-libs` or `libgssapi-krb5-2` package). It logs in with your Kerberos ticket, so with `auth-method=auth_gssapi_client` MariaDB Shell doesn't ask for a password. |
 | `caching_sha2_password`, `sha256_password` | `caching_sha2_password`, `sha256_password` |
 
-`mysql_clear_password` sends the password as plain text, so use it only over an encrypted connection. If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`.
+If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`. MySQL Shell's own client plugins, `authentication_kerberos_client`, `authentication_ldap_sasl_client`, `authentication_oci_client` and `authentication_openid_connect_client`, are not included: naming one in `auth-method` is an error. For Kerberos with MariaDB Server, use `auth_gssapi_client`.
+
+#### Plugins That Send the Password Unencrypted
+
+`mysql_clear_password` and `dialog` (used for PAM) send the password as plain text, which someone between the client and the server could read. The server decides which plugin a login uses; `auth-method` only picks the one the client starts with. So MariaDB Shell refuses them where the password could be exposed, also when the server asks for them:
+
+* A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client. It allows them when the server certificate is verified (with `ssl-ca`), over a socket or named pipe, to `127.0.0.1` or `::1`, and with `ssl-mode` `REQUIRED` or `DISABLED`, which you choose deliberately. Against a self-signed certificate that the login can't prove through the password, the connection fails:
+
+  ```text
+  MySQL Error 2026 (HY000): TLS/SSL error: Failed to verify the server certificate. The login uses an authentication plugin that cannot prove the server's self-signed certificate through the password, such as dialog (PAM), mysql_clear_password, caching_sha2_password or auth_gssapi_client. Give ssl-ca to verify the certificate, connect through a socket, or use ssl-mode=REQUIRED to skip the check.
+  ```
+
+* A `mysql://` connection behaves like MySQL Shell. It allows them only when you ask for them: with `auth-method` naming the plugin and `ssl-mode` `REQUIRED` or stricter, or a socket, or for `mysql_clear_password`, with `enable-cleartext-plugin`:
+
+  ```sh
+  mariadb-shell 'mysql://pam_user@db1:3306?auth-method=dialog&ssl-mode=REQUIRED'
+  mariadb-shell --enable-cleartext-plugin 'mysql://ldap_user@db1:3306'
+  ```
 
 ## Connection Dictionaries
 
@@ -238,7 +381,7 @@ You can pass a URI as the first argument of `mariadb-shell`, or with `--uri`, an
 | `--connect-timeout=<ms>` | The connection timeout, in milliseconds. |
 | `-C`, `--compress[=<value>]` | Protocol compression. See [Compressed Connections](compressed-connections.md). |
 | `--local-infile[=<bool>]` | Allow or refuse `LOAD DATA LOCAL INFILE`. |
-| `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-cipher`, `--tls-version`, `--tls-ciphersuites` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
+| `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-fp`, `--ssl-fplist`, `--ssl-cipher`, `--tls-version` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
 | `--ssh`, `--ssh-identity-file`, `--ssh-config-file` | An SSH tunnel. See [SSH Tunnels](ssh-tunnels.md). |
 | `--credential-store-helper`, `--save-passwords` | The credential store. See [Credential Store](credential-store.md). |
 
@@ -292,3 +435,5 @@ When several sources describe the same setting, MariaDB Shell applies the follow
 For all shell options, see [Configuration Options](../customizing/configuration-options.md).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

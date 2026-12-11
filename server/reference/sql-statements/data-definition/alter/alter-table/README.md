@@ -374,7 +374,7 @@ ADD CONSTRAINT is_balanced
 
 The `constraint_name` is optional. If you don't provide one in the `ALTER TABLE` statement, MariaDB auto-generates a name for you. This is done so that you can remove it later using [DROP CONSTRAINT](./#drop-constraint) clause.
 
-You can disable all constraint expression checks by setting the variable [check\_constraint\_checks](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#check_constraint_checks) to `OFF`. You may find this useful when loading a table that violates some constraints that you want to later find and fix in SQL.
+You can disable all constraint expression checks by setting the variable [check\_constraint\_checks](../../../../../server-management/variables-and-modes/server-system-variables.md#check_constraint_checks) to `OFF`. You may find this useful when loading a table that violates some constraints that you want to later find and fix in SQL.
 
 To view constraints on a table, query [information\_schema.TABLE\_CONSTRAINTS](../../../../system-tables/information-schema/information-schema-tables/information-schema-table_constraints-table.md):
 
@@ -509,7 +509,7 @@ See [Partitioning Overview: Converting Partitions to/from Tables](../../../../..
 
 {% tab title="< 11.4" %}
 {% hint style="info" %}
-From MariaDB 10.7 to before MariaDB 11.4:
+From Community Server (CS) 10.7 / Enterprise Server (ES) 10.6.11-6 to before CS 11.4:
 {% endhint %}
 
 `CONVERT PARTITION` can be used to remove a partition from a table and make this an ordinary table. For example:
@@ -530,9 +530,9 @@ The optional clause `[{WITH | WITHOUT} VALIDATION]` is not available.
 See [Partitioning Overview: Converting Partitions to/from Tables](../../../../../server-usage/partitioning-tables/partitioning-overview.md#converting-partitions-to-from-tables) for more details.
 {% endtab %}
 
-{% tab title="< 10.7" %}
+{% tab title="< CS 10.7 / ES 10.6.11-6" %}
 {% hint style="info" %}
-Before MariaDB 10.7:
+Before Community Server (CS) 10.7 / Enterprise Server (ES) 10.6.11-6:
 {% endhint %}
 
 `CONVERT PARTITION` and `CONVERT TABLE` are not available.
@@ -621,7 +621,7 @@ See [InnoDB Online DDL Overview: ALGORITHM](../../../../../server-usage/storage-
 
 The default behavior, which occurs if `ALGORITHM=DEFAULT` is specified, or if `ALGORITHM` is not specified at all, usually only makes a copy if the operation doesn't support being done in-place at all. In this case, the most efficient available algorithm will usually be used.
 
-The [old\_alter\_table](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_alter_table) system variable is deprecated. Instead, the [alter\_algorithm](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#alter_algorithm) system variable defines the default algorithm for `ALTER TABLE` operations. This was removed in [MariaDB 11.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/what-is-mariadb-115) for the following reasons:
+The [old\_alter\_table](../../../../../server-management/variables-and-modes/server-system-variables.md#old_alter_table) system variable is deprecated. Instead, the [alter\_algorithm](../../../../../server-management/variables-and-modes/server-system-variables.md#alter_algorithm) system variable defines the default algorithm for `ALTER TABLE` operations. This was removed in [MariaDB 11.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/what-is-mariadb-115) for the following reasons:
 
 * alter\_algorithm was introduced as a replacement for the old\_alter\_table that was used to force the usage of the original alter table algorithm (copy) in cases where the new alter algorithm did not work. The new option was added as a way to force the usage of a specific algorithm when it should instead have made it possible to disable algorithms that would not work for some reason.
 * alter\_algorithm introduced some cases where ALTER TABLE would not work without specifying the ALGORITHM=XXX option together with ALTER TABLE.

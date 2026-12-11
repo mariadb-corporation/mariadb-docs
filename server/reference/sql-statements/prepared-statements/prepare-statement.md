@@ -43,7 +43,7 @@ The [FOUND\_ROWS()](../../sql-functions/secondary-functions/information-function
 
 A prepared statement is executed with [EXECUTE](execute-statement.md) and released with [DEALLOCATE PREPARE](deallocate-drop-prepare.md).
 
-The [max\_prepared\_stmt\_count](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_prepared_stmt_count) server system variable determines the number of allowed prepared statements that can be prepared on the server. If it is set to `0`, prepared statements are not allowed. If the limit is reached, an error similar to the following will be produced:
+The [max\_prepared\_stmt\_count](../../../server-management/variables-and-modes/server-system-variables.md#max_prepared_stmt_count) server system variable determines the number of allowed prepared statements that can be prepared on the server. If it is set to `0`, prepared statements are not allowed. If the limit is reached, an error similar to the following will be produced:
 
 ```sql
 ERROR 1461 (42000): Can't create more than max_prepared_stmt_count statements 
@@ -52,7 +52,7 @@ ERROR 1461 (42000): Can't create more than max_prepared_stmt_count statements
 
 ### Oracle Mode
 
-In [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle), `PREPARE stmt FROM 'SELECT :1, :2'` is used instead of `?`.
+In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `PREPARE stmt FROM 'SELECT :1, :2'` is used instead of `?`.
 
 ### LOCAL Statement Names
 
@@ -216,7 +216,7 @@ Prior to this, not all statements can be prepared. Only the following SQL comman
 * [SET GLOBAL SQL\_SLAVE\_SKIP\_COUNTER](../administrative-sql-statements/replication-statements/set-global-sql_slave_skip_counter.md)
 * [SET ROLE](../account-management-sql-statements/set-role.md)
 * [SET SQL\_LOG\_BIN](../administrative-sql-statements/set-commands/set-sql_log_bin.md)
-* [SET TRANSACTION ISOLATION LEVEL](../transactions/set-transaction.md)
+* [SET TRANSACTION ISOLATION LEVEL](../administrative-sql-statements/set-commands/set-transaction.md)
 * [SHOW EXPLAIN](../administrative-sql-statements/show/show-explain.md)
 * SHOW {[DATABASES](../administrative-sql-statements/show/show-databases.md) | [TABLES](../administrative-sql-statements/show/show-tables.md) | [OPEN TABLES](../administrative-sql-statements/show/show-open-tables.md) | [TABLE STATUS](../administrative-sql-statements/show/show-table-status.md) | [COLUMNS](../administrative-sql-statements/show/show-columns.md) | [INDEX](../administrative-sql-statements/show/show-index.md) | [TRIGGERS](../administrative-sql-statements/show/show-triggers.md) |[EVENTS](../administrative-sql-statements/show/show-events.md) | [GRANTS](../administrative-sql-statements/show/show-grants.md) | [CHARACTER SET](../administrative-sql-statements/show/show-character-set.md) | [COLLATION](../administrative-sql-statements/show/show-collation.md) | [ENGINES](../administrative-sql-statements/show/show-events.md) | \[PLUGINS [SONAME](../administrative-sql-statements/show/show-plugins.md)] | [PRIVILEGES](../administrative-sql-statements/show/show-privileges.md) |[PROCESSLIST](../administrative-sql-statements/show/show-processlist.md) | [PROFILE](../administrative-sql-statements/show/show-profile.md) | [PROFILES](../administrative-sql-statements/show/show-profiles.md) | [VARIABLES](../administrative-sql-statements/show/show-variables.md) | [STATUS](../administrative-sql-statements/show/show-status.md) | [WARNINGS](../administrative-sql-statements/show/show-warnings.md) | [ERRORS](../administrative-sql-statements/show/show-errors.md) |[TABLE\_STATISTICS](../administrative-sql-statements/show/show-table-statistics.md) | [INDEX\_STATISTICS](../administrative-sql-statements/show/show-index-statistics.md) | [USER\_STATISTICS](../administrative-sql-statements/show/show-user-statistics.md) | [CLIENT\_STATISTICS](../administrative-sql-statements/show/show-client-statistics.md) | [AUTHORS](../administrative-sql-statements/show/show-authors.md) |[CONTRIBUTORS](../administrative-sql-statements/show/show-contributors.md)}
 * SHOW CREATE {[DATABASE](../administrative-sql-statements/show/show-create-database.md) | [TABLE](../administrative-sql-statements/show/show-create-table.md) | [VIEW](../administrative-sql-statements/show/show-create-view.md) | [PROCEDURE](../administrative-sql-statements/show/show-create-procedure.md) | [FUNCTION](../administrative-sql-statements/show/show-create-function.md) | [TRIGGER](../administrative-sql-statements/show/show-create-trigger.md) | [EVENT](../administrative-sql-statements/show/show-create-event.md)}
@@ -322,7 +322,7 @@ DEALLOCATE PREPARE stmt;
 * [EXECUTE Statement](execute-statement.md)
 * [DEALLOCATE / DROP Prepared Statement](deallocate-drop-prepare.md)
 * [EXECUTE IMMEDIATE](execute-immediate.md)
-* [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle)
+* [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md)
 
 <sub>_This page is licensed: GPLv2, originally from_</sub> [<sub>_fill\_help\_tables.sql_</sub>](https://github.com/MariaDB/server/blob/main/scripts/fill_help_tables.sql)
 

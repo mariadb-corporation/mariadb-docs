@@ -236,6 +236,45 @@ ha_federatedx::reset
 * This will not work with the query cache.
 * FederatedX does not support [GEOMETRY](../../../reference/sql-structure/geometry/geometry-types.md) types. Such tables cannot be created explicitly, nor discovered.
 
+## Pushdown of multi-table UPDATE and DELETE
+
+{% hint style="info" %}
+Available from MariaDB 13.2.1. Pushdown is disabled by default.
+{% endhint %}
+
+Normally, the local server executes a multi-table `UPDATE` or `DELETE` itself, including the join and row matching. When pushdown is enabled, FederatedX can instead send the whole statement to the remote server in one step and report back only the number of matched and changed rows.
+
+To enable pushdown, set the `federated_pushdown` system variable:
+
+```sql
+SET GLOBAL federated_pushdown=ON;
+```
+
+A statement is pushed down only if all of the following are true:
+
+* Every table in the statement is a FederatedX table (not a view, and not a partitioned table).
+* All the tables use the same remote server connection (same scheme, host, port, socket and user).
+* Each table's database and table name is the same on the local and remote servers.
+* The statement is not `UPDATE IGNORE` or `DELETE IGNORE`. These run locally.
+
+Otherwise, the statement runs locally as usual.
+
+`EXPLAIN` shows a pushed-down statement as `PUSHED UPDATE` or `PUSHED DELETE` in the `select_type` column:
+
+```sql
+EXPLAIN UPDATE t1, t2 SET t1.a = t1.a + 1 WHERE t1.pk = t2.pk;
+```
+
+```
++------+---------------+-------+------+---------------+------+---------+------+------+-------+
+| id   | select_type   | table | type | possible_keys | key  | key_len | ref  | rows | Extra |
++------+---------------+-------+------+---------------+------+---------+------+------+-------+
+|    1 | PUSHED UPDATE | NULL  | NULL | NULL          | NULL | NULL    | NULL | NULL | NULL  |
++------+---------------+-------+------+---------------+------+---------+------+------+-------+
+```
+
+The matched and changed row counts reported to the client come from the remote server. If the remote server returns an error, the client sees the same error code. The statement is written to the binary log in statement format, even when `binlog_format` is `ROW`.
+
 ## How do you use FederatedX?
 
 To use this handler, it's very simple. You must have two databases running, either both on the same host, or on different hosts.

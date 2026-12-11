@@ -78,7 +78,6 @@ Several options have more than one name:
 | `-?`, `--help` | Show the option list and exit. |
 | `-V`, `--version` | Show the version of MariaDB Shell, its platform, and the version of MariaDB Connector/C it was built with, and exit. |
 | `--` | Start [command line integration](using-mariadb-shell/command-line-integration.md). The arguments that follow are `<object> <method> [arguments]`. In the shell, `\? cmdline` describes the argument syntax. |
-| `--execution-context=<id>` | Set a custom execution context, an identifier that is reported with option values. Intended for tools that run the shell. |
 
 ## Execution and Batch Options
 
@@ -99,7 +98,7 @@ Several options have more than one name:
 | `--sql` | Start in SQL mode. |
 | `--sqlc` | Start in SQL mode with a classic session. In MariaDB Shell, all sessions are classic sessions, so this is the same as `--sql`. |
 | `--py`, `--python` | Start in Python mode. |
-| `--mc`, `--mysql` | Create a classic session from the connection data. All sessions are classic sessions, so the option has no further effect. |
+| `--mc`, `--mysql` | Create a classic session from the connection data, as a `mysql://` URI does: the connection gets MySQL Shell's TLS behavior instead of the `mariadb` client's. See [Encrypted Connections](connecting/encrypted-connections.md). |
 
 Without a mode option, the shell starts in the mode set by the `defaultMode` [configuration option](customizing/configuration-options.md), which is SQL unless you change it. See [SQL and Python Modes](using-mariadb-shell/sql-and-python-modes.md).
 
@@ -120,9 +119,9 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `-C`, `--compress[=<value>]` | Compress the client/server protocol. The values are `REQUIRED`, `PREFERRED`, `DISABLED`, and the Booleans `true`, `false`, `1`, and `0`, which mean `REQUIRED` and `DISABLED`. Without a value, the option means `REQUIRED`. The default is `DISABLED`. See [Compressed Connections](connecting/compressed-connections.md). |
 | `--local-infile[=<bool>]` | Allow `LOAD DATA LOCAL INFILE` statements in the session. |
 | `--auth-method=<plugin>` | Client authentication plugin to start with, such as `client_ed25519` or `caching_sha2_password`. The server can still switch the connection to another plugin. |
+| `--enable-cleartext-plugin` | Allow `mysql_clear_password`, which sends the password unencrypted, on a `mysql://` connection. See [Plugins That Send the Password Unencrypted](connecting/connection-uris-and-options.md#plugins-that-send-the-password-unencrypted). |
 | `--mysql-plugin-dir[=<path>]` | Directory with the client authentication plugins. |
-| `--get-server-public-key` | Request the server's RSA public key for password exchange with `caching_sha2_password` or `sha256_password` over an unencrypted connection. |
-| `--server-public-key-path=<file>` | File with a local copy of the server's RSA public key, for the same purpose. |
+| `--server-public-key-path=<file>` | File with a local copy of the server's RSA public key, for password exchange with `caching_sha2_password` or `sha256_password` over an unencrypted connection. Without it, the shell asks the server for the key. |
 
 ## SSL/TLS Options
 
@@ -135,9 +134,10 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--ssl-key=<file>` | Private key of the client certificate in PEM format. |
 | `--ssl-crl=<file>` | File with certificate revocation lists in PEM format. |
 | `--ssl-crlpath=<dir>` | Directory with certificate revocation list files in PEM format. |
+| `--ssl-fp=<fingerprint>` | Fingerprint of the server certificate, in hexadecimal. Requires TLS, and is checked instead of the certificate authority and the host name. |
+| `--ssl-fplist=<file>` | File with accepted server certificate fingerprints, one per line. Requires TLS, as `--ssl-fp` does. |
 | `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
-| `--tls-version=<version>` | TLS version to use: `TLSv1.2` or `TLSv1.3`. |
-| `--tls-ciphersuites=<list>` | Accepted, but has no effect: Connector/C has no setting for TLS 1.3 cipher suites. Use `--ssl-cipher`. |
+| `--tls-version=<version>` | TLS versions to allow: `TLSv1.2`, `TLSv1.3`, or both, separated by a comma. |
 
 See [Encrypted Connections](connecting/encrypted-connections.md).
 
@@ -193,8 +193,8 @@ See [Logging and Debugging](logging-and-debugging.md).
 
 | Option | Description |
 | --- | --- |
-| `--disable-plugins` | Don't load user plugins, the plugins in the `plugins` directory of the configuration directory. |
-| `--disable-builtin-plugins` | Don't load the plugins that ship with MariaDB Shell. They provide the `sandbox` and `plugins` global objects, `util.change_password()`, and the `util.debug` collectors. |
+| `--disable-plugins` | Don't load user plugins: the plugins in the `plugins` directory of the configuration directory and in the directories that `MARIADB_SHELL_PLUGINS_PATH` lists. |
+| `--disable-builtin-plugins` | Don't load the plugins that ship with MariaDB Shell. They provide the `sandbox` and `plugins` global objects, `util.change_password()`, and the `util.debug` collectors. The `MARIADB_SHELL_DISABLE_BUILTIN_PLUGINS` environment variable does the same. |
 
 See [Plugins](extending-mariadb-shell/plugins.md).
 
@@ -240,3 +240,5 @@ See [Option Files and Login Paths](connecting/option-files-and-login-paths.md).
 * [Configuration Options](customizing/configuration-options.md) describes the options that you set with `shell.options` and persist in the configuration file.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

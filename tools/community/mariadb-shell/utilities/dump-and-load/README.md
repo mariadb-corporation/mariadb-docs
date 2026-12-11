@@ -148,8 +148,8 @@ How sequences, packages, roles, system-versioned tables, MariaDB data types, `BA
 
 {% columns %}
 {% column %}
-{% content-ref url="object-storage.md" %}
-[object-storage.md](object-storage.md)
+{% content-ref url="object-storage/README.md" %}
+[object-storage/README.md](object-storage/README.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -171,3 +171,5 @@ What the utilities do not do on MariaDB, how to prepare a target server, and kno
 {% endcolumns %}
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

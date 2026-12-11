@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.9.3 brings a number of bug fixes and improvements to performance of GridGain.
-hidden: true
+  Released on 2024-03-15.
 ---
 
 # GridGain 8.9.3 Release Notes
+
+**Release date:** 15 Mar 2024
 
 ## Overview
 
@@ -26,7 +28,7 @@ When [service events](https://www.gridgain.com/docs/gridgain8/latest/developers-
 
 ### New SQL_JVM_OPTS Parameter for Sqlline
 
-With GridGain 8.9.3, the [`sqlline` script](../../../gridgain8/gridgain8-development/tools/sqlline.md) that is shipped with GridGain no longer uses the `JVM_OPTS` environment variable, and instead uses the `SQL_JVM_OPTS`. This way, you can specify different JVM parameters for your sqlline requests and GridGain.
+With GridGain 8.9.3, the [`sqlline` script](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/gridgain8-development/accessing-data/tools/sqlline) that is shipped with GridGain no longer uses the `JVM_OPTS` environment variable, and instead uses the `SQL_JVM_OPTS`. This way, you can specify different JVM parameters for your sqlline requests and GridGain.
 
 ## Changes in Behavior
 
@@ -247,6 +249,10 @@ Starting with GridGain 8.8.17, the `GridGain.Ignite` dependency is not included 
 
 ## We Value Your Feedback
 
-Your comments and suggestions are always welcome. You can reach us here: docs@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
 
 Please visit the [documentation](https://gridgain.com/docs) for more information.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

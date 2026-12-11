@@ -72,7 +72,7 @@ This template unit file allows you to interact with multiple MariaDB instances o
 sudo systemctl start mariadb@node1.service
 ```
 
-MariaDB's build system cannot include the `mariadb@.service` template unit file in [RPM](../../install-and-upgrade-mariadb/installing-mariadb/binary-packages/rpm/) packages on platforms that have [cmake](../../install-and-upgrade-mariadb/installing-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md) versions older than 3.3.0, because these `cmake` versions have a [bug](https://public.kitware.com/Bug/view.php?id=14782) that causes it to encounter errors when packaging a file in RPMs if the file name contains the `@` character. To use this functionality on a MariaDB version that does not have the file, you can copy the file from a package that contains the file.
+MariaDB's build system cannot include the `mariadb@.service` template unit file in [RPM](../../install-and-upgrade-mariadb/installing-mariadb/binary-packages/rpm/) packages on platforms that have [cmake](../../install-and-upgrade-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md) versions older than 3.3.0, because these `cmake` versions have a [bug](https://public.kitware.com/Bug/view.php?id=14782) that causes it to encounter errors when packaging a file in RPMs if the file name contains the `@` character. To use this functionality on a MariaDB version that does not have the file, you can copy the file from a package that contains the file.
 
 #### Default Configuration of Multiple Instances
 
@@ -82,7 +82,7 @@ It uses the `.%I` as the [custom option group suffix](../../install-and-upgrade-
 
 In all distributions, the `%I` is the MariaDB instance name. In the above `node1` case, it would use the [option file](../../install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md) at the path `/etc/mynode1.cnf`.
 
-When using multiple instances, each instance also needs their own [datadir](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir), [socket](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#socket), and [port](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#port) (unless [`skip_networking`](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_networking) is specified). Because [mariadb-install-db](../../../clients-and-utilities/deployment-tools/mariadb-install-db.md#option-groups) reads the same sections as the server, and `ExecStartPre=run mariadb-install-db` within the service, the instances are automatically created if there are sufficient privileges.
+When using multiple instances, each instance also needs their own [datadir](../../variables-and-modes/server-system-variables.md#datadir), [socket](../../variables-and-modes/server-system-variables.md#socket), and [port](../../variables-and-modes/server-system-variables.md#port) (unless [`skip_networking`](../../variables-and-modes/server-system-variables.md#skip_networking) is specified). Because [mariadb-install-db](../../../clients-and-utilities/deployment-tools/mariadb-install-db.md#option-groups) reads the same sections as the server, and `ExecStartPre=run mariadb-install-db` within the service, the instances are automatically created if there are sufficient privileges.
 
 #### Custom Configuration of Multiple Instances
 
@@ -107,7 +107,7 @@ Here the instance name is the unix user of the service.
 
 ### Bootstrapping a New Cluster
 
-When using [Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/readme/mariadb-galera-cluster-usage-guide) with systemd, the first node in a cluster has to be started with `galera_new_cluster`. See [Getting Started with MariaDB Galera Cluster: Bootstrapping a New Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-management/installation-and-deployment/getting-started-with-mariadb-galera-cluster#bootstrapping-a-new-cluster) for more information.
+When using [Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide) with systemd, the first node in a cluster has to be started with `galera_new_cluster`. See [Getting Started with MariaDB Galera Cluster: Bootstrapping a New Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-management/installation-and-deployment/getting-started-with-mariadb-galera-cluster#bootstrapping-a-new-cluster) for more information.
 
 ### Recovering a Node's Cluster Position
 

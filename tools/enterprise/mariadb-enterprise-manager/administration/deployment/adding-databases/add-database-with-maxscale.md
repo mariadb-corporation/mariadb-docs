@@ -3,7 +3,6 @@ description: >-
   Register a primary/replica or Galera topology managed by MaxScale in
   Enterprise Manager and link the monitoring agent on every server in the
   topology.
-hidden: true
 ---
 
 # Add a Database with MaxScale
@@ -30,6 +29,11 @@ sudo dnf install -y mema-agent
 ```bash
 # For Debian/Ubuntu
 sudo apt install -y mema-agent
+```
+
+```bash
+# For SLES
+sudo zypper install -y mema-agent
 ```
 
 * Create a Local Agent user on each backend MariaDB Server:

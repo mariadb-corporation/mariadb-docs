@@ -25,8 +25,8 @@ layout:
 
 {% columns %}
 {% column %}
-{% content-ref url="../../reference/full-list-of-mariadb-options-system-and-status-variables.md" %}
-[full-list-of-mariadb-options-system-and-status-variables.md](../../reference/full-list-of-mariadb-options-system-and-status-variables.md)
+{% content-ref url="full-list-of-mariadb-options-system-and-status-variables.md" %}
+[full-list-of-mariadb-options-system-and-status-variables.md](full-list-of-mariadb-options-system-and-status-variables.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -37,8 +37,8 @@ A comprehensive, alphabetical reference list of all server command-line options,
 
 {% columns %}
 {% column %}
-{% content-ref url="../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md" %}
-[server-status-variables.md](../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md)
+{% content-ref url="server-status-variables.md" %}
+[server-status-variables.md](server-status-variables.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -49,8 +49,8 @@ Documentation for server status variables, which provide information about the s
 
 {% columns %}
 {% column %}
-{% content-ref url="../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md" %}
-[server-system-variables.md](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md)
+{% content-ref url="server-system-variables.md" %}
+[server-system-variables.md](server-system-variables.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -97,8 +97,8 @@ Complete SQL_MODE reference: set via SET/SET GLOBAL/--sql-mode, view @@SQL_MODE,
 
 {% columns %}
 {% column %}
-{% content-ref url="https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modemssql" %}
-[SQL\_MODE=MSSQL](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modemssql)
+{% content-ref url="../../editions-and-compatibility/comparisons-with-other-databases/sql_modemssql.md" %}
+[SQL\_MODE=MSSQL](../../editions-and-compatibility/comparisons-with-other-databases/sql_modemssql.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -109,8 +109,8 @@ SQL_MODE=MSSQL enables Microsoft SQL Server compatibility behaviors in MariaDB.
 
 {% columns %}
 {% column %}
-{% content-ref url="https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle" %}
-[SQL\_MODE=ORACLE](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle)
+{% content-ref url="../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md" %}
+[SQL\_MODE=ORACLE](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -120,3 +120,5 @@ SQL_MODE=ORACLE enables Oracle Database compatibility behaviors in MariaDB.
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

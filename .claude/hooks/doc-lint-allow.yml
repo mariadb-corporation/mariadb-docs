@@ -19,6 +19,18 @@
 #           release with no standalone package published -- there is no
 #           download for a reader to land on, so there is no page to write --
 #           and a missing page everywhere else (DOCS-6408, DOCS-6734).
+#   pending-postdownload
+#           a release notes page whose platform/post-download/ page follows in
+#           the NEXT PR. A round's Post Download pages must land after its
+#           notes are live, never in the same merge: GitBook resolves a
+#           cross-space link when its file syncs, and a link to notes not yet
+#           on the site stays broken (DOCS-6962). The release notes PR adds the
+#           entry; the PR that adds the page removes it.
+#
+#   url-path
+#           a page whose published URL, built by GitBook from SUMMARY.md,
+#           does not match its file path (DOCS-7069). Correct only for a page
+#           synced from another repo, which has to be fixed there.
 #
 # Every entry needs a `reason`, and the ticket it traces to where there is one:
 #
@@ -34,15 +46,26 @@
 #     - path: release-notes/connectors/c/3.4/3.4.10.md
 #       reason: "shipped only inside Server; 3.4.11 is the standalone — DOCS-6732"
 #
+#   pending-postdownload:
+#     - path: release-notes/connectors/c/3.4/3.4.11.md
+#       reason: "Post Download page follows once these notes are live — DOCS-6962"
+#
+#   url-path:
+#     - path: tools/community/mariadb-shell/extending-mariadb-shell/extension-objects.md
+#       reason: "synced from the MariaDB Shell repo; fix it there — DOCS-7069"
+#
 # Two things this file will NOT take. `all`, because in a checked-in file that
 # is a permanent repo-wide disable rather than an acknowledgment (the local
 # DOC_LINT_ALLOW_* environment variables still accept it for a one-off run).
 # And a stale entry: the orphan guard FAILS on an entry whose page is now
 # listed in SUMMARY.md or no longer exists, the shrink guard fails on an entry
-# whose page no longer exists, and the no-standalone guard fails on an entry
-# whose page is gone or whose release has since gained a Post Download page. So
-# the register prunes itself at the point someone forgets instead of piling up
-# quietly.
+# whose page no longer exists, the no-standalone and pending-postdownload guards
+# fail on an entry whose page is gone or whose release has since gained a Post
+# Download page, and the url-path guard fails on an entry whose page is gone,
+# unlisted, or now matches its URL. So the register prunes itself at the point
+# someone forgets instead of piling up quietly. A pending entry that is never
+# removed is the one gap left: nightly-postdownload.yml reports any older than a
+# few days.
 #
 # Adding an entry is a review decision. Keep the sections alphabetical by
 # path — a convention for the reader, not a rule the parser enforces; what it
@@ -51,7 +74,9 @@
 orphan:
 
 shrink:
-  - path: gridgain8/gridgain8-management/installation/aws/README.md
+  - path: server/clients-and-utilities/server-client-software/download/mirror-sites-for-mariadb.md
+    reason: "hand-kept mirror lists replaced by a link to mirmon.mariadb.org, which lists every mirror with its status — PR #1443 (MariaDB Foundation)"
+  - path: gridgain-8/gridgain8-management/installation/aws/README.md
     reason: "AMI and Terraform child pages removed (GG-51429), remaining children still listed — DOCS-6980"
   - path: server/reference/sql-statements/administrative-sql-statements/show/show-replica-hosts.md
     reason: "three pre-10.5 version tabs removed, current text kept — DOCS-6750"
@@ -61,18 +86,26 @@ shrink:
     reason: "pre-10.0.14 CREATE TABLE methods and the nonexistent Table/Tablespace Monitors removed — DOCS-6755"
   - path: server/server-management/install-and-upgrade-mariadb/configuring-mariadb/mariadb-performance-advanced-configurations/atomic-write-support.md
     reason: "5.5-10.1 sections and a flowchart of pre-10.6 behavior replaced by a short list of what 10.6+ does — DOCS-6755"
-  - path: server/server-management/install-and-upgrade-mariadb/upgrading/upgrading-to-unmaintained-mariadb-releases/README.md
+  - path: server/server-management/install-and-upgrade-mariadb/upgrading/mariadb-community-server-upgrade-paths/upgrading-to-unmaintained-mariadb-releases/README.md
     reason: "cards for the six deleted pre-10.6 upgrade guides removed; the remaining cards are kept — DOCS-6755"
-  - path: gridgain8/reference/error-codes/README.md
+  - path: gridgain-8/reference/error-codes/README.md
     reason: "Critical Failures Handling moved verbatim to tuning-and-troubleshooting/critical-failures-handling.md; a hint links to it — DOCS-6896"
-  - path: gridgain9/reference/configuration/README.md
+  - path: gridgain-9/reference/configuration/README.md
     reason: "configuration structure and CLI update prose moved to gridgain9-management/cluster-configuration.md; the page now lists only the parameter references — DOCS-6896"
-  - path: gridgain9/security/README.md
+  - path: gridgain-9/security/README.md
     reason: "seven child cards regrouped under two sub-hubs (authentication-and-authorization/, encryption-and-transport/), which list all seven, matching SUMMARY.md — DOCS-6896"
   - path: tools/enterprise/mariadb-enterprise-manager/administration/deployment/adding-databases/README.md
     reason: "split into without-MaxScale, with-MaxScale and GridGain 8 subpages; the hub links all three — DOCS-6280"
   - path: release-notes/.gitbook/includes/backports-10.6.19-15.md
     reason: "JSON_ARRAY_INTERSECT, JSON_OBJECT_TO_ARRAY, JSON_OBJECT_FILTER_KEYS and JSON_KEY_VALUE removed; MENT-1897/1896 were never merged into ES 10.6 (confirmed by the assignee) — DOCS-6932"
+  - path: columnstore/management/deployment/install-guide/single-node-s3/README.md
+    reason: "copy of the 9 step pages under Deployment Procedure replaced by a linked list of them; README-only fixes moved to the step pages first — DOCS-7102"
+  - path: columnstore/management/deployment/install-guide/multnode-localstorage/README.md
+    reason: "copy of the 9 step pages under Deployment Procedure replaced by a linked list of them; README-only fixes moved to the step pages first — DOCS-7102"
+  - path: columnstore/management/deployment/install-guide/singlenode-localstorage/README.md
+    reason: "copy of the 5 step pages under Deployment Procedure replaced by a linked list of them; README-only fixes moved to the step pages first — DOCS-7102"
+  - path: columnstore/management/deployment/install-guide/multinode-s3/README.md
+    reason: "copy of the 5 step pages under Procedure replaced by a linked list of them; README-only fixes moved to the step pages first — DOCS-7102"
 
 # Both entries are the August 2026 Connector/C round (DOCS-6732). Each version
 # was built only as part of a Server release, so mariadb.com offers no download
@@ -84,3 +117,9 @@ no-standalone:
     reason: "shipped only inside Server 10.6; 3.3.21 is the standalone — DOCS-6732"
   - path: release-notes/connectors/c/3.4/3.4.10.md
     reason: "shipped only inside Community Server; 3.4.11 is the standalone — DOCS-6732"
+
+# Release notes pages whose Post Download page follows in the next PR (DOCS-6962). Empty
+# between release rounds.
+pending-postdownload:
+
+url-path:

@@ -33,9 +33,25 @@ The maximum size in bytes of a row-based [binary log](../../../server-management
 
 Directory where the [character sets](../../../reference/data-types/string-data-types/character-sets/) are.
 
+#### --convert-engine-binlog
+
+Convert [InnoDB-based binary log](../../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) files to traditional (legacy) binary log files, for example to downgrade to a server that cannot read the InnoDB-based format. Available from MariaDB 13.2.
+
+Input files must be InnoDB-based binary logs. Use `-r` to set a prefix for the output file names; the default prefix is `legacy_log`. Output files are named _prefix_`.000001`, _prefix_`.000002`, and so on. An existing file with the same name as an output file is overwritten without a warning. A new output file is started at the first GTID event after the current one has reached `--max-binlog-size`, and each time the input records a server restart, so the number of output files does not necessarily match the number of input files. The `--max-binlog-size` value is rounded down to a multiple of 4096, with a minimum of 4096. The converted files have no event checksums and are not encrypted.
+
+Converting the active InnoDB binary log file of a running server fails with the error `Failed to read initial GTID state from the header of the innodb binlog file`. Run `FLUSH BINARY LOGS` or shut the server down cleanly before converting.
+
+This option cannot be combined with `--read-from-remote-server`, `--raw`, `--flashback`, `--database`, `--table`, `--start-position`, `--stop-position`, `--start-datetime`, `--stop-datetime`, `--offset`, `--do-domain-ids`, `--ignore-domain-ids`, `--do-server-ids`, `--ignore-server-ids`, `--server-id`, `--rewrite-db`, or `--skip-annotate-row-events`. Default value: `FALSE`
+
+{% hint style="warning" %}
+Options other than those listed above are not rejected, but most have no effect in this mode and no warning is printed (for example `--verbose`, `--short-form`, `--stop-never`). [MDEV-42265](https://jira.mariadb.org/browse/MDEV-42265) tracks adding a warning.
+
+The converter does not check that the input files are consecutive. If you pass `binlog-000000.ibb` and `binlog-000002.ibb` but skip `binlog-000001.ibb`, the conversion succeeds with exit status 0, and the output silently lacks the skipped file's transactions. Pass all files in the sequence. [MDEV-42262](https://jira.mariadb.org/browse/MDEV-42262) tracks adding a warning.
+{% endhint %}
+
 #### -d, --database=_name_
 
-Output entries from the binary log (local log only) that occur while the name has been selected as the default database by [USE](../../../reference/sql-statements/administrative-sql-statements/use-database.md). Only one database can be specified. The effects depend on whether the [statement-based or row-based logging format](../../../server-management/server-monitoring-logs/binary-log/binary-log-formats.md) is in use. For statement-based logging, the server only logs statements where the default database is _name_. The default database is set with the [USE](../../../reference/sql-statements/administrative-sql-statements/use-database.md) statement. For row-based logging, the server logs any updates to any tables in the named database, irrespective of the current database. Ignored in `--raw` mode.
+Output only the entries for this database (local log only). Only one database can be specified. Which database is checked depends on the format an event was logged in (see [binary log formats](../../../server-management/server-monitoring-logs/binary-log/binary-log-formats.md)). For statement events, which include all DDL statements, it's the default database that was selected with [USE](../../../reference/sql-statements/administrative-sql-statements/use-database.md) when the statement ran. For row events, it's the database of the table that was changed. Ignored in `--raw` mode.
 
 #### ## \[options], --debug\[=options]
 
@@ -113,6 +129,10 @@ A list of positive integers, separated by commas, that form a blacklist of serve
 
 Prepare local temporary files for [LOAD DATA INFILE](../../../reference/sql-statements/data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-data-infile.md) in the specified directory. The temporary files are not automatically removed.
 
+#### --max-binlog-size=_size_
+
+Maximum size of the legacy binary log files written by `--convert-engine-binlog`. The size is checked at transaction boundaries: a new file is started at the first GTID event after the current file has reached this size, so a file can be larger than the value. The value is rounded down to a multiple of 4096 without a message. The minimum is 4096, and a smaller value is adjusted to 4096 with a warning. Because legacy binary logs cannot exceed 4 GB, the maximum is 4 GB, and a larger value is adjusted to 4294967296. Without `--convert-engine-binlog`, this option has no effect. Available from MariaDB 13.2. Default value: `1073741824` (1 GB)
+
 #### --no-defaults
 
 Don't read default options from any option file.
@@ -171,7 +191,7 @@ Read binary logs from a remote MariaDB server rather than reading a local log fi
 
 #### -r name, --result-file=_name_
 
-Direct output to a given file. With `--raw`, this is a prefix for the file names.
+Direct output to a given file. With `--raw` or `--convert-engine-binlog`, this is a prefix for the file names.
 
 #### --rewrite-db=_name_
 

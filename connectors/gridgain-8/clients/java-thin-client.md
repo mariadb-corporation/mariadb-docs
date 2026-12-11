@@ -1,5 +1,4 @@
 ---
-hidden: true
 description: >-
   How to use the GridGain 8 Java thin client: connecting to a cluster, partition awareness, key-value and SQL APIs, transactions, compute, services, data streaming, SSL/TLS, and authentication.
 ---
@@ -178,9 +177,43 @@ for (int i = 0; i < 20; i++) {
 }
 ```
 
+### Async Operations
+
+Available since 8.10, the atomic sequence API has asynchronous counterparts that return an `IgniteClientFuture<T>`. See [Async APIs](#async-apis) for how async methods behave.
+
+| Blocking method | Async method | Future result |
+|---|---|---|
+| `IgniteClient.atomicSequence(...)` | `IgniteClient.atomicSequenceAsync(...)` | `ClientAtomicSequence`, or `null` if the sequence does not exist and `create` is `false` |
+| `incrementAndGet()` | `incrementAndGetAsync()` | `Long`, the value after the increment |
+| `getAndIncrement()` | `getAndIncrementAsync()` | `Long`, the value before the increment |
+| `addAndGet(long)` | `addAndGetAsync(long)` | `Long`, the value after the addition |
+| `getAndAdd(long)` | `getAndAddAsync(long)` | `Long`, the value before the addition |
+| `removed()` | `removedAsync()` | `Boolean`, `true` if the sequence was removed |
+| `close()` | `closeAsync()` | `Void` |
+
+`atomicSequenceAsync` has the same two overloads as `atomicSequence`: with and without a `ClientAtomicConfiguration`.
+
+```java
+IgniteClient client = Ignition.startClient(...);
+
+client.atomicSequenceAsync("seqName", 0, true)
+        .thenCompose(seq -> seq.incrementAndGetAsync())
+        .thenAccept(val -> System.out.println("Next ID: " + val));
+```
+
+The following rules apply to async sequence operations:
+
+- The `l` argument of `addAndGetAsync` and `getAndAddAsync` must be greater than zero.
+- Update calls on the same `ClientAtomicSequence` instance are applied one after another, in the order in which they are made.
+- If the sequence has been removed, the returned future completes exceptionally with an `IgniteException` whose message starts with `Sequence was removed from cache`.
+
 ## Partition Awareness
 
 {% include "../.gitbook/includes/gg8-partition-awareness.md" %}
+
+Starting with GridGain 8.10.2, partition awareness is enabled by default. In earlier releases, it is disabled by default, and you enable it with `ClientConfiguration.setAffinityAwarenessEnabled(true)`.
+
+With partition awareness enabled, the client opens a connection to every server node it knows about: the addresses in the client configuration and, with [automatic server node discovery](#automatic-server-node-discovery), the nodes it discovers. If the client can reach only some of the server nodes, for example when only one node is exposed through the network, call `setAffinityAwarenessEnabled(false)`. Otherwise, the client logs a `Failed to initialize channel` warning for each node it cannot reach.
 
 The partition awareness functionality helps avoid an additional network hop in the following scenarios:
 
@@ -190,7 +223,9 @@ The partition awareness functionality helps avoid an additional network hop in t
 
 - ScanQuery and IndexQuery accept a partition number as a parameter with which the query is routed to a server node that stores the requested data. Refer to [Executing Scan Queries](#executing-scan-queries) and [Executing Index Queries](https://ignite.apache.org/docs/latest/key-value-api/using-cache-queries#executing-index-queries) sections for more information.
 
-The following code sample illustrates how to use the partition awareness feature with the java thin client.
+- Service invocation. Starting with GridGain 8.10, the client routes service calls to a node that runs an instance of the service. See [Service Awareness](#service-awareness).
+
+The following code sample sets partition awareness explicitly, which is required in GridGain 8.10.1 and earlier.
 
 ```java
 ClientConfiguration cfg = new ClientConfiguration()
@@ -263,6 +298,30 @@ try (IgniteClient client = Ignition.startClient(clientCfg)) {
     ClientCache<Object, Object> cache = client.createCache(cacheCfg);
 }
 ```
+
+## Cache Encryption
+
+Starting with GridGain 8.10.2, you can create an encrypted cache from the Java thin client. Call `ClientCacheConfiguration.setEncryptionEnabled(true)`. The cache data on disk and its WAL records are then encrypted. See [Transparent Data Encryption](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/security/encryption-and-transport/tde).
+
+The following requirements apply:
+
+- Every server node is configured with an encryption SPI, such as `KeystoreEncryptionSpi`. Otherwise, cache creation fails with a `ClientException` that says `You have to configure custom EncryptionSpi implementation`.
+- The cache is persistent. Its data region must have persistence enabled. Use `setDataRegionName()` unless the default data region is persistent.
+- The server nodes run GridGain 8.10.2 or later. Otherwise, the client throws `ClientFeatureNotSupportedByServerException` when it creates the cache.
+
+To add the cache to an existing encrypted cache group, also call `setGroupName()`.
+
+```java
+try (IgniteClient client = Ignition.startClient(clientCfg)) {
+    ClientCacheConfiguration cacheCfg = new ClientCacheConfiguration()
+            .setName("encrypted-cache")
+            .setEncryptionEnabled(true);
+
+    ClientCache<Long, String> cache = client.createCache(cacheCfg);
+}
+```
+
+To check whether a cache is encrypted, call `ClientCache.getConfiguration().isEncryptionEnabled()`. If the server does not support the feature, the method returns `false`.
 
 ## Using Key-Value API
 
@@ -624,6 +683,45 @@ try (IgniteClient client = Ignition.startClient(clientCfg)) {
 
 Refer to the main [cluster groups](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/distributed-computing/cluster-groups) documentation page for more details on the capability.
 
+## Managing Cluster State and WAL
+
+The `ClientCluster` interface, available through `IgniteClient.cluster()`, lets you read and change the cluster state and control write-ahead logging (WAL) for a cache. Each operation has a synchronous method and an asynchronous counterpart.
+
+| Operation | Synchronous | Asynchronous (since 8.10) |
+|---|---|---|
+| Get the cluster state | `state()` returns `ClusterState` | `stateAsync()` returns `IgniteClientFuture<ClusterState>` |
+| Change the cluster state | `state(ClusterState)` | `stateAsync(ClusterState)` returns `IgniteClientFuture<Void>` |
+| Disable WAL for a cache | `disableWal(String)` returns `boolean` | `disableWalAsync(String)` returns `IgniteClientFuture<Boolean>` |
+| Enable WAL for a cache | `enableWal(String)` returns `boolean` | `enableWalAsync(String)` returns `IgniteClientFuture<Boolean>` |
+| Check whether WAL is enabled | `isWalEnabled(String)` returns `boolean` | `isWalEnabledAsync(String)` returns `IgniteClientFuture<Boolean>` |
+
+The `ClusterState` values are `INACTIVE`, `ACTIVE`, and `ACTIVE_READ_ONLY`.
+
+{% hint style="warning" %}
+Deactivating the cluster clears in-memory caches that are not backed by persistence, including the system caches.
+{% endhint %}
+
+`disableWal` and `enableWal` return `true` if the call changed the WAL state, and `false` if WAL was already in the requested state. WAL state can be changed only for persistent caches.
+
+```java
+try (IgniteClient client = Ignition.startClient(clientCfg)) {
+    ClientCluster cluster = client.cluster();
+
+    // Synchronous
+    cluster.state(ClusterState.ACTIVE);
+    boolean disabled = cluster.disableWal("myCache");
+
+    // Asynchronous
+    cluster.stateAsync(ClusterState.ACTIVE_READ_ONLY).get();
+    boolean enabled = cluster.enableWalAsync("myCache").get();
+    boolean walOn = cluster.isWalEnabledAsync("myCache").get();
+}
+```
+
+A WAL operation on a cache that does not exist fails with a `ClientException`: the synchronous methods throw it, and the future returned by an asynchronous method fails with it. If the server does not support the Cluster API, the operation fails with `ClientFeatureNotSupportedByServerException`.
+
+For more information about asynchronous methods, see [Async APIs](#async-apis).
+
 ## Executing Compute Tasks
 
 The Java thin client supports basic [compute capabilities](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/distributed-computing/distributed-computing)
@@ -700,6 +798,65 @@ try (IgniteClient client = Ignition.startClient(clientCfg)) {
 ```
 
 The deployed service can be implemented using Java or .NET.
+
+### Getting Service Descriptors
+
+To get metadata about services that are deployed in the cluster, use the following `ClientServices` methods:
+
+- `serviceDescriptors()` returns a `Collection<ClientServiceDescriptor>` that describes all deployed services.
+- `serviceDescriptor(name)` returns the `ClientServiceDescriptor` of the service with the given name.
+- `serviceDescriptorsAsync()` and `serviceDescriptorAsync(name)` are the asynchronous counterparts. Both return an `IgniteClientFuture`. Available since 8.10.
+
+Each `ClientServiceDescriptor` provides the following information:
+
+| Method | Description |
+|--------|-------------|
+| `name()` | Service name. |
+| `serviceClass()` | Name of the service class. |
+| `totalCount()` | Total number of deployed instances. |
+| `maxPerNodeCount()` | Maximum number of instances per node. |
+| `cacheName()` | Cache name used for key-to-node affinity calculation. Set only for services deployed as key-affinity services, otherwise `null`. |
+| `originNodeId()` | ID of the node that initiated the deployment. |
+| `platformType()` | Platform the service is implemented in: `JAVA` or `DOTNET`. |
+
+```java
+try (IgniteClient client = Ignition.startClient(clientCfg)) {
+    // Getting descriptors of all deployed services.
+    Collection<ClientServiceDescriptor> descs =
+        client.services().serviceDescriptors();
+
+    // Getting the descriptor of a single service.
+    ClientServiceDescriptor desc =
+        client.services().serviceDescriptor("MyService");
+
+    // Asynchronous variant.
+    IgniteClientFuture<ClientServiceDescriptor> fut =
+        client.services().serviceDescriptorAsync("MyService");
+
+    fut.thenAccept(d -> System.out.println(d.serviceClass()));
+}
+```
+
+The `name` parameter must not be `null` or empty. If the server does not support this operation, the call fails with `ClientFeatureNotSupportedByServerException`.
+
+If no service with the given name is deployed, the call fails with a `ClientException`. For `serviceDescriptorAsync(name)`, the returned future completes exceptionally.
+
+
+### Service Awareness
+
+Starting with GridGain 8.10, when [partition awareness](#partition-awareness) is enabled, the client sends each service call directly to a node that runs an instance of the service.
+If several nodes run the service, the client picks one of them at random for each call.
+Without service awareness, the client sends the call to the node it is connected to, and that node forwards the call to a node that runs the service.
+
+The client requests the list of nodes that run each service the first time you call it, and caches the list.
+When you call the service again, the client refreshes the list in the background if the cluster topology has changed or the list is older than 10 seconds.
+Until the client receives the list, it sends the call the standard way.
+If the client has no connection to the chosen node, it sends the call the standard way too.
+If the connection to the chosen node fails, the client applies the retry policy from `ClientConfiguration` and, when the policy allows a retry, sends the call the standard way.
+If a request for the list fails, the client logs an error and keeps using the last known list.
+
+Starting with GridGain 8.10.2, partition awareness is enabled by default, so service awareness needs no configuration. In GridGain 8.10.0 and 8.10.1, call `ClientConfiguration.setAffinityAwarenessEnabled(true)`. No other configuration is required.
+The server nodes must support the feature. If they do not, the client sends service calls the standard way.
 
 ### Passing a Service Call Context
 
@@ -892,6 +1049,40 @@ getFut.thenAccept(val -> System.out.println(val)); // Non-blocking continuation.
 - Async methods return `IgniteClientFuture<T>`, which is a combination of `Future<T>` and `CompletionStage<T>`;
 - Async continuations are executed using `ClientConfiguration.AsyncContinuationExecutor`, which defaults to `ForkJoinPool#commonPool()`. For example, `cache.getAsync(1).thenAccept(val -> System.out.println(val))` executes the `println` call using a thread from the `commonPool`.
 
+### Distributed Set Async Methods
+
+Available since 8.10.0. `ClientIgniteSet` has an async counterpart for each of its network operations. Each async method returns an `IgniteClientFuture`.
+
+| Synchronous | Asynchronous | Future result |
+|-------------|--------------|---------------|
+| `IgniteClient.set(name, cfg)` | `IgniteClient.setAsync(name, cfg)` | `ClientIgniteSet<T>`, or `null` if the set does not exist and `cfg` is `null` |
+| `add(o)` | `addAsync(o)` | `true` if the set did not already contain the element |
+| `addAll(c)` | `addAllAsync(c)` | `true` if the set changed |
+| `contains(o)` | `containsAsync(o)` | `true` if the set contains the element |
+| `containsAll(c)` | `containsAllAsync(c)` | `true` if the set contains all the elements |
+| `remove(o)` | `removeAsync(o)` | `true` if the set contained the element |
+| `removeAll(c)` | `removeAllAsync(c)` | `true` if the set changed |
+| `retainAll(c)` | `retainAllAsync(c)` | `true` if the set changed |
+| `size()` | `sizeAsync()` | Number of elements |
+| `isEmpty()` | `isEmptyAsync()` | `true` if the set has no elements |
+| `clear()` | `clearAsync()` | `Void` |
+| `removed()` | `removedAsync()` | `true` if the set was removed |
+| `close()` | `closeAsync()` | `Void`; removes the set |
+
+`iterator()` has no async counterpart.
+
+The element and collection arguments must not be `null`. If you pass an empty collection to `addAllAsync()`, `containsAllAsync()`, or `removeAllAsync()`, the future completes with `false`.
+
+If you pass an empty collection to `retainAllAsync()`, the method removes all elements from the set. The future completes with `true` if the set contained elements and `false` if it was already empty.
+
+```java
+IgniteClientFuture<ClientIgniteSet<String>> setFut =
+    client.setAsync("mySet", new ClientCollectionConfiguration());
+
+setFut.thenCompose(set -> set.addAsync("hello"))
+    .thenAccept(added -> System.out.println("Added: " + added));
+```
+
 ## Data Center Replication
 
 ### Sender Groups
@@ -912,3 +1103,7 @@ ClientCacheConfiguration cacheCfg = new ClientCacheConfiguration()
 
 ClientCache<Integer, Integer> cache = client.createCache(cacheCfg);
 ```
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

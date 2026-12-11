@@ -303,6 +303,9 @@ Desyncing affects cluster availability: if **all** nodes are desynced the cluste
 #### `wsrep_mode`
 
 * Description: Turns on `WSREP` features which are not part of the default behavior.
+  * `BF_ABORT_MARIABACKUP`: Lets conflicting DDL abort a running backup that holds the `BACKUP STAGE BLOCK_DDL` lock, such as one taken by [mariabackup](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup). When set, `BACKUP STAGE BLOCK_DDL` no longer desyncs and pauses the node, and the backup is aborted if replicated DDL conflicts with it. This flag is available from MariaDB 10.6.12.
+    * In MariaDB 10.6, a node acting as an SST donor is still desynced and paused at `BLOCK_DDL`.
+    * From MariaDB 10.11.8 and 11.4.2, the node isn't desynced at `BLOCK_DDL` even when it's an SST donor, but it's desynced and paused at `BACKUP STAGE BLOCK_COMMIT` instead. The exception is an SST donor that uses `wsrep_sst_method=mariabackup`, which isn't desynced at either stage, whether or not this flag is set.
   * `BINLOG_ROW_FORMAT_ONLY`: Only `ROW` [binlog format](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/server-monitoring-logs/binary-log/binary-log-formats) is supported.
   * `DISALLOW_LOCAL_GTID`: Nodes can have GTIDs for local transactions in a number of scenarios. If `DISALLOW_LOCAL_GTID` is set, these operations produce an error `ERROR HY000: Galera replication not supported`. Scenarios include:
     * A DDL statement is executed with `wsrep_OSU_method=RSU` set.
@@ -310,16 +313,18 @@ Desyncing affects cluster availability: if **all** nodes are desynced the cluste
     * A DML statement writes to an InnoDB table with wsrep\_on=OFF set.
   * `REPLICATE_ARIA`: Whether or not DML updates for [Aria](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/aria) tables will be replicated. This functionality is experimental and should not be relied upon in production systems.
   * `REPLICATE_MYISAM`: Whether or not DML updates for a [MyISAM](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/myisam-storage-engine) tables will be replicated. This functionality is experimental and should not be relied upon in production systems.
-  * `REQUIRED_PRIMARY_KEY`: Table should have PRIMARY KEY defined.
-  * `STRICT_REPLICATION`: Same as the old [wsrep\_strict\_ddl](galera-cluster-system-variables.md#wsrep_strict_ddl) setting.
+  * `REQUIRED_PRIMARY_KEY`: Tables should have a `PRIMARY KEY` defined. A `CREATE TABLE` without one fails with `ERROR HY000: Galera replication not supported`. DML on an existing table without a primary key succeeds but raises a warning.
+  * `STRICT_REPLICATION`: Same as the old [wsrep\_strict\_ddl](galera-cluster-system-variables.md#wsrep_strict_ddl) setting. Also raises a warning on DML against tables that use a storage engine other than InnoDB.
+
+    The warnings for `REQUIRED_PRIMARY_KEY` and `STRICT_REPLICATION` are always returned to the client. They are written to the error log only when [log\_warnings](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#log_warnings) is greater than 1. To prevent log flooding, once 10 warnings of one type arrive within 300 seconds, further warnings of that type are suppressed for up to 300 seconds.
   * `APPLIER_SKIP_FK_CHECKS_IN_IST`: When this operation mode is set, and the node is processing IST or catch-up, appliers skip FK[^1] checking. See [this page for details](../high-availability/rapid-node-recovery-with-ist-and-the-gcache.md#skipping-foreign-key-checks).\
     This flag is available from MariaDB 12.0.
 * Command line: `--wsrep-mode=value`
 * Scope: Global
 * Dynamic: Yes
-* Data Type: Enumeration
+* Data Type: Set (multiple values can be combined, comma-separated, for example `wsrep_mode=STRICT_REPLICATION,REQUIRED_PRIMARY_KEY`)
 * Default Value: (Empty)
-* Valid Values: `APPLIER_SKIP_FK_CHECKS_IN_IST`,  `BINLOG_ROW_FORMAT_ONLY`, `DISALLOW_LOCAL_GTID`, `REQUIRED_PRIMARY_KEY`, `REPLICATE_ARIA`, `REPLICATE_MYISAM` and `STRICT_REPLICATION`&#x20;
+* Valid Values: `APPLIER_SKIP_FK_CHECKS_IN_IST`, `BF_ABORT_MARIABACKUP`, `BINLOG_ROW_FORMAT_ONLY`, `DISALLOW_LOCAL_GTID`, `REQUIRED_PRIMARY_KEY`, `REPLICATE_ARIA`, `REPLICATE_MYISAM` and `STRICT_REPLICATION`&#x20;
 * Introduced: [MariaDB 10.6.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/10.6.0)
 
 #### `wsrep_mysql_replication_bundle`
@@ -507,7 +512,7 @@ More details can be found on this page:
 
 #### `wsrep_slave_threads`
 
-* Description: Number of replica threads used to apply Galera write sets in parallel. The Galera replica threads are able to determine which write sets are safe to apply in parallel. However, if your cluster nodes seem to have frequent consistency problems, then setting the value to `1` will probably fix the problem. See [About Galera Replication: Galera Replica Threads](../readme/about-galera-replication.md#galera-slave-threads) for more information.
+* Description: Number of replica threads used to apply Galera write sets in parallel. The Galera replica threads are able to determine which write sets are safe to apply in parallel. However, if your cluster nodes seem to have frequent consistency problems, then setting the value to `1` will probably fix the problem. See [About Galera Replication: Galera Replica Threads](../about-galera-replication.md#galera-slave-threads) for more information.
 * Command line: `--wsrep-slave-threads=`#
 * Scope: Global
 * Dynamic: Yes
@@ -544,7 +549,7 @@ This variable is documented in details on this page:
 
 #### `wsrep_sst_auth`
 
-* Description: Username and password of the user to use for replication. Unused if [wsrep\_sst\_method](galera-cluster-system-variables.md#wsrep_sst_method) is set to `rsync`, while for other methods it should be in the format `<user>:<password>`. The contents are masked in logs and when querying the value with [SHOW VARIABLES](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/show/show-variables). See [Introduction to State Snapshot Transfers (SSTs)](../high-availability/state-snapshot-transfers-ssts-in-galera-cluster/introduction-to-state-snapshot-transfers-ssts.md) for more information.
+* Description: Username and password of the user that the SST uses on the donor node, in the format `<user>:<password>`. Unused if [wsrep\_sst\_method](galera-cluster-system-variables.md#wsrep_sst_method) is set to `rsync`. For other methods, the value is optional on MariaDB Community Server 11.6+ and MariaDB Enterprise Server 11.4+: if it is empty, the donor creates a temporary SST user automatically and drops it when the SST ends. The `mysqldump` method always requires it, with the same value on the donor and the joiner, and earlier versions require it for all methods except `rsync`. The contents are masked in logs and when querying the value with [SHOW VARIABLES](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/show/show-variables). See [Introduction to State Snapshot Transfers (SSTs)](../high-availability/state-snapshot-transfers-ssts-in-galera-cluster/introduction-to-state-snapshot-transfers-ssts.md#authentication) for more information.
 * Command line: `--wsrep-sst-auth=value`
 * Scope: Global
 * Dynamic: Yes
@@ -630,7 +635,7 @@ See this page for more information about this variable:
 
 #### `wsrep_strict_ddl`
 
-* Description: If set, reject DDL statements on affected tables not supporting Galera replication. This is done by checking if the table is InnoDB, which is the only storage engine that fully supports Galera replication. MyISAM tables will not trigger the error if the experimental [wsrep\_replicate\_myisam](galera-cluster-system-variables.md#wsrep_replicate_myisam) setting is `ON`. If set, should be set on all tables in the cluster. Affected DDL statements include: [CREATE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/create-table) (e.g. CREATE TABLE t1(a int) engine=Aria) [ALTER TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/alter/alter-table) [TRUNCATE TABLE](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/table-statements/truncate-table)[CREATE VIEW](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/views/create-view) [CREATE TRIGGER](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/triggers-events/triggers/create-trigger) [CREATE INDEX](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-index) [DROP INDEX](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/drop/drop-index) [RENAME TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/rename-table) [DROP TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/drop-table)\
+* Description: If set, reject DDL statements on affected tables not supporting Galera replication. This is done by checking if the table is InnoDB, which is the only storage engine that fully supports Galera replication. MyISAM tables will not trigger the error if the experimental [wsrep\_replicate\_myisam](galera-cluster-system-variables.md#wsrep_replicate_myisam) setting is `ON`. If set, should be set on all tables in the cluster. Affected DDL statements include: [CREATE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-table) (e.g. CREATE TABLE t1(a int) engine=Aria) [ALTER TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/alter/alter-table) [TRUNCATE TABLE](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/table-statements/truncate-table)[CREATE VIEW](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/views/create-view) [CREATE TRIGGER](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/triggers-events/triggers/create-trigger) [CREATE INDEX](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-index) [DROP INDEX](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/drop/drop-index) [RENAME TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/rename-table) [DROP TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/drop/drop-table)\
   Statements in [procedures](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/stored-routines/stored-procedures), [events](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/triggers-events/event-scheduler), and [functions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/stored-routines/stored-functions) are permitted as the affected
   tables are only known at execution. Furthermore, the various USER, ROLE, SERVER and\
   DATABASE statements are also allowed as they do not have an affected table. Deprecated in [MariaDB 10.6.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/10.6.0) and removed in [MariaDB 10.7](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.7/what-is-mariadb-107). Use [wsrep\_mode=STRICT\_REPLICATION](galera-cluster-system-variables.md#wsrep_mode) instead.

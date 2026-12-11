@@ -479,11 +479,10 @@ URL plus its own slug: the file's own path component, lowercased, using the
 directory name for a `README.md`. When a file is listed more than once, the
 occurrence **with children** wins; failing that, the first.
 
-Example: `server/reference/sql-statements/data-definition/create/create-table.md`
-is nav-listed under *Server Usage → Tables*, so its URL is
-`https://mariadb.com/docs/server/server-usage/tables/create-table` — not the
-path-derived `.../reference/sql-statements/data-definition/create/create-table`,
-which redirects.
+Example: `server/reference/sql-statements/data-definition/alter/alter-table/README.md`
+is listed first under *Server Usage → Tables*, but its listing under *SQL
+Statements → Data Definition → ALTER* has children, so that one wins and its URL
+is `https://mariadb.com/docs/server/reference/sql-statements/data-definition/alter/alter-table`.
 
 A page listed in no `SUMMARY.md` is not published at all, so no URL is correct.
 Those fall back to the path on disk and are reported to

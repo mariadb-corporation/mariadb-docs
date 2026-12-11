@@ -50,7 +50,7 @@ In order to skip transactions in cases like this, you will have to manually chan
 
 ## See Also
 
-* [Selectively Skipping Replication of Binlog Events](../../../../ha-and-performance/standard-replication/selectively-skipping-replication-of-binlog-events.md)
+* [Selectively Skipping Replication of Binlog Events](../../../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md)
 
 <sub>_This page is licensed: GPLv2, originally from_</sub> [<sub>_fill\_help\_tables.sql_</sub>](https://github.com/MariaDB/server/blob/main/scripts/fill_help_tables.sql)
 

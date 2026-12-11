@@ -2,10 +2,12 @@
 description: >-
   GridGain 8.9.17 is a release fully dedicated to bringing vector search to your
   GridGain caches.
-hidden: true
+  Released on 2025-01-24.
 ---
 
 # GridGain 8.9.17 Release Notes
+
+**Release date:** 24 Jan 2025
 
 ## Overview
 
@@ -271,4 +273,8 @@ Starting with GridGain 8.8.17, the `GridGain.Ignite` dependency is not included 
 
 ## We Value Your Feedback
 
-Your comments and suggestions are always welcome. You can reach us here: support@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

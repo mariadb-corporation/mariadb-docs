@@ -34,6 +34,8 @@ ValueError: Invalid options at Argument #1: random
 
 The utility needs an open global session. It isn't available through command line integration; run it in Python mode or in a script passed with `-f` or `--pyc`.
 
+The API Reference has the built-in help of [`util.change_password()`](../api-reference/util.md#change_password).
+
 ## Changing Your Own Password
 
 Connect as the account and call the utility without options:
@@ -107,3 +109,5 @@ REPORT_NEW_PASSWORD='...' mariadb-shell admin@db1.example.com --py -f rotate_rep
 If you store passwords in the [credential store](../connecting/credential-store.md), update the stored password after the change, because the shell doesn't do it automatically.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

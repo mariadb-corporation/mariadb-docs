@@ -48,15 +48,21 @@ compress
 {% endtab %}
 {% endtabs %}
 
-The `compression` option and `--compress` accept the following values, in any letter case:
+<!-- help: Connection Compression -->
 
-| Value | Effect |
-| --- | --- |
-| `REQUIRED`, `true`, `1` | Compression on. `-C` without a value means `REQUIRED`. |
-| `PREFERRED` | Compression on. |
-| `DISABLED`, `false`, `0` | Compression off. This is the default. |
+Connection compression is governed by the "compression" connection option. Compressed connections use zlib.
 
-MariaDB Server compresses the classic protocol with zlib. Connector/C negotiates compression with the server during the handshake, and `REQUIRED` and `PREFERRED` behave the same.
+"compression" accepts following values:
+
+* REQUIRED: connection will be established with compression enabled.
+* PREFERRED: same as REQUIRED.
+* DISABLED: (default) connection will be established without compression.
+
+For convenience "compression" also accepts Boolean: 'True', 'False', '1', and '0' values which map to REQUIRED and DISABLED respectively.
+
+<!-- /help -->
+
+`--compress` accepts the same values as the `compression` option, in any letter case, and `-C` without a value means `REQUIRED`. Connector/C negotiates compression with the server during the handshake.
 
 To confirm that a session is compressed, check the `Compression` session status variable:
 
@@ -69,13 +75,10 @@ MariaDB db1.example.com:3306 ssl  SQL > SHOW SESSION STATUS LIKE 'Compression';
 +---------------+-------+
 ```
 
-## Algorithm and Level Options
+## Algorithm and Level
 
-MariaDB Shell also accepts the `compression-algorithms` and `compression-level` connection options, which select the algorithm and its level against MySQL 8.0 and later servers. MariaDB Connector/C has no such settings, so with MariaDB Shell these options have no effect:
-
-* `compression-algorithms` doesn't select an algorithm, and, unlike in MySQL Shell, it doesn't turn compression on by itself. A connection with only `compression-algorithms=zlib` is not compressed. Set `compression` as well.
-* `compression-level` doesn't change the compression level.
-
-The one check that still applies is a conflict: `compression=REQUIRED` together with `compression-algorithms=uncompressed` is rejected.
+MariaDB Connector/C compresses with zlib at its default level, and has no setting to choose another algorithm or level. MariaDB Shell therefore has no `compression-algorithms` or `compression-level` connection option, which MySQL Shell uses to select zstd and its level against MySQL 8.0 and later servers.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

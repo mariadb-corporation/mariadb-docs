@@ -14,6 +14,8 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
+<!-- help-skipped: Command Line -->
+
 Command line integration runs one operation of a MariaDB Shell global object straight from the operating system shell, without a prompt and without writing a Python script. It maps a command such as
 
 ```sh
@@ -49,8 +51,24 @@ The shell runs the operation, prints its return value, if any, and exits. Lists 
 | `shell` | `status`, `list-credential-helpers`, `list-credentials`, `store-credential`, `delete-credential`, `delete-all-credentials`, `list-secrets`, `read-secret`, `store-secret`, `delete-secret`, `delete-all-secrets`, `list-sql-handlers` |
 | `shell options` | `set-persist`, `unset-persist` |
 | `sandbox` | `deploy`, `start`, `stop`, `kill`, `delete`, `vendor`, `version`, `get-path` |
+| `dba` | `info`, `version` |
+| `dba create vendor` | `object` |
+| `dba delete vendor` | `object` |
+| `dba get vendor` | `object-info`, `object-settings-info`, `object-status` |
+| `dba list` | `vendors` |
+| `dba list vendor` | `object-support`, `objects` |
+| `dba update vendor` | `object` |
+| `dba validate vendor` | `object-settings` |
+| `mcp` | `info`, `setup`, `setup-keycloak-realm`, `setup-oauth`, `start-server`, `version` |
+| `msm` | `add-project`, `cd`, `compare-schema`, `create-new-project-folder`, `create-schema-diagram`, `deploy-schema`, `dump-rest-sdk`, `edit-schema`, `generate-deployment-script`, `import-live-schema`, `import-workbench-model`, `info`, `layout-schema-diagram`, `list-live-schema-objects`, `list-projects`, `list-schema-diagrams`, `ls`, `online-alter-table`, `prepare-release`, `pwd`, `remove-project`, `remove-schema-diagram`, `rename-schema`, `rename-schema-diagram`, `split-sections`, `update-project`, `update-schema-definition`, `version` |
+| `msm get` | `available-licenses`, `deployment-script-versions`, `last-deployment-version`, `last-released-version`, `object-script`, `object-script-templates`, `object-templates`, `online-alter-defaults`, `online-alter-settings`, `project-information`, `project-settings`, `released-versions`, `schema-diagram-image`, `schema-diagrams`, `schema-exists`, `schema-is-managed`, `schema-version`, `sql-content-from-section` |
+| `msm set` | `development-version`, `project-settings`, `schema-diagram`, `schema-statements`, `section-sql-content` |
+| `rest` | `version` |
+| `rest dump` | `audit-log`, `sdk-service-files`, `service`, `service-project` |
+| `rest get` | `file-mrs-script-definitions`, `folder-mrs-script-definitions`, `folder-mrs-script-language`, `runtime-management-code`, `sdk-base-classes`, `sdk-options`, `sdk-service-classes` |
+| `rest load` | `content-set`, `service`, `service-project` |
 
-Other global objects, such as `mysql` and `plugins`, aren't available on the command line. Plugins can make their own functions available by registering them with `cli=True`. See [Plugins](../extending-mariadb-shell/plugins.md).
+`dba`, `mcp`, `msm` and `rest` come from the plugins included in the release packages; a source build has them only when those plugins are installed. Other global objects, such as `mysql` and `plugins`, aren't available on the command line. Any plugin can make its own functions available by registering them with `cli=True`. See [Plugins](../extending-mariadb-shell/plugins.md).
 
 A nested object follows its parent after a space: write `util debug collect-diagnostics` and `shell options set-persist`, not `util.debug` or `shell.options`.
 
@@ -234,3 +252,5 @@ See [Sandbox Instances](../sandbox-instances.md).
 For other exit codes of the shell, see [Batch Execution](batch-execution.md#exit-codes).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

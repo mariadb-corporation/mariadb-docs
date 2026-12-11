@@ -2,7 +2,6 @@
 description: >-
   Adding, configuring, and editing dashboard widgets for GridGain 8 clusters —
   gauges, nodes, metrics, heat maps, rebalance, SQL query, and caches widgets.
-hidden: true
 ---
 
 # Configuring Widgets for GridGain 8 Clusters
@@ -60,7 +59,7 @@ The following information is available in the **Nodes** widget:
 | Host | The name of the host where the node is running. |
 | Online | Whether the node is online or offline:<br>- "Online" — the node is up and connected to the cluster.<br>- "Offline" — the node is registered in the baseline topology but is either shut down or not connected to the cluster. |
 | Type | The type of node: Coordinator, Server, or Client. |
-| Version | The version of GridGain/Apache Ignite that was used to launch the node. If you are using the Rolling Upgrades feature that is available in GridGain Enterprise Edition, one cluster might have nodes with different versions. |
+| Version | The version of GridGain that was used to launch the node. If you are using the Rolling Upgrades feature that is available in GridGain Enterprise Edition, one cluster might have nodes with different versions. |
 | IP | The IP address of the machine where the node is running. |
 | JVM PID | The PID of the JVM. |
 | Mac | The MAC address of the node. |
@@ -192,6 +191,30 @@ The widget displays as you have defined it and starts updating at the specified 
 
 ![System Views](../../../../.gitbook/assets/cc-gg8-system-view-widget.png)
 
+#### Supported System Views
+
+The **System view table** drop-down list shows the system views that the cluster reports, such as **Caches**, **Nodes**, **Services**, **SQL queries**, **Tasks**, and **Transactions**. If the cluster doesn't report its system views, Control Center shows a default list of the GridGain 8 system views.
+
+For a description of each system view and its columns, see [System Views](https://www.gridgain.com/docs/latest/administrators-guide/monitoring-metrics/system-views) in the GridGain documentation.
+
+#### Services System View
+
+The **Services** system view lets you stop a service running on the cluster.
+
+To stop a service:
+
+1. In the widget, find the row for the service.
+2. Click the **More** (⋮) button at the end of the row.
+3. Select **Stop service**.
+
+![Stop Service](../../../../.gitbook/assets/cc-gg8-system-view-services-stop.png)
+
+Control Center stops the service immediately, without asking for confirmation, and shows a **Service stopped** notification.
+
+{% hint style="info" %}
+The **More** button is shown only if the cluster supports stopping services from Control Center. Other GridGain 8 system views don't have row actions.
+{% endhint %}
+
 ### Caches Widget
 
 This widget is a table that contains the information about existing caches. You can copy this data or export it to a CSV file.
@@ -267,3 +290,7 @@ To remove a widget from the dashboard:
 
 1. Open the widget's context menu.
 2. Select **Remove**.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

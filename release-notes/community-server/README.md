@@ -6,13 +6,13 @@ description: >-
 
 # Community Server Release Notes
 
-This section contains release notes for MariaDB Server releases divided into the major MariaDB series. The latest long-term stable series is [MariaDB 12.3](12.3/mariadb-12.3-changes-and-improvements.md) (maintained for three years), the current rolling release is [MariaDB 13.0](13.0/mariadb-13.0-changes-and-improvements.md), and the current development release is MariaDB 13.2.
+This section contains release notes for MariaDB Server releases divided into the major MariaDB series. The latest long-term stable series is [MariaDB 12.3](12.3/mariadb-12.3-changes-and-improvements.md) (maintained for three years), the current rolling release is [MariaDB 13.1](13.1/mariadb-13.1-changes-and-improvements.md), and the current development release is MariaDB 13.2.
 
 ## About
 
 * [Release Criteria](about/release-criteria.md)
 * [Release Model](about/release-model.md)
-* [Compatibility & Differences](about/compatibility-and-differences/)
+* [Compatibility & Differences](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/editions-and-compatibility/comparisons-with-other-databases)
 * [Platform Deprecation Policy](about/platform-deprecation-policy.md)
 * [Feature Deprecation Policy](about/feature-deprecation-policy.md)
 * [Maintenance Policy](about/maintenance-policy.md)

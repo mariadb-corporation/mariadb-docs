@@ -2,7 +2,6 @@
 description: >-
   Reference for GridGain Control Center configuration parameters: common
   properties, rate and size limits, sessions, SSL/TLS, mail, LDAP, and OpenID.
-hidden: true
 ---
 
 # Configuration Parameters
@@ -57,7 +56,7 @@ Use one of the above methods to set the configuration parameters.
 | `compute.grid.task-execution-timeout` | Task execution timeout in milliseconds. | 60000 |
 | `compute.grid.task-pull-timeout` | Task pull timeout in milliseconds. | 60000 |
 | `control.agent.secret-validation.enabled` | Enables cluster secret validation on handshake. | true |
-| `control.base-url` | Control Center URL for links in notifications. If the frontend and the backend have different hosts/ports, set the frontend URI as a value (for example, https://example.com:1234). | |
+| `control.base-url` | Control Center URL for links in notifications and for the address GridGain 9 clusters use to send metrics and events. Defaults to `http://localhost:3000`. If the frontend and the backend have different hosts/ports, set the frontend URI as a value (for example, https://example.com:1234). | |
 | `control.browsers.allowed-origins` | Comma-separated allowed origins for WebSocket browsers endpoint. | |
 | `control.cache.backups` | The number of backups for all partitioned caches, configured via control.repositories.configurations.* properties. | |
 | `control.license.filestorage` | Enables file watcher for license updates. | false |
@@ -147,10 +146,14 @@ When the table size limit is set, Control Center automatically cleans tables in 
 
 ## Teams
 
+The `application.properties` file shipped with the on-premises distribution sets both these properties to `true`. In that default setup, all users are members of *Global Team*, and every cluster that connects to Control Center is shared with it automatically, without an attach token.
+
+To attach clusters with a token instead, set both properties to `false` in `application.properties`. Each cluster is then visible only to the users and teams you share it with.
+
 | Parameter | Description | Default |
 |---|---|---|
-| `account.globalTeam.enabled` | If true, automatically creates a team called *Global Team*, which includes all active users (local or AD/LDAP-managed). | true |
-| `account.globalTeam.attachCluster` | If true, and if Global Team is enabled, automatically shares all clusters in the environment with that team. Clusters attach without a token. | true |
+| `account.global-team.enabled` | If true, automatically creates a team called *Global Team*, which includes all active users (local or AD/LDAP-managed). | `true` |
+| `account.global-team.attach-cluster` | If true, and if Global Team is enabled, automatically shares all clusters in the environment with that team. Clusters attach without a token. | `true` |
 
 ## SSL/TLS
 
@@ -318,3 +321,7 @@ To enable and configure the GridGain 9 connector, which is required to for GridG
 | `connector.sql.query-timeout` | 1 | The timeout of SQL query execution in 1 hours. |
 | `connector.sql.fetch-timeout` | 10 | The timeout of cursor fetch execution in minutes. |
 | `connector.sql.cursor-timeout` | 1 | The cursor lifetime duration in hours. If cursor in not fetched within this period, it is closed. |
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

@@ -97,6 +97,19 @@ if (!SQL_SUCCEEDED(ret))
 }
 ```
 
+### Connection Loss
+
+If the connection to the server drops, for example because the server closed an idle connection, the request that finds the dropped connection fails. The driver restores the connection for the next request.
+
+If the connection drops while a transaction with changes is open, the server rolls that transaction back. The driver does not run the following statements outside it. After the failed request, they fail with the following SQLSTATE codes until you end the transaction with `SQLEndTran`:
+
+| SQLSTATE | Returned by | Meaning |
+| --- | --- | --- |
+| `08007` | Any statement after the failed request. | The connection failed while a transaction was open, and the transaction was rolled back. |
+| `25S03` | `SQLEndTran` with `SQL_COMMIT`. | The transaction was rolled back, so there is nothing to commit. Repeat the work in a new transaction. |
+
+Call `SQLEndTran` with `SQL_ROLLBACK` to clear the state without an error. The next statement then runs on a restored connection.
+
 ## Querying Data
 
 After everything is up and running, we're ready to execute `SQL SELECT` queries using the `ODBC API`.
@@ -323,3 +336,7 @@ void DeletePerson(SQLHDBC dbc, int64_t key)
 DeletePerson(dbc, 1);
 DeletePerson(dbc, 4);
 ```
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

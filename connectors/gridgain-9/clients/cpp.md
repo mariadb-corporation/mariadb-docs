@@ -26,7 +26,7 @@ The C++ client is distributed as a pre-built binary for the following platforms:
 
 ## Client Connector Configuration
 
-Client connection parameters are controlled by the client connector configuration. By default, GridGain accepts client connections on port 10800. You can change the configuration for the node by using the [CLI tool](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/BfPLkyMnD0BAfMCRhZKr/reference/cli-tool) at any time.
+Client connection parameters are controlled by the client connector configuration. By default, GridGain accepts client connections on port 10800. You can change the configuration for the node by using the [CLI tool](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/reference/cli-tool) at any time.
 
 Here is how the client connector configuration looks like in the JSON format.
 
@@ -66,7 +66,7 @@ The table below covers the configuration for client connector:
 | port | 10800 | The port the client connector will be listening to. |
 | sendServerExceptionStackTraceToClient | `false` | Defines if cluster exceptions are sent to the client. |
 | ssl.ciphers | | The cipher used for SSL communication. |
-| ssl.clientAuth | | Type of client authentication used by clients. For more information, see [SSL/TLS](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/BfPLkyMnD0BAfMCRhZKr/security/encryption-and-transport/ssl-tls). |
+| ssl.clientAuth | | Type of client authentication used by clients. For more information, see [SSL/TLS](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/security/encryption-and-transport/ssl-tls). |
 | ssl.enabled | | Defines if SSL is enabled. |
 | ssl.keyStore.password | | SSL keystore password. |
 | ssl.keyStore.path | | Path to the SSL keystore. |
@@ -153,6 +153,49 @@ auto client = ignite_client::start(cfg, std::chrono::seconds(5));
 
 {% hint style="info" %}
 A negative timeout is rejected with an `ILLEGAL_ARGUMENT` error.
+{% endhint %}
+
+### Heartbeat Timeout
+
+While a connection is idle, the client sends heartbeat messages to the server node, once per second by default (`set_heartbeat_interval`). If nothing at all is received from the node within the heartbeat timeout after a heartbeat is sent, the client closes the connection. This detects a node that is paused or cut off from the network: its socket stays open, but it never answers. Operations waiting on that connection fail with a connection error.
+
+The default timeout is 5 seconds. Any message from the node counts as an answer, not only the heartbeat response. A value of zero disables the check, so the connection is never closed for a missing heartbeat response.
+
+```cpp
+ignite_client_configuration cfg{"127.0.0.1"};
+cfg.set_heartbeat_timeout(std::chrono::seconds{10});
+
+auto client = ignite_client::start(cfg, std::chrono::seconds(5));
+```
+
+### Network Threads
+
+Network threads read from and write to the client's sockets. Each connection is handled by one network thread for its whole life, so additional threads help only a client that is connected to several nodes. Results of asynchronous operations are still delivered by the asynchronous callback pool.
+
+The default is 1 thread. The value must be from 1 to 256.
+
+```cpp
+ignite_client_configuration cfg{"127.0.0.1", "127.0.0.2", "127.0.0.3"};
+cfg.set_network_thread_count(3);
+
+auto client = ignite_client::start(cfg, std::chrono::seconds(5));
+```
+
+### Drain Timeout
+
+The client periodically resolves the host names in its configuration again, every 30 seconds by default (`set_resolve_addresses_interval`). If a host name no longer resolves to the address of a connected node, the client does not close that connection at once. Instead, the connection drains: new requests go to other nodes, while requests that are bound to the connection, such as those of a transaction coordinated on that node or of an open cursor, can still use it. The client closes the connection when the drain timeout is up.
+
+The default drain timeout is 30 seconds. A value of zero closes such a connection at once.
+
+```cpp
+ignite_client_configuration cfg{"my-cluster.example.com"};
+cfg.set_drain_timeout(std::chrono::seconds{60});
+
+auto client = ignite_client::start(cfg, std::chrono::seconds(5));
+```
+
+{% hint style="info" %}
+A negative heartbeat timeout or drain timeout, and a network thread count of 0 or above 256, are rejected with an `ILLEGAL_ARGUMENT` error.
 {% endhint %}
 
 ### Retry Policy
@@ -276,7 +319,7 @@ namespace ignite {
 
 ## SQL API
 
-GridGain 9 is focused on SQL, and SQL API is the primary way to work with the data. You can read more about supported SQL statements in the [SQL Reference](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/BfPLkyMnD0BAfMCRhZKr/reference/sql/ddl) section. Here is how you can send SQL requests:
+GridGain 9 is focused on SQL, and SQL API is the primary way to work with the data. You can read more about supported SQL statements in the [SQL Reference](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/reference/sql/ddl) section. Here is how you can send SQL requests:
 
 {% code title="C++" %}
 ```cpp
@@ -436,3 +479,7 @@ assert(res->id == 42);
 assert(res->name == "John Doe");
 ```
 {% endcode %}
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

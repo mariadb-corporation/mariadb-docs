@@ -11,7 +11,7 @@ MariaDB Cloud is operated by a team of site reliability engineers (SREs), suppor
 
 ## What Support is Available?
 
-MariaDB Cloud support is offered as two support plans — **Basic** and **Standard** — plus the **Remote DBA (RDBA)** add-on. Which of these are available depends on your organization's [service tier](../readme/service-tiers.md): Foundation organizations can use Basic and Standard support, and Power and PowerPlus organizations can use Basic, Standard, and the RDBA add-on.
+MariaDB Cloud support is offered as two support plans — **Basic** and **Standard** — plus the **Remote DBA (RDBA)** add-on. Which of these are available depends on your organization's [service tier](../service-tiers.md): Foundation organizations can use Basic and Standard support, and Power and PowerPlus organizations can use Basic, Standard, and the RDBA add-on.
 
 Basic support is included with every MariaDB Cloud subscription. Support cases at the Basic level can only be created with the P3 or P4 response SLA.
 
@@ -34,7 +34,7 @@ The [Remote DBA (RDBA) add-on](clouddba.md) provides proactive, consultative dat
 {% hint style="warning" %}
 **Tech Preview Advisory**
 
-Features and topologies released in [_Tech Preview_](../quickstart/enterprise-cluster.md) (such as MariaDB Enterprise Cluster) receive limited Problem Resolution Support. For these deployments, support is provided on a best-effort basis and they are excluded from standard Support SLAs.
+Features and topologies released in _Tech Preview_ receive limited Problem Resolution Support. For these deployments, support is provided on a best-effort basis and they are excluded from standard Support SLAs.
 {% endhint %}
 
 A definitive description of MariaDB Cloud support can be found in the [MariaDB Cloud Support Policy](https://skysql.com/support-policy/).
@@ -46,3 +46,5 @@ Support cases are managed through the [Support Portal](https://support.skysql.co
 Users unable to reach the Support Portal can also use [Support Email](mailto:support@skysql.com).
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

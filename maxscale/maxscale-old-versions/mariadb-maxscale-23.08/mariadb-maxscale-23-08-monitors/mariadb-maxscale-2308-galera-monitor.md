@@ -133,7 +133,7 @@ original node for as long as the new primary node is running. In this case the
 
 This option allows Galera nodes to be used normally when they are donors in an
 SST operation when the SST method is non-blocking
-(e.g. `wsrep_sst_method=mariadb-backup`).
+(e.g. `wsrep_sst_method=mariabackup`).
 
 
 Normally when an SST is performed, both participating nodes lose their `Synced`,
@@ -144,7 +144,7 @@ to increase the cluster size.
 
 
 The current list of non-blocking SST
-methods are `xtrabackup`, `xtrabackup-v2` and `mariadb-backup`. Read the
+methods are `xtrabackup`, `xtrabackup-v2` and `mariabackup`. Read the
 [wsrep_sst_method](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/reference/galera-cluster-system-variables)
 documentation for more details.
 
@@ -338,3 +338,5 @@ the commands should be run on all MaxScales.
 CC BY-SA / Gnu FDL
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

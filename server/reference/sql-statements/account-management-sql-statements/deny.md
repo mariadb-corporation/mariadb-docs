@@ -53,8 +53,7 @@ DENY SELECT ON secrets.payroll TO alice;
 The typical use is the "everything except" case that `GRANT` and `REVOKE` alone handle awkwardly:
 grant broadly, then carve out the objects or columns that must stay out of reach.
 
-Use `REVOKE DENY` to remove a deny. Nothing else restores the privilege — there is no privilege
-that lets an account bypass a deny, and a later `GRANT` does not cancel one.
+Use `REVOKE DENY` to remove a deny. A later `GRANT` does not cancel one.
 
 To issue `DENY` or `REVOKE DENY`, you need the `GRANT OPTION` privilege plus the privileges you
 are denying, exactly as you would to `GRANT` them. `REVOKE DENY ... FROM PUBLIC` is the one
@@ -336,7 +335,7 @@ Denies survive [FLUSH PRIVILEGES](../administrative-sql-statements/flush-command
 server restart, and replicate to replicas like any other account management statement.
 
 Column names and routine names in denies are matched case insensitively. Database and table names
-follow [lower\_case\_table\_names](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lower_case_table_names).
+follow [lower\_case\_table\_names](../../../server-management/variables-and-modes/server-system-variables.md#lower_case_table_names).
 
 {% hint style="warning" %}
 Editing the `denies` array directly with `UPDATE` is not supported. A malformed entry is skipped at

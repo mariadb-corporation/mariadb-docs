@@ -20,9 +20,9 @@ MariaDB Enterprise Server 10.5 introduces the new features listed below.
 
 ### ColumnStore Storage Engine
 
-The [ColumnStore storage engine](https://app.gitbook.com/s/rBEU9juWLfTDcdwF3Q14/mariadb-columnstore/architecture/columnstore-storage-engine-overview) is a columnar storage engine that provides distributed, columnar storage for scalable analytical processing and smart transactions.
+The [ColumnStore storage engine](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/RaYUwfaLLE1EkMr1e8Ud/architecture/columnstore-storage-engine-overview) is a columnar storage engine that provides distributed, columnar storage for scalable analytical processing and smart transactions.
 
-MariaDB Enterprise Server 10.5 includes an enterprise version of the [ColumnStore storage engine](https://app.gitbook.com/s/rBEU9juWLfTDcdwF3Q14/mariadb-columnstore/architecture/columnstore-storage-engine-overview) as a plugin:
+MariaDB Enterprise Server 10.5 includes an enterprise version of the [ColumnStore storage engine](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/RaYUwfaLLE1EkMr1e8Ud/architecture/columnstore-storage-engine-overview) as a plugin:
 
 * It includes MariaDB ColumnStore 5, which has many improvements.
 * The installation process has been massively simplified.
@@ -110,7 +110,7 @@ MariaDB Enterprise Server 10.5 includes many significant improvements to the [In
   * It reduces semaphore contention in several areas to help the system perform better under high concurrency:
   * It reduces semaphore contention when accessing the buffer pool.
   * It removes the ability to configure multiple buffer pool instances, since it does not reduce contention.
-  * It reduces semaphore contention when executing [DROP TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/drop-table) statements.
+  * It reduces semaphore contention when executing [DROP TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/drop/drop-table) statements.
   * It uses table metadata locks instead of internal InnoDB semaphores for certain background operations.
   * It adds instrumentation that informs the server's thread pool about semaphore waits, so that the thread pool can let other client connections perform work while a client connection is waiting on a semaphore.
 * It improves performance in several areas:
@@ -951,7 +951,7 @@ MariaDB Enterprise Server 10.5 improves support for [Temporal Data Tables](https
 
 MariaDB Enterprise Server 10.5 improves SQL functionality in several areas:
 
-* It changes the behavior of the [DROP TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/drop-table) statement to forcefully drop the table, even if the storage engine can't find the table.
+* It changes the behavior of the [DROP TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/drop/drop-table) statement to forcefully drop the table, even if the storage engine can't find the table.
 * It changes the behavior of the [ANALYZE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/table-statements/analyze-table) statement, so that it no longer flushes the table definition cache, so that it performs better under concurrency.
 * It changes the behavior of the ANALYZE statement to SHOW the time spent checking the WHERE clause.
 * It adds support for [INSERT ... RETURNING](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-manipulation/inserting-loading-data/insert) statements.

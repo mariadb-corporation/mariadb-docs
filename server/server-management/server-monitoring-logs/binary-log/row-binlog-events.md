@@ -95,7 +95,7 @@ The configuration of splitting log events is described [here](binary-log-formats
 {% endhint %}
 
 {% hint style="info" %}
-Note on memory usage: While `Partial_rows_log_event` allows the server to write large updates in fragments to stay within `max_allowed_packet` limits, it does not reduce the memory consumption of the primary server. The transaction still maintains the full row event contiguously in the binary log cache memory before it is fragmented for writing. For reducing memory overhead of large transactions, see [InnoDB-based Binary Log](../../../ha-and-performance/standard-replication/innodb-based-binary-log.md).
+Note on memory usage: While `Partial_rows_log_event` allows the server to write large updates in fragments to stay within `max_allowed_packet` limits, it does not reduce the memory consumption of the primary server. The transaction still maintains the full row event contiguously in the binary log cache memory before it is fragmented for writing. For reducing memory overhead of large transactions, see [InnoDB-based Binary Log](innodb-based-binary-log.md).
 {% endhint %}
 
 ### How Fragmentation Works
@@ -127,7 +127,7 @@ This feature is particularly beneficial for environments with:
 
 #### Best Practices
 
-* **Align with network MTU:** If you are experiencing "Packet too large" errors or network instability in your replication stream, set [`binlog_row_event_max_size`](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_event_max_size) to a value slightly lower than your network's maximum transmission unit (MTU) or the [`max_allowed_packet`](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) setting.
+* **Align with network MTU:** If you are experiencing "Packet too large" errors or network instability in your replication stream, set [`binlog_row_event_max_size`](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_event_max_size) to a value slightly lower than your network's maximum transmission unit (MTU) or the [`max_allowed_packet`](../../variables-and-modes/server-system-variables.md#max_allowed_packet) setting.
 * **Monitor disk I/O:** While fragmentation prevents massive memory allocations, writing many small `Partial_rows_log_event` entries can increase the number of small I/O operations. If you see an I/O bottleneck on the binary log disk, consider increasing the fragment size slightly.
 * **Buffer memory on replicas:** Ensure your replicas have sufficient memory. Because the replica must buffer all `Partial_rows_log_event` fragments before applying the final `Rows_log_event`, very large row changes will still consume memory on the "subscriber" side during the reassembly phase.
 
@@ -172,3 +172,5 @@ The introduction of `Partial_rows_log_event` does _not_ change the transactional
 [^2]: This Row\_log\_event stems from the UPDATE statement.
 
 [^3]: This Row\_log\_event stems from the DELETE statement.
+
+{% @marketo/form formId="4316" %}

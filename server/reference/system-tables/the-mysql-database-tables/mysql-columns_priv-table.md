@@ -18,15 +18,15 @@ The `mysql.columns_priv` table contains the following fields:
 
 | Field        | Type                                            | Null | Key | Default            | Description                                                                                                                                 |
 | ------------ | ----------------------------------------------- | ---- | --- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host         | char(60)                                        | NO   | PRI |                    | Host (together with User, Db , Table\_name andColumn\_name makes up the unique identifier for this record.                                  |
+| Host         | char(255)                                       | NO   | PRI |                    | Host (together with User, Db , Table\_name andColumn\_name makes up the unique identifier for this record.                                  |
 | Db           | char(64)                                        | NO   | PRI |                    | Database name (together with User, Host , Table\_name andColumn\_name makes up the unique identifier for this record.                       |
-| User         | char(80)                                        | NO   | PRI |                    | User (together with Host, Db , Table\_name andColumn\_name makes up the unique identifier for this record.                                  |
+| User         | char(128)                                       | NO   | PRI |                    | User (together with Host, Db , Table\_name andColumn\_name makes up the unique identifier for this record.                                  |
 | Table\_name  | char(64)                                        | NO   | PRI |                    | Table name (together with User, Db , Host andColumn\_name makes up the unique identifier for this record.                                   |
 | Column\_name | char(64)                                        | NO   | PRI |                    | Column name (together with User, Db , Table\_name andHost makes up the unique identifier for this record.                                   |
 | Timestamp    | timestamp                                       | NO   |     | CURRENT\_TIMESTAMP |                                                                                                                                             |
 | Column\_priv | set('Select', 'Insert', 'Update', 'References') | NO   |     |                    | The privilege type. See [Column Privileges](../../sql-statements/account-management-sql-statements/grant.md#column-privileges) for details. |
 
-The [Acl\_column\_grants](../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#acl_column_grants) status variable indicates how many rows the `mysql.columns_priv` table contains.
+The [Acl\_column\_grants](../../../server-management/variables-and-modes/server-status-variables.md#acl_column_grants) status variable indicates how many rows the `mysql.columns_priv` table contains.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

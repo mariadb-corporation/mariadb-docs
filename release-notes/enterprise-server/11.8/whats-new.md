@@ -36,22 +36,6 @@ MariaDB Enterprise Server 11.8 continues to expand its native vector search capa
   * See the [Hashicorp namespaces documentation](https://developer.hashicorp.com/vault/docs/enterprise/namespaces) for details
 * [Audit logging buffer writes](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/mariadb-enterprise-audit/mariadb-enterprise-audit-installation#audit-logging-buffer-writes) are possible now
 
-## Backported Features
-
-### [MariaDB Enterprise Server 11.8.5-2](11.8.5-2.md)
-
-{% include "../../.gitbook/includes/backports-11.8.5-2-and-11.4.9-6.md" %}
-
-### [MariaDB Enterprise Server 11.8.6-3](11.8.6-3.md)
-
-{% include "../../.gitbook/includes/backports-11.8.6-3-and-11.4.10-7.md" %}
-
-### Emergency Recovery Across Major Versions
-
-* **Behavioral change:** A MariaDB 11.x server can now start with data files from MariaDB 10.x when [innodb\_force\_recovery](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/innodb/innodb-system-variables#innodb_force_recovery) is set to `6`
-  * This is a last-resort emergency-recovery path for extracting a logical dump from a corrupted or incompatible database, **not** a substitute for the normal upgrade procedure
-  * See [Configure the InnoDB Redo Log: Emergency Recovery Across Major Versions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/innodb/mariadb-enterprise-server-innodb-operations/configure-the-innodb-redo-log#emergency-recovery-across-major-versions) ([MDEV-39303](https://jira.mariadb.org/browse/MDEV-39303), available in Enterprise Server 11.8 builds based on MariaDB 11.8.7 and later)
-
 ## Indexes, SQL Functions, and Query Enhancements <a href="#indexes-sql-functions-and-query-enhancements" id="indexes-sql-functions-and-query-enhancements"></a>
 
 * **UUID Generation**: New functions `UUID_v4() and UUID_v7()` for modern and time-ordered UUIDs
@@ -270,6 +254,22 @@ The implementation supports the following associative array methods:
   * New stats in `CLIENT_STATISTICS`, and `USER_STATISTICS`
   * Table I/O metrics: `PAGES_ACCESSED`, and `PAGES_READ_FROM_DISK`
 
+## Backported Features
+
+### [MariaDB Enterprise Server 11.8.5-2](11.8.5-2.md)
+
+{% include "../../.gitbook/includes/backports-11.8.5-2-and-11.4.9-6.md" %}
+
+### [MariaDB Enterprise Server 11.8.6-3](11.8.6-3.md)
+
+{% include "../../.gitbook/includes/backports-11.8.6-3-and-11.4.10-7.md" %}
+
+### Emergency Recovery Across Major Versions
+
+* **Behavioral change:** A MariaDB 11.x server can now start with data files from MariaDB 10.x when [innodb\_force\_recovery](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/innodb/innodb-system-variables#innodb_force_recovery) is set to `6`
+  * This is a last-resort emergency-recovery path for extracting a logical dump from a corrupted or incompatible database, **not** a substitute for the normal upgrade procedure
+  * See [Configure the InnoDB Redo Log: Emergency Recovery Across Major Versions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/innodb/mariadb-enterprise-server-innodb-operations/configure-the-innodb-redo-log#emergency-recovery-across-major-versions) ([MDEV-39303](https://jira.mariadb.org/browse/MDEV-39303), available in Enterprise Server 11.8 builds based on MariaDB 11.8.7 and later)
+
 ## Security Vulnerabilities (CVE) Fixed in MariaDB Enterprise Server 11.8
 
 For a complete list of security vulnerabilities (CVE) fixed across all versions of MariaDB Enterprise Server, see the [Security Vulnerabilities Fixed in MariaDB Enterprise Server](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/cve/enterprise-server) page.
@@ -288,6 +288,8 @@ For a complete list of security vulnerabilities (CVE) fixed across all versions 
 | [CVE-2026-86047](https://www.cve.org/CVERecord?id=CVE-2026-86047) | 7.7                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-92262](https://www.cve.org/CVERecord?id=CVE-2026-92262) | 9.9                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-97380](https://www.cve.org/CVERecord?id=CVE-2026-97380) | 8.8                    | [11.8.9-6](11.8.9-6.md)        |
+| [CVE-2026-101770](https://www.cve.org/CVERecord?id=CVE-2026-101770) | 8.1                    | [11.8.9-6](11.8.9-6.md)        |
+| [CVE-2026-101797](https://www.cve.org/CVERecord?id=CVE-2026-101797) | 7.5                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-102523](https://www.cve.org/CVERecord?id=CVE-2026-102523) | 8.0                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-107814](https://www.cve.org/CVERecord?id=CVE-2026-107814) | 8.4                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-107815](https://www.cve.org/CVERecord?id=CVE-2026-107815) | 8.5                    | [11.8.9-6](11.8.9-6.md)        |

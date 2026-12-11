@@ -122,7 +122,7 @@ WHERE a < 3 AND b > 8;
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table |  type | possible_keys | key      | key_len |  ref | rows |  filtered   |     Extra
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | t1    | ALL   | NULL          | NULL     | NULL    | NULL |   10 |     100.00  | Using where
+|  1 | SIMPLE      | t1    | ALL   | NULL          | NULL     | NULL    | NULL | 10   |     100.00  | Using where
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
@@ -139,8 +139,8 @@ WHERE a < 3 AND b > 8;
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table |  type | possible_keys | key      | key_len |  ref | rows |  filtered   |     Extra
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | PRIMARY     | <derived2> | ALL | NULL          | NULL     | NULL    | NULL |   10 |     100.00  | Using where
-|  2 | DERIVED     | t1    | ALL   | NULL          | NULL     | NULL    | NULL |   10 |     100.00  | Using where
+|  1 | PRIMARY     | <derived2> | ALL | NULL          | NULL     | NULL    | NULL | 10   |     100.00  | Using where
+|  2 | DERIVED     | t1    | ALL   | NULL          | NULL     | NULL    | NULL | 10   |     100.00  | Using where
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
@@ -178,9 +178,9 @@ WHERE t.n1 = t1.n1 AND t.n2 = t1.n2 AND c1 = 'a' GROUP BY n1;
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table |  type | possible_keys | key      | key_len |  ref | rows |  filtered   |     Extra
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | PRIMARY     | t1    | ref   | c1,n1_c1_n2   | c1       |       1 | const|    2 |     100.00  | Using index condition; Using where; Using temporary; Using filesort
-|  1 | PRIMARY     | <derived2> | ref | key0          | key0     |       8 | test.t1.n1,test.t1.n2|    1 |     100.00  | 
-|  2 | LATERAL DERIVED | t1 | ref | c1,n1_c1_n2   | n1_c1_n2 |       4 | test.t1.n1|    1 |     100.00  | Using where; Using index
+|  1 | PRIMARY     | t1    | ref   | c1,n1_c1_n2   | c1       |       1 | const| 2    |     100.00  | Using index condition; Using where; Using temporary; Using filesort
+|  1 | PRIMARY     | <derived2> | ref | key0          | key0     |       8 | test.t1.n1,test.t1.n2| 1    |     100.00  | 
+|  2 | LATERAL DERIVED | t1 | ref | c1,n1_c1_n2   | n1_c1_n2 |       4 | test.t1.n1| 1    |     100.00  | Using where; Using index
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
@@ -197,12 +197,14 @@ WHERE t.n1 = t1.n1 AND t.n2 = t1.n2 AND c1 = 'a' GROUP BY n1;
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table |  type | possible_keys | key      | key_len |  ref | rows |  filtered   |     Extra
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | PRIMARY     | t1    | ref   | c1,n1_c1_n2   | c1       |       1 | const|    2 |     100.00  | Using index condition; Using where; Using temporary; Using filesort
-|  1 | PRIMARY     | <derived2> | ref | key0          | key0     |       8 | test.t1.n1,test.t1.n2|    1 |     100.00  | 
-|  2 | DERIVED     | t1    | ref   | c1            | c1       |       1 | const|    2 |     100.00  | Using index condition; Using where; Using temporary; Using filesort
+|  1 | PRIMARY     | t1    | ref   | c1,n1_c1_n2   | c1       |       1 | const| 2    |     100.00  | Using index condition; Using where; Using temporary; Using filesort
+|  1 | PRIMARY     | <derived2> | ref | key0          | key0     |       8 | test.t1.n1,test.t1.n2| 1    |     100.00  | 
+|  2 | DERIVED     | t1    | ref   | c1            | c1       |       1 | const| 2    |     100.00  | Using index condition; Using where; Using temporary; Using filesort
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
 As with other hints, users can use `SPLIT_MATERIALIZED()` to force the optimization when it is not chosen by the cost-based optimizer or disabled by default ( `optimizer_switch='split_materialized=off'` ).
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

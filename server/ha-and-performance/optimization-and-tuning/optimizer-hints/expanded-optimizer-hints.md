@@ -12,7 +12,7 @@ New-style optimizer hints were introduced in MariaDB 12.0 and 12.1.
 
 ## Description
 
-In order to control optimizer choices of query plans, one can use [optimizer\_switch](../system-variables/server-system-variables.md#optimizer_switch), [join cache level](../system-variables/server-system-variables.md#join_cache_level) and other system variables. However, these variables affect execution of all queries but not some specific ones. To get more granular control, you can:
+In order to control optimizer choices of query plans, one can use [optimizer\_switch](../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch), [join cache level](../../../server-management/variables-and-modes/server-system-variables.md#join_cache_level) and other system variables. However, these variables affect execution of all queries but not some specific ones. To get more granular control, you can:
 
 * Specify server variables before execution of every query (or group of queries);
 * Use [SET STATEMENT ... FOR](../../../reference/sql-statements/administrative-sql-statements/set-commands/set-statement.md) to temporarily change server variables for a specific query;
@@ -554,3 +554,5 @@ A query that doesn't finish in the time specified will be aborted with an error.
 However, if `@@max_statement_time` system variable is set, the hint will be ignored and a warning produced. Note that this contradicts the stated principle that "new-style hints are more specific than server variable settings, so they override the server variable settings".
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

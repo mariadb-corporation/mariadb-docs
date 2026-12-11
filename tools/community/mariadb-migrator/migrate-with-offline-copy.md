@@ -27,7 +27,7 @@ You need a source **MySQL 8.0 or 8.4** server and a target **MariaDB** server al
 
 You also need **admin credentials** on each server that can connect from the host running that phase and can dump or restore databases. Avoid `root`; the migrator blocks it by default.
 
-The host that runs each phase needs **Python 3.9 or later** and the **`mariadb` client**. The launcher bootstraps its own Python environment and offers to install the client if it is missing. The optional `pv` tool improves progress visibility.
+The host that runs each phase needs **Python 3.9 or later**, **bash 4.4 or later**, and the **`mariadb` client**. The migrator offers to install the client if it is missing. The optional `pv` tool improves progress visibility.
 
 ## Step 1: Download and Start the Migrator
 
@@ -49,7 +49,7 @@ On the host that can reach the source, run the dump phase, pointing `STAGED_DUMP
 
 ```bash
 STAGED_PHASE=dump_only STAGED_DUMP_DIR=/mnt/transfer/dumps \
-  STAGED_CONFIRM_OFFLINE=1 ./mariadb-migrator
+  STAGED_CONFIRM_OFFLINE=1 ./mariadb-migrator.pyz
 ```
 
 The dump phase reports each database as it finishes and prints a summary:
@@ -96,8 +96,10 @@ On the host that can reach the target, run the load phase against the transferre
 
 ```bash
 STAGED_PHASE=load_only STAGED_DUMP_DIR=/mnt/load/dumps \
-  STAGED_CONFIRM_OFFLINE=1 ./mariadb-migrator
+  STAGED_CONFIRM_OFFLINE=1 ./mariadb-migrator.pyz
 ```
+
+If the assessment on the dump host had [findings](assessment-findings.md), the dump phase copied `load_failure_report.txt` into the dump directory. There is no source to assess on the load host, so the load phase shows that report, stamped with the source and the time of the assessment, and asks before it loads anything. The prompt defaults to no. A non-interactive load continues, unless `MIGRATOR_BLOCK_ON_LOAD_FAILURES=1` is set.
 
 The load phase reads the manifest, verifies each file's SHA-256 before loading it, loads each database, refreshes optimizer statistics with `ANALYZE TABLE`, and finalizes:
 
@@ -155,3 +157,5 @@ The dump phase accepts tuning variables including `STAGED_PARALLEL` (concurrent 
 If Offline Copy does not fit your situation, see the [migrator overview](./) to choose another mode: [Serial Streaming Copy](migrate-with-serial-streaming-copy.md) for a single-pipe transfer when both servers are reachable, [Parallel Restartable Streaming Copy](migrate-with-parallel-restartable-streaming-copy.md) for large databases, or [Replication](migrate-with-replication.md) for a low-downtime cutover.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

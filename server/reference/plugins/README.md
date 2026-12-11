@@ -21,8 +21,8 @@ MariaDB supports loading plugins at startup or runtime to extend functionality, 
 
 {% columns %}
 {% column %}
-{% content-ref url="information-on-plugins/list-of-plugins.md" %}
-[list-of-plugins.md](information-on-plugins/list-of-plugins.md)
+{% content-ref url="list-of-plugins.md" %}
+[list-of-plugins.md](list-of-plugins.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -116,3 +116,5 @@ Password validation plugins, like simple_password_check and cracklib, enforce st
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

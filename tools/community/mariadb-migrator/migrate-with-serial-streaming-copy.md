@@ -33,26 +33,26 @@ You need a source **MySQL 8.0 or 8.4** server with the database you want to migr
 
 You also need **admin credentials** on both servers that can connect from the migrator host, create and drop databases, and run dump and restore operations. Avoid `root`; the migrator blocks `root` by default.
 
-Finally, the migrator host needs **Python 3.9 or later** and the **`mariadb` client**. The launcher bootstraps its own Python environment and offers to install the client if it is missing. On Debian or Ubuntu, install the venv module first with `sudo apt-get install -y python3-venv`. The optional `pv` tool improves progress visibility during the transfer but is not required.
+Finally, the migrator host needs **Python 3.9 or later**, **bash 4.4 or later**, and the **`mariadb` client**. The migrator offers to install the client if it is missing. With the release archive on Debian or Ubuntu, install the venv module first with `sudo apt-get install -y python3-venv`. The optional `pv` tool improves progress visibility during the transfer but is not required.
 
 ## Step 1: Download and Start the Migrator
 
 See [Installation and First Run](installation-and-first-run.md) for details on downloading and installing the MariaDB Migrator.
 
-On the first run, the launcher creates a project-local Python environment (`.venv`), installs its dependencies into it, and checks for the `mariadb` client. Your system Python is never modified, and later runs reuse `.venv` and go straight to the menu.
+On the first run, the single-file bundle unpacks itself and checks for the `mariadb` client. The release archive instead creates a project-local Python environment (`.venv`) and installs its dependencies into it. Your system Python is never modified, and later runs go straight to the menu. This is the start of a run of the single-file bundle on a Debian host, with the license notice shortened:
 
 ```
 ---------------------------------------------------------------------
  Welcome to the MySQL to MariaDB Migration Tool
- Tool Version: 1.5.0 (Build 20260921)
- Supported Sources: MySQL 8.0, 8.4
+ Tool Version: 1.6.0 (Build 20261203)
+
+ Copyright (c) 2026, MariaDB Plc. All rights reserved.
+ ...
 ---------------------------------------------------------------------
-==> Validating execution environment...
-==> No active virtualenv detected. Creating one at ./.venv ...
-Installing missing dependencies: typer click rich PyYAML
-Successfully installed PyYAML-6.0.2 click-8.1.7 rich-13.7.1 typer-0.12.3 ...
-==> Environment ready.
+Type '--help' for usage instructions.
+==> Python dependencies bundled.
 ==> Checking system dependencies...
+==> Platform: Debian/Ubuntu (apt)
 ==> Database client found: /usr/bin/mariadb
 ==> pv found (dump progress will be shown).
 ==> System dependencies ready.
@@ -95,10 +95,12 @@ Roles found on source                : 0
 Users with portable native password  : 0
 Users requiring default password     : 0
 Users that would be SKIPPED          : 0
-ASSESSMENT: PASS (see artifacts/report.json and run.log)
+ASSESSMENT: COMPLETE -- 0 blockers, 0 sign-off items
+  Findings:  artifacts/assess_<timestamp>/load_failure_report.txt
+  Detail:    artifacts/assess_<timestamp>/report.json, run.log
 ```
 
-Review the reports before you run the migration. The **assessment report** confirms connectivity and compatibility. The **`user_assessment_report.txt`** predicts which application users would be migrated with their password preserved, which would be reset to a default password, and which would be skipped. In this example the `sakila` source has no application accounts of its own, so the user counts are zero; on a real database this report lists exactly which users fall into each category. For how the migrator classifies users, see [Application User Migration](application-user-migration.md).
+Review the reports before you run the migration. The **assessment report** confirms connectivity and compatibility. **`load_failure_report.txt`** lists anything that would stop the load, break when used, or behave differently on MariaDB; in this example the counts are zero. If the source has findings, the launcher shows them before it continues and asks whether to proceed. See [Assessment Findings](assessment-findings.md). The **`user_assessment_report.txt`** predicts which application users would be migrated with their password preserved, which would be reset to a default password, and which would be skipped. In this example the `sakila` source has no application accounts of its own, so the user counts are zero; on a real database this report lists exactly which users fall into each category. For how the migrator classifies users, see [Application User Migration](application-user-migration.md).
 
 ## Step 3: Run the Migration
 
@@ -187,7 +189,7 @@ For a scripted, non-interactive run, set the connection details as environment v
 MODE=one_step \
 SRC_HOST=mysql.example.com SRC_PORT=3306 SRC_ADMIN_USER=migadmin SRC_ADMIN_PASS=... SRC_DB=sakila \
 TGT_HOST=mariadb.example.com TGT_PORT=3306 TGT_ADMIN_USER=migadmin TGT_ADMIN_PASS=... \
-./mariadb-migrator --run
+./mariadb-migrator.pyz --run
 ```
 
 See [Environment Variables](environment-variables.md) for the full list.
@@ -197,3 +199,5 @@ See [Environment Variables](environment-variables.md) for the full list.
 If Serial Streaming Copy does not fit your situation, see the [migrator overview](./) to choose another mode: [Offline Copy](migrate-with-offline-copy.md) for hosts that cannot reach each other, [Parallel Restartable Streaming Copy](migrate-with-parallel-restartable-streaming-copy.md) for large databases, or [Replication](migrate-with-replication.md) for a low-downtime cutover.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

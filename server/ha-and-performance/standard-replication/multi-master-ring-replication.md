@@ -13,7 +13,7 @@ The terms _master_ and _slave_ have historically been used in replication, and M
 
 ## What is Multi-Master Ring Replication
 
-Multi-Master "Ring" Replication means that you have two or more masters where each master is replicating its data to another master asynchronously. This is not to be confused with [MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/) which is a [virtually synchronous](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/readme/about-galera-replication) multi-primary cluster for MariaDB.
+Multi-Master "Ring" Replication means that you have two or more masters where each master is replicating its data to another master asynchronously. This is not to be confused with [MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/) which is a [virtually synchronous](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/about-galera-replication) multi-primary cluster for MariaDB.
 
 The benefit of asynchronous replication compared to [Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/), is that Ring Replication is resilient against bad network connections between the master servers. If a connection goes down, all masters will continue to serve its clients locally and data will automatically be synced when the link is available again.
 
@@ -88,7 +88,7 @@ log_slave_updates
 ### Limitations when using Ring Replication
 
 {% hint style="info" %}
-MariaDB Enterprise Server 12.3 adds [Conflict Detection and Resolution (CDR) triggers](conflict-detection-and-resolution-triggers.md), a beta feature that lets each master resolve a conflicting row event on its applier thread — using a policy you write in SQL — instead of stopping the SQL thread. This relaxes the first limitation below for tables that more than one master writes to, and makes ring and master-to-master topologies a recommended option for those workloads, provided every master in the ring defines triggers implementing the same deterministic, symmetric policy. The guidance below still applies wherever CDR triggers are not in use.
+MariaDB Enterprise Server 12.3 adds [Conflict Detection and Resolution (CDR) triggers](conflict-detection-and-resolution-triggers.md) that let each master resolve a conflicting row event on its applier thread — using a policy you write in SQL — instead of stopping the SQL thread. This relaxes the first limitation below for tables that more than one master writes to, and makes ring and master-to-master topologies a recommended option for those workloads, provided every master in the ring defines triggers implementing the same deterministic, symmetric policy. The guidance below still applies wherever CDR triggers are not in use.
 {% endhint %}
 
 * Before [Conflict Detection and Resolution (CDR) triggers](conflict-detection-and-resolution-triggers.md) were added in MariaDB Enterprise Server 12.3, MariaDB had no built-in conflict resolution for conflicting changes. Without CDR triggers, it is up to the application to ensure that there is never a conflicting insert/update/delete between the masters. The easiest setup is having each master server work on a different database or table. If not, one must:

@@ -32,8 +32,8 @@ Introduction to joining tables in MariaDB.
 
 {% columns %}
 {% column %}
-{% content-ref url="../joins-subqueries/joins/more-advanced-joins.md" %}
-[more-advanced-joins.md](../joins-subqueries/joins/more-advanced-joins.md)
+{% content-ref url="../../../../../mariadb-quickstart-guides/more-advanced-joins.md" %}
+[more-advanced-joins.md](../../../../../mariadb-quickstart-guides/more-advanced-joins.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -55,3 +55,5 @@ How to use a comma instead of a `JOIN` clause, and why you should always prefer 
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

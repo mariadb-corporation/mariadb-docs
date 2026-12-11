@@ -37,8 +37,8 @@ An introductory guide to the various logs available in MariaDB, including the Er
 
 {% columns %}
 {% column %}
-{% content-ref url="../../security/securing-mariadb/securing-mariadb-logs.md" %}
-[securing-mariadb-logs.md](../../security/securing-mariadb/securing-mariadb-logs.md)
+{% content-ref url="securing-mariadb-logs.md" %}
+[securing-mariadb-logs.md](securing-mariadb-logs.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -156,3 +156,5 @@ Instructions on directing the General Query Log and Slow Query Log to tables (`m
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

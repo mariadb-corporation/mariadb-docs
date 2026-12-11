@@ -354,11 +354,24 @@ CREATE USER 'maria'@'247.150.130.0/255.255.255.0';
 
 the IP addresses satisfying this condition range from 247.150.130.0 to 247.150.130.255.
 
-Using `255.255.255.255` is equivalent to not using a netmask at all. Netmasks cannot be used for IPv6 addresses.
+Using `255.255.255.255` is equivalent to not using a netmask at all. Netmasks work only for IPv4 addresses, see [IPv6 Addresses](#ipv6-addresses).
 
 Note that the credentials added when creating a user with the `'%'` wildcard host will not grant access in all cases. For example, some systems come with an anonymous localhost user, and when connecting from localhost this will take precedence.
 
-Before [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106), the host name component could be up to 60 characters in length. Starting from [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106), it can be up to 255 characters.
+The host name component can be up to 255 characters long.
+
+#### IPv6 Addresses
+
+You can use IPv6 addresses in the host name component, but the server doesn't parse them as addresses. It compares them as text with the client's address, so an IPv6 host matches in only two ways:
+
+* **Exactly.** The host must be written the way the server writes the client's address, in the compressed form, such as `::1` or `2001:db8::5`. For example, `'app'@'::1'` matches a client that connects from `::1`, but `'app'@'0:0:0:0:0:0:0:1'` doesn't, although both name the same address.
+* **By a wildcard pattern.** The `%` and `_` wildcards work as for any host name. For example, `'app'@'2001:db8:%'` matches every client address that starts with `2001:db8:`. A pattern matches the text, not the address, so write it against the compressed form: `'app'@'2001:db8::%'` doesn't match the client address `2001:db8:1::5`.
+
+Netmasks and prefix lengths don't work for IPv6 addresses. A host such as `'2001:db8::/32'` or `'::1/128'` isn't treated as an address range, and no client matches it.
+
+A client address that is a link-local address, such as `fe80::1%eth0`, includes the zone ID after the `%`, so the account's host must include it too, for example `'app'@'fe80::1%eth0'`.
+
+When an IPv4 client connects through an IPv6 socket, the server sees an IPv4-mapped address such as `::ffff:192.0.2.10`. It converts that address to the IPv4 form `192.0.2.10` before matching, so IPv4 hosts, wildcards and netmasks apply to these clients. An account host written as `::ffff:192.0.2.10` doesn't match them.
 
 ### User Name Component
 
@@ -403,7 +416,7 @@ If you connect as joffrey from `192.168.0.3`, you will have the `SELECT` privile
 
 If the matching account has no grant at all at a given level, a grant belonging to a less specific account can still apply. Without the `test.t1` grant to `'joffrey'@'192.168.0.3'`, the grant to `'joffrey'@'%'` would be the only match, and a connection from `192.168.0.3` would have the `INSERT` privilege on `test.t1`.
 
-Usernames can be up to 80 characters long before 10.6 and starting from 10.6 it can be 128 characters long.
+User names can be up to 128 characters long. They are stored in the `utf8mb3` character set, so a user name is at most 384 bytes. A 4-byte character such as an emoji is stored as `?`, without a warning.
 
 Patterns are ranked according to how many hosts they can match; those that match fewer hosts are considered more specific and take precedence in the ordering. The following example shows how domain-name wildcard patterns are sorted by specificity.
 
@@ -460,7 +473,7 @@ See [MDEV-13486](https://jira.mariadb.org/browse/MDEV-13486) for more informatio
 
 ## Password Expiry
 
-Besides automatic password expiry, as determined by [default\_password\_lifetime](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_password_lifetime), password expiry times can be set on an individual user basis, overriding the global setting, for example:
+Besides automatic password expiry, as determined by [default\_password\_lifetime](../../../server-management/variables-and-modes/server-system-variables.md#default_password_lifetime), password expiry times can be set on an individual user basis, overriding the global setting, for example:
 
 ```sql
 CREATE USER 'monty'@'localhost' PASSWORD EXPIRE INTERVAL 120 DAY;

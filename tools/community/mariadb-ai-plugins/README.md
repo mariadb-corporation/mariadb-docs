@@ -1,7 +1,8 @@
 ---
 description: >-
   MariaDB AI Plugins add MariaDB skills and the mariadb-shell MCP server to the
-  Claude Code, Codex, OpenCode, Pi, and Hermes Agent coding agents.
+  Claude Code, Codex, OpenCode, Pi, Hermes Agent, Cursor, and GitHub Copilot
+  coding agents.
 icon: robot
 ---
 
@@ -42,7 +43,7 @@ An overview of the plugins, the coding agents they support, and the MariaDB and 
 {% endcolumn %}
 
 {% column %}
-How to install a plugin in Claude Code, Codex, OpenCode, Pi, or Hermes Agent.
+How to install a plugin in Claude Code, Codex, OpenCode, Pi, Hermes Agent, Cursor, or VS Code.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -203,3 +204,5 @@ How to report bugs and security vulnerabilities.
 {% endcolumns %}
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

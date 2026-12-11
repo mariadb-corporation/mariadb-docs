@@ -152,7 +152,7 @@ documentation.
 
 {% hint style="warning" %}
 **`PUSHED SELECT` does not always mean a ColumnStore table is involved.**
-ColumnStore's [Query Accelerator](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/rBEU9juWLfTDcdwF3Q14/mariadb-columnstore/use-cases/query-accelerator.md)
+ColumnStore's [Query Accelerator](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/RaYUwfaLLE1EkMr1e8Ud/use-cases/query-accelerator)
 feature can push down a query against plain `ENGINE=InnoDB` tables — with no
 ColumnStore table anywhere in the query — once the session or global variable
 `columnstore_innodb_queries_use_mcs` is enabled. If `EXPLAIN` reports
@@ -163,7 +163,25 @@ whether that variable is set before assuming a ColumnStore table caused it.
 In a `UNION`, pushdown can be *partial*: branches that an engine can run are
 pushed down, while the remaining branches are executed by the server.
 
+### Multi-table UPDATE and DELETE
+
+From MariaDB 13.2.1, an engine can also take over a whole multi-table `UPDATE`
+or `DELETE`, not only a `SELECT`. The engine runs the entire statement and
+reports back only how many rows matched and how many it changed. The server
+still finishes the statement itself: it writes the binary log entry and sends
+the result to the client.
+
+For such a statement, `EXPLAIN` reports `PUSHED UPDATE` or `PUSHED DELETE`
+instead of a normal plan, and the same limits apply as for a pushed-down
+`SELECT`: there is no server-side plan to inspect or change. The
+[FederatedX](../../server-usage/storage-engines/federatedx-storage-engine/about-federatedx.md#pushdown-of-multi-table-update-and-delete)
+storage engine is currently the engine that implements this.
+
 ## See also
 
 * [Query Optimizer](query-optimizer/README.md) — internals of how the optimizer works
 * [The Optimizer Cost Model from MariaDB 11.0](query-optimizer/the-optimizer-cost-model-from-mariadb-11-0.md) — how storage-engine operations are turned into comparable costs, the full list of cost variables, and how to change them
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

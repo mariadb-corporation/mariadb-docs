@@ -6,11 +6,11 @@ description: >-
 
 # mariadbd Options
 
-This page lists all of the options for `mariadbd`, ordered by topic. For a full alphabetical list of all mariadbd options, as well as server and status variables, see [Full list of MariaDB options, system and status variables](../../reference/full-list-of-mariadb-options-system-and-status-variables.md).
+This page lists all of the options for `mariadbd`, ordered by topic. For a full alphabetical list of all mariadbd options, as well as server and status variables, see [Full list of MariaDB options, system and status variables](../variables-and-modes/full-list-of-mariadb-options-system-and-status-variables.md).
 
 In many cases, the entry here is a summary, and links to the full description.
 
-By convention, [server variables](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md) have usually been specified with an underscore in the configuration files, and a dash on the command line. You can however specify underscores as dashes - they are interchangeable.
+By convention, [server variables](../variables-and-modes/server-system-variables.md) have usually been specified with an underscore in the configuration files, and a dash on the command line. You can however specify underscores as dashes - they are interchangeable.
 
 See [Configuring MariaDB with Option Files](../install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md) for which files and groups mariadbd reads for it's default options.
 
@@ -26,7 +26,7 @@ Previously, the client used to be called `mysqld`, and can still be accessed und
 
 #### `--disable-*`
 
-* Description: For all boolean options, disables the setting (equivalent to setting it to `0`). Same as `--skip`.
+* Description: For all boolean options, disables the setting (equivalent to setting it to `0`). Same as `--skip`. For example, `--disable-debug-gdb` is the same as `--skip-debug-gdb`. There is no separate `--disable-gdb` option: it is this prefix applied to `--gdb`.
 
 #### `--enable-*`
 
@@ -83,7 +83,7 @@ other MariaDB and MySQL versions. Options that are also system variables are lis
 
 #### `-a, --ansi`
 
-* Description: Use ANSI SQL syntax instead of MariaDB syntax. This mode will also set [transaction isolation level](../../reference/sql-statements/transactions/set-transaction.md) [serializable](../../reference/sql-statements/transactions/set-transaction.md#serializable).
+* Description: Use ANSI SQL syntax instead of MariaDB syntax. This mode will also set [transaction isolation level](../../reference/sql-statements/administrative-sql-statements/set-commands/set-transaction.md) [serializable](../../reference/sql-statements/administrative-sql-statements/set-commands/set-transaction.md#serializable).
 
 #### `--new`
 
@@ -103,11 +103,11 @@ other MariaDB and MySQL versions. Options that are also system variables are lis
 
 ### Compatibility Options and System Variables
 
-* [--new-mode](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#new_mode)
-* [--old](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old)
-* [--old-alter-table](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_alter_table)
-* [--old-mode](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_mode)
-* [--old-passwords](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#old_passwords)
+* [--new-mode](../variables-and-modes/server-system-variables.md#new_mode)
+* [--old](../variables-and-modes/server-system-variables.md#old)
+* [--old-alter-table](../variables-and-modes/server-system-variables.md#old_alter_table)
+* [--old-mode](../variables-and-modes/server-system-variables.md#old_mode)
+* [--old-passwords](../variables-and-modes/server-system-variables.md#old_passwords)
 
 ## Locale Options
 
@@ -121,28 +121,28 @@ Options that are also system variables are listed after:
 #### `--language`
 
 * Description: This option can be used to set the server's language for error messages. This option can be specified either as a language name or as the path to the directory storing the language's [error message file](../server-monitoring-logs/error-log.md#error-messages-file). See [Server Locales](../../reference/data-types/string-data-types/character-sets/internationalization-and-localization/server-locale.md) for a list of supported locales and their associated languages.
-  * This option is deprecated. Use the [lc\_messages](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_messages) and [lc\_messages\_dir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_messages_dir) system variables instead.
+  * This option is deprecated. Use the [lc\_messages](../variables-and-modes/server-system-variables.md#lc_messages) and [lc\_messages\_dir](../variables-and-modes/server-system-variables.md#lc_messages_dir) system variables instead.
   * See [Setting the Language for Error Messages](../../reference/data-types/string-data-types/character-sets/internationalization-and-localization/setting-the-language-for-error-messages.md) for more information.
 
 ### Locale Options and System Variables
 
-* [character-set-filesystem](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_filesystem)
-* [character-set-client](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_client)
-* [character-set-connection](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_connection)
-* [character-set-database](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_database)
-* [character-set-filesystem](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_filesystem)
-* [character-set-results](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_results)
-* [character-set-server](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_server)
-* [character-set-system](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_set_system)
-* [character-sets-dir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#character_sets_dir)
-* [collation-connection](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#collation_connection)
-* [collation-database](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#collation_database)
-* [collation-server](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#collation_server)
-* [default-week-format](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_week_format)
-* [default-time-zone](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#time_zone)
-* [lc-messages](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_messages)
-* [lc-messages-dir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_messages_dir)
-* [lc-time-names](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lc_time_names)
+* [character-set-filesystem](../variables-and-modes/server-system-variables.md#character_set_filesystem)
+* [character-set-client](../variables-and-modes/server-system-variables.md#character_set_client)
+* [character-set-connection](../variables-and-modes/server-system-variables.md#character_set_connection)
+* [character-set-database](../variables-and-modes/server-system-variables.md#character_set_database)
+* [character-set-filesystem](../variables-and-modes/server-system-variables.md#character_set_filesystem)
+* [character-set-results](../variables-and-modes/server-system-variables.md#character_set_results)
+* [character-set-server](../variables-and-modes/server-system-variables.md#character_set_server)
+* [character-set-system](../variables-and-modes/server-system-variables.md#character_set_system)
+* [character-sets-dir](../variables-and-modes/server-system-variables.md#character_sets_dir)
+* [collation-connection](../variables-and-modes/server-system-variables.md#collation_connection)
+* [collation-database](../variables-and-modes/server-system-variables.md#collation_database)
+* [collation-server](../variables-and-modes/server-system-variables.md#collation_server)
+* [default-week-format](../variables-and-modes/server-system-variables.md#default_week_format)
+* [default-time-zone](../variables-and-modes/server-system-variables.md#time_zone)
+* [lc-messages](../variables-and-modes/server-system-variables.md#lc_messages)
+* [lc-messages-dir](../variables-and-modes/server-system-variables.md#lc_messages_dir)
+* [lc-time-names](../variables-and-modes/server-system-variables.md#lc_time_names)
 
 ## Windows Options
 
@@ -150,7 +150,7 @@ Options that are also system variables are listed after:
 
 #### `--console`
 
-* Description: Windows-only option that keeps the console window open and for writing log messages to stderr and stdout. If specified together with [--log-error](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_error), the last option will take precedence.
+* Description: Windows-only option that keeps the console window open and for writing log messages to stderr and stdout. If specified together with [--log-error](../variables-and-modes/server-system-variables.md#log_error), the last option will take precedence.
 
 #### `--install`
 
@@ -190,11 +190,6 @@ The following options and system variables are related to using MariaDB on Windo
 
 The following options are related to [replication](../../ha-and-performance/standard-replication/) and the [binary log](../server-monitoring-logs/binary-log/). Options that are also system variables are listed after:
 
-#### `--abort-slave-event-count`
-
-* Command line: `--abort-slave-event-count=#`
-* Description: Option used by mysql-test for debugging and testing of replication.
-
 #### `--binlog-do-db`
 
 * Command line: `--binlog-do-db=name`
@@ -219,11 +214,6 @@ The following options are related to [replication](../../ha-and-performance/stan
 * Description: The maximum size of a row-based [binary log](../server-monitoring-logs/binary-log/) event in bytes. Rows will be grouped into events smaller than this size if possible. The value has to be a multiple of 256. Available as a [system variable](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_event_max_size) from [MariaDB 11.2.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.2/11.2.0).
 * Default value `8192`
 
-#### `--disconnect-slave-event-count`
-
-* Command line: `--disconnect-slave-event-count=#`
-* Description: Option used by mysql-test for debugging and testing of replication.
-
 #### `--flashback`
 
 * Command line: `--flashback`
@@ -232,7 +222,7 @@ The following options are related to [replication](../../ha-and-performance/stan
 #### `--log-basename`
 
 * Command line: `--log-basename=name`
-* Description: Basename for all log files and the .pid file. This sets all log file names at once (in 'datadir') and is normally the only option you need for specifying log files. This is especially recommended to be set if you are using [replication](../../ha-and-performance/standard-replication/) as it ensures that your log file names are not dependent on your host name. Sets names for the [binary log](../server-monitoring-logs/binary-log/), [relay log](../server-monitoring-logs/binary-log/relay-log.md), [general query log](../server-monitoring-logs/general-query-log.md), [slow query log](../server-monitoring-logs/slow-query-log/) and [error log](../server-monitoring-logs/error-log.md). Note that if you explicitly set log file names with any of these other options; [log-bin-index](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md), [relay-log](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md), [relay-log-index](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md), [general-log-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#general_log_file), [log\_slow\_query\_file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_query_file) ([slow\_query\_log\_file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#slow_query_log_file)), [log\_error](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_error), and [pid-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#pid_file), these should be placed after `--log-basename` in the config files. Later settings override earlier settings, so `log-basename` will override any earlier log file name settings.
+* Description: Basename for all log files and the .pid file. This sets all log file names at once (in 'datadir') and is normally the only option you need for specifying log files. This is especially recommended to be set if you are using [replication](../../ha-and-performance/standard-replication/) as it ensures that your log file names are not dependent on your host name. Sets names for the [binary log](../server-monitoring-logs/binary-log/), [relay log](../server-monitoring-logs/binary-log/relay-log.md), [general query log](../server-monitoring-logs/general-query-log.md), [slow query log](../server-monitoring-logs/slow-query-log/) and [error log](../server-monitoring-logs/error-log.md). Note that if you explicitly set log file names with any of these other options; [log-bin-index](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md), [relay-log](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md), [relay-log-index](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md), [general-log-file](../variables-and-modes/server-system-variables.md#general_log_file), [log\_slow\_query\_file](../variables-and-modes/server-system-variables.md#log_slow_query_file) ([slow\_query\_log\_file](../variables-and-modes/server-system-variables.md#slow_query_log_file)), [log\_error](../variables-and-modes/server-system-variables.md#log_error), and [pid-file](../variables-and-modes/server-system-variables.md#pid_file), these should be placed after `--log-basename` in the config files. Later settings override earlier settings, so `log-basename` will override any earlier log file name settings.
 
 #### `--log-bin-trust-routine-creators`
 
@@ -303,20 +293,10 @@ The following options are related to [replication](../../ha-and-performance/stan
 * Command line: `--master-user=name`
 * Description: The username the replica thread will use for authentication when connecting to the primary. The user must have FILE privilege. If the primary user is not set, user test is assumed. The value in master.info will take precedence if it can be read.
 
-#### `--max-binlog-dump-events`
-
-* Command line: `--max-binlog-dump-events=#`
-* Description: Option used by mysql-test for debugging and testing of replication.
-
 #### `--replicate-same-server-id`
 
 * Command line: `--replicate-same-server-id`
 * Description: In replication, if set to 1, do not skip events having our server id. Default value is 0 (to break infinite loops in circular replication). Can't be set to 1 if [log-slave-updates](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md) is used. Added as a [system variable](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#replicate_same_server_id) in [MariaDB 12.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/12.0/what-is-mariadb-120).
-
-#### `--sporadic-binlog-dump-fail`
-
-* Command line: `--sporadic-binlog-dump-fail`
-* Description: Option used by mysql-test for debugging and testing of replication.
 
 #### `--sysdate-is-now`
 
@@ -338,56 +318,56 @@ Options that are also system variables are listed after:
 #### `--table-cache`
 
 * Command line: `--table-cache=#`
-* Description: Deprecated alias for [--table-open-cache](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#table_open_cache). Use `--table-open-cache` instead.
+* Description: Deprecated alias for [--table-open-cache](../variables-and-modes/server-system-variables.md#table_open_cache). Use `--table-open-cache` instead.
 
 ### Optimizer Options and System Variables
 
-* [alter-algorithm](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#alter_algorithm)
-* [analyze-max-length](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#analyze_max_length)
-* [analyze-sample-percentage](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#analyze_sample_percentage)
-* [big-tables](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#big_tables)
-* [bulk-insert-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#bulk_insert_buffer_size)
-* [expensive-subquery-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#expensive_subquery_limit)
-* [join-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#join_buffer_size)
-* [join-buffer-space-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#join_buffer_space_limit)
-* [join-cache-level](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#join_cache_level)
-* [max-heap-table-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_heap_table_size)
-* [max-join-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_join_size)
-* [max-seeks-for-key](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_seeks_for_key)
-* [max-sort-length](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_sort_length)
-* [mrr-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#mrr_buffer_size)
+* [alter-algorithm](../variables-and-modes/server-system-variables.md#alter_algorithm)
+* [analyze-max-length](../variables-and-modes/server-system-variables.md#analyze_max_length)
+* [analyze-sample-percentage](../variables-and-modes/server-system-variables.md#analyze_sample_percentage)
+* [big-tables](../variables-and-modes/server-system-variables.md#big_tables)
+* [bulk-insert-buffer-size](../variables-and-modes/server-system-variables.md#bulk_insert_buffer_size)
+* [expensive-subquery-limit](../variables-and-modes/server-system-variables.md#expensive_subquery_limit)
+* [join-buffer-size](../variables-and-modes/server-system-variables.md#join_buffer_size)
+* [join-buffer-space-limit](../variables-and-modes/server-system-variables.md#join_buffer_space_limit)
+* [join-cache-level](../variables-and-modes/server-system-variables.md#join_cache_level)
+* [max-heap-table-size](../variables-and-modes/server-system-variables.md#max_heap_table_size)
+* [max-join-size](../variables-and-modes/server-system-variables.md#max_join_size)
+* [max-seeks-for-key](../variables-and-modes/server-system-variables.md#max_seeks_for_key)
+* [max-sort-length](../variables-and-modes/server-system-variables.md#max_sort_length)
+* [mrr-buffer-size](../variables-and-modes/server-system-variables.md#mrr_buffer_size)
 * [optimizer-adjust-secondary-key-costs](../../ha-and-performance/optimization-and-tuning/query-optimizations/optimizer_adjust_secondary_key_costs.md)
-* [optimizer-extra-pruning-depth](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_extra_pruning_depth)
-* [optimizer-join-limit-pref-ratio](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_join_limit_pref_ratio)
-* [optimizer-max-sel-arg-weight](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_max_sel_arg_weight)
-* [optimizer-max-sel-args](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_max_sel_args)
-* [optimizer-prune-level](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_prune_level)
-* [optimizer-record-context](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_record_context)
-* [optimizer-search-depth](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_search_depth)
-* [optimizer-selectivity-sampling-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_selectivity_sampling_limit)
-* [optimizer-switch](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_switch)
-* [optimizer-trace](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_trace)
-* [optimizer-trace-max-mem-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_trace_max_mem_size)
-* [optimizer-use-condition-selectivity](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#optimizer_use_condition_selectivity)
-* [query-alloc-block-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#query_alloc_block_size)
-* [query-prealloc-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#query_prealloc_size)
-* [range-alloc-block-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#range_alloc_block_size)
-* [read-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#read_buffer_size)
-* [rowid-merge-buff-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#rowid_merge_buff_size)
-* [table-definition-cache](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#table_definition_cache)
-* [table-open-cache](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#table_open_cache)
-* [table-open-cache-instances](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#table_open_cache_instances)
-* [tmp-disk-table-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmp_disk_table_size)
-* [tmp-memory-table-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmp_memory_table_size)
-* [tmp-table-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmp_table_size)
-* [use-stat-tables](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#use_stat_tables)
+* [optimizer-extra-pruning-depth](../variables-and-modes/server-system-variables.md#optimizer_extra_pruning_depth)
+* [optimizer-join-limit-pref-ratio](../variables-and-modes/server-system-variables.md#optimizer_join_limit_pref_ratio)
+* [optimizer-max-sel-arg-weight](../variables-and-modes/server-system-variables.md#optimizer_max_sel_arg_weight)
+* [optimizer-max-sel-args](../variables-and-modes/server-system-variables.md#optimizer_max_sel_args)
+* [optimizer-prune-level](../variables-and-modes/server-system-variables.md#optimizer_prune_level)
+* [optimizer-record-context](../variables-and-modes/server-system-variables.md#optimizer_record_context)
+* [optimizer-search-depth](../variables-and-modes/server-system-variables.md#optimizer_search_depth)
+* [optimizer-selectivity-sampling-limit](../variables-and-modes/server-system-variables.md#optimizer_selectivity_sampling_limit)
+* [optimizer-switch](../variables-and-modes/server-system-variables.md#optimizer_switch)
+* [optimizer-trace](../variables-and-modes/server-system-variables.md#optimizer_trace)
+* [optimizer-trace-max-mem-size](../variables-and-modes/server-system-variables.md#optimizer_trace_max_mem_size)
+* [optimizer-use-condition-selectivity](../variables-and-modes/server-system-variables.md#optimizer_use_condition_selectivity)
+* [query-alloc-block-size](../variables-and-modes/server-system-variables.md#query_alloc_block_size)
+* [query-prealloc-size](../variables-and-modes/server-system-variables.md#query_prealloc_size)
+* [range-alloc-block-size](../variables-and-modes/server-system-variables.md#range_alloc_block_size)
+* [read-buffer-size](../variables-and-modes/server-system-variables.md#read_buffer_size)
+* [rowid-merge-buff-size](../variables-and-modes/server-system-variables.md#rowid_merge_buff_size)
+* [table-definition-cache](../variables-and-modes/server-system-variables.md#table_definition_cache)
+* [table-open-cache](../variables-and-modes/server-system-variables.md#table_open_cache)
+* [table-open-cache-instances](../variables-and-modes/server-system-variables.md#table_open_cache_instances)
+* [tmp-disk-table-size](../variables-and-modes/server-system-variables.md#tmp_disk_table_size)
+* [tmp-memory-table-size](../variables-and-modes/server-system-variables.md#tmp_memory_table_size)
+* [tmp-table-size](../variables-and-modes/server-system-variables.md#tmp_table_size)
+* [use-stat-tables](../variables-and-modes/server-system-variables.md#use_stat_tables)
 
 ## Storage Engine Options
 
 #### `--external-locking`
 
 * Command line: `--external-locking`
-* Description: Use system (external) locking (disabled by default). With this option enabled you can run [myisamchk](../../clients-and-utilities/myisam-clients-and-utilities/myisamchk.md) to test (not repair) tables while the server is running. Disable with [--skip-external-locking](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_external_locking). This affects InnoDB and can be used to prevent multiple instances running on the same data.
+* Description: Use system (external) locking (disabled by default). With this option enabled you can run [myisamchk](../../clients-and-utilities/myisam-clients-and-utilities/myisamchk.md) to test (not repair) tables while the server is running. Disable with [--skip-external-locking](../variables-and-modes/server-system-variables.md#skip_external_locking). This affects InnoDB and can be used to prevent multiple instances running on the same data.
 
 ### MyISAM Storage Engine Options
 
@@ -402,11 +382,11 @@ The options related to the [MyISAM](../../server-usage/storage-engines/myisam-st
 
 Some options and system variables related to the [MyISAM](../../server-usage/storage-engines/myisam-storage-engine/) storage engine can be found [here](../../server-usage/storage-engines/myisam-storage-engine/myisam-storage-formats.md). Direct links to many of them can be found below.
 
-* [concurrent-insert](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#concurrent_insert)
-* [delayed-insert-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#delayed_insert_limit)
-* [delayed-insert-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#delayed_insert_timeout)
-* [delayed-queue-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#delayed_queue_size)
-* [keep-files-on-create](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#keep_files_on_create)
+* [concurrent-insert](../variables-and-modes/server-system-variables.md#concurrent_insert)
+* [delayed-insert-limit](../variables-and-modes/server-system-variables.md#delayed_insert_limit)
+* [delayed-insert-timeout](../variables-and-modes/server-system-variables.md#delayed_insert_timeout)
+* [delayed-queue-size](../variables-and-modes/server-system-variables.md#delayed_queue_size)
+* [keep-files-on-create](../variables-and-modes/server-system-variables.md#keep_files_on_create)
 * [key-buffer-size](../../server-usage/storage-engines/myisam-storage-engine/myisam-system-variables.md#key_buffer_size)
 * [key-cache-age-threshold](../../server-usage/storage-engines/myisam-storage-engine/myisam-system-variables.md#key_cache_age_threshold)
 * [key-cache-block-size](../../server-usage/storage-engines/myisam-storage-engine/myisam-system-variables.md#key_cache_block_size)
@@ -430,7 +410,7 @@ The options related to the [InnoDB](../../server-usage/storage-engines/innodb/in
 #### `--innodb`
 
 * Command line: `--innodb=value`, `--skip-innodb`
-* Description: This variable controls whether or not to load the InnoDB storage engine. Possible values are `ON`, `OFF`, `FORCE` or `FORCE_PLUS_PERMANENT`. If set to `OFF` (the same as --skip-innodb), since InnoDB is the default storage engine, the server will not start unless another storage engine has been chosen with [--default-storage-engine](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_storage_engine). `FORCE` means that the storage engine must be successfully loaded, or else the server won't start. `FORCE_PLUS_PERMANENT` enables the plugin, but if plugin cannot initialize, the server will not start. In addition, the plugin cannot be uninstalled while the server is running.
+* Description: This variable controls whether or not to load the InnoDB storage engine. Possible values are `ON`, `OFF`, `FORCE` or `FORCE_PLUS_PERMANENT`. If set to `OFF` (the same as --skip-innodb), since InnoDB is the default storage engine, the server will not start unless another storage engine has been chosen with [--default-storage-engine](../variables-and-modes/server-system-variables.md#default_storage_engine). `FORCE` means that the storage engine must be successfully loaded, or else the server won't start. `FORCE_PLUS_PERMANENT` enables the plugin, but if plugin cannot initialize, the server will not start. In addition, the plugin cannot be uninstalled while the server is running.
 
 #### `--innodb-cmp`
 
@@ -908,47 +888,108 @@ Some options and system variables related to [Galera Cluster](../../architecture
 
 ## Options When Debugging mariadbd
 
+These options are for developers and for the MariaDB test suite (`mariadb-test`). Don't use them on a production server.
+
+Options marked **debug builds only** exist only in a server compiled as a debug build (`-DCMAKE_BUILD_TYPE=Debug`). The release packages are not debug builds; there, the server rejects these options as unknown. Options marked **no effect in release builds** are accepted by every server but do nothing unless it is a debug build.
+
+The old MySQL 5.5 names of some of these options, without the `debug-` prefix (`--abort-slave-event-count`, `--disconnect-slave-event-count`, `--exit-info`, `--max-binlog-dump-events` and `--sporadic-binlog-dump-fail`), do nothing. The server accepts them only so that old option files still work, and writes a warning to the [error log](../server-monitoring-logs/error-log.md) when it finds one.
+
+#### `--debug-abort-slave-event-count`
+
+* Command line: `--debug-abort-slave-event-count=#`
+* Description: Stops the replica SQL thread after it has read this many events from the relay log, as if the next event could not be read. The thread stops with the error "Could not parse relay log event entry". Used by `mariadb-test` to test replication recovery. `0` disables it. No effect in release builds.
+* Default: `0`
+
+#### `--debug-assert`
+
+* Command line: `--debug-assert`, `--skip-debug-assert`
+* Description: Whether a failed debug assertion (`DBUG_ASSERT`) stops the server. With `--skip-debug-assert`, the server prints the failed assertion (file, line and condition) to standard error, which is normally the [error log](../server-monitoring-logs/error-log.md), and continues. Debug builds only.
+* Default: `ON`
+
 #### `--debug-assert-if-crashed-table`
 
-* Description: Do an assert in handler::print\_error() if we get a crashed table.
+* Command line: `--debug-assert-if-crashed-table`
+* Description: Assert when [Aria](../../server-usage/storage-engines/aria/) finds a crashed table, or when a storage engine error forces a transaction rollback. Fatal storage engine errors are also written to the [error log](../server-monitoring-logs/error-log.md). Debug builds only.
+* Default: `OFF`
+
+#### `--debug-assert-on-error`
+
+* Command line: `--debug-assert-on-error`
+* Description: Assert when the server detects a locking error, such as wrong mutex usage or an inconsistent table lock. It also turns on [--debug-assert-if-crashed-table](#debug-assert-if-crashed-table). Debug builds only.
+* Default: `OFF`
+
+#### `--debug-assert-on-not-freed-memory`
+
+* Command line: `--debug-assert-on-not-freed-memory`, `--skip-debug-assert-on-not-freed-memory`
+* Description: Assert when the server's per-connection memory accounting is inconsistent, for example when temporary space is still counted as in use when a connection is reset. Debug builds only.
+* Default: `ON`
 
 #### `--debug-binlog-fsync-sleep`
 
-* Description: `--debug-binlog-fsync-sleep=#`If not set to zero, sets the number of micro-seconds to sleep after running fsync() on the [binary log](../server-monitoring-logs/binary-log/) to flush transactions to disk. This can thus be used to artificially increase the perceived cost of such an fsync().
+* Command line: `--debug-binlog-fsync-sleep=#`
+* Description: Sleep for this many microseconds after each `fsync()` on the [binary log](../server-monitoring-logs/binary-log/), to make the `fsync()` look more expensive than it is. `0` disables it. Debug builds only. Also a [system variable](../variables-and-modes/server-system-variables.md#debug_binlog_fsync_sleep).
+* Default: `0`
 
-#### `--debug-crc-break`
+#### `--debug-disconnect-slave-event-count`
 
-* Description: `--debug-crc-break=#`Call my\_debug\_put\_break\_here() if crc matches this number (for debug).
+* Command line: `--debug-disconnect-slave-event-count=#`
+* Description: Makes the replica I/O thread act as if the connection to the primary failed after it has received this many events, and again that many events after each reconnect. Used by `mariadb-test` to test replication recovery. `0` disables it. No effect in release builds.
+* Default: `0`
 
-#### `--debug-flush`
+#### `--debug-exit-info`
 
-* Description: Default debug log with flush after write.
+* Command line: `--debug-exit-info[=#]`, `-T [#]`
+* Description: Sets internal test flags, a bitmask whose bits are not documented and can change between versions. When the server shuts down, it also reports files left open and prints its resource usage. Use at your own risk.
+
+#### `--debug-gdb`
+
+* Command line: `--debug-gdb`, `--skip-debug-gdb`
+* Description: Sets up signal handling for running the server under a debugger such as `gdb`. Off by default. When enabled:
+  * `SIGINT` is not blocked, so you can interrupt the server from the debugger (for example, with Ctrl+C). If `SIGINT` reaches the server, it shuts down normally.
+  * [core\_file](../variables-and-modes/server-system-variables.md#core_file) has no effect. On Linux and other Unix-like systems, the server doesn't raise the core file size limit, so the operating system writes a core dump on a crash only if its own limit already allows it. See [Enabling Core Dumps](../../reference/product-development/mariadb-fault-finding/enabling-core-dumps.md).
+  * On Windows, the server doesn't install its own unhandled-exception filter, so an attached debugger or Windows Error Reporting handles the crash.
+  * It doesn't turn off [--stack-trace](mariadbd-options.md#stack-trace). Use `--skip-stack-trace` for that.
+
+#### `--debug-max-binlog-dump-events`
+
+* Command line: `--debug-max-binlog-dump-events=#`
+* Description: Has no effect. The server accepts the option, but no code uses its value.
+* Default: `0`
 
 #### `--debug-no-sync`
 
-* Description: `debug-no-sync[=#]`Disables system sync calls. Only for running tests or debugging!
+* Command line: `--debug-no-sync`
+* Description: Disables system sync calls. Use it only for running tests or for debugging.
+* Default: `OFF`
+
+#### `--debug-sporadic-binlog-dump-fail`
+
+* Command line: `--debug-sporadic-binlog-dump-fail`
+* Description: On a primary, makes every second binary log dump request from a replica fail with the error `Master failed COM_BINLOG_DUMP to test if slave can recover`, to test that replicas recover. No effect in release builds.
+* Default: `OFF`
 
 #### `--debug-sync-timeout`
 
-* Description: `debug-sync-timeout[=#]`Enable the debug sync facility and optionally specify a default wait timeout in seconds. A zero value keeps the facility disabled.
+* Command line: `--debug-sync-timeout[=#]`
+* Description: Enable the [Debug Sync facility](../../clients-and-utilities/testing-tools/mariadb-test/the-debug-sync-facility.md) and optionally specify a default wait timeout in seconds. A zero value keeps the facility disabled. Debug builds only.
 
 #### `--gdb`
 
-* Description: Set up signals usable for debugging.
+* Command line: `--gdb`, `--skip-gdb`
+* Description: Deprecated alias for [--debug-gdb](mariadbd-options.md#debug-gdb). From MariaDB 11.5, any use of the name, including `--disable-gdb` and `--skip-gdb`, logs this warning at startup: `--gdb is deprecated and will be removed in a future release. Please use --debug-gdb instead.` `--disable-gdb` and `--skip-gdb` are not separate options: they are the [`--disable-*`](mariadbd-options.md#disable) and `--skip-*` prefixes applied to `--gdb`.
 
 #### `--silent-startup`
 
 * Description: Don't print Notes to the [error log](../server-monitoring-logs/error-log.md) during startup.
 
-#### `--thread-alarm`
-
-* Description: Enable/disable system thread alarm calls. Should only be turned off (`--disable-thread-alarm`) when running tests or debugging!
-
 ### Debugging Options and System Variables
 
-* [core-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#core_file)
-* [debug](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#debug-debug_dbug)
-* [debug-no-thread-alarm](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#debug_no_thread_alarm)
+* [core-file](../variables-and-modes/server-system-variables.md#core_file)
+* [debug](../variables-and-modes/server-system-variables.md#debug-debug_dbug)
+* [debug-binlog-fsync-sleep](../variables-and-modes/server-system-variables.md#debug_binlog_fsync_sleep)
+* [debug-mutex-deadlock-detector](../variables-and-modes/server-system-variables.md#debug_mutex_deadlock_detector)
+* [debug-no-thread-alarm](../variables-and-modes/server-system-variables.md#debug_no_thread_alarm)
+* [debug-sync](../variables-and-modes/server-system-variables.md#debug_sync)
 
 ## Other Options
 
@@ -957,7 +998,7 @@ Options that are also system variables are listed after:
 #### `--allow-suspicious-udfs`
 
 * Command line: `--allow-suspicious-udfs`
-* Description: Allows use of [user-defined functions](../../server-usage/user-defined-functions/) consisting of only one symbol `x()` without corresponding `x_init()` or `x_deinit()`. That also means that one can load any function from any library, for example `exit()` from `libc.so`. Not recommended unless you require old UDFs with one symbol that cannot be recompiled. From [MariaDB 10.10](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.10/what-is-mariadb-1010), available as a [system variable](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#allow_suspicious_udfs) as well.
+* Description: Allows use of [user-defined functions](../../server-usage/user-defined-functions/) consisting of only one symbol `x()` without corresponding `x_init()` or `x_deinit()`. That also means that one can load any function from any library, for example `exit()` from `libc.so`. Not recommended unless you require old UDFs with one symbol that cannot be recompiled. From [MariaDB 10.10](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.10/what-is-mariadb-1010), available as a [system variable](../variables-and-modes/server-system-variables.md#allow_suspicious_udfs) as well.
 
 #### `--bootstrap`
 
@@ -974,11 +1015,6 @@ Options that are also system variables are listed after:
 * Command line: `--des-key-file=name`
 * Description: Load keys for [des\_encrypt()](../../reference/sql-functions/secondary-functions/encryption-hashing-and-compression-functions/des_encrypt.md) and [des\_decrypt()](../../reference/sql-functions/secondary-functions/encryption-hashing-and-compression-functions/des_decrypt.md) from the given file.
 * Removed: MariaDB 13.0, together with the `DES_ENCRYPT()`/`DES_DECRYPT()` functions and the `FLUSH DES_KEY_FILE` statement.
-
-#### `--exit-info`
-
-* Command line: `--exit-info[=#]`
-* Description: Used for debugging. Use at your own risk.
 
 #### `--getopt-prefix-matching`
 
@@ -1012,12 +1048,12 @@ Options that are also system variables are listed after:
 #### `--log-slow-time`
 
 * Command line: `--log-slow-time=#`
-* Description: Log all queries that have taken more than [long-query-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#long_query_time) seconds to execute to the slow query log, if active. The argument will be treated as a decimal value with microsecond precision.
+* Description: Log all queries that have taken more than [long-query-time](../variables-and-modes/server-system-variables.md#long_query_time) seconds to execute to the slow query log, if active. The argument will be treated as a decimal value with microsecond precision.
 
 #### `--log-tc`
 
 * Command line: `--log-tc=name`
-* Description: Defines the path to the memory-mapped file-based transaction coordinator log, which is only used if the [binary log](../server-monitoring-logs/binary-log/) is disabled. If you have two or more XA-capable storage engines enabled, then a transaction coordinator log must be available. See [Transaction Coordinator Log](../server-monitoring-logs/transaction-coordinator-log/) for more information. Also see the [log\_tc\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_tc_size) system variable and the [--tc-heuristic-recover](mariadbd-options.md#tc-heuristic-recover) option.
+* Description: Defines the path to the memory-mapped file-based transaction coordinator log, which is only used if the [binary log](../server-monitoring-logs/binary-log/) is disabled. If you have two or more XA-capable storage engines enabled, then a transaction coordinator log must be available. See [Transaction Coordinator Log](../server-monitoring-logs/transaction-coordinator-log/) for more information. Also see the [log\_tc\_size](../variables-and-modes/server-system-variables.md#log_tc_size) system variable and the [--tc-heuristic-recover](mariadbd-options.md#tc-heuristic-recover) option.
 * Default Value: `tc.log`
 
 #### `--master-connect-retry`
@@ -1080,7 +1116,7 @@ Options that are also system variables are listed after:
 #### `--skip-grant-tables`
 
 * Command line: `--skip-grant-tables`
-* Description: Start without grant tables. This gives all users FULL ACCESS to all tables, which is useful in case of a lost root password. Use [mariadb-admin flush-privileges](../../clients-and-utilities/administrative-tools/mariadb-admin.md), [mariadb-admin reload](../../clients-and-utilities/administrative-tools/mariadb-admin.md) or [FLUSH PRIVILEGES](../../reference/sql-statements/administrative-sql-statements/flush-commands/flush.md) to resume using the grant tables. From [MariaDB 10.10](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.10/what-is-mariadb-1010), available as a [system variable](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_grant_tables) as well.
+* Description: Start without grant tables. This gives all users FULL ACCESS to all tables, which is useful in case of a lost root password. Use [mariadb-admin flush-privileges](../../clients-and-utilities/administrative-tools/mariadb-admin.md), [mariadb-admin reload](../../clients-and-utilities/administrative-tools/mariadb-admin.md) or [FLUSH PRIVILEGES](../../reference/sql-statements/administrative-sql-statements/flush-commands/flush.md) to resume using the grant tables. From [MariaDB 10.10](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.10/what-is-mariadb-1010), available as a [system variable](../variables-and-modes/server-system-variables.md#skip_grant_tables) as well.
 
 Because the [Event Scheduler](../../server-usage/triggers-events/event-scheduler/) also depends on the grant tables for its functionality, it is automatically disabled when running with `--skip-grant-tables`.
 
@@ -1112,17 +1148,21 @@ Because the [Event Scheduler](../../server-usage/triggers-events/event-scheduler
 #### `--stack-trace`
 
 * Command line: `--stack-trace`, `--skip-stack-trace`
-* Description: Print a stack trace on failure. Enabled by default, disable with `-skip-stack-trace`.
+* Description: When the server crashes on a fatal signal, prints a symbolic stack trace to the [error log](../server-monitoring-logs/error-log.md), with a pointer to [How to Produce a Full Stack Trace for mariadbd](../../reference/product-development/mariadb-fault-finding/how-to-produce-a-full-stack-trace-for-mariadbd.md). Include this output in bug reports. Enabled by default, except in builds with AddressSanitizer or MemorySanitizer. Disable with `--skip-stack-trace`.
+  * On Linux and other Unix-like systems, the fatal signals handled are `SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGILL`, and `SIGFPE`.
+  * Only available on builds with stack-trace support.
+  * To also get a core dump, set [core\_file](../variables-and-modes/server-system-variables.md#core_file). On Linux and other Unix-like systems, the core dump is written by the operating system, not by the server, after the server has written its crash report. Whether it's written, and where it ends up, depends on the operating system's settings. On Windows, the server writes a minidump file itself. See [Enabling Core Dumps](../../reference/product-development/mariadb-fault-finding/enabling-core-dumps.md).
+  * With `--skip-stack-trace`, what happens on a crash depends on `core_file`. If it is off, the server installs no handler for these signals, so the operating system's default action ends the server and nothing is written to the error log. If it is on, the server still writes the crash report (`got signal ...`, the server version and, if available, the current query), but no stack trace, before letting the operating system write a core dump.
 
 #### `--symbolic-links`
 
 * Command line: `--symbolic-links`
-* Description: Enables symbolic link support. When set, the [have\_symlink](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#have_symlink) system variable shows as `YES`. Silently ignored in Windows. Use `--skip-symbolic-links` to disable.
+* Description: Enables symbolic link support. When set, the [have\_symlink](../variables-and-modes/server-system-variables.md#have_symlink) system variable shows as `YES`. Silently ignored in Windows. Use `--skip-symbolic-links` to disable.
 
 #### `--tc-heuristic-recover`
 
 * Command line: `--tc-heuristic-recover=name`
-* Description: If [manual heuristic recovery](../server-monitoring-logs/transaction-coordinator-log/heuristic-recovery-with-the-transaction-coordinator-log.md) is needed, this option defines the decision to use in the heuristic recovery process. Manual heuristic recovery may be needed if the [transaction coordination log](../server-monitoring-logs/transaction-coordinator-log/) is missing or if it doesn't contain all prepared transactions. This option can be set to `OFF`, `COMMIT`, or `ROLLBACK`. The default is `OFF`. See also the [--log-tc](mariadbd-options.md#log-tc) server option and the [log\_tc\_size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_tc_size) system variable.
+* Description: If [manual heuristic recovery](../server-monitoring-logs/transaction-coordinator-log/heuristic-recovery-with-the-transaction-coordinator-log.md) is needed, this option defines the decision to use in the heuristic recovery process. Manual heuristic recovery may be needed if the [transaction coordination log](../server-monitoring-logs/transaction-coordinator-log/) is missing or if it doesn't contain all prepared transactions. This option can be set to `OFF`, `COMMIT`, or `ROLLBACK`. The default is `OFF`. See also the [--log-tc](mariadbd-options.md#log-tc) server option and the [log\_tc\_size](../variables-and-modes/server-system-variables.md#log_tc_size) system variable.
 
 #### `--temp-pool`
 
@@ -1152,152 +1192,152 @@ Because the [Event Scheduler](../../server-usage/triggers-events/event-scheduler
 
 ## Other Options and System Variables
 
-* [allow-suspicious-udfs](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#allow_suspicious_udfs)
-* [automatic-sp-privileges](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#automatic_sp_privileges)
-* [back-log](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#back_log)
-* [basedir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#basedir)
-* [check-constraint-checks](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#check_constraint_checks)
+* [allow-suspicious-udfs](../variables-and-modes/server-system-variables.md#allow_suspicious_udfs)
+* [automatic-sp-privileges](../variables-and-modes/server-system-variables.md#automatic_sp_privileges)
+* [back-log](../variables-and-modes/server-system-variables.md#back_log)
+* [basedir](../variables-and-modes/server-system-variables.md#basedir)
+* [check-constraint-checks](../variables-and-modes/server-system-variables.md#check_constraint_checks)
 * [column-compression-threshold](../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md#column_compression_threshold)
 * [column-compression-zlib-level](../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md#column_compression_zlib_level)
 * [column-compression-zlib-strategy](../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md#column_compression_zlib_strategy)
 * [column-compression-zlib-wrap](../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md#column_compression_zlib_wrap)
-* [completion-type](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#completion_type)
-* [connect-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#connect_timeout)
-* [datadir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir)
-* [date-format](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#date_format)
-* [datetime-format](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datetime_format)
+* [completion-type](../variables-and-modes/server-system-variables.md#completion_type)
+* [connect-timeout](../variables-and-modes/server-system-variables.md#connect_timeout)
+* [datadir](../variables-and-modes/server-system-variables.md#datadir)
+* [date-format](../variables-and-modes/server-system-variables.md#date_format)
+* [datetime-format](../variables-and-modes/server-system-variables.md#datetime_format)
 * [deadlock-search-depth-long](../../server-usage/storage-engines/aria/aria-system-variables.md#deadlock_search_depth_long)
 * [deadlock-search-depth-short](../../server-usage/storage-engines/aria/aria-system-variables.md#deadlock_search_depth_short)
 * [deadlock-timeout-long](../../server-usage/storage-engines/aria/aria-system-variables.md#deadlock_timeout_long)
 * [deadlock-timeout-short](../../server-usage/storage-engines/aria/aria-system-variables.md#deadlock_timeout_short)
-* [default-password-lifetime](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_password_lifetime)
-* [default-regex-flags](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_regex_flags)
-* [default-storage-engine](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_storage_engine)
-* [delay-key-write](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#delay_key_write)
-* [disconnect-on-expired-password](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#disconnect_on_expired_password)
-* [div-precision-increment](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#div_precision_increment)
-* [enable-named-pipe](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#named_pipe)
+* [default-password-lifetime](../variables-and-modes/server-system-variables.md#default_password_lifetime)
+* [default-regex-flags](../variables-and-modes/server-system-variables.md#default_regex_flags)
+* [default-storage-engine](../variables-and-modes/server-system-variables.md#default_storage_engine)
+* [delay-key-write](../variables-and-modes/server-system-variables.md#delay_key_write)
+* [disconnect-on-expired-password](../variables-and-modes/server-system-variables.md#disconnect_on_expired_password)
+* [div-precision-increment](../variables-and-modes/server-system-variables.md#div_precision_increment)
+* [enable-named-pipe](../variables-and-modes/server-system-variables.md#named_pipe)
 * [encrypt-binlog](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#encrypt_binlog)
-* [encrypt-tmp-disk-tables](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#encrypt_tmp_disk_tables)
-* [encrypt-tmp-files](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#encrypt_tmp_files)
-* [eq-range-index-dive-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#eq_range_index_dive_limit)
-* [event-scheduler](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#event_scheduler)
+* [encrypt-tmp-disk-tables](../variables-and-modes/server-system-variables.md#encrypt_tmp_disk_tables)
+* [encrypt-tmp-files](../variables-and-modes/server-system-variables.md#encrypt_tmp_files)
+* [eq-range-index-dive-limit](../variables-and-modes/server-system-variables.md#eq_range_index_dive_limit)
+* [event-scheduler](../variables-and-modes/server-system-variables.md#event_scheduler)
 * [expire-logs-days](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#expire_logs_days)
-* [explicit-defaults-for-timestamp](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#explicit_defaults_for_timestamp)
+* [explicit-defaults-for-timestamp](../variables-and-modes/server-system-variables.md#explicit_defaults_for_timestamp)
 * [extra-max-connections](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
 * [extra-port](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
-* [flush](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#flush)
-* [flush-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#flush_time)
-* [ft-boolean-syntax](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#ft_boolean_syntax)
-* [ft-max-word-len](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#ft_max_word_len)
-* [ft-min-word-len](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#ft_min_word_len)
-* [ft-query-expansion-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#ft_query_expansion_limit)
-* [ft-stopword-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#ft_stopword_file)
-* [general-log](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#general_log)
-* [general-log-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#general_log_file)
-* [group-concat-max-len](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#group_concat_max_len)
-* [histogram-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#histogram_size)
-* [histogram-type](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#histogram_type)
-* [host-cache-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#host_cache_size)
-* [idle-readonly-transaction-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#idle_readonly_transaction_timeout)
-* [idle-transaction-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#idle_transaction_timeout)
-* [idle-write-transaction-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#idle_write_transaction_timeout)
-* [ignore-db-dirs](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#ignore_db_dirs)
-* [in-predicate-conversion-threshold](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#in_predicate_conversion_threshold)
-* [init-connect](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#init_connect)
-* [init-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#init_file)
-* [interactive-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#interactive_timeout)
-* [large-pages](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#large_pages)
-* [local-infile](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#local_infile)
-* [lock-wait-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lock_wait_timeout)
-* [log-disabled-statements](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_disabled_statements)
-* [log-error](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_error)
-* [log-output](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_output)
-* [log-queries-not-using-indexes](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_queries_not_using_indexes)
-* [log-slow-admin-statements](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_admin_statements)
+* [flush](../variables-and-modes/server-system-variables.md#flush)
+* [flush-time](../variables-and-modes/server-system-variables.md#flush_time)
+* [ft-boolean-syntax](../variables-and-modes/server-system-variables.md#ft_boolean_syntax)
+* [ft-max-word-len](../variables-and-modes/server-system-variables.md#ft_max_word_len)
+* [ft-min-word-len](../variables-and-modes/server-system-variables.md#ft_min_word_len)
+* [ft-query-expansion-limit](../variables-and-modes/server-system-variables.md#ft_query_expansion_limit)
+* [ft-stopword-file](../variables-and-modes/server-system-variables.md#ft_stopword_file)
+* [general-log](../variables-and-modes/server-system-variables.md#general_log)
+* [general-log-file](../variables-and-modes/server-system-variables.md#general_log_file)
+* [group-concat-max-len](../variables-and-modes/server-system-variables.md#group_concat_max_len)
+* [histogram-size](../variables-and-modes/server-system-variables.md#histogram_size)
+* [histogram-type](../variables-and-modes/server-system-variables.md#histogram_type)
+* [host-cache-size](../variables-and-modes/server-system-variables.md#host_cache_size)
+* [idle-readonly-transaction-timeout](../variables-and-modes/server-system-variables.md#idle_readonly_transaction_timeout)
+* [idle-transaction-timeout](../variables-and-modes/server-system-variables.md#idle_transaction_timeout)
+* [idle-write-transaction-timeout](../variables-and-modes/server-system-variables.md#idle_write_transaction_timeout)
+* [ignore-db-dirs](../variables-and-modes/server-system-variables.md#ignore_db_dirs)
+* [in-predicate-conversion-threshold](../variables-and-modes/server-system-variables.md#in_predicate_conversion_threshold)
+* [init-connect](../variables-and-modes/server-system-variables.md#init_connect)
+* [init-file](../variables-and-modes/server-system-variables.md#init_file)
+* [interactive-timeout](../variables-and-modes/server-system-variables.md#interactive_timeout)
+* [large-pages](../variables-and-modes/server-system-variables.md#large_pages)
+* [local-infile](../variables-and-modes/server-system-variables.md#local_infile)
+* [lock-wait-timeout](../variables-and-modes/server-system-variables.md#lock_wait_timeout)
+* [log-disabled-statements](../variables-and-modes/server-system-variables.md#log_disabled_statements)
+* [log-error](../variables-and-modes/server-system-variables.md#log_error)
+* [log-output](../variables-and-modes/server-system-variables.md#log_output)
+* [log-queries-not-using-indexes](../variables-and-modes/server-system-variables.md#log_queries_not_using_indexes)
+* [log-slow-admin-statements](../variables-and-modes/server-system-variables.md#log_slow_admin_statements)
 * [log-slow-always-query-time](../server-monitoring-logs/slow-query-log/log_slow_always_query_time-system-variable.md)
-* [log-slow-disabled-statements](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_disabled_statements)
-* [log-slow-filter](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_filter)
-* [log-slow-min-examined-row-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_min_examined_row_limit)
-* [log-slow-query](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_query)
-* [log-slow-query-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_query_file)
-* [log-slow-query-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_query_time)
-* [log-slow-rate-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_rate_limit)
+* [log-slow-disabled-statements](../variables-and-modes/server-system-variables.md#log_slow_disabled_statements)
+* [log-slow-filter](../variables-and-modes/server-system-variables.md#log_slow_filter)
+* [log-slow-min-examined-row-limit](../variables-and-modes/server-system-variables.md#log_slow_min_examined_row_limit)
+* [log-slow-query](../variables-and-modes/server-system-variables.md#log_slow_query)
+* [log-slow-query-file](../variables-and-modes/server-system-variables.md#log_slow_query_file)
+* [log-slow-query-time](../variables-and-modes/server-system-variables.md#log_slow_query_time)
+* [log-slow-rate-limit](../variables-and-modes/server-system-variables.md#log_slow_rate_limit)
 * [log-slow-slave-statements](../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#log_slow_slave_statements)
-* [log-slow-verbosity](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_slow_verbosity)
-* [log-tc-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_tc_size)
-* [log-warnings](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_warnings)
-* [long-query-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#long_query_time)
-* [low-priority-updates](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#low_priority_updates)
-* [lower-case-table-names](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lower_case_table_names)
-* [max-allowed-packet](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet)
-* [max-connections](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_connections)
-* [max-connect-errors](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_connect_errors)
-* [max-delayed-threads](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_delayed_threads)
-* [max-digest-length](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_digest_length)
-* [max-error-count](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_error_count)
-* [max-length-for-sort-data](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_length_for_sort_data)
-* [max\_open\_cursors](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_open_cursors)
-* [max-password-errors](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_password_errors)
-* [max-prepared-stmt-count](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_prepared_stmt_count)
-* [max-recursive-iterations](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_recursive_iterations)
-* [max-rowid-filter-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_rowid_filter_size)
-* [max-session-mem-used](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_session_mem_used)
-* [max-sp-recursion-depth](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_sp_recursion_depth)
-* [max-statement-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_statement_time)
+* [log-slow-verbosity](../variables-and-modes/server-system-variables.md#log_slow_verbosity)
+* [log-tc-size](../variables-and-modes/server-system-variables.md#log_tc_size)
+* [log-warnings](../variables-and-modes/server-system-variables.md#log_warnings)
+* [long-query-time](../variables-and-modes/server-system-variables.md#long_query_time)
+* [low-priority-updates](../variables-and-modes/server-system-variables.md#low_priority_updates)
+* [lower-case-table-names](../variables-and-modes/server-system-variables.md#lower_case_table_names)
+* [max-allowed-packet](../variables-and-modes/server-system-variables.md#max_allowed_packet)
+* [max-connections](../variables-and-modes/server-system-variables.md#max_connections)
+* [max-connect-errors](../variables-and-modes/server-system-variables.md#max_connect_errors)
+* [max-delayed-threads](../variables-and-modes/server-system-variables.md#max_delayed_threads)
+* [max-digest-length](../variables-and-modes/server-system-variables.md#max_digest_length)
+* [max-error-count](../variables-and-modes/server-system-variables.md#max_error_count)
+* [max-length-for-sort-data](../variables-and-modes/server-system-variables.md#max_length_for_sort_data)
+* [max\_open\_cursors](../variables-and-modes/server-system-variables.md#max_open_cursors)
+* [max-password-errors](../variables-and-modes/server-system-variables.md#max_password_errors)
+* [max-prepared-stmt-count](../variables-and-modes/server-system-variables.md#max_prepared_stmt_count)
+* [max-recursive-iterations](../variables-and-modes/server-system-variables.md#max_recursive_iterations)
+* [max-rowid-filter-size](../variables-and-modes/server-system-variables.md#max_rowid_filter_size)
+* [max-session-mem-used](../variables-and-modes/server-system-variables.md#max_session_mem_used)
+* [max-sp-recursion-depth](../variables-and-modes/server-system-variables.md#max_sp_recursion_depth)
+* [max-statement-time](../variables-and-modes/server-system-variables.md#max_statement_time)
 * [max-tmp-session-space-usage](../../security/limiting-size-of-created-disk-temporary-files-and-tables/max_tmp_session_space_usage-system-variable.md)
-* [max-tmp-tables](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_tmp_tables)
+* [max-tmp-tables](../variables-and-modes/server-system-variables.md#max_tmp_tables)
 * [max-tmp-total-space-usage](../../security/limiting-size-of-created-disk-temporary-files-and-tables/max_tmp_total_space_usage-system-variable.md)
-* [max-user-connections](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_user_connections)
-* [max-write-lock-count](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_write_lock_count)
-* [metadata-locks-cache-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#metadata_locks_cache_size)
-* [metadata-locks-hash-instances](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#metadata_locks_hash_instances)
-* [metadata-locks-instances](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#metadata_locks_instances)
-* [min-examined-row-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#min_examined_row_limit)
-* [mrr-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#mrr_buffer_size)
-* [--mysql56-temporal-format](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#mysql56_temporal_format)
-* [net-buffer-length](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#net_buffer_length)
-* [net-read-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#net_read_timeout)
-* [net-retry-count](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#net_retry_count)
-* [net-write-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#net_write_timeout)
-* [open-files-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#open_files_limit)
-* [pid-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#pid_file)
-* [plugin-dir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#plugin_dir)
-* [plugin-maturity](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#plugin_maturity)
-* [port](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#port)
-* [preload-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#preload_buffer_size)
-* [profiling-history-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#profiling_history_size)
-* [progress-report-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#progress_report_time)
-* [proxy-protocol-networks](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#proxy_protocol_networks)
-* [query-cache-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#query_cache_limit)
-* [query-cache-min-res-unit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#query_cache_min_res_unit)
-* [query-cache-strip-comments](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#query_cache_strip_comments)
-* [query-cache-wlock-invalidate](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#query_cache_wlock_invalidate)
-* [read-rnd-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#read_rnd_buffer_size)
-* [read-only](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#read_only)
-* [redirect-url](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#redirect_url)
-* [require-secure-transport](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#require_secure_transport)
-* [secure-auth](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_auth)
-* [secure-file-priv](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_file_priv)
-* [secure-timestamp](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_timestamp)
-* [session-track-schema](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#session_track_schema)
-* [session-track-state-change](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#session_track_state_change)
-* [session-track-system-variables](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#session_track_system_variables)
-* [session-track-transaction-info](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#session_track_transaction_info)
-* [skip-automatic-sp-privileges](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#automatic_sp_privileges)
-* [skip-external-locking](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_external_locking)
-* [skip-large-pages](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#large_pages)
-* [skip-log-error](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_error)
-* [skip-name-resolve](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_name_resolve)
-* [skip-networking](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_networking)
-* [skip-show-database](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#skip_show_database)
-* [slow-launch-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#slow_launch_time)
-* [slow-query-log](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#slow_query_log)
-* [slow-query-log-file](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#slow_query_log_file)
-* [socket](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#socket)
-* [sort-buffer-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#sort_buffer_size)
-* [sql-if-exists](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#sql_if_exists)
-* [sql-mode](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#sql_mode)
+* [max-user-connections](../variables-and-modes/server-system-variables.md#max_user_connections)
+* [max-write-lock-count](../variables-and-modes/server-system-variables.md#max_write_lock_count)
+* [metadata-locks-cache-size](../variables-and-modes/server-system-variables.md#metadata_locks_cache_size)
+* [metadata-locks-hash-instances](../variables-and-modes/server-system-variables.md#metadata_locks_hash_instances)
+* [metadata-locks-instances](../variables-and-modes/server-system-variables.md#metadata_locks_instances)
+* [min-examined-row-limit](../variables-and-modes/server-system-variables.md#min_examined_row_limit)
+* [mrr-buffer-size](../variables-and-modes/server-system-variables.md#mrr_buffer_size)
+* [--mysql56-temporal-format](../variables-and-modes/server-system-variables.md#mysql56_temporal_format)
+* [net-buffer-length](../variables-and-modes/server-system-variables.md#net_buffer_length)
+* [net-read-timeout](../variables-and-modes/server-system-variables.md#net_read_timeout)
+* [net-retry-count](../variables-and-modes/server-system-variables.md#net_retry_count)
+* [net-write-timeout](../variables-and-modes/server-system-variables.md#net_write_timeout)
+* [open-files-limit](../variables-and-modes/server-system-variables.md#open_files_limit)
+* [pid-file](../variables-and-modes/server-system-variables.md#pid_file)
+* [plugin-dir](../variables-and-modes/server-system-variables.md#plugin_dir)
+* [plugin-maturity](../variables-and-modes/server-system-variables.md#plugin_maturity)
+* [port](../variables-and-modes/server-system-variables.md#port)
+* [preload-buffer-size](../variables-and-modes/server-system-variables.md#preload_buffer_size)
+* [profiling-history-size](../variables-and-modes/server-system-variables.md#profiling_history_size)
+* [progress-report-time](../variables-and-modes/server-system-variables.md#progress_report_time)
+* [proxy-protocol-networks](../variables-and-modes/server-system-variables.md#proxy_protocol_networks)
+* [query-cache-limit](../variables-and-modes/server-system-variables.md#query_cache_limit)
+* [query-cache-min-res-unit](../variables-and-modes/server-system-variables.md#query_cache_min_res_unit)
+* [query-cache-strip-comments](../variables-and-modes/server-system-variables.md#query_cache_strip_comments)
+* [query-cache-wlock-invalidate](../variables-and-modes/server-system-variables.md#query_cache_wlock_invalidate)
+* [read-rnd-buffer-size](../variables-and-modes/server-system-variables.md#read_rnd_buffer_size)
+* [read-only](../variables-and-modes/server-system-variables.md#read_only)
+* [redirect-url](../variables-and-modes/server-system-variables.md#redirect_url)
+* [require-secure-transport](../variables-and-modes/server-system-variables.md#require_secure_transport)
+* [secure-auth](../variables-and-modes/server-system-variables.md#secure_auth)
+* [secure-file-priv](../variables-and-modes/server-system-variables.md#secure_file_priv)
+* [secure-timestamp](../variables-and-modes/server-system-variables.md#secure_timestamp)
+* [session-track-schema](../variables-and-modes/server-system-variables.md#session_track_schema)
+* [session-track-state-change](../variables-and-modes/server-system-variables.md#session_track_state_change)
+* [session-track-system-variables](../variables-and-modes/server-system-variables.md#session_track_system_variables)
+* [session-track-transaction-info](../variables-and-modes/server-system-variables.md#session_track_transaction_info)
+* [skip-automatic-sp-privileges](../variables-and-modes/server-system-variables.md#automatic_sp_privileges)
+* [skip-external-locking](../variables-and-modes/server-system-variables.md#skip_external_locking)
+* [skip-large-pages](../variables-and-modes/server-system-variables.md#large_pages)
+* [skip-log-error](../variables-and-modes/server-system-variables.md#log_error)
+* [skip-name-resolve](../variables-and-modes/server-system-variables.md#skip_name_resolve)
+* [skip-networking](../variables-and-modes/server-system-variables.md#skip_networking)
+* [skip-show-database](../variables-and-modes/server-system-variables.md#skip_show_database)
+* [slow-launch-time](../variables-and-modes/server-system-variables.md#slow_launch_time)
+* [slow-query-log](../variables-and-modes/server-system-variables.md#slow_query_log)
+* [slow-query-log-file](../variables-and-modes/server-system-variables.md#slow_query_log_file)
+* [socket](../variables-and-modes/server-system-variables.md#socket)
+* [sort-buffer-size](../variables-and-modes/server-system-variables.md#sort_buffer_size)
+* [sql-if-exists](../variables-and-modes/server-system-variables.md#sql_if_exists)
+* [sql-mode](../variables-and-modes/server-system-variables.md#sql_mode)
 * [ssl-ca](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md)
 * [ssl-capath](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md)
 * [ssl-cert](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md)
@@ -1306,18 +1346,18 @@ Because the [Event Scheduler](../../server-usage/triggers-events/event-scheduler
 * [ssl-crlpath](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md)
 * [ssl-key](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md)
 * [ssl-passphrase](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md#ssl_passphrase)
-* [standard\_compliant\_cte](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#standard_compliant_cte)
-* [stored-program-cache](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#stored_program_cache)
-* [strict\_password\_validation](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#strict_password_validation)
-* [sync-frm](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#sync_frm)
+* [standard\_compliant\_cte](../variables-and-modes/server-system-variables.md#standard_compliant_cte)
+* [stored-program-cache](../variables-and-modes/server-system-variables.md#stored_program_cache)
+* [strict\_password\_validation](../variables-and-modes/server-system-variables.md#strict_password_validation)
+* [sync-frm](../variables-and-modes/server-system-variables.md#sync_frm)
 * [system-versioning-alter-history](../../reference/sql-structure/temporal-tables/system-versioned-tables.md#system_versioning_alter_history)
 * [system-versioning-asof](../../reference/sql-structure/temporal-tables/system-versioned-tables.md#system_versioning_asof)
 * [system-versioning-insert-history](../../reference/sql-structure/temporal-tables/system-versioned-tables.md#system_versioning_insert_history)
-* [tcp-keepalive-interval](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tcp_keepalive_interval)
-* [tcp-keepalive-probes](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tcp_keepalive_probes)
-* [tcp-keepalive-time](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tcp_keepalive_time)
-* [tcp-nodelay](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tcp_nodelay)
-* [thread-cache-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#thread_cache_size)
+* [tcp-keepalive-interval](../variables-and-modes/server-system-variables.md#tcp_keepalive_interval)
+* [tcp-keepalive-probes](../variables-and-modes/server-system-variables.md#tcp_keepalive_probes)
+* [tcp-keepalive-time](../variables-and-modes/server-system-variables.md#tcp_keepalive_time)
+* [tcp-nodelay](../variables-and-modes/server-system-variables.md#tcp_nodelay)
+* [thread-cache-size](../variables-and-modes/server-system-variables.md#thread_cache_size)
 * [thread-handling](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#thread_handling)
 * [thread-pool-dedicated-listener](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
 * [thread-pool-exact-stats](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
@@ -1329,18 +1369,18 @@ Because the [Event Scheduler](../../server-usage/triggers-events/event-scheduler
 * [thread-pool-priority](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
 * [thread-pool-size](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
 * [thread-pool-stall-limit](../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md)
-* [thread-stack](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#thread_stack)
-* [time-format](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#time_format)
+* [thread-stack](../variables-and-modes/server-system-variables.md#thread_stack)
+* [time-format](../variables-and-modes/server-system-variables.md#time_format)
 * [tls-version](../../security/encryption/data-in-transit-encryption/ssltls-system-variables.md)
-* [tmpdir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tmpdir)
-* [transaction-isolation](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tx_isolation)
-* [transaction-alloc-block-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#transaction_alloc_block_size)
-* [transaction-prealloc-size](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#transaction_prealloc_size)
-* [transaction-read-only](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#tx_read_only)
-* [updatable-views-with-limit](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#updatable_views_with_limit)
+* [tmpdir](../variables-and-modes/server-system-variables.md#tmpdir)
+* [transaction-isolation](../variables-and-modes/server-system-variables.md#tx_isolation)
+* [transaction-alloc-block-size](../variables-and-modes/server-system-variables.md#transaction_alloc_block_size)
+* [transaction-prealloc-size](../variables-and-modes/server-system-variables.md#transaction_prealloc_size)
+* [transaction-read-only](../variables-and-modes/server-system-variables.md#tx_read_only)
+* [updatable-views-with-limit](../variables-and-modes/server-system-variables.md#updatable_views_with_limit)
 * [userstat](../../ha-and-performance/optimization-and-tuning/query-optimizations/statistics-for-optimizing-queries/user-statistics.md#userstat)
-* [version](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#version)
-* [wait-timeout](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#wait_timeout)
+* [version](../variables-and-modes/server-system-variables.md#version)
+* [wait-timeout](../variables-and-modes/server-system-variables.md#wait_timeout)
 
 ## Authentication Plugins - Options and System Variables
 
@@ -1356,7 +1396,7 @@ The options related to the [gssapi](../../security/authentication-with-enterpris
 
 ### Authentication Plugin - `named_pipe`
 
-The options related to the [named\_pipe](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#named_pipe) authentication plugin can be found [here](../../reference/plugins/authentication-plugins/authentication-plugin-named-pipe.md#options).
+The options related to the [named\_pipe](../variables-and-modes/server-system-variables.md#named_pipe) authentication plugin can be found [here](../../reference/plugins/authentication-plugins/authentication-plugin-named-pipe.md#options).
 
 ### Authentication Plugin - `pam`
 

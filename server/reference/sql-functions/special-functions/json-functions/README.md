@@ -9,7 +9,7 @@ description: >-
 - [JSONPath Expressions](jsonpath-expressions.md)
 - [Differences between JSON\_QUERY and JSON\_VALUE](differences-between-json_query-and-json_value.md)
 - [JSON\_ARRAY](json_array.md)
-- [JSON\_ARRAYAGG](json_arrayagg.md)
+- [JSON\_ARRAYAGG](../../aggregate-functions/json_arrayagg.md)
 - [JSON\_ARRAY\_APPEND](json_array_append.md)
 - [JSON\_ARRAY\_INSERT](json_array_insert.md)
 - [JSON\_ARRAY\_INTERSECT](json_array_intersect.md)
@@ -33,7 +33,7 @@ description: >-
 - [JSON\_OBJECT](json_object.md)
 - [JSON\_OBJECT\_FILTER\_KEYS](json_object_filter_keys.md)
 - [JSON\_OBJECT\_TO\_ARRAY](json_object_to_array.md)
-- [JSON\_OBJECTAGG](json_objectagg.md)
+- [JSON\_OBJECTAGG](../../aggregate-functions/json_objectagg.md)
 - [JSON\_OVERLAPS](json_overlaps.md)
 - [JSON\_PRETTY](json_pretty.md)
 - [JSON\_QUERY](json_query.md)
@@ -51,3 +51,5 @@ description: >-
 - [JSON Validation Function](json-validation-function.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

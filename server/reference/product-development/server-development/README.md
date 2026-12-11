@@ -37,8 +37,8 @@ Outlines the workflow for contributing to MariaDB via GitHub, including branch m
 
 {% columns %}
 {% column %}
-{% content-ref url="mariadb-fault-finding/" %}
-[mariadb-fault-finding](mariadb-fault-finding/)
+{% content-ref url="../mariadb-fault-finding/" %}
+[mariadb-fault-finding](../mariadb-fault-finding/)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -72,3 +72,5 @@ A guide to the essential software and utilities recommended for building, testin
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

@@ -1,9 +1,10 @@
 ---
-description: GridGain 8.8.36 brings stability improvements and fixes for GridGain.
-hidden: true
+description: GridGain 8.8.36 brings stability improvements and fixes for GridGain. Released on 2023-12-06.
 ---
 
 # GridGain 8.8.36 Release Notes
+
+**Release date:** 6 Dec 2023
 
 GridGain 8.8.36 brings stability improvements for GridGain.
 
@@ -147,6 +148,10 @@ Add the `GridGain.Ignite` dependency to your project, so that jars from it are i
 To run .NET SDK commands, install the .NET SDK. For more details, click [here](https://docs.microsoft.com/en-us/dotnet/core/install/windows?tabs=net60#dependencies).
 
 ## We Value Your Feedback
-Your comments and suggestions are always welcome. You can reach us here: docs@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
 
 Please visit the [documentation](https://gridgain.com/docs) for more information.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

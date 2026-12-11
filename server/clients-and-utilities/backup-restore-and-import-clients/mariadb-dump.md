@@ -172,7 +172,7 @@ Adds [STOP SLAVE](../../reference/sql-statements/administrative-sql-statements/r
 
 #### --as-of=name
 
-As of the given timestamp, dump the [system versioned table(s)](../../reference/sql-structure/temporal-tables/system-versioned-tables.md). Note that table structures are always dumped regardless of the date/time specified; only the data is filtered by the timestamp. The `--tz-utc` setting is used to understand the timestamp argument; for important interaction details, see [--tz-utc](mariadb-dump.md#tz-utc). This option is available from MariaDB 10.7.
+As of the given timestamp, dump the [system versioned table(s)](../../reference/sql-structure/temporal-tables/system-versioned-tables.md). Note that table structures are always dumped regardless of the date/time specified; only the data is filtered by the timestamp. The `--tz-utc` setting is used to understand the timestamp argument; for important interaction details, see [--tz-utc](mariadb-dump.md#tz-utc). This option is available from MariaDB 10.7, and from MariaDB Enterprise Server 10.6.8-4.
 
 If no data is available for the specified timestamp (for example, a date before any records were entered), only the table structure (CREATE, TABLE statement) will be dumped.
 
@@ -284,7 +284,7 @@ If the `--comments` option and this option are given, `mariadb-dump` produces a 
 
 #### -H, --dump-history
 
-Dump tables with [history](../../reference/sql-structure/temporal-tables/system-versioned-tables.md). This option is available from MariaDB 10.11. Until this option was introduced, `mariadb-dump` could not read historical rows from versioned tables, and so historical data would not be backed up. Use also `--update-history` if upgrading to MariaDB 11.5 or newer from a version before 11.5.
+Dump tables with [history](../../reference/sql-structure/temporal-tables/system-versioned-tables.md). This option is available from MariaDB 10.11. Until this option was introduced, `mariadb-dump` could not read historical rows from versioned tables, and so historical data would not be backed up. Use also `--update-history` if the dump goes from a server with the old `TIMESTAMP` range to one with the extended range: from before MariaDB Community Server 11.5 to 11.5 or later, or from before MariaDB Enterprise Server 11.4 to 11.4 or later.
 
 #### --dump-slave\[=value]
 
@@ -484,7 +484,7 @@ The initial buffer size for client/server TCP/IP and socket communication. This 
 
 #### --no-autocommit
 
-Enclose the [INSERT](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert.md) statements for each dumped table within [SET autocommit = 0](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#autocommit) and [COMMIT](../../reference/sql-statements/transactions/commit.md) statements. `ON` by default from MariaDB 11.8 to allow faster data loading by InnoDB, writing only one undo log for the whole operation.
+Enclose the [INSERT](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert.md) statements for each dumped table within [SET autocommit = 0](../../server-management/variables-and-modes/server-system-variables.md#autocommit) and [COMMIT](../../reference/sql-statements/transactions/commit.md) statements. `ON` by default from MariaDB 11.8 to allow faster data loading by InnoDB, writing only one undo log for the whole operation.
 
 #### -n, --no-create-db
 
@@ -704,7 +704,7 @@ Note the interaction of this option with `--as-of` when dumping versioned data.
 
 #### --update-history
 
-This option updates the `row_end` history timestamp to support dates up to the year 2106. When enabled, it also activates `tz-utc`. The option should be used when upgrading to **MariaDB 11.5 or later**, ensuring compatibility with extended date ranges and proper time zone handling.
+This option updates the `row_end` history timestamp to support dates up to the year 2106. When enabled, it also activates `tz-utc`. The option should be used when upgrading from an earlier version to **MariaDB Community Server 11.5 or later**, or to **MariaDB Enterprise Server 11.4 or later**, ensuring compatibility with extended date ranges and proper time zone handling.
 
 #### -u _username_, --user=_username_
 
@@ -1013,7 +1013,7 @@ stored that use the InnoDB storage engine.
 
 * [mariadb-backup](../../server-usage/backup-and-restore/mariadb-backup/)
 * [MariaDB point-in-time recovery](https://www.youtube.com/watch?v=ezHmnNmmcDo) (video)
-* [MariaDB Enterprise Backup](../../server-usage/backup-and-restore/backup-and-restore-with-mariadb-enterprise-server/mariadb-enterprise-backup.md)
+* [MariaDB Enterprise Backup](../../server-usage/backup-and-restore/mariadb-enterprise-backup.md)
 * [Upgrading to a newer major version of MariaDB](https://www.youtube.com/watch?v=1kLIXN2DoEo) (video)
 * [MariaDB dump file compatibility change](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/high-availability/state-snapshot-transfers-ssts-in-galera-cluster/manual-sst-of-galera-cluster-node-with-mariadb-backup) (blog, 2024)
 

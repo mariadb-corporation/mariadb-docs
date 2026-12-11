@@ -8,7 +8,7 @@ description: >-
 # Tools
 
 {% hint style="info" %}
-📄 Read offline: [mariadb-tools.pdf](https://github.com/mariadb-corporation/mariadb-docs/releases/latest/download/mariadb-tools.pdf) (~610 pages, 23 MB). The PDF is a point-in-time snapshot; this site is always current.
+📄 Read offline: [mariadb-tools.pdf](https://github.com/mariadb-corporation/mariadb-docs/releases/latest/download/mariadb-tools.pdf) (~1,500 pages, 67 MB). The PDF is a point-in-time snapshot; this site is always current.
 {% endhint %}
 
 ## Enterprise Tools
@@ -37,6 +37,14 @@ MariaDB Enterprise Operator provides a seamless way to run and operate container
 
 {% content-ref url="enterprise/mariadb-enterprise-operator/" %}
 [mariadb-enterprise-operator](enterprise/mariadb-enterprise-operator/)
+{% endcontent-ref %}
+
+### MariaDB GridGain 8 Kubernetes Operator
+
+The MariaDB GridGain 8 Kubernetes Operator provisions and operates GridGain 8 clusters from a `GridGainCluster` custom resource. Helm is the supported install. The 1.0.0 GA release is available only to MariaDB Enterprise Platform Ultimate customers.
+
+{% content-ref url="enterprise/gridgain8-operator/" %}
+[gridgain8-operator](enterprise/gridgain8-operator/)
 {% endcontent-ref %}
 
 ### MariaDB Enterprise MCP Server
@@ -77,7 +85,7 @@ The MySQL to MariaDB Migrator automates end-to-end migrations from MySQL to Mari
 
 ### MariaDB AI Plugins
 
-MariaDB AI Plugins extend AI coding agents such as Claude Code, Codex, OpenCode, Pi, and Hermes Agent with knowledge about MariaDB and with access to MariaDB databases. A plugin contains agent skills with MariaDB-specific guidance on SQL, client tools, and connectors, and it connects the agent to MariaDB Server through the `mariadb-shell` MCP server.
+MariaDB AI Plugins extend AI coding agents such as Claude Code, Codex, OpenCode, Pi, Hermes Agent, Cursor, and GitHub Copilot in VS Code with knowledge about MariaDB and with access to MariaDB databases. A plugin contains agent skills with MariaDB-specific guidance on SQL, client tools, and connectors, and it connects the agent to MariaDB Server through the `mariadb-shell` MCP server.
 
 {% content-ref url="community/mariadb-ai-plugins/" %}
 [mariadb-ai-plugins](community/mariadb-ai-plugins/)
@@ -91,4 +99,14 @@ MariaDB Shell is an interactive client for MariaDB Server with SQL and Python mo
 [mariadb-shell](community/mariadb-shell/)
 {% endcontent-ref %}
 
+### MariaDB REST Service
+
+The MariaDB REST Service (MRS) exposes tables, views, stored routines, static content and server-side scripts of MariaDB Server as REST endpoints, defined with REST SQL statements in MariaDB Shell and served by the MariaDB REST Daemon.
+
+{% content-ref url="community/mariadb-rest-service/" %}
+[mariadb-rest-service](community/mariadb-rest-service/)
+{% endcontent-ref %}
+
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

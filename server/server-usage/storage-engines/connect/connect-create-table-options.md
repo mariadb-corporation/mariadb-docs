@@ -63,6 +63,8 @@ option_list='name=TABLE,coltype=HTML,attribute=border=1;cellpadding=5,headattr=b
 This defines four options, '`name`', '`coltype`', '`attribute`', and '`headattr`'; with values '`TABLE`', '`HTML`',\
 '`border=1;cellpadding=5`', and '`bgcolor=yellow`', respectively. The only restriction is that values cannot contain commas, but they can contain equal signs.
 
+For the keys that each table type reads from `OPTION_LIST`, their defaults, and which table options `OPTION_LIST` cannot override, see [CONNECT OPTION_LIST Options](connect-option-list-options.md).
+
 ### Column Options
 
 | Column Option | Type    | Description                                                |

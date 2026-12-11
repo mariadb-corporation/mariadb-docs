@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.8.41 includes multiple fixes to GridGain data center replication and logging improvements.
-hidden: true
+  Released on 2024-06-12.
 ---
 
 # GridGain 8.8.41 Release Notes
+
+**Release date:** 12 Jun 2024
 
 ## Overview
 
@@ -161,4 +163,8 @@ To run .NET SDK commands, install the .NET SDK. For more details, click [here](h
 
 ## We Value Your Feedback
 
-Your comments and suggestions are always welcome. You can reach us here: support@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

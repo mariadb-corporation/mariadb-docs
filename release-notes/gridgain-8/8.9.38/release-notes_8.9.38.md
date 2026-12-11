@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.9.38 adds an optional Jetty 12 REST connector (Java 17+) and new thread-pool and client-session queue tunables.
-hidden: true
+  Released on 2026-09-25.
 ---
 
 # GridGain 8.9.38 Release Notes
+
+**Release date:** 25 Sep 2026
 
 ## Overview
 
@@ -24,7 +26,7 @@ Starting with this release, the `TRANSACTIONAL_SNAPSHOT` cache atomicity mode is
 
 ### Optional Jetty 12 REST Connector
 
-With this release, GridGain ships a Jetty 12-based REST connector as an optional module. The connector requires Java 17 or later and is provided in addition to the default REST connector, so existing deployments continue to work unchanged. The optional module supports XML configuration and HTTPS/SSL. For details, see the [Jetty 12 REST Module](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/restapi#jetty-12-rest-module-java-17) documentation.
+With this release, GridGain ships a Jetty 12-based REST connector as an optional module. The connector requires Java 17 or later and is provided in addition to the default REST connector, so existing deployments continue to work unchanged. The optional module supports XML configuration and HTTPS/SSL.
 
 ### Configurable Thread Pool Sizes
 
@@ -209,3 +211,7 @@ We recommend checking the list below to make sure the changes do not have an adv
 - Data streamer now overwrites entries by default. You can keep the old behavior by setting the `stmr.allowOverwrite` property to `false`.
 - TCP discovery now uses static IP finder `TcpDiscoveryVmIpFinder` by default. To keep the old behavior, set the IP finder to use [multicast IP finder](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/clustering/tcp-ip-discovery#multicast-ip-finder).
 - Checkpointing process now starts upon reaching 75% of `minWalArchiveSize` instead of 25%. You can keep the old behavior by setting the `IGNITE_CHECKPOINT_TRIGGER_ARCHIVE_SIZE_PERCENTAGE` system variable to `0.25`.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

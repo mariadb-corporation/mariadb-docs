@@ -7,7 +7,7 @@ description: >-
 # MySQL to MariaDB Migrator
 
 {% hint style="info" %}
-**MariaDB tool.** The MySQL to MariaDB Migrator is proprietary MariaDB software, provided free to MariaDB customers and partners under approved usage terms. It is distributed from the [MariaDB community downloads page](https://mariadb.com/downloads/community/).
+**MariaDB tool.** The MySQL to MariaDB Migrator is proprietary MariaDB software, provided free to MariaDB customers and partners under approved usage terms. It is distributed from the [MariaDB Migration Tools downloads page](https://mariadb.com/downloads/community/migration-tools/).
 {% endhint %}
 
 The **MySQL to MariaDB Migrator** is a MariaDB tool that automates end-to-end migrations from MySQL to MariaDB in a repeatable, auditable way. It orchestrates schema migration, data transfer, user and privilege migration, and post-migration validation, and it drives the standard MariaDB client tools (`mariadb-dump`, the `mariadb` client, and the `mariadb-mtk` data-transfer engine) under a single launcher.
@@ -16,7 +16,7 @@ The **MySQL to MariaDB Migrator** is a MariaDB tool that automates end-to-end mi
 All four migration modes have been exercised end-to-end against representative source and target pairs, including AWS RDS sources and MariaDB Cloud targets. As with any migration, rehearse against a non-production target and validate the result before you migrate a production database.
 {% endhint %}
 
-The migrator complements the manual workflows in the [MySQL to MariaDB Migration: The Master Guide](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/migrating-to-mariadb/moving-from-mysql/mysql-to-mariadb-migration-the-master-guide): the Master Guide explains the migration paths and the compatibility considerations, while the migrator automates the dump, load, user-migration, and validation steps for you.
+The migrator complements the manual workflows in the [MySQL to MariaDB Migration: The Master Guide](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/migrating-to-mariadb/moving-from-mysql/mysql-to-mariadb-migration-the-master-guide): the Master Guide explains the migration paths and the compatibility considerations, while the migrator automates the dump, load, user-migration, and validation steps for you.
 
 ## Supported Versions
 
@@ -24,7 +24,7 @@ The migrator complements the manual workflows in the [MySQL to MariaDB Migration
 * **Target:** supported MariaDB Enterprise and Community editions.
 * **Accounts:** `caching_sha2_password` and `sha256_password` accounts are carried across with their existing password hashes intact, so application users do not need password resets after cutover. See [Application User Migration](application-user-migration.md).
 * **MariaDB Cloud** is validated as a target for the Offline Copy (`staged`), Parallel Restartable Streaming Copy (`two_step`), and Serial Streaming Copy (`one_step`) modes.
-* **Platforms:** the migrator is built and tested for Linux on x86-64 and ARM64, and for macOS on ARM64 (Apple silicon). macOS hosts require bash 4.4 or newer — see [Installation and First Run](installation-and-first-run.md#prerequisites).
+* **Platforms:** the migrator is built and tested for Linux on x86-64 and ARM64, and for macOS on ARM64 (Apple silicon), where all migration modes are supported. macOS hosts require bash 4.4 or newer — see [Installation and First Run](installation-and-first-run.md#prerequisites).
 
 ## Migration Modes at a Glance
 
@@ -61,6 +61,8 @@ When launched interactively, the migrator first offers two top-level choices:
 
 Preview a migration with **Assess & Plan** before committing to it; the assess and plan phases write their artifacts under `artifacts/` and leave the target untouched.
 
+The assessment reports anything that will not survive the migration unchanged: objects that stop the load, objects that load and then fail when used, and changes that someone needs to sign off. Blockers are checked against the target itself, and the launcher asks before it continues past them. See [Assessment Findings](assessment-findings.md).
+
 ## AI-Assisted Operation via MCP
 
 The migrator can also be operated by an AI agent through the MariaDB Shell MCP server, which exposes tools to configure, plan, run, and resume a migration.
@@ -95,6 +97,10 @@ Start with the reference pages to understand how the tool installs, runs, and ha
 [migration-modes.md](migration-modes.md)
 {% endcontent-ref %}
 
+{% content-ref url="assessment-findings.md" %}
+[assessment-findings.md](assessment-findings.md)
+{% endcontent-ref %}
+
 {% content-ref url="application-user-migration.md" %}
 [application-user-migration.md](application-user-migration.md)
 {% endcontent-ref %}
@@ -127,9 +133,11 @@ Join the [MariaDB Community on Slack](https://r.mariadb.com/join-community-slack
 
 ## License
 
-The [MariaDB Software License Terms](https://legal.mariadb.com/agreements/enterprise/MariaDB_Software_License_Terms_2026-05-15.pdf) apply to all MariaDB Software unless otherwise stated. They do not alter the license terms of any free and open-source software (FOSS) or software subject to the Business Source License (BSL); see Section 7 of the MariaDB Software License Terms.
+The [MariaDB Software License Terms](https://legal.mariadb.com/agreements/enterprise/MariaDB_Software_License_Terms_2026-10-16.pdf) apply to all MariaDB Software unless otherwise stated. They do not alter the license terms of any free and open-source software (FOSS) or software subject to the Business Source License (BSL); see Section 7 of the MariaDB Software License Terms.
 
 For additional legal information, see the [MariaDB Terms](https://mariadb.com/terms/).
+
+The single-file bundle includes the Python packages that the tool depends on, so that it can run without network access. Those packages are not covered by the MariaDB Software License Terms; each remains licensed by its own authors under its own permissive license. Their license texts ship in the bundle as `third-party-licenses.txt`. See [Installation and First Run](installation-and-first-run.md#single-file-bundle).
 
 ## See Also
 
@@ -138,3 +146,5 @@ For additional legal information, see the [MariaDB Terms](https://mariadb.com/te
 [Migrating from MySQL to MariaDB? Meet the MariaDB Migrator](https://youtu.be/fggPKN-upGI) • video • 2026 • 8 minutes
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

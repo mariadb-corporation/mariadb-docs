@@ -24,7 +24,7 @@ This transaction coordinator uses the [binary log](../binary-log/), which is ena
 
 ### Memory-Mapped File-Based Transaction Coordinator Log
 
-This transaction coordinator uses the memory-mapped file defined by the [--log-tc](../../starting-and-stopping-mariadb/mariadbd-options.md#log-tc) server option. The size is defined by the [log\_tc\_size](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#log_tc_size) system variable.
+This transaction coordinator uses the memory-mapped file defined by the [--log-tc](../../starting-and-stopping-mariadb/mariadbd-options.md#log-tc) server option. The size is defined by the [log\_tc\_size](../../variables-and-modes/server-system-variables.md#log_tc_size) system variable.
 
 Some facts about this log:
 
@@ -48,9 +48,9 @@ Note that a page becomes "dirty" and has to be synced only when a new xid is add
 
 The memory-mapped transaction coordinator log can be monitored with the following status variables:
 
-* [Tc\_log\_max\_pages\_used](../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#tc_log_max_pages_used)
-* [Tc\_log\_page\_size](../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#tc_log_page_size)
-* [Tc\_log\_page\_waits](../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#tc_log_page_waits)
+* [Tc\_log\_max\_pages\_used](../../variables-and-modes/server-status-variables.md#tc_log_max_pages_used)
+* [Tc\_log\_page\_size](../../variables-and-modes/server-status-variables.md#tc_log_page_size)
+* [Tc\_log\_page\_waits](../../variables-and-modes/server-status-variables.md#tc_log_page_waits)
 
 ## Heuristic Recovery with the Transaction Coordinator Log
 
@@ -81,7 +81,7 @@ See [this docker issue](https://github.com/MariaDB/mariadb-docker/issues/201) fo
 
 ### MariaDB Galera Cluster
 
-[MariaDB Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/readme/mariadb-galera-cluster-usage-guide) builds include a built-in plugin called `wsrep`. This plugin is a replication plugin, so it is not considered an [XA-capable](../../../reference/sql-statements/transactions/xa-transactions.md) storage engine and does not force MariaDB to use a transaction coordinator log by default.
+[MariaDB Galera Cluster](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide) builds include a built-in plugin called `wsrep`. This plugin is a replication plugin, so it is not considered an [XA-capable](../../../reference/sql-statements/transactions/xa-transactions.md) storage engine and does not force MariaDB to use a transaction coordinator log by default.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

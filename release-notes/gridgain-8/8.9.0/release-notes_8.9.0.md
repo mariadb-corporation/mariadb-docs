@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.9 brings significant new features to GridGain ecosystem.
-hidden: true
+  Released on 2023-10-05.
 ---
 
 # GridGain 8.9.0 Release Notes
+
+**Release date:** 5 Oct 2023
 
 ## Overview
 
@@ -237,6 +239,10 @@ To run .NET SDK commands, install the .NET SDK. For more details, click [here](h
 
 ## We Value Your Feedback
 
-Your comments and suggestions are always welcome. You can reach us here: docs@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
 
 Please visit the [documentation](https://gridgain.com/docs) for more information.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

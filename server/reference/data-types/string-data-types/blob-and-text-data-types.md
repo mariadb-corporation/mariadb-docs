@@ -35,7 +35,7 @@ It is possible to set a unique index on columns that use the `BLOB` or `TEXT` da
 
 ## Handling Large Data via APIs
 
-When working with very large `BLOB` or `TEXT` values, the data may exceed the limit set by the [max\_allowed\_packet](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) system variable. To avoid this—and to reduce memory consumption on the client—most MariaDB connectors allow you to "stream" data in chunks.
+When working with very large `BLOB` or `TEXT` values, the data may exceed the limit set by the [max\_allowed\_packet](../../../server-management/variables-and-modes/server-system-variables.md#max_allowed_packet) system variable. To avoid this—and to reduce memory consumption on the client—most MariaDB connectors allow you to "stream" data in chunks.
 
 * Connector/C: Use [mysql\_stmt\_send\_long\_data()](https://app.gitbook.com/s/CjGYMsT2MVP4nd3IyW2L/mariadb-connector-c/api-prepared-statement-functions/mysql_stmt_send_long_data) to send parameter data in pieces before calling [mysql\_stmt\_execute()](https://app.gitbook.com/s/CjGYMsT2MVP4nd3IyW2L/mariadb-connector-c/api-prepared-statement-functions/mysql_stmt_execute). This bypasses `max_allowed_packet`  limits and reduces the peak memory footprint (RSS) of the application.
 * Connector/J: Use `PreparedStatement.setBinaryStream()` (for `BLOB`) or `PreparedStatement.setCharacterStream()` (for `TEXT`).

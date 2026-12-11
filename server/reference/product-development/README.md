@@ -38,8 +38,8 @@ Provides instructions for developers to upload MariaDB source packages to a Pers
 
 {% columns %}
 {% column %}
-{% content-ref url="server-development/mariadb-fault-finding/" %}
-[mariadb-fault-finding](server-development/mariadb-fault-finding/)
+{% content-ref url="mariadb-fault-finding/" %}
+[mariadb-fault-finding](mariadb-fault-finding/)
 {% endcontent-ref %}
 
 
@@ -93,3 +93,5 @@ Explores the low-level architecture of MariaDB, documenting source code internal
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

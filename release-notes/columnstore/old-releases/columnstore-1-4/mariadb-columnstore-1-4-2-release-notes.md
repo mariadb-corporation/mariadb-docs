@@ -143,7 +143,7 @@ Cross-engine joins depend on TCP connection from ExeMgr to the Server process. S
 * Pipe operator (|) could return wrong results. ([MCOL-174](https://jira.mariadb.org/browse/MCOL-174))
 * [DIV](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-functions/numeric-functions/div) operator could return wrong results. ([MCOL-179](https://jira.mariadb.org/browse/MCOL-179))
 * Comparison of padded strings could provide incorrect results. ([MCOL-1559](https://jira.mariadb.org/browse/MCOL-1559))
-* [CREATE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/create-table) could fail when table name contained space and certain characters; not `A-Z a-z 0-9 _` ([MCOL-2219](https://jira.mariadb.org/browse/MCOL-2219))
+* [CREATE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-table) could fail when table name contained space and certain characters; not `A-Z a-z 0-9 _` ([MCOL-2219](https://jira.mariadb.org/browse/MCOL-2219))
 * `DISTINCT` could be performed in incorrect order relative to Window functions and UNION ([MCOL-3492](https://jira.mariadb.org/browse/MCOL-3492))
 * `cpimport` outputs value truncation warning when read buffer (`-b`) is set to `1` ([MCOL-774](https://jira.mariadb.org/browse/MCOL-774))
 * Cross-engine joins with query using `DISTINCT` could return `NULL` ([MCOL-3588](https://jira.mariadb.org/browse/MCOL-3588))

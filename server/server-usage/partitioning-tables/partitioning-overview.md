@@ -142,7 +142,7 @@ ALTER TABLE t1 COALESCE PARTITION 2;
 ### Converting Partitions to/from Tables
 
 {% hint style="info" %}
-This feature is available from MariaDB 10.7.
+This feature is available from MariaDB 10.7, and from MariaDB Enterprise Server 10.6.11-6.
 {% endhint %}
 
 ```sql
@@ -697,9 +697,9 @@ CREATE OR REPLACE TABLE t1 (
 INSERT INTO t1 VALUES ('2012-11-01'),('2013-11-02'),('2014-11-03'),('2015-11-04');
 
 SELECT * FROM t1;
-+--------------+
-| dt           |
-+--------------+
++---------------------+
+| dt                  |
++---------------------+
 | 2012-11-01 00:00:00 |
 | 2013-11-02 00:00:00 |
 | 2014-11-03 00:00:00 |
@@ -709,9 +709,9 @@ SELECT * FROM t1;
 ALTER TABLE t1 TRUNCATE PARTITION p0,p2;
 
 SELECT * FROM t1;
-+--------------+
-| dt           |
-+--------------+
++---------------------+
+| dt                  |
++---------------------+
 | 2013-11-02 00:00:00 |
 | 2015-11-04 00:00:00 |
 +---------------------+
@@ -813,6 +813,86 @@ The [MERGE](../storage-engines/merge.md) storage engine allows one to:
 * Build an indexable, writeable table on several data files. These files can be in different formats.
 
 See also: [Using CONNECT - Partitioning and Sharding](../storage-engines/connect/using-connect/using-connect-partitioning-and-sharding.md)
+
+## Options per Partition
+
+Most [table options](../../reference/sql-statements/data-definition/create/create-table.md#table-options) apply to the whole table. Only the following options can be set for an individual partition, in its `PARTITION` definition.
+
+### Server Options
+
+These options can be set for partitions and subpartitions:
+
+* `ENGINE`: all partitions must use the same storage engine. If the table has an `ENGINE` clause, a partition's `ENGINE` can only repeat it. If the table has none, the `ENGINE` of the partitions sets the storage engine of the table. For example, with `default_storage_engine=InnoDB`, `CREATE TABLE t (a INT) PARTITION BY HASH (a) (PARTITION p0 ENGINE=MyISAM, PARTITION p1 ENGINE=MyISAM)` creates a MyISAM table. Setting `ENGINE=MyISAM` for only one of the two partitions fails with error 1497, `The mix of handlers in the partitions is not allowed`.
+* `CONNECTION`: up to MariaDB 11.8 only. From MariaDB 12.3, `CONNECTION` is an engine-defined option. See [CONNECTION](#connection).
+* `COMMENT`: shown in the `PARTITION_COMMENT` column of [INFORMATION\_SCHEMA.PARTITIONS](../../reference/system-tables/information-schema/information-schema-tables/information-schema-partitions-table.md).
+* `DATA DIRECTORY` and `INDEX DIRECTORY`: where the storage engine creates the files of the partition.
+* `MAX_ROWS` and `MIN_ROWS`.
+* `TABLESPACE` and `NODEGROUP`: accepted for compatibility with MySQL, with no effect.
+
+### Engine-Defined Options
+
+{% hint style="info" %}
+Engine-defined options for partitions are available from MariaDB 10.8.
+{% endhint %}
+
+A partition can also have the [engine-defined table options](../../reference/product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md) of the table's storage engine. For example:
+
+* [InnoDB](../storage-engines/innodb/): `PAGE_COMPRESSED`, `PAGE_COMPRESSION_LEVEL`, `ENCRYPTED`, and `ENCRYPTION_KEY_ID`.
+* [Spider](../storage-engines/spider/): `REMOTE_SERVER`, `REMOTE_DATABASE`, and `REMOTE_TABLE`, so that each partition can point to a different data node.
+
+An engine-defined option needs the equal sign: `PAGE_COMPRESSED=1` works, but `PAGE_COMPRESSED 1` is a syntax error (error 1064). This is true for the whole table as well.
+
+An option set for a partition overrides the same option set for the table. This example creates a table in which only partition `p0` is page-compressed:
+
+```sql
+CREATE TABLE t (a INT) ENGINE=InnoDB
+PARTITION BY RANGE (a) (
+  PARTITION p0 VALUES LESS THAN (10) PAGE_COMPRESSED=1 PAGE_COMPRESSION_LEVEL=5,
+  PARTITION p1 VALUES LESS THAN MAXVALUE
+);
+```
+
+Engine-defined options have these restrictions:
+
+* They can't be set for a subpartition. Subpartitions use the options of their partition. However, if the subpartitions are named (`SUBPARTITION s0, SUBPARTITION s1`), the option isn't kept in the table definition ([MDEV-41916](https://jira.mariadb.org/browse/MDEV-41916)): `SHOW CREATE TABLE` doesn't show it, `CREATE TABLE ... LIKE` creates the copy without it, and rebuilding the table, for example with `ALTER TABLE t FORCE, ALGORITHM=COPY`, removes it. With `SUBPARTITIONS n`, the table definition keeps the option.
+* An option that the storage engine doesn't define is accepted without an error or warning ([MDEV-42081](https://jira.mariadb.org/browse/MDEV-42081)). For a whole table, the same option fails with error 1911, `Unknown option`. Up to MariaDB 11.8, the option stays in the table definition, and `SHOW CREATE TABLE` shows it. From MariaDB 12.3, it's removed.
+* A wrong value for an option that the storage engine defines is accepted as well ([MDEV-27604](https://jira.mariadb.org/browse/MDEV-27604)). For example, `PAGE_COMPRESSED='not_a_boolean'` creates a partition without page compression, and `PAGE_COMPRESSION_LEVEL=99` uses level 9. Up to MariaDB 11.8, `ENCRYPTED=1` creates a partition without encryption. For a whole table, each of these fails with error 1912, `Incorrect value`.
+* [Exchanging a partition](#exchanging-partitions) with a table doesn't exchange the options. The partition keeps its options in the table definition, even though its data now has the options of the former table ([MDEV-33153](https://jira.mariadb.org/browse/MDEV-33153)).
+
+### CONNECTION
+
+[CONNECTION](../../reference/sql-statements/data-definition/create/create-table.md#connection) can be set for a partition, so that each partition uses a different connection. Only [FederatedX](../storage-engines/federatedx-storage-engine/about-federatedx.md) uses it: each row goes to the remote table of its partition. For example:
+
+```sql
+CREATE TABLE t (a INT) ENGINE=FEDERATED
+PARTITION BY LIST (a) (
+  PARTITION p0 VALUES IN (1) CONNECTION='mysql://user@remote_host/db/r0',
+  PARTITION p1 VALUES IN (2) CONNECTION='mysql://user@remote_host/db/r1'
+);
+```
+
+[Spider](../storage-engines/spider/) and [CONNECT](../storage-engines/connect/) (`TABLE_TYPE=MYSQL`) accept `CONNECTION` for a partition but don't use it, so inserting rows fails. For Spider, use `REMOTE_SERVER`, `REMOTE_DATABASE`, and `REMOTE_TABLE` instead.
+
+How `CONNECTION` is handled depends on the version:
+
+* Up to MariaDB 11.8, `CONNECTION` is a server option, so the equal sign is optional. It's also accepted for a subpartition, but FederatedX and Spider don't use it there.
+* From MariaDB 12.3, `CONNECTION` is an engine-defined option of the storage engines that support it ([MDEV-37815](https://jira.mariadb.org/browse/MDEV-37815)). It needs the equal sign, and setting it for a subpartition is a syntax error. Storage engines that don't define it, such as InnoDB, ignore it for a partition, like any other option they don't define.
+
+### Known Issues
+
+These bugs affect options set for individual partitions:
+
+* Up to MariaDB 11.8, `ALTER TABLE t FORCE` and `TRUNCATE TABLE` rebuild an InnoDB partition with the page compression of the table instead of its own `PAGE_COMPRESSED` option ([MDEV-42340](https://jira.mariadb.org/browse/MDEV-42340)).
+* From MariaDB 12.3, running `ALTER TABLE t COMMENT='x'` on a table in which a partition has `PAGE_COMPRESSED=1`, such as the example table above, crashes the server ([MDEV-42314](https://jira.mariadb.org/browse/MDEV-42314)).
+* `ALTER TABLE ... CONVERT PARTITION ... TO TABLE` loses the `PAGE_COMPRESSED` or `CONNECTION` option of the partition ([MDEV-42332](https://jira.mariadb.org/browse/MDEV-42332)):
+  * With `PAGE_COMPRESSED`, the new table is page-compressed, but its table definition doesn't say so.
+  * With `CONNECTION`, the new FederatedX table can't be opened: `SELECT` and `SHOW CREATE TABLE` on it fail with `server name: '' doesn't exist!`.
+* Up to MariaDB 11.8, [OQGraph](../storage-engines/oqgraph-storage-engine/) uses the `data_table` of the table for every partition and ignores the `data_table` set for a partition ([MDEV-33183](https://jira.mariadb.org/browse/MDEV-33183)).
+* From MariaDB 13.1, `ADAPTIVE_HASH_INDEX` is accepted for a partition and shown by `SHOW CREATE TABLE`, but it has no effect ([MDEV-42423](https://jira.mariadb.org/browse/MDEV-42423)).
+
+### Other Table Options
+
+All other table options, such as `ROW_FORMAT`, `AUTO_INCREMENT`, or `CHECKSUM`, can be set only for the whole table. Setting them for a partition causes a syntax error.
 
 ## See Also
 

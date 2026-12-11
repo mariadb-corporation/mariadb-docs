@@ -155,7 +155,7 @@ Other user accounts on the server should work as well if their host patterns all
 
 ## Extend Read-Write Service
 
-The Read-Write Service configured above only uses one server. To enable read-write splitting, a replication cluster with a primary server and one or more replicas is required. Setting up such a cluster is outside the scope of this document, see [here](../../server/ha-and-performance/standard-replication/setting-up-replication.md) for more information.
+The Read-Write Service configured above only uses one server. To enable read-write splitting, a replication cluster with a primary server and one or more replicas is required. Setting up such a cluster is outside the scope of this document, see [here](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/setting-up-replication) for more information.
 
 Once the replicas are set up, add them to the MaxScale configuration file as separate sections: `[server2]`, `[server3]` etc., similar to `[server1]`. Remember to set the addresses and ports. Then, add the server names to the _servers_-settings of the monitor:
 
@@ -220,6 +220,8 @@ Add `admin_secure_gui=false` to the `[maxscale]`-section of the configuration fi
 
 ## Further reading
 
-The [Configuration Guide](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md) lists all global configuration parameters. The [ReadWriteSplit documentation](../reference/maxscale-routers/maxscale-readwritesplit.md) explains the ReadWriteSplit-router and its features, such as transaction replay and causal reads. The [MariaDB Monitor documentation](../reference/maxscale-monitors/mariadb-monitor.md) explains monitor features such as failover and switchover.
+The [Configuration Guide](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md) lists all global configuration parameters. The [ReadWriteSplit documentation](../reference/maxscale-routers/maxscale-readwritesplit/README.md) explains the ReadWriteSplit-router and its features, such as transaction replay and causal reads. The [MariaDB Monitor documentation](../reference/maxscale-monitors/mariadb-monitor/README.md) explains monitor features such as failover and switchover.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

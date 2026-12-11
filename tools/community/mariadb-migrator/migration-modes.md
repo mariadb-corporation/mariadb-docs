@@ -1,7 +1,8 @@
 ---
 description: >-
   The four MySQL to MariaDB Migrator modes — Serial Streaming Copy, Parallel
-  Restartable Streaming Copy, Offline Copy, and Replication — and how to run them.
+  Restartable Streaming Copy, Offline Copy, and Replication — and how to run
+  them.
 ---
 
 # Migration Modes
@@ -14,10 +15,10 @@ The MySQL to MariaDB Migrator offers four migration modes. This page describes h
 
 ## Selecting a Mode
 
-Run the launcher interactively:
+Run the migrator interactively:
 
 ```bash
-./mariadb-migrator
+./mariadb-migrator.pyz
 ```
 
 It first offers two top-level choices:
@@ -36,7 +37,7 @@ Select a migration mode:
   4) Replication (binlog)                                [ONLINE]
 ```
 
-The assess, plan, and run phases are also reachable non-interactively with the `--assess`, `--plan`, and `--run` flags; run `./mariadb-migrator --help` for the full list. Command-line flags bypass the menu.
+The assess, plan, and run phases are also reachable non-interactively with the `--assess`, `--plan`, and `--run` flags; run `./mariadb-migrator.pyz --help` for the full list. Command-line flags bypass the menu.
 
 {% hint style="info" %}
 The internal mode identifiers — `one_step`, `two_step`, `staged`, and `binlog` — are the canonical form used in the configuration file, the `MODE` environment variable, and the `--mode <id>` command-line option.
@@ -109,13 +110,13 @@ Other characteristics:
 
 ```bash
 # On the source host:
-STAGED_PHASE=dump_only STAGED_DUMP_DIR=/mnt/transfer/dumps ./mariadb-migrator
+STAGED_PHASE=dump_only STAGED_DUMP_DIR=/mnt/transfer/dumps ./mariadb-migrator.pyz
 
 # Transfer the directory:
 scp -r /mnt/transfer/dumps target-host:/mnt/load/
 
 # On the target host:
-STAGED_PHASE=load_only STAGED_DUMP_DIR=/mnt/load/dumps ./mariadb-migrator
+STAGED_PHASE=load_only STAGED_DUMP_DIR=/mnt/load/dumps ./mariadb-migrator.pyz
 ```
 
 {% hint style="warning" %}
@@ -133,6 +134,8 @@ Best for low-downtime cutover. For a step-by-step walkthrough, see [Migrate with
 * Seeds the target from a consistent dump snapshot with embedded binlog coordinates, then starts MariaDB replication from the MySQL binary log using the `REPL_USER` and `REPL_PASS` credentials.
 * Verifies replication thread health and lag after replication starts.
 * For MySQL 8.4 sources, an upstream `mysqldump` 8.4 or later must be available, because 8.4 servers reject `SHOW MASTER STATUS`. The migrator detects this and fails fast at preflight.
+* The source must have an empty `binlog_row_value_options` and `binlog_transaction_compression=OFF`, because MariaDB cannot apply partial JSON updates or compressed transactions from the MySQL binary log. The assessment fails if either is set otherwise.
+* The assessment checks the target for `replicate_do_db` and `replicate_ignore_db` filters and asks for sign-off if either is set, because partition DDL issued without a matching default database may not be applied. See [Target Replication Filters](migrate-with-replication.md#target-replication-filters).
 
 {% hint style="warning" %}
 **Replication requires `binlog_format=ROW` on the source and does not support schemas that contain JSON columns.** Both conditions are checked upfront — at the launcher, the assessment, and preflight — and an operator with either configuration is blocked and routed to one of the offline modes, which are unaffected by these limitations. To use Replication, set `binlog_format = ROW` under `[mysqld]` in the source `my.cnf` and restart the source MySQL server.
@@ -140,7 +143,7 @@ Best for low-downtime cutover. For a step-by-step walkthrough, see [Migrate with
 
 ## Post-Load Optimizer Statistics
 
-After a dump-and-restore, the target's optimizer statistics are empty or stale, which can lead to poor query plans until they are refreshed. The migrator can run [`ANALYZE TABLE`](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/table-statements/analyze-table) across the migrated databases on the target as a final step, so the optimizer has accurate statistics immediately.
+After a dump-and-restore, the target's optimizer statistics are empty or stale, which can lead to poor query plans until they are refreshed. The migrator can run [`ANALYZE TABLE`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/table-statements/analyze-table) across the migrated databases on the target as a final step, so the optimizer has accurate statistics immediately.
 
 A prompt — `Run ANALYZE TABLE on target after load? (y/n)` — appears during setup, just after the application-user prompt. It defaults to `y` and is shown only for the modes where a fresh load occurs: Serial Streaming Copy (`one_step`), Parallel Restartable Streaming Copy (`two_step`), and Offline Copy (`staged`). It is not part of Replication (`binlog`), where replication keeps changing the tables after the seed.
 
@@ -154,6 +157,8 @@ A prompt — `Run ANALYZE TABLE on target after load? (y/n)` — appears during 
 * The migration fails by default if the target database already exists. Set `ALLOW_TARGET_DB_OVERWRITE=1` only when an overwrite is intentional. (For `staged` `load_only`, the database list comes from the manifest, and the same overwrite check applies before the load begins.)
 * `root` source and target users are blocked by default; set `ALLOW_ROOT_USERS=1` to allow them.
 * Offline Copy per-database load resume is not supported. If a multi-database load fails partway through, drop the partially loaded databases on the target and re-run with `STAGED_PHASE=load_only`.
-* The migrator is built and tested for Linux on x86-64 and ARM64, and for macOS on ARM64 (Apple silicon). macOS hosts require bash 4.4 or newer; see [Installation and First Run](installation-and-first-run.md#prerequisites).
+* The migrator is built and tested for Linux on x86-64 and ARM64, and for macOS on ARM64 (Apple silicon), where all migration modes are supported. macOS hosts require bash 4.4 or newer; see [Installation and First Run](installation-and-first-run.md#prerequisites).
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

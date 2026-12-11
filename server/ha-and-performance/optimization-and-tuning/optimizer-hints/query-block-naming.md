@@ -154,10 +154,10 @@ WHERE s.salary > (SELECT AVG(salary) FROM salaries);
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table |  type | possible_keys | key      | key_len |  ref | rows |  filtered   |     Extra
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | PRIMARY     | e     | ALL   | PRIMARY       | NULL     | NULL    | NULL |    5 |   100.00    | NULL
-|  1 | PRIMARY     | <derived2> | ref | key0          | key0     | 5       | test.e.emp_id |    1 |   100.00    | Using where
-|  3 | SUBQUERY    | salaries | ALL | NULL          | NULL     | NULL    | NULL |    5 |   100.00    | NULL
-|  2 | DERIVED     | salaries | ALL | NULL          | NULL     | NULL    | NULL |    5 |   100.00    | NULL
+|  1 | PRIMARY     | e     | ALL   | PRIMARY       | NULL     | NULL    | NULL | 5    |   100.00    | NULL
+|  1 | PRIMARY     | <derived2> | ref | key0          | key0     | 5       | test.e.emp_id | 1    |   100.00    | Using where
+|  3 | SUBQUERY    | salaries | ALL | NULL          | NULL     | NULL    | NULL | 5    |   100.00    | NULL
+|  2 | DERIVED     | salaries | ALL | NULL          | NULL     | NULL    | NULL | 5    |   100.00    | NULL
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
@@ -169,9 +169,9 @@ FROM (SELECT ten.a AS a FROM (ten JOIN twenty)
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table |  type | possible_keys | key      | key_len |  ref | rows |  filtered   |     Extra
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | PRIMARY     | <derived2> | ALL | NULL          | NULL     | NULL    | NULL |  200 |   100.00    | NULL
-|  2 | DERIVED     | twenty  | ALL | NULL          | NULL     | NULL    | NULL |   20 |   100.00    | NULL
-|  2 | DERIVED     | ten     | ALL | NULL          | NULL     | NULL    | NULL |   10 |   100.00    | Using where; Using join buffer (flat, BNL join)
+|  1 | PRIMARY     | <derived2> | ALL | NULL          | NULL     | NULL    | NULL | 200  |   100.00    | NULL
+|  2 | DERIVED     | twenty  | ALL | NULL          | NULL     | NULL    | NULL | 20   |   100.00    | NULL
+|  2 | DERIVED     | ten     | ALL | NULL          | NULL     | NULL    | NULL | 10   |   100.00    | Using where; Using join buffer (flat, BNL join)
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
@@ -228,3 +228,5 @@ WITH aless100 AS (SELECT /*+ qb_name(aless100) */ a FROM t1 WHERE b <100)
 * Implicit names based on aliases are not supported inside view definitions (`CREATE VIEW ...`).
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

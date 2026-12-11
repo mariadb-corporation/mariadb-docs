@@ -43,7 +43,7 @@ MariaDB provides flexible control over what is encrypted, though support and req
 
 {% hint style="info" %}
 **Enterprise Server** provides encryption for **Galera Cluster** via GCache.\
-How GCache encryption is enabled and disabled is detailed [on this page](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/readme/mariadb-galera-cluster-usage-guide#data-in-transit-encryption).
+How GCache encryption is enabled and disabled is detailed [on this page](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide#enabling-gcache-encryption). For the steps that are specific to disabling encryption on all nodes of a cluster, see [Disabling Data-at-Rest Encryption on All Nodes](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/mariadb-galera-cluster-usage-guide#disabling-data-at-rest-encryption-on-all-nodes).
 {% endhint %}
 
 ## Limitations
@@ -176,7 +176,7 @@ You can encrypt a number of database objects by setting the respective variables
 * InnoDB temporary files – [innodb\_encrypt\_temporary\_tables](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_encrypt_temporary_tables)\
   MariaDB creates temporary files on disk, for instance, files used for file sorts. It is recommended to encrypt those, too.
 * Aria user tables – [aria\_encrypt\_tables](../../../server-usage/storage-engines/aria/aria-system-variables.md#aria_encrypt_tables)
-* Aria temporary tables – [encrypt\_tmp\_disk\_tables](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#encrypt_tmp_disk_tables)
+* Aria temporary tables – [encrypt\_tmp\_disk\_tables](../../../server-management/variables-and-modes/server-system-variables.md#encrypt_tmp_disk_tables)
 
 To configure global encryption for all of those objects, add this to your configuration file (for instance, `my.cnf`), then restart the server:
 
@@ -508,3 +508,5 @@ SELECT NAME, ENCRYPTION_SCHEME  FROM information_schema.INNODB_TABLESPACES_ENCRY
 ```
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

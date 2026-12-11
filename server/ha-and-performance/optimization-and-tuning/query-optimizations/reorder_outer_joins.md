@@ -154,10 +154,12 @@ and select the one with the lowest estimated cost.
 
 ## See Also
 
-* [optimizer\_prune\_level](../system-variables/server-system-variables.md#optimizer_prune_level)
-* [optimizer\_trace](../system-variables/server-system-variables.md#optimizer_trace)
+* [optimizer\_prune\_level](../../../server-management/variables-and-modes/server-system-variables.md#optimizer_prune_level)
+* [optimizer\_trace](../../../server-management/variables-and-modes/server-system-variables.md#optimizer_trace)
 * [optimizer\_switch](optimizer-switch.md)
 * [Optimizer Switch](index-hints-how-to-force-query-plans.md#optimizer-switch)
 * [EXPLAIN](../../../reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/explain.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

@@ -21,6 +21,8 @@ description: >-
 
 To back up or copy whole schemas with their DDL, use the [dump and load utilities](dump-and-load/) instead.
 
+The API Reference has the built-in help of [`util.export_table()`](../api-reference/util.md#export_table) and [`util.import_table()`](../api-reference/util.md#import_table).
+
 ## Requirements
 
 Both utilities need an open global session. The additional connections they open use the connection options of that session, such as TLS and compression settings.
@@ -114,7 +116,7 @@ Binary columns, such as `BLOB` and `BINARY`, are written in Base64. The printed 
 | `maxRate` | string | `"0"` | Maximum read throughput in bytes per second, with the suffixes `k`, `M`, and `G`. `"0"` means no limit. |
 | `showProgress` | Boolean | `true` on a terminal | Show progress information. |
 
-The export can write to Amazon S3, OCI Object Storage, or Azure Blob Storage instead of a local file. For the storage options, such as `s3BucketName`, see [Object Storage](dump-and-load/object-storage.md).
+The export can write to Amazon S3, OCI Object Storage, or Azure Blob Storage instead of a local file. For the storage options, such as `s3BucketName`, see [Object Storage](dump-and-load/object-storage/README.md).
 
 ## Importing Files
 
@@ -270,7 +272,7 @@ By default, rows whose primary key or unique key already exists in the table are
 | `sessionInitSql` | list of strings | `[]` | Statements to run in each import connection before it loads data. |
 | `showProgress` | Boolean | `true` on a terminal | Show progress information. |
 
-The import can read files from Amazon S3, OCI Object Storage, or Azure Blob Storage instead of the local file system. For the storage options, see [Object Storage](dump-and-load/object-storage.md).
+The import can read files from Amazon S3, OCI Object Storage, or Azure Blob Storage instead of the local file system. For the storage options, see [Object Storage](dump-and-load/object-storage/README.md).
 
 ## Running from the Command Line
 
@@ -282,3 +284,5 @@ mariadb-shell root@localhost -- util import-table /exports/customers.csv --schem
 ```
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

@@ -81,8 +81,8 @@ An overview of supported online schema change operations in InnoDB, detailing wh
 
 {% columns %}
 {% column %}
-{% content-ref url="../innodb-unmaintained/" %}
-[innodb-unmaintained](../innodb-unmaintained/)
+{% content-ref url="innodb-unmaintained/" %}
+[innodb-unmaintained](innodb-unmaintained/)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -92,3 +92,5 @@ This section provides information about unmaintained or deprecated features rela
 {% endcolumns %}
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

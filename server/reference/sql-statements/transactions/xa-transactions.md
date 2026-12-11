@@ -16,7 +16,7 @@ In MariaDB, XA transactions can only be used with storage engines that support t
 
 Like regular transactions, XA transactions create [metadata locks](metadata-locking.md) on accessed tables.
 
-XA transactions require [REPEATABLE READ](set-transaction.md#repeatable-read) as a minimum isolation level. However, distributed transactions should always use [SERIALIZABLE](set-transaction.md#serializable).
+XA transactions require [REPEATABLE READ](../administrative-sql-statements/set-commands/set-transaction.md#repeatable-read) as a minimum isolation level. However, distributed transactions should always use [SERIALIZABLE](../administrative-sql-statements/set-commands/set-transaction.md#serializable).
 
 Trying to start more than one XA transaction at the same time produces a 1400 error ([SQLSTATE](../programmatic-compound-statements/programmatic-compound-statements-diagnostics/sqlstate.md) 'XAE09'). The same error is produced when attempting to start an XA transaction while a regular transaction is in effect. Trying to start a regular transaction while an XA transaction is in effect produces a 1399 error ([SQLSTATE](../programmatic-compound-statements/programmatic-compound-statements-diagnostics/sqlstate.md) 'XAE07').
 
@@ -242,11 +242,17 @@ xa rollback X'31320d3334093637763738',X'6162630a646566',3;
 
 ### MariaDB Galera Cluster
 
-[MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/) does not support XA transactions.
+XA transaction support with Galera replication depends on the product:
 
-However, [MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/) builds include a built-in plugin called `wsrep`. Consequently, these [MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/) builds have multiple XA-capable storage engines by default, even if the only "real" storage engine that supports external [XA transactions](xa-transactions.md) enabled on these builds by default is [InnoDB](../../../server-usage/storage-engines/innodb/). Therefore, when using one these builds MariaDB would be forced to use a [transaction coordinator log](../../../server-management/server-monitoring-logs/transaction-coordinator-log/) by default, which could have performance implications.
+* **MariaDB Community Server** does not support XA transactions with Galera replication. When Galera replication is enabled, `XA START` fails with the error `This version of MariaDB doesn't yet support 'XA transactions with Galera replication'` (SQLSTATE 42000). This check was added in MariaDB 10.4.18 and 10.5.9, and is present in all later series.
+* **MariaDB Enterprise Server** supports XA transactions with Galera replication from [MariaDB Enterprise Server 10.6.4-1](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/enterprise-server/10.6/10.6.4-1), and in all later versions, including 11.x and 12.3. In MariaDB Enterprise Cluster:
+  * XA transactions work with every `wsrep_sst_method`.
+  * A prepared XA transaction is replicated to all nodes, so you can run `XA COMMIT` or `XA ROLLBACK` from a different node.
+  * A prepared XA transaction is kept if the node restarts or the cluster is rebooted.
 
-See [Transaction Coordinator Log Overview: MariaDB Galera Cluster](../../../server-management/server-monitoring-logs/transaction-coordinator-log/transaction-coordinator-log-overview.md#mariadb-galera-cluster) for more information.
+<!-- DOCS-7260: Jan Lindstrom answered these in #galera on 2026-12-09 (yes to sst methods, replication to all nodes, kept across restart, supported from 10.6.4-1 incl. 11.x and 12.3). The Enterprise source is consistent with the replication and restore points: sql/xa.cc in origin/12.3-enterprise has wsrep_xa_detach, wsrep_commit_or_rollback_by_xid and wsrep_trans_xa_attach (wsrep_restore_prepared_transaction). JTA: Jan "does not know", so nothing is documented about JTA. -->
+
+The `wsrep` plugin in Galera builds is a replication plugin, so it is not considered an XA-capable storage engine. See [Transaction Coordinator Log Overview: MariaDB Galera Cluster](../../../server-management/server-monitoring-logs/transaction-coordinator-log/transaction-coordinator-log-overview.md#mariadb-galera-cluster) for more information.
 
 ### Incompatibility with XA behavior
 

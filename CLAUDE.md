@@ -12,7 +12,7 @@ Guidance for Claude Code (and other AI agents) working in the **MariaDB document
 4. **Every page needs frontmatter** with at least `description:` (and usually `icon:`). New pages must include it.
 5. **American English**, Google developer-style tone. Local summary: `dev-docs/style-guide.md` (canonical guide is linked there).
 6. **Run `docs-check` (or `/precommit`) before you commit.** It mirrors the CI gates (codespell + lychee link-check) so PRs pass on the first push. A pre-commit hook runs the same checks automatically — but **only on commits Claude makes via the Bash tool, and only on staged files**; human/IDE/GitBook-UI commits bypass it, and CI is the authoritative gate. Trust model and the hook-vs-CI scope caveat: `.claude/README.md`.
-7. **Source-verified edits leave a fact-check paper trail.** Every `doc-impact` / `doc-from-ticket` / `bulk-campaign` run writes a Markdown **fact-check report** (claim → doc `file:line` → source `file:line @ SHA` → verdict) to a per-user directory **outside the repo** (`reports_dir` in `.claude/doc-sources.local.json`) — **never committed**. `/jira-resolve` posts it to the DOCS ticket as a comment; `/verify-claims` re-audits it in any later session. One format, defined once: `dev-docs/cookbook-fact-trail.md`.
+7. **Source-verified edits leave a fact-check paper trail.** Every `doc-impact` / `doc-from-ticket` / `bulk-campaign` / `fact-check` run writes a Markdown **fact-check report** (claim → doc `file:line` → source `file:line @ SHA` → verdict) to a per-user directory **outside the repo** (`reports_dir` in `.claude/doc-sources.local.json`) — **never committed**. `/jira-resolve` posts it to the DOCS ticket as a comment; `/verify-claims` re-audits it in any later session. One format, defined once: `dev-docs/cookbook-fact-trail.md`.
 
 ## Where things are
 
@@ -29,6 +29,7 @@ Guidance for Claude Code (and other AI agents) working in the **MariaDB document
 | Fact-check paper trail (report format, where it lives, lifecycle) | `dev-docs/cookbook-fact-trail.md` |
 | GitBook redirects (CSV format for retired/moved URLs) | `dev-docs/cookbook-gitbook-redirects.md` |
 | Publishing the docs-site MCP server to the official registry | `dev-docs/cookbook-mcp-registry.md` |
+| Docs duty: #docs-notifications, bot and outside PRs, monthly link audit | `dev-docs/runbook-docs-duty.md` |
 | Reviewing GitBook-UI edits (the nightly digest) | `dev-docs/cookbook-gitbook-edit-review.md` |
 | Community Tools docs synced from product repos (AI Plugins, Shell) | `dev-docs/cookbook-community-tools-sync.md` |
 | The generated MaxScale settings reference (never hand-edit it) | `dev-docs/cookbook-maxscale-settings-reference.md` |
@@ -45,10 +46,13 @@ Guidance for Claude Code (and other AI agents) working in the **MariaDB document
 - **`doc-impact`** (`/impact <MDEV|DOCS|PR>`) — the "explain"/triage step: analyze a source change for doc impact (user-facing? which pages? claims to verify?) and report — no edits. Writes the **fact-check report skeleton**. Feeds `/doc-ticket`.
 - **`doc-from-ticket`** (`/doc-ticket DOCS-XXXX`) — turn a DOCS ticket into a **source-verified** doc edit (verifies claims against local MariaDB source; first run configures the source repos). Writes the completed **fact-check report** (`dev-docs/cookbook-fact-trail.md`).
 - **`verify-claims`** (`/verify-claims DOCS-XXXX`) — re-audit a fact-check report in a later session: re-prove each claim against source at the recorded SHA and the current ref, flag drift. Read-only.
+- **`all-sources`** (say **"all sources"**, or `/all-sources <question or DOCS-XXXX>`) — before asking an engineer, search every source for the answer: related Jira tickets (DOCS, MDEV, MCDEV, GridGain GG), Slack channels and threads, source repos and GitHub history (tags, commits, pull requests, tests), Confluence, Google Docs, our docs and the live site. Reports each hit with a quote, date and weight, flags contradictions, and drafts (never sends) one closed yes/no question if nothing answers it. Read-only.
+- **`fact-check`** (`/fact-check <path> [DOCS-XXXX]`) — fact-check a whole docs section against source: three Sonnet checking passes plus an Opus double-check per group of pages, written up as one findings report (sweep variant of the fact-trail report). Report-only; estimates the cost and asks before running.
 - **`bulk-campaign`** — drive a batched, verified, resumable multi-file pass across one space (e.g. a railroad-diagram campaign or a terminology rename), tied to a DOCS ticket; keeps one campaign fact-check report.
 - **`propose-improvement`** (`/propose-improvement <topic>`) — file an agent-tooling proposal (new skill or broader change) as a DOCS Task + write the interviewed proposal MD.
 - **`report-skill-bug`** (`/skill-bug <name>`) — file a DOCS Task (label `claude-skill-bug`) when a skill breaks.
 - **`prep-changelog`** (`/prep-changelog DOCS-XXXX`) — build a release's changelog page for Community Server, any of the seven connectors, Enterprise Server (scaffold-and-paste), or a new `mariadb_repo_setup` / `mariadb_es_repo_setup` version (entries from the script's Notes block, plus its sha256 Versions row). Derives the range from the TODO ticket and tags, proves the format against the previous page with `changelog-lines.py --verify`, then generates the revision list read-only. Never runs the `prep-changelog` script.
+- **`gitbook-review`** (`/gitbook-review [today | <sha> | <digest permalink>]`) — review GitBook-UI edits from the nightly digest: sort GitBook's own reformatting from real content changes, check the content, and propose a fix-forward or a single-page revert per change. Asks before any PR, merge or Slack post; never reverts a whole commit or a synced Community Tools page. Reference: `dev-docs/cookbook-gitbook-edit-review.md`.
 - **`gitbook-redirects`** (`/redirects-csv`) — build a GitBook redirect CSV when pages are renamed/moved/retired (header `source,destination`; destination must be a full URL). Reference: `dev-docs/cookbook-gitbook-redirects.md`.
 
 ## Agent-tooling layout

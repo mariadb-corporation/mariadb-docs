@@ -29,7 +29,7 @@ A dump made from a MariaDB server can only be loaded into a MariaDB server, and 
 | MariaDB | MySQL | Refused |
 | MySQL | MariaDB | Refused |
 
-The dump options `ocimds` and `compatibility` exist only for MySQL HeatWave Service and are refused for a MariaDB source. The same applies to other MySQL-only features listed in the built-in help, such as data masking policies, library objects, Lakehouse targets, and `BULK LOAD`: they have no effect on MariaDB.
+MariaDB Shell has no dump options for MySQL HeatWave Service (`ocimds`, `compatibility`, `lakehouseTarget`). Other MySQL-only features listed in the built-in help, such as data masking policies, library objects, and `BULK LOAD`, have no effect on MariaDB.
 
 ## Objects
 
@@ -112,3 +112,5 @@ Both values are refused while any replica connection is running on the target. S
 On a Galera cluster, `gtid_slave_pos` is local to each node. A load with `updateGtidSet` sets the position only on the node it is connected to, while Galera replicates the data to every node. Start asynchronous replication on that same node.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

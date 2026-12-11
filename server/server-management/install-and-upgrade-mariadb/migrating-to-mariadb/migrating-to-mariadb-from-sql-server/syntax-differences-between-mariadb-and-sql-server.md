@@ -19,7 +19,7 @@ Some features are meant to improve syntax and semantics compatibility between Ma
 
 SQL semantics and syntax, in MariaDB, are affected by the [sql\_mode](../../../variables-and-modes/sql_mode.md) variable. Its value is a comma-separated list of flags, and each of them, if specified, affects a different aspect of SQL syntax and semantics.
 
-A particularly important flag for users familiar with SQL Server is [MSSQL](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modemssql).
+A particularly important flag for users familiar with SQL Server is [MSSQL](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modemssql.md).
 
 sql\_mode can be changed locally, in which case it only affects the current session; or globally, in which case it will affect all new connections (but not the connections already established). sql\_mode must be assigned a comma-separated list of flags.
 
@@ -112,7 +112,7 @@ In MariaDB, most [names](../../../../reference/sql-structure/sql-language-struct
 
 By default, MariaDB names are case-sensitive if the operating system has case-sensitive file names (Linux), and case-insensitive if the operating system is case-insensitive (Windows). SQL Server is case-insensitive by default on all operating systems.
 
-When migrating a SQL Server database to MariaDB on Linux, to avoid problems, you may want to set the [lower\_case\_table\_names](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lower_case_table_names) system variable to 1, making table names, database names, and aliases case-insensitive.
+When migrating a SQL Server database to MariaDB on Linux, to avoid problems, you may want to set the [lower\_case\_table\_names](../../../variables-and-modes/server-system-variables.md#lower_case_table_names) system variable to 1, making table names, database names, and aliases case-insensitive.
 
 Names can be quoted inside backtick characters (\`\`\`). This character can be used in names, in which case it should be doubled. By default, this is the only way to quote names.
 
@@ -281,7 +281,7 @@ See also [How to Quickly Insert Data Into MariaDB](../../../../ha-and-performanc
 
 * [SQL Server and MariaDB Types Comparison](sql-server-and-mariadb-types-comparison.md)
 * [MariaDB Transactions and Isolation Levels for SQL Server Users](mariadb-transactions-and-isolation-levels-for-sql-server-users.md)
-* [SQL\_MODE=MSSQL](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modemssql)
+* [SQL\_MODE=MSSQL](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modemssql.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

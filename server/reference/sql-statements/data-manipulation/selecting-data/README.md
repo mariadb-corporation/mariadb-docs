@@ -23,6 +23,8 @@ description: >-
 - [Common Table Expressions (CTE)](common-table-expressions/README.md)
 - [Joins](joins/README.md)
 - [Set Operations](set-operations/README.md)
-- [Subqueries](joins-subqueries/subqueries/README.md)
+- [Subqueries](subqueries/README.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

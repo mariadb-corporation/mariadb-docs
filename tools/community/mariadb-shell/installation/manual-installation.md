@@ -28,6 +28,8 @@ Each release on the [GitHub releases page](https://github.com/mariadb-corporatio
 | `mariadb-shell-26.9.5-windows-x86-64bit.tar.gz` | Windows, x86-64 |
 | `mariadb-shell-26.9.5-windows-arm-64bit.tar.gz` | Windows, ARM64 |
 
+From version 26.12.1, both macOS packages are named `macos15` (for example, `mariadb-shell-26.12.1-macos15-arm-64bit.tar.gz`) and run on macOS 15 or later on Intel and Apple silicon.
+
 A Linux or macOS package runs on the platform version in its name and on any later version. To check the glibc version of a Linux system, run `getconf GNU_LIBC_VERSION`.
 
 {% hint style="info" %}
@@ -131,3 +133,5 @@ To upgrade, unpack the new version next to the old one and point the links (or y
 To uninstall, delete the version directories and the links you created. Your configuration directory is separate from the installation; see [Files and Environment Variables](../files-and-environment-variables.md).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

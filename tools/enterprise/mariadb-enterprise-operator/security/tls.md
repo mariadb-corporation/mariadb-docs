@@ -134,7 +134,26 @@ The server certificate contains the following Subject Alternative Names (SANs):
 * `<mariadb-name>-secondary.<namespace>.svc`
 * `<mariadb-name>-secondary.<namespace>`
 * `<mariadb-name>-secondary`
+* Every name listed in `spec.tls.serverCertAdditionalNames`
 * `localhost`
+
+Use `serverCertAdditionalNames` to add the host names that clients outside the cluster use to reach the server, such as the DNS name of a `LoadBalancer` `Service` or an ingress. A client that connects with `VERIFY_IDENTITY` (or `--ssl-verify-server-cert`) checks the host name it connects to against these SANs:
+
+```yaml
+apiVersion: enterprise.mariadb.com/v1alpha1
+kind: MariaDB
+metadata:
+  name: mariadb-galera
+spec:
+  # [...]
+  tls:
+    enabled: true
+    serverCertAdditionalNames:
+      - mariadb.example.com
+  # [...]
+```
+
+The additional names apply to server certificates that the operator issues, either itself or through cert-manager. If you [provide your own certificates](tls.md#provide-your-own-certificates), include these names in them yourself.
 
 Whereas the client certificate is only valid for the `<mariadb-name>-client` SAN.
 
@@ -862,6 +881,10 @@ spec:
 
 When any of these TLS requirements are not met, the user will not be able to connect to the instance.
 
+{% hint style="info" %}
+To make the operator itself authenticate with a TLS client certificate instead of passwords, see [TLS client certificate authentication](tls-client-authentication.md).
+{% endhint %}
+
 See [MariaDB docs](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/encryption/data-in-transit-encryption/securing-connections-for-client-and-server#requiring-tls-for-specific-user-accounts) and the [API reference](../api-reference.md) for further detail.
 
 ## Galera Enterprise SSL modes
@@ -881,7 +904,7 @@ spec:
   # [...]
 ```
 
-The following values are supported: `SERVER_X509`, `SERVER` and `PROVIDER`. Refer to the [MariaDB Enterprise Cluster documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/galera-security/mariadb-enterprise-cluster-security#wsrep-tls-modes) for further detail about these modes.
+The following values are supported: `SERVER_X509`, `SERVER` and `PROVIDER`. Refer to the [MariaDB Enterprise Cluster documentation](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-security/mariadb-enterprise-cluster-security#wsrep-tls-modes) for further detail about these modes.
 
 You may also configure the SSL enforcement level used during Snapshot State Transfers(SST) by setting:
 
@@ -899,7 +922,7 @@ spec:
   # [...]
 ```
 
-The following values are supported: `VERIFY_IDENTITY`, `VERIFY`, `REQUIRED` and `DISABLED`. Refer to the [MariaDB Enterprise Cluster documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/galera-security/mariadb-enterprise-cluster-security#sst-tls-modes) for further detail about these modes.
+The following values are supported: `VERIFY_IDENTITY`, `VERIFY`, `REQUIRED` and `DISABLED`. Refer to the [MariaDB Enterprise Cluster documentation](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/galera-security/mariadb-enterprise-cluster-security#sst-tls-modes) for further detail about these modes.
 
 If you are willing to increase the enforcement level in an existing instance, make sure you follow the migration guide provided in the [Enabling TLS in existing instances](../migrations/enabling-tls-in-existing-instances.md) section.
 

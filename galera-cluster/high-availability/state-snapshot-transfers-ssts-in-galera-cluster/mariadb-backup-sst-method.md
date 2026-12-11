@@ -9,7 +9,7 @@ description: >-
 The `mariabackup` SST method uses the [mariadb-backup](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup) utility for performing SSTs. It is one of the methods that does not block the donor node. `mariadb-backup` was originally forked from Percona XtraBackup, and similarly, the `mariabackup` SST method was originally forked from the xtrabackup-v2 SST method.
 
 {% hint style="warning" %}
-If you use the `mariadb-backup` SST method, then you also need to have [socat](mariadb-backup-sst-method.md#socat-dependency) installed on the server. This is needed to stream the backup from the donor node to the joiner node. This is a limitation that was inherited from the xtrabackup-v2 SST method.
+If you use the `mariabackup` SST method, then you also need to have [socat](mariadb-backup-sst-method.md#socat-dependency) installed on the server. This is needed to stream the backup from the donor node to the joiner node. This is a limitation that was inherited from the xtrabackup-v2 SST method.
 {% endhint %}
 
 ## Choosing mariadb-backup for SSTs <a href="#choosing-mariabackup-for-ssts" id="choosing-mariabackup-for-ssts"></a>
@@ -72,7 +72,7 @@ These options manage user authentication and stream encryption.
 
 | Option           | Description                                                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wsrep-sst-auth` | The authentication string in `user:password` format. The user requires `RELOAD`, `PROCESS`, `LOCK TABLES`, and `REPLICATION CLIENT` privileges. |
+| `wsrep-sst-auth` | The authentication string in `user:password` format. The user requires `RELOAD`, `PROCESS`, `LOCK TABLES`, and `BINLOG MONITOR` privileges. |
 | `tcert`          | Path to the TLS certificate file for securing the transfer.                                                                                     |
 | `tkey`           | Path to the TLS private key file.                                                                                                               |
 | `tca`            | Path to the TLS Certificate Authority (CA) file.                                                                                                |
@@ -109,21 +109,21 @@ compress-threads=4
 
 ## Authentication and Privileges <a href="#authentication-and-privileges" id="authentication-and-privileges"></a>
 
-To use the `mariadb-backup` SST method, the utility must be able to authenticate locally on the donor node to create a backup stream. There are two ways to manage this authentication:
+To use the `mariabackup` SST method, the utility must be able to authenticate locally on the donor node to create a backup stream. There are two ways to manage this authentication:
 
-### Automatic User Account Management (ES 11.4+)
+### Automatic User Account Management (Community Server 11.6+ and Enterprise Server 11.4+)
 
-Starting with MariaDB Enterprise Server 11.4, the cluster can automatically manage the SST user account. This method is more secure and requires less configuration because it avoids storing plain-text passwords in configuration files.
+Starting with MariaDB Community Server 11.6 and MariaDB Enterprise Server 11.4, the cluster can automatically manage the SST user account. This method is more secure and requires less configuration because it avoids storing plain-text passwords in configuration files.
 
 When this feature is used:
 
-1. The donor node automatically creates a temporary internal user (e.g., `'wsrep.sst. <timestamp>_<node_id>'@localhost`) with a generated password when the SST process begins.
-2. The necessary privileges (`RELOAD`, `PROCESS`, `LOCK TABLES`, etc.) are automatically granted to this temporary user.
+1. When the SST process begins, the donor node automatically creates a temporary user named `wsrep.sst.<timestamp>_<node_name>`@`localhost` with a generated password. `<timestamp>` is the UTC time in `yymmdd_HHMMSS` format, and `<node_name>` is the value of [wsrep\_node\_name](../../reference/galera-cluster-system-variables.md#wsrep_node_name).
+2. The donor grants the temporary user `ALL PRIVILEGES ON *.*` with `GRANT OPTION`.
 3. Once the SST process completes, the donor node automatically drops the user.
 
 To enable automatic user management:
 
-Ensure that the [wsrep\_sst\_auth](../../reference/wsrep-variable-details/wsrep_sst_method.md) system variable is not set (or is left blank) in your configuration file.
+Ensure that the [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) system variable is not set (or is left blank) in your configuration file.
 
 ```ini
 [mariadb]
@@ -138,9 +138,9 @@ If you explicitly define `wsrep_sst_auth` in your configuration, the server will
 
 ### Manual User Configuration
 
-For versions prior to 11.4, or if you prefer to manage the user manually, you must create a user and provide the credentials to the server.
+On Community Server versions before 11.6 and Enterprise Server versions before 11.4, or if you prefer to manage the user manually, you must create a user and provide the credentials to the server.
 
-You can tell the donor node what username and password to use by setting the [wsrep\_sst\_auth](../../reference/wsrep-variable-details/wsrep_sst_method.md) system variable. It can be changed dynamically with `SET GLOBAL` on the node that you intend to be an SST donor:
+You can tell the donor node what username and password to use by setting the [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) system variable. It can be changed dynamically with `SET GLOBAL` on the node that you intend to be an SST donor:
 
 ```sql
 SET GLOBAL wsrep_sst_auth = 'mariadbbackup:mypassword';
@@ -154,7 +154,7 @@ It can also be set in a server [option group](https://app.gitbook.com/s/SsmexDFP
 wsrep_sst_auth = mariadbbackup:mypassword
 ```
 
-Some [authentication plugins](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/authentication-plugins) do not require a password. For example, the `unix_socket` and `gssapi` authentication plugins do not require a password. If you are using a user account that does not require a password in order to log in, then you can just leave the password component of [wsrep\_sst\_auth](../../reference/wsrep-variable-details/wsrep_sst_method.md) empty. For example:
+Some [authentication plugins](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/authentication-plugins) do not require a password. For example, the `unix_socket` and `gssapi` authentication plugins do not require a password. If you are using a user account that does not require a password in order to log in, then you can just leave the password component of [wsrep\_sst\_auth](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth) empty. For example:
 
 ```ini
 [mariadb]
@@ -162,17 +162,27 @@ Some [authentication plugins](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ref
 wsrep_sst_auth = mariadbbackup:
 ```
 
-The user account that performs the backup for the SST needs to have the same privileges as [mariadb-backup](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-overview), which are the `RELOAD`, `PROCESS`, `LOCK TABLES` and `BINLOG MONITOR`, `REPLICA MONITOR` [global privileges](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/show/show-privileges). To be safe, ensure that these privileges are set on each node in your cluster. `mariadb-backup` connects locally on the donor node to perform the backup, so the following user should be sufficient:
+The user account that performs the backup for the SST needs to have the same privileges as [mariadb-backup](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-overview), which are the `RELOAD`, `PROCESS`, `LOCK TABLES`, `BINLOG MONITOR`, and `REPLICA MONITOR` [global privileges](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/show/show-privileges). To be safe, ensure that these privileges are set on each node in your cluster. `mariadb-backup` connects locally on the donor node to perform the backup, so the following user should be sufficient:
 
 ```sql
 CREATE USER 'mariadbbackup'@'localhost' IDENTIFIED BY 'mypassword';
+-- Without REPLICA MONITOR, mariadb-backup logs a warning during the SST.
 GRANT RELOAD, PROCESS, LOCK TABLES, 
 BINLOG MONITOR ON *.* TO 'mariadbbackup'@'localhost';
 ```
 
+The SST also runs `mariadb-backup` with `--galera-info`, which makes it check for the `REPLICA MONITOR` privilege. If the privilege is missing, `mariadb-backup` only logs the warning `missing required privilege SLAVE MONITOR on *.*`, because `REPLICA MONITOR` is a synonym of `SLAVE MONITOR`. To avoid the warning, grant it as well:
+
+```sql
+CREATE USER 'mariadbbackup'@'localhost' IDENTIFIED BY 'mypassword';
+-- REPLICA MONITOR avoids the mariadb-backup warning.
+GRANT RELOAD, PROCESS, LOCK TABLES,
+BINLOG MONITOR, REPLICA MONITOR ON *.* TO 'mariadbbackup'@'localhost';
+```
+
 ### Passwordless Authentication - Unix Socket <a href="#passwordless-authentication-unix-socket" id="passwordless-authentication-unix-socket"></a>
 
-It is possible to use the [`unix_socket`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/authentication-plugins/authentication-plugin-unix-socket) authentication plugin for the user account that performs SSTs. This would provide the benefit of not needing to configure a plain-text password in [`wsrep_sst_auth`](../../reference/wsrep-variable-details/wsrep_sst_method.md).
+It is possible to use the [`unix_socket`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/authentication-plugins/authentication-plugin-unix-socket) authentication plugin for the user account that performs SSTs. This would provide the benefit of not needing to configure a plain-text password in [`wsrep_sst_auth`](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth).
 
 The user account would have to have the same name as the operating system user account that is running the `mysqld` process. On many systems, this is the user account configured as the `user` option, and it tends to default to `mysql`.
 
@@ -180,11 +190,12 @@ For example, if the [`unix_socket`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5
 
 ```sql
 CREATE USER 'mysql'@'localhost' IDENTIFIED VIA unix_socket;
+-- Without REPLICA MONITOR, mariadb-backup logs a warning during the SST.
 GRANT RELOAD, PROCESS, LOCK TABLES, 
-REPLICATION CLIENT ON *.* TO 'mysql'@'localhost';
+BINLOG MONITOR ON *.* TO 'mysql'@'localhost';
 ```
 
-To configure [`wsrep_sst_auth`](../../reference/wsrep-variable-details/wsrep_sst_method.md), set the following in a server [option group](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#option-groups) in an [option file](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files) prior to starting up a node:
+To configure [`wsrep_sst_auth`](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth), set the following in a server [option group](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#option-groups) in an [option file](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files) prior to starting up a node:
 
 ```ini
 [mariadb]
@@ -194,7 +205,7 @@ wsrep_sst_auth = mysql:
 
 ### Passwordless Authentication - GSSAPI <a href="#passwordless-authentication-gssapi" id="passwordless-authentication-gssapi"></a>
 
-It is possible to use the [`gssapi`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/authentication-with-enterprise-server/authentication-with-gssapi) authentication plugin for the user account that performs SSTs. This would provide the benefit of not needing to configure a plain-text password in [`wsrep_sst_auth`](../../reference/wsrep-variable-details/wsrep_sst_method.md).
+It is possible to use the [`gssapi`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/authentication-with-enterprise-server/authentication-with-gssapi) authentication plugin for the user account that performs SSTs. This would provide the benefit of not needing to configure a plain-text password in [`wsrep_sst_auth`](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth).
 
 The following steps would need to be done beforehand:
 
@@ -209,11 +220,12 @@ For example, you could execute the following to create the user account in Maria
 
 ```sql
 CREATE USER 'mariadbbackup'@'localhost' IDENTIFIED VIA gssapi;
+-- Without REPLICA MONITOR, mariadb-backup logs a warning during the SST.
 GRANT RELOAD, PROCESS, LOCK TABLES, 
 BINLOG MONITOR ON *.* TO 'mariadbbackup'@'localhost';
 ```
 
-To configure [`wsrep_sst_auth`](../../reference/wsrep-variable-details/wsrep_sst_method.md), set the following in a server [option group](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#option-groups) in an [option file](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files) prior to starting up a node:
+To configure [`wsrep_sst_auth`](../../reference/galera-cluster-system-variables.md#wsrep_sst_auth), set the following in a server [option group](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#option-groups) in an [option file](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files) prior to starting up a node:
 
 ```ini
 [mariadb]
@@ -247,9 +259,20 @@ WSREP_SST: [ERROR] socat not found in path: /usr/sbin:/sbin:/usr//bin:/usr/local
 ```
 {% endcode %}
 
-#### Installing Socat on RHEL/CentOS <a href="#installing-socat-on-rhelcentos" id="installing-socat-on-rhelcentos"></a>
+#### Installing Socat <a href="#installing-socat-on-rhelcentos" id="installing-socat-on-rhelcentos"></a>
 
-On RHEL/CentOS, `socat` can be installed from the [Extra Packages for Enterprise Linux (EPEL)](https://docs.fedoraproject.org/en-US/epel/) repository.
+Package installs usually pull in `socat` for you:
+
+* On Debian and Ubuntu, the server package depends on `socat`, so it is always installed. In MariaDB Community Server 12.3 and later, the dependency is on the `mariadb-server-galera` package.
+* On RPM-based systems, `socat` is a recommended package of the server package (`MariaDB-server-galera` in MariaDB Community Server 12.3 and later). `dnf` installs it by default, but not if you disable weak dependencies (`install_weak_deps=False`).
+
+If `socat` is missing, install it from your distribution's standard repositories. For example, on RHEL-family systems:
+
+```bash
+sudo dnf install socat
+```
+
+The [Extra Packages for Enterprise Linux (EPEL)](https://docs.fedoraproject.org/en-US/epel/) repository is not required.
 
 ## TLS <a href="#tls" id="tls"></a>
 
@@ -364,7 +387,7 @@ See [SST TLS Modes](../../galera-security/mariadb-enterprise-cluster-security.md
 
 ## Logs <a href="#logs" id="logs"></a>
 
-The `mariadb-backup` SST method has its own logging outside of the MariaDB Server logging.
+The `mariabackup` SST method has its own logging outside of the MariaDB Server logging.
 
 ### Logging to SST Logs <a href="#logging-to-sst-logs" id="logging-to-sst-logs"></a>
 

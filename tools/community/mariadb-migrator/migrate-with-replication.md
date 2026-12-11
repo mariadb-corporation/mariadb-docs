@@ -33,17 +33,22 @@ You need **admin credentials** on both servers (not `root`, which is blocked by 
 Replication requires `binlog_format=ROW` on the source and does not support schemas that contain JSON columns. Both conditions are enforced at the launcher, the assessment, and preflight, so a source with either is blocked upfront and routed to an offline mode. To use Replication, set `binlog_format = ROW` under `[mysqld]` in the source `my.cnf` and restart the source MySQL server.
 {% endhint %}
 
+The source must also have an empty `binlog_row_value_options` and `binlog_transaction_compression=OFF`, because MariaDB cannot apply partial JSON updates or compressed transactions from the MySQL binary log. If either is set otherwise, the assessment fails and shows the statements to fix it. Change them on the source both at runtime and in its configuration file, so that a restart does not undo the change; on a managed service such as Amazon RDS, use the parameter group:
+
+```sql
+SET GLOBAL binlog_row_value_options = '';
+SET GLOBAL binlog_transaction_compression = OFF;
+```
+
 A **MySQL 8.4** source additionally needs an upstream `mysqldump` 8.4 or later available, because 8.4 servers reject `SHOW MASTER STATUS`. An **8.0** source uses `mariadb-dump` directly and needs no extra client, which makes 8.0 the simpler source for this mode.
 
 ## Step 1: Download and Start the Migrator
 
 See [Installation and First Run](installation-and-first-run.md) for details on downloading and installing the MariaDB Migrator.
 
-On the first run, the launcher creates a project-local Python environment (`.venv`) and checks for the `mariadb` client. Your system Python is never modified.
-
 ## Step 2: Preview with Assess & Plan
 
-Choose **1) Assess & Plan**, supply the source and target connection details and the replication user when prompted, and select mode **4) Replication (binlog) \[ONLINE]**. The assessment inventories the source and checks compatibility before anything is written. For Replication the decisive check is JSON columns: `sakila` has none, so the source clears the gate (the `binlog_format=ROW` requirement is confirmed when the migration runs).
+Choose **1) Assess & Plan**, supply the source and target connection details and the replication user when prompted, and select mode **4) Replication (binlog) \[ONLINE]**. The assessment inventories the source and checks compatibility before anything is written. For Replication the decisive check is JSON columns: `sakila` has none, so the source clears the gate. The assessment also checks `binlog_format` and the other binary log settings described in [Source Requirements](#source-requirements). The assessment also reads the target's replication filters; see [Target Replication Filters](#target-replication-filters).
 
 ```
 == Precheck runner ==
@@ -55,10 +60,14 @@ Host: mysql.example.com  Port: 3306  User: migadmin
 ---- engines_summary ----
 InnoDB	59
 Precheck complete.
-ASSESSMENT: PASS (see artifacts/report.json and run.log)
+ASSESSMENT: COMPLETE -- 0 blockers, 0 sign-off items
+  Findings:  artifacts/assess_<timestamp>/load_failure_report.txt
+  Detail:    artifacts/assess_<timestamp>/report.json, run.log
 ```
 
 If the source has a JSON column, the assessment stops and lists the offending columns, then re-prompts for the database name(s) so you can drop or exclude the offending database and retry. If the JSON columns are ones you need to migrate, choose one of the offline modes instead.
+
+If the source has [assessment findings](assessment-findings.md), such as constructs that the target would reject, a summary of them appears above the `ASSESSMENT` line.
 
 ## Step 3: Run the Migration
 
@@ -149,6 +158,21 @@ The tool stops after verification with replication running; the cutover is yours
 
 Downtime is only the window between stopping writes on the source and resuming them on the target, which is short because the target is already caught up before you begin.
 
+## Target Replication Filters
+
+In Replication mode, the assessment reads the target's replication filter variables (`replicate_do_db`, `replicate_ignore_db`, `replicate_do_table`, `replicate_ignore_table`, `replicate_wild_do_table`, and `replicate_wild_ignore_table`) and records them under `inventory.target_replication_filters` in `report.json`. It reads the variables rather than `SHOW REPLICA STATUS`, which returns nothing on a target that is not a replica yet.
+
+A `replicate_do_db` or `replicate_ignore_db` filter on the target is a [sign-off item](assessment-findings.md#sign-off-items). For statement-based events, these filters consider only the session's default database (the one selected with `USE`), not the tables named in the statement. In the migrator's testing (a MySQL 8.4.7 source, a MariaDB 11.8 target, and `binlog_format=ROW`), an `ALTER TABLE ... DROP PARTITION` issued from a session whose default database was another schema was not applied on the replica. Replication reported no error and both threads kept running, so the partitions on the source and the target diverged without warning. The same statement was applied after `USE <database>`, and with `replicate_wild_do_table`.
+
+If the target has such a filter, do one of the following:
+
+* Replace the filter with `replicate_wild_do_table='<database>.%'`. Stop the replica first: `SET GLOBAL replicate_do_db` fails with error 1198 while the replica is running.
+* Make the source jobs that run partition maintenance issue `USE <database>;` first.
+
+After the cutover, compare the partition lists on the source and the target.
+
+The filters are read once, when the assessment runs. Only `DROP PARTITION` from a session with a non-matching default database and `replicate_do_db` was tested; `TRUNCATE PARTITION`, `replicate_ignore_db`, and DDL other than partition changes were not.
+
 ## Reference
 
 Beyond the common source and target variables, Replication requires `REPL_USER` and `REPL_PASS`. Optional variables include `SRC_BINLOG_FILE` and `SRC_BINLOG_POS` (auto-captured during the seed if unset), `BINLOG_MAX_LAG_SECS` (default 30), and `BINLOG_CREATE_REPL_USER` (default 1; set to 0 if the replication user already exists). See [Environment Variables](environment-variables.md) for the full list.
@@ -158,3 +182,5 @@ Beyond the common source and target variables, Replication requires `REPL_USER` 
 If Replication does not fit your situation, see the [migrator overview](./) to choose another mode: [Serial Streaming Copy](migrate-with-serial-streaming-copy.md) or [Parallel Restartable Streaming Copy](migrate-with-parallel-restartable-streaming-copy.md) for an offline transfer when both servers are reachable, or [Offline Copy](migrate-with-offline-copy.md) when they are not.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

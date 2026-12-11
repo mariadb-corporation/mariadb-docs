@@ -64,7 +64,7 @@ The absolute path to a UNIX domain socket the MariaDB server is listening on.
 * Default: `""`
 * Description: An alternate hostname or IP address is used for internal communications.
 
-Alternative IP-address or hostname for the server. This is only used by MariaDB Monitor to detect and set up replication. See [MariaDB Monitor documentation](maxscale-monitors/mariadb-monitor.md) for more information.
+Alternative IP-address or hostname for the server. This is only used by MariaDB Monitor to detect and set up replication. See [MariaDB Monitor documentation](maxscale-monitors/mariadb-monitor/README.md) for more information.
 
 ### `monitoruser`
 
@@ -96,7 +96,7 @@ monitoruser=mymonitoruser
 monitorpw=mymonitorpasswd
 ```
 
-`monitorpw` may be either a plain text password or an encrypted password. See the section [encrypting passwords](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#encrypting-passwords) for more information.
+`monitorpw` may be either a plain text password or an encrypted password. See the section [encrypting passwords](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#encrypting-passwords) for more information.
 
 ### `extra_port`
 
@@ -112,7 +112,7 @@ Defining _extra\_port_ allows MaxScale to connect even when _max\_connections_ o
 
 If the connection to the extra-port fails due to connection number limit or if the port is not open on the server, normal port is used.
 
-For more information, see [extra\_port](../../server/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#extra_port) and [extra\_max\_connections](../../server/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#extra_max_connections)
+For more information, see [extra\_port](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables#extra_port) and [extra\_max\_connections](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables#extra_max_connections)
 
 ### `persistpoolmax`
 
@@ -130,13 +130,13 @@ When a MariaDB-protocol connection is taken from the pool to be used in a new se
 
 ### `persistmaxtime`
 
-* Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `0s`
 * Description: Shows how long a connection can stay in the persistent pool before being discarded.
 
-The `persistmaxtime` parameter defaults to zero but can be set to a duration as documented [here](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations). If no explicit unit is provided, the value is interpreted as seconds in MaxScale 2.4. In subsequent versions a value without a unit may be rejected. Note that since the granularity of the parameter is seconds, a value specified in milliseconds will be rejected, even if the duration is longer than a second.
+The `persistmaxtime` parameter defaults to zero but can be set to a duration as documented [here](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations). If no explicit unit is provided, the value is interpreted as seconds in MaxScale 2.4. In subsequent versions a value without a unit may be rejected. Note that since the granularity of the parameter is seconds, a value specified in milliseconds will be rejected, even if the duration is longer than a second.
 
 A DCB placed in the persistent pool for a server will only be reused if the elapsed time since it joined the pool is less than the given value. Otherwise, the DCB will be discarded and the connection closed.
 
@@ -152,11 +152,11 @@ A DCB placed in the persistent pool for a server will only be reused if the elap
 
 Maximum number of routing connections to this server. Connections held in a pool also count towards this maximum. Does not limit monitor connections or user account fetching. A value of 0 means no limit, which is the default for MaxScale. MaxScle Trial is limited to a maximum of 15 connections per server.
 
-Since every client session can generate a connection to a server, the server may run out of memory when the number of clients is high enough. This setting limits server memory use caused by MaxScale. The effect depends on if the service setting [idle\_session\_pool\_time](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#idle_session_pool_time), i.e. connection sharing, is enabled or not.
+Since every client session can generate a connection to a server, the server may run out of memory when the number of clients is high enough. This setting limits server memory use caused by MaxScale. The effect depends on if the service setting [idle\_session\_pool\_time](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/service-settings.md#idle_session_pool_time), i.e. connection sharing, is enabled or not.
 
 If connection sharing is not on, _max\_routing\_connections_ simply sets a limit. Any sessions attempting to exceed this limit will fail to connect to the backend. The client can still connect to MaxScale, but queries will fail.
 
-If connection sharing is on, sessions exceeding the limit will be put on hold until a connection is available. Such sessions will appear unresponsive, as queries will hang, possibly for a long time. The timeout is controlled by [multiplex\_timeout](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#multiplex_timeout).
+If connection sharing is on, sessions exceeding the limit will be put on hold until a connection is available. Such sessions will appear unresponsive, as queries will hang, possibly for a long time. The timeout is controlled by [multiplex\_timeout](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/service-settings.md#multiplex_timeout).
 
 ```
 max_routing_connections=1234
@@ -164,7 +164,7 @@ max_routing_connections=1234
 
 ### `proxy_protocol`
 
-* Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `false`
@@ -227,7 +227,7 @@ There is no default value, but this parameter must be explicitly specified if th
 
 ### `rank`
 
-* Type: [enum](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
 * Values: `primary`, `secondary`
@@ -240,7 +240,7 @@ This behavior depends on the router implementation but the general rule of thumb
 
 Readconnroute will always use primary servers before secondary servers as long as they match the configured server type.
 
-Readwritesplit will pick servers that have the same rank as the current primary. Read the [readwritesplit documentation on server ranks](maxscale-routers/maxscale-readwritesplit.md#server-ranks) for a detailed description of the behavior.
+Readwritesplit will pick servers that have the same rank as the current primary. Read the [readwritesplit documentation on server ranks](maxscale-routers/maxscale-readwritesplit/README.md#server-ranks) for a detailed description of the behavior.
 
 The following example server configuration demonstrates how `rank` can be used to exclude `DR-site` servers from routing.
 
@@ -302,11 +302,11 @@ The main use-case of this setting is to enable static roles for servers that hav
 
 Server-specific custom string added to "CHANGE MASTER TO"-commands sent by MariaDB Monitor. Overrides `replication_custom_options` setting set in the monitor. This setting affects the server where the command is ran at, not the source of the replication. That is, if monitor sends a "CHANGE MASTER TO"- command to server A telling it to replicate from server B, the setting value from MaxScale configuration for server A would be used.
 
-See [MariaDB Monitor documentation](maxscale-monitors/mariadb-monitor.md#replication_custom_options) for more information.
+See [MariaDB Monitor documentation](maxscale-monitors/mariadb-monitor/mariadb-monitor-settings.md#replication_custom_options) for more information.
 
 ### `use_service_credentials`
 
-* Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `true`
@@ -329,3 +329,5 @@ To disable this and log in directly using the client credentials, add `use_servi
 Comma-separated list of labels that are assigned for this server. These are user-defined labels that by default aren't interpreted by MaxScale. Some router modules may use them to customize the routing or to provide other mechanisms that otherwise depend on user-defined parameters.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

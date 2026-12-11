@@ -1,0 +1,98 @@
+---
+description: >-
+  MariaDB Cloud AI Agents are built-in assistants for developers and DBAs: the
+  Developer Agent and the DBA Agent.
+hidden: true
+---
+
+<!-- DRAFT for DOCS-6592: the AI Agents page after the AI Retrieval launch, for Egor Ustinov's review. Hidden. On launch, this content replaces copilot-guide.md (URL stays /cloud-ai/copilot-guide) and this draft page is deleted. Custom (user-created) agents are removed: database knowledge bases replace them (call of 2026-10-26); the change is announced in the release notes, not on this page. Agent names and descriptions from skysql-ui-client src/composables/useAssistantChat.js @ 212a105a. Egor (2026-12-10): there is no Data Agent in production (the one on the Cloud test environment is purely internal), so it is not documented; database knowledge bases replace custom agents. -->
+
+# AI Agents
+
+{% hint style="info" %}
+AI Agents are in Public Preview and free to use, with up to one million tokens of free usage per month per account. The free usage policy can change before general availability.
+{% endhint %}
+
+MariaDB Cloud includes built-in AI agents that help developers and DBAs get more out of MariaDB Cloud. You chat with them in the portal, in natural language.
+
+| Agent | What it helps with |
+| --- | --- |
+| Developer Agent | Questions about MariaDB Cloud, MariaDB, and MySQL: connecting applications, configuring services, using the APIs, and writing SQL. |
+| DBA Agent | Monitoring performance, diagnosing issues, and getting administration insights about a connected service. |
+
+To ask questions about your own documents or database from an application, use [AI Retrieval](ai-retrieval/README.md). Your knowledge bases also appear in the agent list of the chat, so you can test them there.
+
+<!-- TODO: confirm the free usage hint (1M tokens/month) still applies to the built-in agents after the launch. -->
+
+## Open the Agent Chat
+
+Select the sparkle icon in the header of the portal to open the agent chat. It opens as a panel on the right side of the page, and it is available on every page of the portal. Use the list at the top of the panel to choose what to chat with: the Developer Agent, the DBA Agent, or one of your knowledge bases that has the status **Ready**.
+
+## Chat with a Knowledge Base
+
+Choose a knowledge base in the list to ask it questions in plain language. For a database knowledge base, the answers come from querying it. For a document knowledge base, the answers come from its documents. Select **Open knowledge base** next to the list to go to the knowledge base.
+
+A chat with a knowledge base is not saved. It is cleared when you reload the page.
+
+A document knowledge base does not support follow-up questions: it answers each question on its own, without the earlier questions of the chat. Ask each question in full.
+
+<!-- Egor (2026-12-10): "No, there is no multi-turn queries support for Document KB", so the page says each question is answered on its own. The UI code still sends a retrieval session key with each document knowledge base question (skysql-ui-client src/composables/useAssistantChat.ts sendDocumentKbMessage), and the database knowledge base chat reuses its key on follow-ups (sendDatabaseKbMessage). Whether a database knowledge base chat keeps the conversation is NOT confirmed, so the page says nothing about it. Strings: src/locales/en.json copilot.kb*. -->
+
+## Developer Agent
+
+The Developer Agent works like a coding assistant that knows MariaDB Cloud and MariaDB. Ask it how to do something instead of searching the documentation.
+
+You can ask questions such as:
+
+* "What is the default storage engine in MariaDB?"
+* "Show me a program that connects to MariaDB Cloud from Java."
+* "How can I change the configuration of my service in MariaDB Cloud?"
+
+The agent can also write SQL queries across several tables, create schemas, write integration code, and help with tasks such as stored procedures or loading data.
+
+## DBA Agent
+
+The DBA Agent helps with system information, tuning, and diagnostics. It reads the system tables and metadata of the service to answer questions about its internal state.
+
+When you ask a question, the agent splits it into steps. Each step usually becomes an SQL statement on system tables such as those in `information_schema`, `mysql`, or `performance_schema`. The agent runs the steps and uses the results to answer.
+
+## Connect a Data Source
+
+The DBA Agent works on a data source: a MariaDB service in MariaDB Cloud, or another MariaDB or MySQL server.
+
+* The default database user of a MariaDB Cloud service already has the privileges that the agent needs.
+* For another server, add a data source and test the connection. Use a development or test database first. Grant the database user of the data source these privileges, replacing `your_datasource_username` with that user:
+
+```sql
+GRANT SELECT, PROCESS, SHOW VIEW, SHOW DATABASES ON *.* TO `your_datasource_username`@`%`;
+GRANT CREATE, DROP, CREATE VIEW ON `sky_sys_catalog`.* TO `your_datasource_username`@`%`;
+```
+
+The agent does not need write privileges on your schemas.
+
+### Slow Query Analysis
+
+To let the DBA Agent analyze slow queries, turn on slow query logging. The overhead of `slow_query_log` grows with the number of queries that it logs, so start with a high `long_query_time`, set `log_slow_rate_limit`, and turn logging off when you do not need it.
+
+In MariaDB Cloud, open Config Manager. If the service uses the default configuration, select **Create New** and change these settings:
+
+* Set `slow_query_log` to `ON`, and `log_output` to `TABLE`. The default is `FILE`.
+* Adjust `long_query_time` if needed. The default is 10 seconds. A very low value can add a lot of load. Check the global status variable `slow_queries` to tune it.
+
+### Performance Schema
+
+It also helps to turn on the Performance Schema.
+
+{% hint style="warning" %}
+Turning on the Performance Schema restarts the service and adds some overhead. Test the setting before you use it in production.
+{% endhint %}
+
+## Use the Agents Through the API
+
+You can also call the built-in agents through the Copilot REST API, for example to start a chat session and send questions. See the MariaDB Cloud API reference.
+
+<!-- TODO: link the Copilot section of the public API reference. Egor (2026-10-26): the Copilot API keeps its name; only the custom-agent endpoints (/copilot/v1/agent create, import, generate, rebuild, and so on) are deprecated and removed at AI Retrieval GA; built-in agent endpoints such as chat and sessions stay. Decide whether ai-api-guide.md stays (Egor questioned it). -->
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

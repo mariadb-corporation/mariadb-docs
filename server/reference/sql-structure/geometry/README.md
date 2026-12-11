@@ -33,8 +33,8 @@ Create spatial columns for geometry types in MariaDB, supported on MyISAM, InnoD
 
 {% columns %}
 {% column %}
-{% content-ref url="gis-features-in-533.md" %}
-[gis-features-in-533.md](gis-features-in-533.md)
+{% content-ref url="gis-features.md" %}
+[gis-features.md](gis-features.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -68,3 +68,5 @@ Create SPATIAL (R-tree) indexes on geometry columns in MyISAM, Aria, and InnoDB 
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

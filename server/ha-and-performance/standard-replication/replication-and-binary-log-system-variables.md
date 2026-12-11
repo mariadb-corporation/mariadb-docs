@@ -15,7 +15,7 @@ The terms _master_ and _slave_ have historically been used in replication, and M
 
 This page lists system variables that are related to [binary logging](../../server-management/server-monitoring-logs/binary-log/) and [replication](./).
 
-See [Server System Variables](../optimization-and-tuning/system-variables/server-system-variables.md) for a complete list of system variables and instructions on setting them, as well as [System variables for global transaction ID](gtid/gtid-system-variables.md).
+See [Server System Variables](../../server-management/variables-and-modes/server-system-variables.md) for a complete list of system variables and instructions on setting them, as well as [System variables for global transaction ID](gtid/gtid-system-variables.md).
 
 Also see [mariadbd replication options](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md#replication-and-binary-logging-options) for related options that are not system variables (such as [binlog\_do\_db](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md#binlog-do-db) and [binlog\_ignore\_db](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md#binlog-ignore-db)).
 
@@ -62,7 +62,7 @@ Also see [mariadbd replication options](../../server-management/starting-and-sto
 
 #### `binlog_cache_size`
 
-* Description: If the [binary log](../../server-management/server-monitoring-logs/binary-log/) is active, this variable determines the size in bytes, per-connection, of the cache holding a record of binary log changes during a transaction. A separate variable, [binlog\_stmt\_cache\_size](replication-and-binary-log-system-variables.md#binlog_stmt_cache_size), sets the upper limit for the statement cache. The [binlog\_cache\_disk\_use](replication-and-binary-log-status-variables.md#binlog_cache_disk_use) and [binlog\_cache\_use](replication-and-binary-log-status-variables.md#binlog_cache_use) [server status variables](../optimization-and-tuning/system-variables/server-status-variables.md) indicates whether this variable needs to be increased (you want a low ratio of binlog\_cache\_disk\_use to binlog\_cache\_use).
+* Description: If the [binary log](../../server-management/server-monitoring-logs/binary-log/) is active, this variable sets the size in bytes of the in-memory buffer that holds a transaction's binary log changes before they are written to the binary log. The variable has global scope, but the buffer is allocated separately for each connection that writes to the binary log, so total memory use grows with the number of connections. A transaction whose changes exceed the buffer spills to a temporary file on disk. Changing the value does not resize caches that existing connections have already allocated. Changes made by statements on non-transactional tables use a separate cache, sized by [binlog\_stmt\_cache\_size](replication-and-binary-log-system-variables.md#binlog_stmt_cache_size). The maximum size a connection's transaction cache can reach is set by [max\_binlog\_cache\_size](replication-and-binary-log-system-variables.md#max_binlog_cache_size). The [binlog\_cache\_disk\_use](replication-and-binary-log-status-variables.md#binlog_cache_disk_use) and [binlog\_cache\_use](replication-and-binary-log-status-variables.md#binlog_cache_use) [server status variables](../../server-management/variables-and-modes/server-status-variables.md) indicates whether this variable needs to be increased (you want a low ratio of binlog\_cache\_disk\_use to binlog\_cache\_use).
 * Command line: `--binlog-cache-size=#`
 * Scope: Global
 * Dynamic: Yes
@@ -70,6 +70,10 @@ Also see [mariadbd replication options](../../server-management/starting-and-sto
 * Default Value: `32768`
 * Range - 32 bit: `4096` to `4294967295`
 * Range - 64 bit: `4096` to `18446744073709547520`
+
+{% hint style="info" %}
+From MariaDB 12.3, if the binary log is stored in InnoDB (`binlog_storage_engine=innodb`), `binlog_cache_size` is still the size of each connection's in-memory buffer. A transaction that outgrows the buffer is not written to a temporary file; its changes are written to the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) in pieces while the transaction runs.
+{% endhint %}
 
 #### `binlog_checksum`
 
@@ -127,8 +131,8 @@ Also see [mariadbd replication options](../../server-management/starting-and-sto
 
 #### `binlog_do_db`
 
-* Description: This option allows you to configure a [replication primary](./) to write statements and transactions affecting databases that match a specified name into its [binary log](../../server-management/server-monitoring-logs/binary-log/). Since the filtered statements or transactions are not be present in the [binary log](../../server-management/server-monitoring-logs/binary-log/), its replicas are not be able to replicate them.
-  * This option does not work with cross-database updates with [statement-based logging](../../server-management/server-monitoring-logs/binary-log/binary-log-formats.md#statement-based-logging). See the [Statement-Based Logging](replication-filters.md#statement-based-logging) section for more information.
+* Description: This option allows you to configure a [replication primary](./) to write statements and transactions affecting databases that match a specified name into its [binary log](../../server-management/server-monitoring-logs/binary-log/). Since the filtered statements or transactions are not present in the [binary log](../../server-management/server-monitoring-logs/binary-log/), its replicas are not able to replicate them.
+  * This option does not work with cross-database updates with [statement-based logging](../../server-management/server-monitoring-logs/binary-log/binary-log-formats.md#statement-based-logging), or with cross-database DDL statements in any logging format, because DDL statements are always logged in statement format. See the [Statement-Based Logging](replication-filters.md#statement-based-logging) section for more information.
   * Until [MariaDB 11.2.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.2/11.2.0), only available as an option, not a system variable. This option can not be set dynamically.
   * When setting it on the command-line or in a server [option group](../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md#option-groups) in an [option file](../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md), the option does not accept a comma-separated list. If you would like to specify multiple filters, then you need to specify the option multiple times.
   * See [Replication Filters](replication-filters.md) for more information.
@@ -204,8 +208,8 @@ Also see [mariadbd replication options](../../server-management/starting-and-sto
 
 #### `binlog_ignore_db`
 
-* Description: This option allows you to configure a [replication primary](./) to not write statements and transactions affecting databases that match a specified name into its [binary log](../../server-management/server-monitoring-logs/binary-log/). Since the filtered statements or transactions are not be present in the [binary log](../../server-management/server-monitoring-logs/binary-log/), its replicas are not able to replicate them.
-  * This option does not work with cross-database updates with [statement-based logging](../../server-management/server-monitoring-logs/binary-log/binary-log-formats.md#statement-based-logging). See the [Statement-Based Logging](replication-filters.md#statement-based-logging) section for more information.
+* Description: This option allows you to configure a [replication primary](./) to not write statements and transactions affecting databases that match a specified name into its [binary log](../../server-management/server-monitoring-logs/binary-log/). Since the filtered statements or transactions are not present in the [binary log](../../server-management/server-monitoring-logs/binary-log/), its replicas are not able to replicate them.
+  * This option does not work with cross-database updates with [statement-based logging](../../server-management/server-monitoring-logs/binary-log/binary-log-formats.md#statement-based-logging), or with cross-database DDL statements in any logging format, because DDL statements are always logged in statement format. See the [Statement-Based Logging](replication-filters.md#statement-based-logging) section for more information.
   * When setting it on the command-line or in a server [option group](../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md#option-groups) in an [option file](../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md), the option does not accept a comma-separated list. If you would like to specify multiple filters, then you need to specify the option multiple times.
   * See [Replication Filters](replication-filters.md) for more information.
 * Command line: `--binlog-ignore-db=name`
@@ -308,7 +312,7 @@ Also see [mariadbd replication options](../../server-management/starting-and-sto
 
 #### `binlog_stmt_cache_size`
 
-* Description: If the [binary log](../../server-management/server-monitoring-logs/binary-log/) is active, this variable determines the size in bytes of the cache holding a record of binary log changes outside of a transaction. The variable [binlog\_cache\_size](replication-and-binary-log-system-variables.md#binlog_cache_size), determines the cache size for binary log statements inside a transaction. The [binlog\_stmt\_cache\_disk\_use](replication-and-binary-log-status-variables.md#binlog_stmt_cache_disk_use) and [binlog\_stmt\_cache\_use](replication-and-binary-log-status-variables.md#binlog_stmt_cache_use) [server status variables](../optimization-and-tuning/system-variables/server-status-variables.md) indicates whether this variable needs to be increased (you want a low ratio of `binlog_stmt_cache_disk_use` to `binlog_stmt_cache_use`).
+* Description: If the [binary log](../../server-management/server-monitoring-logs/binary-log/) is active, this variable determines the size in bytes, per connection, of the cache holding a record of binary log changes outside of a transaction. The variable [binlog\_cache\_size](replication-and-binary-log-system-variables.md#binlog_cache_size), determines the cache size for binary log statements inside a transaction. The [binlog\_stmt\_cache\_disk\_use](replication-and-binary-log-status-variables.md#binlog_stmt_cache_disk_use) and [binlog\_stmt\_cache\_use](replication-and-binary-log-status-variables.md#binlog_stmt_cache_use) [server status variables](../../server-management/variables-and-modes/server-status-variables.md) indicates whether this variable needs to be increased (you want a low ratio of `binlog_stmt_cache_disk_use` to `binlog_stmt_cache_use`).
 * Command line: `--binlog-stmt-cache-size=#`
 * Scope: Global
 * Dynamic: Yes
@@ -388,12 +392,12 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `init_slave`
 
-* Description: Similar to [init\_connect](../optimization-and-tuning/system-variables/server-system-variables.md#init_connect), but the string contains one or more SQL statements (separated by semicolons) that are executed by a replica server each time the SQL thread starts. These statements are only executed after the acknowledgement is sent to the replica and [START REPLICA](../../reference/sql-statements/administrative-sql-statements/replication-statements/start-replica.md) completes.
+* Description: Similar to [init\_connect](../../server-management/variables-and-modes/server-system-variables.md#init_connect), but the string contains one or more SQL statements (separated by semicolons) that are executed by a replica server each time the SQL thread starts. These statements are only executed after the acknowledgement is sent to the replica and [START REPLICA](../../reference/sql-statements/administrative-sql-statements/replication-statements/start-replica.md) completes.
 * Command line: `--init-slave=name`
 * Scope: Global
 * Dynamic: Yes
 * Data Type: `string`
-* Related variables: [init\_connect](../optimization-and-tuning/system-variables/server-system-variables.md#init_connect)
+* Related variables: [init\_connect](../../server-management/variables-and-modes/server-system-variables.md#init_connect)
 
 #### `innodb_binlog_state_interval`
 
@@ -407,7 +411,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `log_bin`
 
-* Description: Whether [binary logging](../../server-management/server-monitoring-logs/binary-log/) is enabled or not. If the `--log-bin` [option](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md) is used, `log_bin` is set to `ON`, otherwise to `OFF` (or when `--skip-log-bin` / `--disable-log-bin` is used). If no `name` option is given for `--log-bin`, `datadir/`_`log-basename`_`-bin` or _`datadir`_`/mysql-bin` are used (the latter is used if [--log-basename](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md#log-basename) is not specified). We strongly recommend you use either `--log-basename`, or to specify a filename to ensure that [replication](./) doesn't stop if the real hostname of the computer changes. The name option can optionally include an absolute path. If no path is specified, the log is written to the [data directory](../optimization-and-tuning/system-variables/server-system-variables.md#datadir). The name can optionally include the file extension; if it does, it is stripped, and only the file basename is used.
+* Description: Whether [binary logging](../../server-management/server-monitoring-logs/binary-log/) is enabled or not. If the `--log-bin` [option](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md) is used, `log_bin` is set to `ON`, otherwise to `OFF` (or when `--skip-log-bin` / `--disable-log-bin` is used). If no `name` option is given for `--log-bin`, `datadir/`_`log-basename`_`-bin` or _`datadir`_`/mysql-bin` are used (the latter is used if [--log-basename](../../server-management/starting-and-stopping-mariadb/mariadbd-options.md#log-basename) is not specified). We strongly recommend you use either `--log-basename`, or to specify a filename to ensure that [replication](./) doesn't stop if the real hostname of the computer changes. The name option can optionally include an absolute path. If no path is specified, the log is written to the [data directory](../../server-management/variables-and-modes/server-system-variables.md#datadir). The name can optionally include the file extension; if it does, it is stripped, and only the file basename is used.
 * Command line: `--log-bin[=name]`, `--skip-log-bin`, `--disable-log-bin`
 * Scope: Global
 * Dynamic: No
@@ -509,7 +513,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `max_binlog_cache_size`
 
-* Description: Restricts the size in bytes used to cache a multi-transactional query. If more bytes are required, a `Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage` error is generated. If the value is changed, current sessions are unaffected, only sessions started subsequently. See [max\_binlog\_stmt\_cache\_size](replication-and-binary-log-system-variables.md#max_binlog_stmt_cache_size) and [binlog\_cache\_size](replication-and-binary-log-system-variables.md#binlog_cache_size).
+* Description: Sets the maximum size in bytes of the transaction cache that a single connection can use for binary log changes. [binlog\_cache\_size](replication-and-binary-log-system-variables.md#binlog_cache_size) sets only the in-memory part of that cache. If a multi-statement transaction needs more than `max_binlog_cache_size` bytes, it fails with the error `Multi-statement transaction required more than 'max_binlog_cache_size' bytes of storage; increase this mariadbd variable and try again`. The limit is fixed when a connection's cache is created, so changing the value does not affect connections that have already used the cache. See also [max\_binlog\_stmt\_cache\_size](replication-and-binary-log-system-variables.md#max_binlog_stmt_cache_size).
 * Command line: `--max-binlog-cache-size=#`
 * Scope: Global
 * Dynamic: Yes
@@ -675,7 +679,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `replicate_events_marked_for_skip`
 
-* Description: Tells the replica whether to [replicate](./) events that are marked with the `@@skip_replication` flag. See [Selectively skipping replication of binlog events](selectively-skipping-replication-of-binlog-events.md) for more information.
+* Description: Tells the replica whether to [replicate](./) events that are marked with the `@@skip_replication` flag. See [Selectively skipping replication of binlog events](../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md) for more information.
 * Command line: `--replicate-events-marked-for-skip`
 * Scope: Global
 * Dynamic: Yes
@@ -826,7 +830,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `skip_replication`
 
-* Description: Changes are logged into the [binary log](../../server-management/server-monitoring-logs/binary-log/) with the @@skip\_replication flag set. Such events are not be [replicated](./) by replica that run with `--replicate-events-marked-for-skip` set different from its default of `REPLICATE`. See [Selectively skipping replication of binlog events](selectively-skipping-replication-of-binlog-events.md) for more information.
+* Description: Changes are logged into the [binary log](../../server-management/server-monitoring-logs/binary-log/) with the @@skip\_replication flag set. Such events are not be [replicated](./) by replica that run with `--replicate-events-marked-for-skip` set different from its default of `REPLICATE`. See [Selectively skipping replication of binlog events](../../server-management/server-monitoring-logs/binary-log/selectively-skipping-replication-of-binlog-events.md) for more information.
 * Command line: None
 * Scope: Session
 * Dynamic: Yes
@@ -898,7 +902,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `slave_load_tmpdir`
 
-* Description: Directory where the replica stores temporary files for [replicating](./) [LOAD DATA INFILE](../../reference/sql-statements/data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-data-infile.md) statements. If not set, the replica uses [tmpdir](../optimization-and-tuning/system-variables/server-system-variables.md#tmpdir). Should be set to a disk-based directory that survives restarts, or else replication can fail.
+* Description: Directory where the replica stores temporary files for [replicating](./) [LOAD DATA INFILE](../../reference/sql-statements/data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-data-infile.md) statements. If not set, the replica uses [tmpdir](../../server-management/variables-and-modes/server-system-variables.md#tmpdir). Should be set to a disk-based directory that survives restarts, or else replication can fail.
 * Command line: `--slave-load-tmpdir=path`
 * Scope: Global
 * Dynamic: No
@@ -907,7 +911,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 #### `slave_max_allowed_packet`
 
-* Description: Maximum packet size in bytes for replica SQL and I/O threads. This value overrides [max\_allowed\_packet](../optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) for [replication](./) purposes. Set in multiples of 1024 (the minimum) up to 1GB
+* Description: Maximum packet size in bytes for replica SQL and I/O threads. This value overrides [max\_allowed\_packet](../../server-management/variables-and-modes/server-system-variables.md#max_allowed_packet) for [replication](./) purposes. Set in multiples of 1024 (the minimum) up to 1GB
 * Command line: `--slave-max-allowed-packet=#`
 * Scope: Global
 * Dynamic: Yes
@@ -924,7 +928,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 * Data Type: `numeric`
 * Default Value: `0.000000`
 * Range: `0` to `31536000`
-* Introduced: [MariaDB 10.10](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.10/what-is-mariadb-1010)
+* Introduced: [MariaDB 10.10](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.10/what-is-mariadb-1010), MariaDB Enterprise Server 10.6.11-6
 
 #### `slave_net_timeout`
 
@@ -1057,7 +1061,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
   * `ALL_NON_LOSSY` means that all safe conversions (no data loss) are allowed.
   * `ALL_LOSSY` means that all lossy conversions are allowed (for example 'bigint' to 'int'). This, however, does not imply that safe conversions (non-lossy) are allowed as well. In order to allow all conversions, one needs to allow both lossy as well as non-lossy conversions by setting this variable to `ALL_NON_LOSSY,ALL_LOSSY`.
   * Empty (default) means that the server gives an error and replication stops if the table definition is different between the primary and replica.
-  * `ERROR_IF_MISSING_FIELD`. This value is available from MariaDB 12.3. When provided, the replica aborts replication if it is missing a field that exists on the primary server. When absent, replication continues, although if [`log_warnings`](../optimization-and-tuning/system-variables/server-system-variables.md#log_warnings) is set to `1` or greater, a warning is logged to the error log.
+  * `ERROR_IF_MISSING_FIELD`. This value is available from MariaDB 12.3. When provided, the replica aborts replication if it is missing a field that exists on the primary server. When absent, replication continues, although if [`log_warnings`](../../server-management/variables-and-modes/server-system-variables.md#log_warnings) is set to `1` or greater, a warning is logged to the error log.
 * Command line: `--slave-type-conversions=set`
 * Scope: Global
 * Dynamic: Yes
@@ -1092,7 +1096,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 * Default Value: `0`
 * Range: `0` to `4294967295`
 
-**Note**: When you enable the [InnoDB-based Binary Log](innodb-based-binary-log.md) (`--binary-storage-engine=innodb`), the `sync_binlog` option is ignored. Instead, the durability of the binary log is controlled by `--innodb-flush-log-at-trx-commit`, which applies to both InnoDB data and binary log writes.
+**Note**: When you enable the [InnoDB-based Binary Log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) (`--binary-storage-engine=innodb`), the `sync_binlog` option is ignored. Instead, the durability of the binary log is controlled by `--innodb-flush-log-at-trx-commit`, which applies to both InnoDB data and binary log writes.
 
 #### `sync_master_info`
 
@@ -1129,7 +1133,7 @@ Logging a `CREATE TEMPORARY` statement always requires `STATEMENT`, so any value
 
 ## See Also
 
-* [Full list of MariaDB options, system and status variables](../../reference/full-list-of-mariadb-options-system-and-status-variables.md)
+* [Full list of MariaDB options, system and status variables](../../server-management/variables-and-modes/full-list-of-mariadb-options-system-and-status-variables.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

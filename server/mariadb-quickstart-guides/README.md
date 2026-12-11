@@ -154,8 +154,8 @@ This guide introduces the different types of JOINs (INNER, LEFT, RIGHT, CROSS) a
 
 {% columns %}
 {% column %}
-{% content-ref url="../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/joins/more-advanced-joins.md" %}
-[more-advanced-joins.md](../reference/sql-statements/data-manipulation/selecting-data/joins-subqueries/joins/more-advanced-joins.md)
+{% content-ref url="more-advanced-joins.md" %}
+[more-advanced-joins.md](more-advanced-joins.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -309,3 +309,5 @@ This section offers advice on writing and maintaining applications that use data
 {% endcolumns %}
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

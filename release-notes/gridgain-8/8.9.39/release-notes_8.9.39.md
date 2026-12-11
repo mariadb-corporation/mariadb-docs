@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.9.39 reduces disk space needed for defragmentation, deprecates modules removed in 8.10, and fixes snapshot, rebalancing, and thin-client issues.
-hidden: true
+  Released on 2026-10-30.
 ---
 
 # GridGain 8.9.39 Release Notes
+
+**Release date:** 30 Oct 2026
 
 ## Overview
 
@@ -14,7 +16,7 @@ GridGain 8.9.39 adds an option that reduces the disk space required for defragme
 
 ### Jetty 9.4 REST Module
 
-Starting with this release, the `ignite-rest-http` module, which is based on Jetty 9.4, is deprecated and will be removed in GridGain 8.10. Use the `ignite-rest-http-jetty-12` module, which requires Java 17 or later, instead. A node that uses the deprecated module logs a warning at startup. For details, see the [Jetty 12 REST Module](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/restapi#jetty-12-rest-module-java-17) documentation.
+Starting with this release, the `ignite-rest-http` module, which is based on Jetty 9.4, is deprecated and will be removed in GridGain 8.10. Use the `ignite-rest-http-jetty-12` module, which requires Java 17 or later, instead. A node that uses the deprecated module logs a warning at startup.
 
 ### Mesos Integration Module
 
@@ -191,3 +193,7 @@ We recommend checking the list below to make sure the changes do not have an adv
 - Data streamer now overwrites entries by default. You can keep the old behavior by setting the `stmr.allowOverwrite` property to `false`.
 - TCP discovery now uses static IP finder `TcpDiscoveryVmIpFinder` by default. To keep the old behavior, set the IP finder to use [multicast IP finder](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/clustering/tcp-ip-discovery#multicast-ip-finder).
 - Checkpointing process now starts upon reaching 75% of `minWalArchiveSize` instead of 25%. You can keep the old behavior by setting the `IGNITE_CHECKPOINT_TRIGGER_ARCHIVE_SIZE_PERCENTAGE` system variable to `0.25`.
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

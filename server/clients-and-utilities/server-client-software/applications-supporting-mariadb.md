@@ -49,6 +49,7 @@ Note: Every project we know of which works with MySQL also works with MariaDB. T
 * [ImpressCMS, a community-developed content-management system](https://impresscms.org)
 * [Matomo](https://matomo.org/) – Matomo is an open-source web analytics platform that prioritizes user privacy and data ownership, providing a powerful, GDPR-compliant alternative to Google Analytics.
 * [MediaWiki](https://www.mediawiki.org/) ([installation guide](https://www.mediawiki.org/wiki/Manual:Installation_guide))
+* [MeetAgain](https://meetagain.org/) ([self-hosting documentation](https://github.com/xuedi/meetagain/blob/main/docs/src/hosting.md)) – MeetAgain is an open-source community platform for local groups, such as book clubs, language exchanges, and associations, with recurring events, RSVPs, and a website per group. It runs on MariaDB and can be self-hosted.
 * [MicroStrategy](https://www2.strategy.com/producthelp/current/FunctionsRef/Content/FuncRef/Maria_DB.htm)
 * [Moodle](https://docs.moodle.org/dev/Moodle_architecture#Requirements)
 * [Moon Modeler](https://www.datensen.com) - database design tool for MariaDB

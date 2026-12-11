@@ -1,10 +1,12 @@
 ---
 description: >-
   GridGain 8.9.7 includes multiple updates to GridGain libraries and improvements to data center replication.
-hidden: true
+  Released on 2024-06-14.
 ---
 
 # GridGain 8.9.7 Release Notes
+
+**Release date:** 14 Jun 2024
 
 ## Overview
 
@@ -231,4 +233,8 @@ Starting with GridGain 8.8.17, the `GridGain.Ignite` dependency is not included 
 
 ## We Value Your Feedback
 
-Your comments and suggestions are always welcome. You can reach us here: support@gridgain.com
+Your comments and suggestions are always welcome. You can reach us here: https://mariadb.com/support/
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}

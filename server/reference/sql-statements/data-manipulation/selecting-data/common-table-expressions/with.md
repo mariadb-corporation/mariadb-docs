@@ -10,10 +10,12 @@ description: >-
 ### Syntax
 
 ```sql
-WITH [RECURSIVE] table_reference [(columns_list)] AS  (
+WITH [RECURSIVE] table_reference [(columns_list)] AS (
   SELECT ...
-)
-[CYCLE cycle_column_list RESTRICT]
+) [CYCLE cycle_column_list RESTRICT]
+[, table_reference [(columns_list)] AS (
+  SELECT ...
+) [CYCLE cycle_column_list RESTRICT]] ...
 SELECT ...
 ```
 
@@ -28,7 +30,9 @@ There are two kinds of CTEs:
 
 You can use `table_reference` as any normal table in the external `SELECT` part. You can also use `WITH` in subqueries, as well as with [EXPLAIN](../../../administrative-sql-statements/analyze-and-explain-statements/explain.md) and [SELECT](../select.md).
 
-Poorly-formed recursive CTEs can in theory cause infinite loops. The [max\_recursive\_iterations](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_recursive_iterations) system variable limits the number of recursions.
+A single `WITH` clause can define several CTEs, separated by commas. Each CTE must have a unique name within the clause. A CTE can refer to any CTE defined before it in the same clause. Without the `RECURSIVE` keyword, a CTE can't refer to a CTE defined after it; with `RECURSIVE`, the CTEs of the clause can refer to one another in any order. The `RECURSIVE` keyword is written once, after `WITH`, and applies to the whole clause.
+
+Poorly-formed recursive CTEs can in theory cause infinite loops. The [max\_recursive\_iterations](../../../../../server-management/variables-and-modes/server-system-variables.md#max_recursive_iterations) system variable limits the number of recursions.
 
 #### CYCLE ... RESTRICT
 
@@ -75,6 +79,19 @@ SELECT t1.a, t1.b FROM t1, t2
                 SELECT t2.c FROM t2, t WHERE t2.c = t.a);
 ```
 
+The example below defines two CTEs in one `WITH` clause. The second CTE, `b`, refers to the first, `a`:
+
+```sql
+WITH a AS (SELECT 1 AS x),
+     b AS (SELECT x + 1 AS y FROM a)
+SELECT a.x, b.y FROM a, b;
++---+---+
+| x | y |
++---+---+
+| 1 | 2 |
++---+---+
+```
+
 Below is an example of a Recursive CTE:
 
 ```sql
@@ -105,7 +122,7 @@ SELECT * FROM t1;
 +-------+------+
 ```
 
-Given the above, the following query would theoretically result in an infinite loop due to the last record in t1 (note that [max\_recursive\_iterations](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_recursive_iterations) is set to 10 for the purposes of this example, to avoid the excessive number of cycles):
+Given the above, the following query would theoretically result in an infinite loop due to the last record in t1 (note that [max\_recursive\_iterations](../../../../../server-management/variables-and-modes/server-system-variables.md#max_recursive_iterations) is set to 10 for the purposes of this example, to avoid the excessive number of cycles):
 
 ```sql
 SET max_recursive_iterations=10;

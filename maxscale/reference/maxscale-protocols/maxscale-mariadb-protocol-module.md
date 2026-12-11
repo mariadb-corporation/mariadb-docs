@@ -15,7 +15,7 @@ The legacy protocol names `mysqlclient`, `mariadb` and `mariadbclient` are all a
 
 ## Connection Redirection
 
-The [Connection Redirection](../../../server/ha-and-performance/connection-redirection-mechanism-in-the-mariadb-clientserver-protocol.md) introduced in MariaDB 11.4 allows client connections to be redirected to another server if the server in question is going into maintenance. As MaxScale is intended to be the gateway through which clients connect to the database cluster, the use of `redirect_url` directly on the backend database servers poses some challenges when used with MaxScale.
+The [Connection Redirection](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/connection-redirection-mechanism-in-the-mariadb-clientserver-protocol) introduced in MariaDB 11.4 allows client connections to be redirected to another server if the server in question is going into maintenance. As MaxScale is intended to be the gateway through which clients connect to the database cluster, the use of `redirect_url` directly on the backend database servers poses some challenges when used with MaxScale.
 
 To prevent the accidental redirection of clients away from MaxScale, the notification about the change of the system variable `redirect_url` is intercepted by MaxScale and renamed into `mxs_rdir_url`. This prevents any automated redirects from taking place while still allowing clients to see the information if they need it.
 
@@ -40,7 +40,7 @@ For the MariaDB protocol module, the prefix is always `mariadbprotocol`.
 
 ### `allow_replication`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: Yes
 * Default: true
@@ -50,7 +50,7 @@ Whether the use of the replication protocol is allowed through this listener. If
 
 ### `compression`
 
-* **Type**: [enum\_mask](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* **Type**: [enum\_mask](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * **Mandatory**: No
 * **Dynamic**: Yes
 * **Values**: `none`, `zlib`, `zstd`
@@ -62,7 +62,7 @@ To disable protocol level compression, set `mariadbprotocol.compression=none`.
 
 ### `compression_threshold`
 
-* **Type**: [size](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#sizes)
+* **Type**: [size](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#sizes)
 * **Mandatory**: No
 * **Dynamic**: Yes
 * **Default**: 50

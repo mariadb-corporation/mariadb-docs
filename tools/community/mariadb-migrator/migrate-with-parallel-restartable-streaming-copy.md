@@ -38,7 +38,7 @@ See [Installation and First Run](installation-and-first-run.md) for details on d
 
 ## Step 2: Preview with Assess & Plan
 
-Choose **1) Assess & Plan**, supply the source and target connection details when prompted, and select mode **2) Parallel Restartable Streaming Copy (mariadb-mtk) \[OFFLINE]**. This phase checks connectivity and compatibility and writes its reports under `artifacts/assess_<timestamp>/` without touching the target. Review the assessment before running.
+Choose **1) Assess & Plan**, supply the source and target connection details when prompted, and select mode **2) Parallel Restartable Streaming Copy (mariadb-mtk) \[OFFLINE]**. This phase checks connectivity and compatibility and writes its reports under `artifacts/assess_<timestamp>/` without touching the target. Review the assessment, including any [assessment findings](assessment-findings.md), before running.
 
 ## Step 3: Run the Migration
 
@@ -130,3 +130,5 @@ Review the run reports under `artifacts/run_two_step_<timestamp>/`, rotate any d
 If Parallel Restartable Streaming Copy does not fit your situation, see the [migrator overview](./) to choose another mode: [Serial Streaming Copy](migrate-with-serial-streaming-copy.md) for a smaller database, [Offline Copy](migrate-with-offline-copy.md) for hosts that cannot reach each other, or [Replication](migrate-with-replication.md) for a low-downtime cutover.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
+
+{% @marketo/form formId="4316" %}

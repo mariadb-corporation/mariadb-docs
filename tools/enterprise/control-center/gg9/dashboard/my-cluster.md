@@ -2,7 +2,6 @@
 description: >-
   The My Cluster tab of the Control Center Dashboard shows numeric and tabular
   information for the currently selected GridGain 9 cluster.
-hidden: true
 ---
 
 # My Cluster Tab
@@ -155,6 +154,7 @@ cluster config update "ignite.metrics.exporters=[
 
 - If you are using a custom connector for metrics, then in the `endpoint` field, enter the connector address that is reachable from the cluster nodes, followed by `/api`. The address must match `connector.base-url` as documented in the Cloud Connector [section](../cloud-connector/connect-cloud-connector.md#configure-cloud-connector).
 - If you prefer to use the embedded connector, then set the `endpoint` to the Control Center portal address, followed by `/api`.
+- The `cc_webhook_sink` event sink uses the same address, followed by `/api/v1/events`. See [Attaching a GridGain 9 Cluster](../../getting-started/connect/connect-gridgain9-cluster.md#start-the-cluster) for the default and how to change it.
 
 ## Updating Cluster Connection Settings
 
@@ -249,3 +249,7 @@ License can be updated either by uploading the file or by pasting it as a text.
 
 - [Monitoring](dashboard-overview-gg9.md)
 - [Querying](../queries/querying-gg9.md)
+
+<sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
+
+{% @marketo/form formId="4316" %}
