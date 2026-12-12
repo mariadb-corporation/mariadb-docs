@@ -28,6 +28,8 @@ Each release on the [GitHub releases page](https://github.com/mariadb-corporatio
 | `mariadb-shell-26.9.5-windows-x86-64bit.tar.gz` | Windows, x86-64 |
 | `mariadb-shell-26.9.5-windows-arm-64bit.tar.gz` | Windows, ARM64 |
 
+From version 26.12.1, both macOS packages are named `macos15` (for example, `mariadb-shell-26.12.1-macos15-arm-64bit.tar.gz`) and run on macOS 15 or later on Intel and Apple silicon.
+
 A Linux or macOS package runs on the platform version in its name and on any later version. To check the glibc version of a Linux system, run `getconf GNU_LIBC_VERSION`.
 
 {% hint style="info" %}

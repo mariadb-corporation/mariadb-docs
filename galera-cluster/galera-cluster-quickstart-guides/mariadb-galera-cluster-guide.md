@@ -20,7 +20,7 @@ Before starting, ensure you have:
 * **`rsync`:** Install `rsync` on all nodes, as it's commonly used for State Snapshot Transfers (SST).
   * `sudo apt install rsync` (Debian/Ubuntu)
   * `sudo yum install rsync` (RHEL/CentOS)
-* **`socat`:** Only needed if you use the `mariadb-backup` SST method. Package installs normally pull it in. If it is missing, install it on all nodes. See [Socat Dependency](../high-availability/state-snapshot-transfers-ssts-in-galera-cluster/mariadb-backup-sst-method.md#socat-dependency).
+* **`socat`:** Only needed if you use the `mariabackup` SST method. Package installs normally pull it in. If it is missing, install it on all nodes. See [Socat Dependency](../high-availability/state-snapshot-transfers-ssts-in-galera-cluster/mariadb-backup-sst-method.md#socat-dependency).
 
 #### 2. Installation (on Each Node)
 

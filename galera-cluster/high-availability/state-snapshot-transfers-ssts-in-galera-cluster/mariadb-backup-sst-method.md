@@ -9,7 +9,7 @@ description: >-
 The `mariabackup` SST method uses the [mariadb-backup](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup) utility for performing SSTs. It is one of the methods that does not block the donor node. `mariadb-backup` was originally forked from Percona XtraBackup, and similarly, the `mariabackup` SST method was originally forked from the xtrabackup-v2 SST method.
 
 {% hint style="warning" %}
-If you use the `mariadb-backup` SST method, then you also need to have [socat](mariadb-backup-sst-method.md#socat-dependency) installed on the server. This is needed to stream the backup from the donor node to the joiner node. This is a limitation that was inherited from the xtrabackup-v2 SST method.
+If you use the `mariabackup` SST method, then you also need to have [socat](mariadb-backup-sst-method.md#socat-dependency) installed on the server. This is needed to stream the backup from the donor node to the joiner node. This is a limitation that was inherited from the xtrabackup-v2 SST method.
 {% endhint %}
 
 ## Choosing mariadb-backup for SSTs <a href="#choosing-mariabackup-for-ssts" id="choosing-mariabackup-for-ssts"></a>
@@ -109,7 +109,7 @@ compress-threads=4
 
 ## Authentication and Privileges <a href="#authentication-and-privileges" id="authentication-and-privileges"></a>
 
-To use the `mariadb-backup` SST method, the utility must be able to authenticate locally on the donor node to create a backup stream. There are two ways to manage this authentication:
+To use the `mariabackup` SST method, the utility must be able to authenticate locally on the donor node to create a backup stream. There are two ways to manage this authentication:
 
 ### Automatic User Account Management (Community Server 11.6+ and Enterprise Server 11.4+)
 
@@ -387,7 +387,7 @@ See [SST TLS Modes](../../galera-security/mariadb-enterprise-cluster-security.md
 
 ## Logs <a href="#logs" id="logs"></a>
 
-The `mariadb-backup` SST method has its own logging outside of the MariaDB Server logging.
+The `mariabackup` SST method has its own logging outside of the MariaDB Server logging.
 
 ### Logging to SST Logs <a href="#logging-to-sst-logs" id="logging-to-sst-logs"></a>
 

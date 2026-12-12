@@ -23,7 +23,7 @@ SST methods are supported via a scriptable interface. New SST methods could pote
 You can choose your SST method by setting the [wsrep\_sst\_method](../../reference/galera-cluster-system-variables.md#wsrep_sst_method) system variable. It can be changed dynamically with [SET GLOBAL](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/set-commands/set#global-session) on the node that you intend to be an SST donor. For example:
 
 ```sql
-SET GLOBAL wsrep_sst_method='mariadb-backup';
+SET GLOBAL wsrep_sst_method='mariabackup';
 ```
 
 It can also be set in a server [option group](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#option-groups) in an [option file](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files#including-option-files) prior to starting up a node:
@@ -31,7 +31,7 @@ It can also be set in a server [option group](https://app.gitbook.com/s/SsmexDFP
 ```ini
 [mariadb]
 ...
-wsrep_sst_method = mariadb-backup
+wsrep_sst_method = mariabackup
 ```
 
 For an SST to work properly, the donor and joiner node must use the same SST method. Therefore, it is recommended to set [wsrep\_sst\_method](../../reference/galera-cluster-system-variables.md#wsrep_sst_method) to the same value on all nodes, since any node will usually be a donor or joiner node at some point.
@@ -116,7 +116,7 @@ All SST methods except `rsync` need a user account on the donor node. The [wsrep
 | SST method | MariaDB Community Server 11.6+ and MariaDB Enterprise Server 11.4+ | Earlier versions |
 | --- | --- | --- |
 | `rsync` | Not needed. | Not needed. |
-| `mariadb-backup` and custom SST scripts | Optional. If `wsrep_sst_auth` is empty, the donor creates a temporary user automatically. | Required. |
+| `mariabackup` and custom SST scripts | Optional. If `wsrep_sst_auth` is empty, the donor creates a temporary user automatically. | Required. |
 | `mysqldump` | Required, with the same value on the donor and the joiner. | Required. |
 
 #### Automatic SST user

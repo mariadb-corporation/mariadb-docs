@@ -117,7 +117,7 @@ Retrieves the SQL\_MODE for the current session.
 
 **Returns:** Value of the SQL\_MODE session variable.
 
-Queries the value of the SQL\_MODE session variable. If session tracking of SQL\_MODE is enabled, it will fetch its cached value.
+Queries the value of the SQL\_MODE session variable. If session tracking of SQL\_MODE is enabled with track\_system\_variable(), it returns the cached value instead. On MariaDB Server, it always queries the server.
 
 ## get_ssh_uri()
 
@@ -249,6 +249,8 @@ Enables session tracking of the given system variable.
 
 **Returns:** The new value of the session\_track\_system\_variables session variable.
 
-Appends the given system variable name to the session\_track\_system\_variables, session variable enabling session tracking of changes to it. Currently supported variables:
+Appends the given system variable name to the session\_track\_system\_variables session variable, enabling session tracking of changes to it.
 
-* SQL\_MODE
+The only variable accepted is sql\_mode, written in lower case. Any other name raises an error.
+
+On MariaDB Server, sql\_mode is added to session\_track\_system\_variables too, but the server does not report a change made with SET @@sql\_mode, without SESSION or LOCAL (MDEV-43079), so the shell does not rely on tracking: get\_sql\_mode() always queries the server.

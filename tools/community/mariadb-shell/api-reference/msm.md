@@ -20,6 +20,7 @@ This global object is used to manage database schemas.
 | --- | --- |
 | [`add_project()`](#add_project) | Adds an existing schema project to the project list |
 | [`cd()`](#cd) | Changes the current working directory. |
+| [`compare_schema()`](#compare_schema) | Compares two versions of a schema: on a server, deployed, in development or released |
 | [`create_new_project_folder()`](#create_new_project_folder) | Creates a new schema project folder. |
 | [`create_schema_diagram()`](#create_schema_diagram) | Adds a diagram of the schema's tables to a schema project, laid out |
 | [`deploy_schema()`](#deploy_schema) | Deploys the database schema |
@@ -87,6 +88,39 @@ msm.cd(directory)
 ### Returns
 
 None
+
+## compare_schema()
+
+Compares two versions of a schema: on a server, deployed, in development or released
+
+```python
+msm.compare_schema([schema][, kwargs])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `schema` | String - The schema on the server, where a side is \`deployed\`, \`live\` or \`release\`. |
+| `kwargs` | Dictionary - Additional options. |
+
+The schema's objects are read from the server (SHOW CREATE) by the mariadb-lsp binary, as a project's are from its script. By default the schema on the server is compared with what its deployment left in the schema itself, which tells what was changed by hand since; it can also be compared with a project's development snapshot or one of its releases, and two versions of a project can be compared with each other, without a server. Tables compare by their columns, indexes, foreign keys, checks and options; routines, triggers and events also by their bodies. What only spells differently on the server (types, defaults, the names and indexes it adds itself) is no difference. Nothing is written.
+
+### Returns
+
+The schema, the two sides compared, the version msm deployed of it on the server, the differences by kind of object (added: only on the actual side, dropped: missing there, changed: with the members that differ, expected and actual), whether the two are equal, the texts that could not be told changed from only written differently (a view's SELECT, an expression; uncertain; with a mariadb-lsp that has the \`canonical\` command, only those it could not key, each with its reason), and warnings.
+
+The kwargs parameter accepts the following options:
+
+* expected: String - What the schema should be: \`deployed\` (the default), the catalog the deployment left in the schema's msm\_schema\_diagrams view; \`release\`, the released version the server says the schema has; \`development\`, the project's development snapshot; \`previous\`, the last release before the development version; or a release's version, x.y.z.
+* actual: String - What it is: \`live\` (the default), the schema on the server; \`development\`; or a release's version.
+* schema\_project\_path: String - The path to the schema project, for every side but \`deployed\` and \`live\`. Defaults to the working directory.
+* substitutions: Dictionary - Where a version of the project is compared with the server or its deployed catalog, the values the schema was deployed with for the project's substitutions. Defaults to their defaults.
+* objects: Dictionary - Only these objects, on both sides: lists of names by kind (tables, views, procedures, functions, triggers, events, sequences). The tables bring their triggers without a triggers list. Defaults to all.
+* session: Object - The database session to use. Defaults to the global session.
+* lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+
+The substitutions option accepts any key/value pair.
+
+The objects option accepts any key/value pair.
 
 ## create_new_project_folder()
 
@@ -422,7 +456,7 @@ msm.list_schema_diagrams([kwargs])
 | --- | --- |
 | `kwargs` | Dictionary - Additional options. |
 
-The diagrams are kept in MSM Section 160 of the development script, the \`msm\_schema\_diagrams\` VIEW: a snapshot of the schema objects the CREATE statements define, and one row per EER diagram.
+The diagrams are kept in MSM Section 160 of the development script, the \`msm\_schema\_diagrams\` VIEW, one row per EER diagram after the catalog of the schema objects the CREATE statements define. The schema snapshot, those objects with where each is written, is the project's file development/schema\_definition.json.
 
 ### Returns
 
@@ -666,7 +700,7 @@ msm.update_schema_definition([kwargs])
 | --- | --- |
 | `kwargs` | Dictionary - Additional options. |
 
-The snapshot is made from the CREATE statements of the development script, with the files its SOURCE directives include, by the MariaDB SQL language server's binary mariadb-lsp. Diagrams lose the figures and connections of objects the schema no longer has. msm.prepareRelease does this too.
+The snapshot is made from the CREATE statements of the development script, with the files its SOURCE directives include, by the MariaDB SQL language server's binary mariadb-lsp. It is written to development/schema\_definition.json, its catalog (the objects without their positions) into the diagrams VIEW of MSM Section 160. Diagrams lose the figures and connections of objects the schema no longer has. msm.prepareRelease does this too.
 
 ### Returns
 

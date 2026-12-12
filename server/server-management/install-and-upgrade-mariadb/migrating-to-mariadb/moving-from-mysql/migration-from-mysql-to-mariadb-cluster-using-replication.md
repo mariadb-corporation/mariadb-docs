@@ -84,7 +84,7 @@ wsrep_node_name="mariadb_node1"
 wsrep_node_address="node1_ip"
 
 # SST Configuration
-wsrep_sst_method=mariadb-backup
+wsrep_sst_method=mariabackup
 
 ```
 

@@ -50,7 +50,7 @@ MariaDB localhost:3306 ssl  Py > shell.options.logFile
 Each line has a timestamp, the process and thread IDs, the level, and the message:
 
 ```text
-2026-10-05 16:52:39 [76714:20558725]: Info: Connecting to MySQL at: root@localhost:4406
+2026-10-05 16:52:39 [76714:20558725]: Info: Connecting to the server at: root@localhost:4406
 2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=0: CONNECTED: localhost:4406
 ```
 
@@ -100,7 +100,7 @@ MariaDB localhost:3306 ssl  Py > shell.options.set_persist("logLevel", "debug")
 $ mariadb-shell --verbose root@localhost:3306 --sql -e "SELECT 1"
 verbose: 2026-10-05T18:52:39Z: Loading startup files...
 verbose: 2026-10-05T18:52:39Z: Loading plugins...
-verbose: 2026-10-05T18:52:39Z: Connecting to MySQL at: root@localhost:3306
+verbose: 2026-10-05T18:52:39Z: Connecting to the server at: root@localhost:3306
 verbose: 2026-10-05T18:52:39Z: main: tid=0: CONNECTED: localhost:3306
 1
 1
