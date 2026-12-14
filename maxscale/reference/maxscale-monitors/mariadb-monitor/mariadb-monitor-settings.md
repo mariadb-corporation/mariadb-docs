@@ -506,7 +506,7 @@ considered failed. If automatic failover is enabled (`auto_failover=true`), it
 may be performed at this time. A value of 0 or 1 enables immediate failover.
 
 If automatic failover is not possible, the monitor will try to
-search for another server to fulfill the primary role. See section [Primary selection](README.md#primary-selection)
+search for another server to fulfill the primary role. See section [Primary server selection](README.md#primary-server-selection)
 for more details. Changing the primary may break replication as queries could be
 routed to a server without previous events. To prevent this, avoid having
 multiple valid primary servers in the cluster.
@@ -750,7 +750,7 @@ and will continue working as an alias.
 Designate additional conditions for
 _master_-status, i.e. qualified for read and write queries.
 
-Normally, if a suitable primary candidate server is found as described in [Primary selection](README.md#primary-selection), MaxScale designates it _Master_._master\_conditions_ sets additional conditions for a primary server. This
+Normally, if a suitable primary candidate server is found as described in [Primary server selection](README.md#primary-server-selection), MaxScale designates it _Master_._master\_conditions_ sets additional conditions for a primary server. This
 setting is an enum\_mask, allowing multiple conditions to be set simultaneously.
 Conditions 2, 3 and 4 refer to replica servers. A single replica must
 fulfill all of the given conditions for the primary to be viable.
@@ -1196,6 +1196,54 @@ for the transactions to end. Transactions that were opened before the switch was
 started are allowed to complete. If they do not complete before the timeout is
 hit, the switchover will proceed regardless. This usually results in the
 transactions failing.
+
+## `use_priority`
+
+* Type: [boolean](../../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
+* Mandatory: No
+* Dynamic: Yes
+* Default: `false`
+* Introduced: MaxScale 26.10.1
+* Description: Use server priorities when selecting a primary.
+
+Enable use of server `priority`-setting when selecting a primary. When multiple
+servers are tied for promotion ([either failover, switchover or initial primary selection](README.md#primary-server-selection)),
+prefer the server with the best priority. Negative priority servers are never
+selected, and servers with 0 priority are only selected if nothing better can be
+found. For positive priorities, smaller numbers indicate higher priority. Thus,
+1, 2, 5, 0, -1 are in order of decreasing priority. An example is below:
+
+```
+[server-1]
+type=server
+address=192.168.122.101
+port=3306
+priority=-1
+
+[server-2]
+type=server
+address=192.168.122.102
+port=3306
+priority=0
+
+[server-3]
+type=server
+address=192.168.122.103
+port=3306
+priority=2
+
+[server-4]
+type=server
+address=192.168.122.104
+port=3306
+priority=1
+```
+
+In this example `server-4` is selected if possible. If `server-4` is not
+available, `server-3` is chosen. `server-2` is next. `server-1` is never chosen.
+If you change the priority of the current primary server to be negative,
+MaxScale does not immediately swap out of it. Priorities only take effect when
+selecting a new primary server or a promotion target.
 
 ## `verify_master_failure`
 
