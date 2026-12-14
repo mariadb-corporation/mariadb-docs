@@ -39,24 +39,29 @@ Proposal and rationale: `dev-docs/skill-proposals/0002-prep-changelog.md` (DOCS-
 `/prep-changelog server 13.0.3`). From a DOCS ticket, fetch it with the `jira` skill (run its
 **Setup** check first) and read the product and versions from the summary and description.
 
-Then get the **release TODO ticket** on `jira.mariadb.org`. It is Jira *Server*, so the Atlassian
-MCP cannot reach it, and TODO tickets are not public. Use a GET with your personal access token,
-never a write. The token comes from `$JIRA_MARIADB_TOKEN`, or from the file named by
-`$JIRA_MARIADB_TOKEN_FILE` (default `~/.config/mariadb-jira/token`). Setting it up:
-`.claude/README.md` › *Setup*, step 3. Never print the token.
+Then get the **release TODO ticket** from the MariaDB Jira (Atlassian Cloud since 21 Dec 2026;
+scripts use `https://mariadb.atlassian.net`, DOCS-7299). The Atlassian MCP connector stays on
+`mariadbcorp`, and TODO tickets are not public. Use a GET with your API token, never a write. The
+token comes from `$JIRA_API_TOKEN`, or from the file named by `$JIRA_API_TOKEN_FILE` (default
+`~/.config/mariadb-jira/api-token`); the email from `$JIRA_EMAIL`, else `git config user.email`.
+Setting it up: `.claude/README.md` › *Setup*, step 3. Never print the token.
 
 ```bash
-token="${JIRA_MARIADB_TOKEN:-$(cat "${JIRA_MARIADB_TOKEN_FILE:-$HOME/.config/mariadb-jira/token}" 2>/dev/null)}"
-[ -n "$token" ] || echo "No jira.mariadb.org token: see .claude/README.md › Setup, step 3" >&2
-curl -s -H "Authorization: Bearer $token" \
-  "https://jira.mariadb.org/rest/api/2/issue/TODO-NNNN?fields=summary,description,comment"
+api="${JIRA_API_URL:-https://mariadb.atlassian.net}"
+token="${JIRA_API_TOKEN:-$(cat "${JIRA_API_TOKEN_FILE:-$HOME/.config/mariadb-jira/api-token}" 2>/dev/null)}"
+[ -n "$token" ] || echo "No Jira API token: see .claude/README.md › Setup, step 3" >&2
+curl -s -u "${JIRA_EMAIL:-$(git config user.email)}:$token" \
+  "$api/rest/api/2/issue/TODO-NNNN?fields=summary,description,comment"
 ```
 
-If no token is configured, stop and say so. Don't fall back to an anonymous request: it can't see
-TODO tickets, and its errors are easy to misread. An issue GET returns 401, and a search answers
-400 "The value 'TODO' does not exist for the field 'project'".
+The v2 path keeps the description as wiki markup (`h3. Server`, `||` tables), as before.
 
-Search by summary if the DOCS ticket doesn't name the TODO (`project=TODO AND summary~"13.0.3"`).
+If no token is configured, stop and say so. Don't fall back to an anonymous request: it can't see
+TODO tickets, and its errors are easy to misread (401 on an issue GET; a search says the `TODO`
+project does not exist).
+
+Search by summary if the DOCS ticket doesn't name the TODO (`project=TODO AND summary~"13.0.3"`),
+with `$api/rest/api/2/search/jql?jql=...&fields=summary` (Cloud has no `/rest/api/2/search`).
 
 | Product | TODO ticket? | What it carries |
 |---------|--------------|-----------------|

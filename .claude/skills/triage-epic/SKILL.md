@@ -40,18 +40,23 @@ Check before the sweep and stop with a plain message naming what is missing:
 for c in curl jq git; do command -v "$c" >/dev/null || echo "MISSING: $c"; done
 ```
 
-`curl` and `jq` are **hard requirements** — the readiness decision is read from
-`jira.mariadb.org` and parsed as JSON. `git` is needed only with a local clone (below); `gh` only
-in degraded mode. Confirm the public Jira actually answers before sweeping a whole epic, so a
-blocked network fails once and clearly instead of turning every ticket AMBIGUOUS:
+`curl` and `jq` are **hard requirements** — the readiness decision is read from the MariaDB
+Jira (MDEV) and parsed as JSON. `git` is needed only with a local clone (below); `gh` only
+in degraded mode. Since 21 Dec 2026 that Jira is on Atlassian Cloud; scripts use
+`https://mariadb.atlassian.net` with an API token (`.claude/README.md` › *Setup*, step 3;
+DOCS-7299). Set up the request once, then confirm Jira actually answers before sweeping a whole
+epic, so a blocked network or a bad token fails once and clearly instead of turning every ticket
+AMBIGUOUS:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' -m 20 \
-  "https://jira.mariadb.org/rest/api/2/issue/MDEV-1?fields=status"     # expect 200
+api="${JIRA_API_URL:-https://mariadb.atlassian.net}"
+auth="${JIRA_EMAIL:-$(git config user.email)}:${JIRA_API_TOKEN:-$(cat "${JIRA_API_TOKEN_FILE:-$HOME/.config/mariadb-jira/api-token}")}"
+curl -s -o /dev/null -w '%{http_code}\n' -m 20 -u "$auth" \
+  "$api/rest/api/2/issue/MDEV-1?fields=status"     # expect 200
 ```
 
-That endpoint is **anonymous** — no credentials, and unrelated to the Atlassian MCP connection,
-which reaches `mariadbcorp` only and cannot see MDEV tickets at all.
+This is unrelated to the Atlassian MCP connection, which stays on `mariadbcorp` (it holds one
+site at a time) and so cannot see MDEV tickets.
 
 ### A local MariaDB source clone is optional
 
@@ -194,19 +199,19 @@ Also extract the ticket's own `**Release Series:**` for §6.
 
 Two independent sources. Both are read-only.
 
-### 4a. Public MariaDB Jira (anonymous, no MCP connection needed)
+### 4a. MariaDB Jira (API token, no MCP connection needed)
 
-`jira.mariadb.org` serves its REST API without authentication — the MariaDB MCP connection reaches
-`mariadbcorp` only and cannot see MDEV tickets at all.
+Use `$api` and `$auth` from the setup check above. The MCP connection stays on `mariadbcorp` and
+cannot see MDEV tickets.
 
 ```bash
-curl -s -m 20 "https://jira.mariadb.org/rest/api/2/issue/MDEV-40030?fields=summary,status,resolution,resolutiondate,fixVersions,comment" \
+curl -s -m 20 -u "$auth" "$api/rest/api/2/issue/MDEV-40030?fields=summary,status,resolution,resolutiondate,fixVersions,comment" \
   | jq -r '[.key, .fields.status.name, (.fields.resolution.name // "-"),
             ([.fields.fixVersions[].name] | join("|")), (.fields.resolutiondate // "-")[0:10]] | @tsv'
 ```
 
-Fetch **sequentially** with a timeout, one ticket at a time; this is a public community server, not
-an internal API. A non-200 or an empty body is evidence of nothing — mark the ticket AMBIGUOUS.
+Fetch **sequentially** with a timeout, one ticket at a time; this is the community's Jira, not
+a bulk API. A non-200 or an empty body is evidence of nothing — mark the ticket AMBIGUOUS.
 
 Read the comments too: developers announce landings there in prose (`"Pushed to bb-blob-main-monty"`,
 `"The PR is here: https://github.com/MariaDB/server/pull/4732"`). Useful as a lead and for the

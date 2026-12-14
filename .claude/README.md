@@ -66,17 +66,22 @@ commands. What you *do* set up is the per-user, gitignored pieces below.
    `mariadbcorp`. Full steps + the wrong-account pitfall:
    `dev-docs/cookbook-jira-workflow.md › Connecting the MariaDB Jira`.
 
-   **`jira.mariadb.org` is separate** (only `/prep-changelog` needs this). It is Jira *Server*, so
-   no Atlassian MCP connection reaches it, and release **TODO** tickets are not public: anonymously,
-   an issue GET returns 401 and a search says the `TODO` project does not exist. Create a personal access token there (profile › *Personal Access
-   Tokens*; reading is all it is used for), then either export it as `JIRA_MARIADB_TOKEN` or save
-   it to a file only you can read:
+   **The MariaDB Jira (MDEV, MENT, TODO) is separate** (`/prep-changelog`, `/triage-epic`,
+   `/all-sources`, `rn-generate.py` and `ci-page.py` use it). On 21 Dec 2026 it moved from
+   `jira.mariadb.org` (Jira Server) to Atlassian Cloud; scripts use **`https://mariadb.atlassian.net`**,
+   and `jira.mariadb.org` links redirect to the new site (DOCS-7299). The Atlassian MCP connector
+   holds one site at a time, so keep it on `mariadbcorp` and reach this Jira with an **API token**:
+   create one at id.atlassian.com › *Security* › *API tokens* (**Create API token**, not "with
+   scopes"; it expires within a year), copy it, and save it to a file only you can read:
    ```bash
-   mkdir -p ~/.config/mariadb-jira && install -m 600 /dev/stdin ~/.config/mariadb-jira/token
+   mkdir -p ~/.config/mariadb-jira && pbpaste > ~/.config/mariadb-jira/api-token && chmod 600 ~/.config/mariadb-jira/api-token
    ```
-   (paste the token, then Ctrl-D). That path is the default; point `JIRA_MARIADB_TOKEN_FILE` at
-   another file to keep it elsewhere. `/triage-epic` reads only public MDEV tickets and needs no
-   token.
+   **Type** that command: copying it from here replaces the token on your clipboard. The token
+   file must start with `ATATT`. That path is the default; point `JIRA_API_TOKEN_FILE` at another
+   file, or export `JIRA_API_TOKEN`. The email is `$JIRA_EMAIL`, else `git config user.email`.
+   Check it with
+   `curl -s -o /dev/null -w '%{http_code}\n' -u "$(git config user.email):$(cat ~/.config/mariadb-jira/api-token)" https://mariadb.atlassian.net/rest/api/2/myself`
+   (expect 200). Release **TODO** tickets are not public, so anonymous requests can't see them.
 4. **Configure local source repos** (for `/doc-ticket` and `/impact` verification). Clone the
    MariaDB source you work on (e.g. `MariaDB/server`); the **first run** of those commands prompts
    for the path + authoritative ref and saves `.claude/doc-sources.local.json` (gitignored).
