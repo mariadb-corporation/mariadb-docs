@@ -28,9 +28,13 @@ To ask questions about your own documents or database from an application, use [
 
 Select the sparkle icon in the header of the portal to open the agent chat. It opens as a panel on the right side of the page, and it is available on every page of the portal. Use the list at the top of the panel to choose what to chat with: the Developer Agent, the DBA Agent, or one of your knowledge bases that has the status **Ready**.
 
+<figure><img src="../.gitbook/assets/ai-agents-chat-panel.png" alt="The sparkle icon in the portal header and the agent chat panel with its agent list open, showing the Developer Agent, the DBA Agent, and a knowledge base."><figcaption><p>The agent chat panel</p></figcaption></figure>
+
 ## Chat with a Knowledge Base
 
-Choose a knowledge base in the list to ask it questions in plain language. For a database knowledge base, the answers come from querying it. For a document knowledge base, the answers come from its documents. Select **Open knowledge base** next to the list to go to the knowledge base.
+Choose a knowledge base in the list to ask it questions in plain language. For a database knowledge base, the answers come from querying it. For a document knowledge base, the answers come from its documents. Select the **Open knowledge base** icon next to the list to go to the knowledge base.
+
+<figure><img src="../.gitbook/assets/ai-agents-kb-chat.png" alt="The agent chat panel for a document knowledge base, titled Chat with docs-status-check, with the Open knowledge base button next to the agent list and the note that the chat isn't saved."><figcaption><p>A chat with a document knowledge base</p></figcaption></figure>
 
 A chat with a knowledge base is not saved. It is cleared when you reload the page.
 
