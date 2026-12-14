@@ -284,7 +284,7 @@ The largest amount of data (payload) sent to Exasol in one network request.
 ## Starting and Stopping
 
 ```
-maxctrl call command binlogrouter cdc-start <service> [gtid=<gtid>]
+maxctrl call command binlogrouter cdc-start <service> [gtid=<gtid> | skip-diagnosed-error]
 maxctrl call command binlogrouter cdc-stop <service>
 ```
 A new Exasol CDC is stopped until `cdc-start` or [cdc-sync](#copying-tables) is
@@ -297,9 +297,15 @@ in the file `cdc-state.json` in the binlog directory.
 * `gtid=<gtid>` starts replicating from the given GTID. Only the changes after
   it reach Exasol, so to get all the data, the binary logs must go back to when
   it was created; otherwise use [cdc-sync](#copying-tables).
+* `skip-diagnosed-error` allows replication to continue in face of a single replication
+  (exasol-cdc) error that was stopped at and found by replication diagnostics.
+  skip-diagnosed-error continues from the stored position, but drops the
+  transaction that replication diagnostics stopped at, see [Errors](#errors). From MaxScale
+  26.10.1.
 
 `cdc-stop` also pauses a `cdc-sync` job, and `cdc-start` resumes it. While a
-job is replaying or merging, `cdc-start gtid=<gtid>` is refused.
+job is replaying or merging, `cdc-start gtid=<gtid>` and
+`cdc-start skip-diagnosed-error` are refused.
 
 **In MaxScale 26.10.0,** `cdc-start` also took `bulk-copy=<file>`. From
 26.10.1 the copy is done with `cdc-sync conf=<file>`, which takes the same file.
@@ -438,6 +444,12 @@ and from MaxScale 26.10.1 also `RENAME USER` and
 * Privileges without an Exasol equivalent are ignored.
 * Passwords are not replicated: MariaDB stores only password hashes, so users
   get a random password in Exasol.
+* **From MaxScale 26.10.1,** a `GRANT ... IDENTIFIED BY` creates the user in
+  Exasol if it does not exist there, as MariaDB does.
+* **From MaxScale 26.10.1,** a user, role or privilege change that Exasol
+  rejects, such as revoking a privilege that is not held, is logged as a
+  warning and replication continues, unless Exasol rolled back the
+  transaction.
 
 ## DDL
 
@@ -522,9 +534,21 @@ If a transaction cannot be applied, Exasol CDC first finds out which
 transaction failed, which can take a moment. Then:
 * With [odbc\_stop\_on\_error](#odbc_stop_on_error)`=true`, replication stops
   and the GTID and the error of the transaction are logged. Fix the cause and
-  run `cdc-start`.
+  run `cdc-start`, or drop the errored transaction with `cdc-start skip-diagnosed-error`.
 * With `odbc_stop_on_error=false`, the transaction is skipped with a warning and
   replication continues. The data in Exasol then differs from MariaDB.
+
+**From MaxScale 26.10.1,** the transaction replication stopped at is shown as
+`diagnosed_error` in the [diagnostics](#monitoring). If the error cannot be
+fixed, or is acceptable, `cdc-start <service> skip-diagnosed-error` drops that
+transaction and continues with the next one. The dropped transaction is logged
+as a warning with its error, and the data in Exasol then differs from MariaDB.
+Only the diagnosed transaction can be dropped:
+* `skip-diagnosed-error` is refused if replication has not stopped at a
+  diagnosed error.
+* The diagnosis is not kept over a restart of MaxScale. Run `cdc-start` to
+  diagnose the error again.
+* `cdc-start` without `skip-diagnosed-error` clears the diagnosis.
 
 If Exasol cannot be reached, MaxScale retries until it can; the `state` is
 `connecting` meanwhile.
@@ -538,6 +562,7 @@ The state of Exasol CDC is in the `CDC` object of the service diagnostics,
 |---|---|
 | `state` | `stopped`, `copying`, `connecting` or `replicating` |
 | `sync` | The `cdc-sync` job, if there is one, see below |
+| `diagnosed_error` | The transaction replication stopped at, with `gtid`, `table`, `operation` and `odbc_error`, see [Errors](#errors); from MaxScale 26.10.1 |
 | `stats.cycles` | Batches applied |
 | `stats.rows` | Rows applied |
 | `stats.rows_per_cycle` | Average rows per batch |
