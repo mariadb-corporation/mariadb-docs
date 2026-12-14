@@ -301,8 +301,11 @@ in the file `cdc-state.json` in the binlog directory.
 `cdc-stop` also pauses a `cdc-sync` job, and `cdc-start` resumes it. While a
 job is replaying or merging, `cdc-start gtid=<gtid>` is refused.
 
-**In MaxScale 26.10.0,** `cdc-start` also took `bulk-copy=<file>`. From
-26.10.1 the copy is done with `cdc-sync conf=<file>`, which takes the same file.
+## Bulk Copy
+
+**Only in MaxScale 26.10.0.** There, an existing database was copied into
+Exasol with `cdc-start <service> bulk-copy=<file>`. From 26.10.1 the copy is
+done with [cdc-sync](#copying-tables), which takes the same file.
 
 ## Copying Tables
 
