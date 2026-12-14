@@ -32,8 +32,11 @@ once it has told you what it can.
 1. **Jira.** The DOCS ticket and everything it links.
    - `mariadbcorp.atlassian.net` (DOCS, MCDEV, K8SDKR, MENT): the Atlassian **Rovo** tools. MCDEV keys
      were renumbered in Oct 2026: find a ticket by summary, not by an old key.
-   - `jira.mariadb.org` (MDEV): public and anonymous. `curl https://jira.mariadb.org/rest/api/2/issue/MDEV-N?fields=summary,status,resolution,fixVersions,description,comment`.
-     Search with `/rest/api/2/search?jql=...`. This is a separate Jira from the one above.
+   - MariaDB Jira (MDEV, MENT, TODO): a separate Jira from the one above, on Atlassian Cloud since
+     21 Dec 2026 (DOCS-7299). Scripts use `https://mariadb.atlassian.net` with an API token
+     (`.claude/README.md` › *Setup*, step 3): `curl -u "$(git config user.email):$(cat ~/.config/mariadb-jira/api-token)" https://mariadb.atlassian.net/rest/api/2/issue/MDEV-N?fields=summary,status,resolution,fixVersions,description,comment`.
+     Search with `/rest/api/2/search/jql?jql=...&fields=...` (Cloud has no `/rest/api/2/search`).
+     Links to `jira.mariadb.org` still work for people: they redirect to the new site.
    - GridGain Jira (`GG-`, `CC-`, `QA-`): `ggsystems.atlassian.net` through the **Atlassian MCP**
      connector (`mcp__claude_ai_Atlassian_MCP__*`), not Rovo. Pass `ggsystems.atlassian.net` as cloudId.
    - Use `fixVersions` and `released` to say whether something has shipped. Jira dates are plans.

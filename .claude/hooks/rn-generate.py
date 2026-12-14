@@ -20,14 +20,14 @@ WHY THIS EXISTS
 
     This script applies the script's field rules per release, from that
     release's own fix version, then corrects the list against the release
-    commits. It only reads: jira.mariadb.org over REST, and `git log` in the
+    commits. It only reads: MariaDB Jira over REST, and `git log` in the
     server clone. It never fetches, checks out, or resets.
 
 SELECTION (the script's field rules, from RN_buildMaintenanceJQL)
     An issue qualifies when all of these hold:
       * project MDEV
       * status Closed or Done, resolution Fixed or Done
-      * Bug Category (customfield_13205) is set and is not "Not for Release
+      * Bug Category (a custom field, looked up by name) is set and is not "Not for Release
         Notes". The script's JQL says `"Bug Category" not in (...)`, which
         never matches an empty field, so an uncategorized issue is out, even a
         New Feature with a Release Note Summary.
@@ -52,7 +52,7 @@ LAYOUT (as create_CS_RN_doc_v2() writes it)
     One section per issue's FIRST component (no component: "General"); a
     component of "N/A" becomes "OTHER", as on published pages. Sections sort
     alphabetically, ignoring case; items sort by key. The text is the Release
-    Note Summary (customfield_13206), else the Jira summary, flattened to one
+    Note Summary (a custom field, looked up by name), else the Jira summary, flattened to one
     line (a summary written as a "- " or "1." list loses the markers, its
     items joined with semicolons), without a trailing period (house style),
     Markdown-escaped outside
@@ -136,15 +136,26 @@ USAGE
                    --out <new RN page> [--banner unreleased-11-8.md]
                    [--flags FILE.tsv] [--report FILE.json] [--no-correct]
 
-    The token comes from $JIRA_MARIADB_TOKEN, or the file named by
-    $JIRA_MARIADB_TOKEN_FILE (default ~/.config/mariadb-jira/token), as for
-    the prep-changelog skill. It is never printed.
+    JIRA ACCESS. MariaDB Jira moved from jira.mariadb.org (Jira Server) to
+    Atlassian Cloud on 21 Dec 2026 (DOCS-7299). The API address is
+    $JIRA_API_URL, default https://mariadb.atlassian.net, the address IT
+    gives for scripts. Cloud takes your email plus an Atlassian API token
+    (id.atlassian.com > Security > API tokens, "Create API token"): the
+    email from $JIRA_EMAIL, else `git config user.email`; the token from
+    $JIRA_API_TOKEN, or the file named by $JIRA_API_TOKEN_FILE (default
+    ~/.config/mariadb-jira/api-token). Set JIRA_API_URL=https://jira.mariadb.org
+    to use the old server and its personal access token ($JIRA_MARIADB_TOKEN,
+    or $JIRA_MARIADB_TOKEN_FILE, default ~/.config/mariadb-jira/token).
+    Custom fields are looked up by name, because their IDs differ between
+    the two. Tokens are never printed. Links in the generated pages keep the
+    jira.mariadb.org address, which redirects to the new site.
 
 Exit: 0 = page written, 2 = usage error, missing token, or a ref git cannot
 resolve.
 """
 
 import argparse
+import base64
 import collections
 import json
 import os
@@ -152,12 +163,16 @@ import pathlib
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
-JIRA = 'https://jira.mariadb.org'
-FIELDS = ('versions,resolutiondate,summary,status,resolution,components,customfield_13205,'
-          'customfield_13206,issuetype,labels,fixVersions,project')
+JIRA = 'https://jira.mariadb.org'  # for links in pages; redirects to the new site
+API = os.environ.get('JIRA_API_URL', 'https://mariadb.atlassian.net').rstrip('/')
+LEGACY = 'jira.mariadb.org' in API  # the old Jira Server: PAT, /rest/api/2/search
+FIELDS = 'versions,resolutiondate,summary,status,resolution,components,issuetype,labels,fixVersions,project'
+# Custom fields, looked up by name: search() renames them to these keys in every issue.
+CUSTOM = {'bug_category': 'Bug Category', 'rns': 'Release Note Summary'}
 KEY_RE = re.compile(r'MDEV-\d+')
 SE = 'Storage Engine - '
 # Component families that nest under one parent section: (parent heading, component prefix,
@@ -192,28 +207,73 @@ def die(msg):
     sys.exit(2)
 
 
-def token():
-    tok = os.environ.get('JIRA_MARIADB_TOKEN')
+def _secret(env, file_env, default):
+    tok = os.environ.get(env)
     if not tok:
-        path = os.environ.get('JIRA_MARIADB_TOKEN_FILE') or os.path.expanduser('~/.config/mariadb-jira/token')
+        path = os.environ.get(file_env) or os.path.expanduser(default)
         try:
             tok = pathlib.Path(path).read_text().strip()
         except OSError:
-            die('no jira.mariadb.org token: see .claude/README.md › Setup, step 3')
+            die(f'no Jira token for {API}: see .claude/README.md › Setup, step 3')
     return tok
 
 
+def token():
+    """The Authorization header value for API. Passed around as `tok`."""
+    if LEGACY:
+        return 'Bearer ' + _secret('JIRA_MARIADB_TOKEN', 'JIRA_MARIADB_TOKEN_FILE', '~/.config/mariadb-jira/token')
+    email = os.environ.get('JIRA_EMAIL') or subprocess.run(
+        ['git', 'config', 'user.email'], capture_output=True, text=True).stdout.strip()
+    if not email:
+        die('no email for Jira: set JIRA_EMAIL or `git config user.email`')
+    secret = _secret('JIRA_API_TOKEN', 'JIRA_API_TOKEN_FILE', '~/.config/mariadb-jira/api-token')
+    return 'Basic ' + base64.b64encode(f'{email}:{secret}'.encode()).decode()
+
+
+def get(tok, path):
+    """GET an API path (with its query string) as JSON."""
+    req = urllib.request.Request(API + path, headers={'Authorization': tok, 'Accept': 'application/json'})
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=60))
+    except urllib.error.HTTPError as e:
+        die(f'{API}{path.split("?")[0]}: HTTP {e.code}' + (' (check the token)' if e.code in (401, 403) else ''))
+
+
+_custom = {}
+
+
+def custom_ids(tok):
+    """CUSTOM's field IDs on this Jira, by name: {key: 'customfield_NNNNN'}."""
+    if not _custom:
+        by_name = {f['name']: f['id'] for f in get(tok, '/rest/api/2/field') if f.get('custom')}
+        for key, name in CUSTOM.items():
+            if name not in by_name:
+                die(f'{API} has no custom field named "{name}"')
+            _custom[key] = by_name[name]
+    return _custom
+
+
 def search(tok, jql):
-    out, start = [], 0
+    """Every issue matching jql, with CUSTOM's fields under their CUSTOM keys."""
+    ids = custom_ids(tok)
+    fields = ','.join([FIELDS, *ids.values()])
+    out, start, page = [], 0, None
     while True:
-        q = urllib.parse.urlencode({'jql': jql, 'fields': FIELDS, 'startAt': start,
-                                    'maxResults': 200, 'validateQuery': 'false'})
-        req = urllib.request.Request(f'{JIRA}/rest/api/2/search?{q}',
-                                     headers={'Authorization': 'Bearer ' + tok})
-        d = json.load(urllib.request.urlopen(req))
+        if LEGACY:
+            q = {'jql': jql, 'fields': fields, 'startAt': start, 'maxResults': 200, 'validateQuery': 'false'}
+            d = get(tok, '/rest/api/2/search?' + urllib.parse.urlencode(q))
+            start += len(d['issues'])
+            last = start >= d['total'] or not d['issues']
+        else:
+            q = {'jql': jql, 'fields': fields, 'maxResults': 100, **({'nextPageToken': page} if page else {})}
+            d = get(tok, '/rest/api/2/search/jql?' + urllib.parse.urlencode(q))
+            page = d.get('nextPageToken')
+            last = d.get('isLast', True) or not page or not d['issues']
+        for i in d['issues']:
+            for key, fid in ids.items():
+                i['fields'][key] = i['fields'].pop(fid, None)
         out += d['issues']
-        start += len(d['issues'])
-        if start >= d['total'] or not d['issues']:
+        if last:
             return out
 
 
@@ -227,7 +287,7 @@ def git_keys(repo, *args):
 def qualifies(i):
     """The script's field rules, without the fix version."""
     f = i['fields']
-    cat = (f.get('customfield_13205') or {}).get('value')
+    cat = (f.get('bug_category') or {}).get('value')
     affects = {v['name'] for v in f.get('versions') or []}
     return (i['key'].startswith('MDEV-')
             and (f['resolution'] or {}).get('name') in ('Fixed', 'Done')
@@ -289,7 +349,7 @@ def lower_first(item):
 
 
 def bullet_text(f):
-    rns = (f.get('customfield_13206') or '').strip()
+    rns = (f.get('rns') or '').strip()
     text = flatten(rns or f['summary'].strip()).rstrip('.').rstrip()
     return re.sub(r'^#', r'\\#', escape(text)), bool(rns)
 
@@ -411,7 +471,7 @@ def main(argv):
             text, has_rns = bullet_text(f)
             why = []
             if ({c['name'] for c in f['components']} & BUILD_COMPONENTS
-                    or BUILD_RE.search(f['summary'] + ' ' + (f.get('customfield_13206') or ''))):
+                    or BUILD_RE.search(f['summary'] + ' ' + (f.get('rns') or ''))):
                 why.append('not for binaries? build, source, or test only')
             if not has_rns and DEBUG_RE.search(f['summary']):
                 why.append('debug/sanitizer report, no RNS')
