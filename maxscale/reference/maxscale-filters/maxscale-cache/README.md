@@ -538,7 +538,7 @@ exactly one of `not_cached`, `lookups`, `populate_only` and `skipped`.
 
 * `multi_statement`: The statement contained several statements.
 * `prepared_statement`: The statement was an execution of a prepared
-  statement. See [Prepared Statements](cache-settings.md#prepared-statements).
+  statement. See [Prepared Statements](README.md#prepared-statements).
 * `transaction`: The statement was not cached due to the transaction state
   and [cache\_in\_transactions](cache-settings.md#cache_in_transactions).
 * `not_select`: The statement was not a `SELECT`.
@@ -548,7 +548,7 @@ exactly one of `not_cached`, `lookups`, `populate_only` and `skipped`.
 * `disabled`: Caching was disabled, by
   [enabled](cache-settings.md#enabled) being `false` or for the session
   using `@maxscale.cache.use` and `@maxscale.cache.populate`. See
-  [Runtime Configuration](cache-settings.md#runtime-configuration).
+  [Runtime Configuration](README.md#runtime-configuration).
   Caching is also disabled if clearing the cache fails.
 * `rules`: The [rules](cache-settings.md#rules) did not allow the result
   to be cached.
