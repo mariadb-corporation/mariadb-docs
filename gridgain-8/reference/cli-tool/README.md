@@ -2351,7 +2351,7 @@ The command arguments are as follows.
 |Argument|Description|
 |---|---|
 |--config|Optional; displays cache configuration.|
-|--metrics|Optional; displays node metrics.|
+|--metrics|Optional; displays the replication metrics of each matching cache.|
 |--cache-filter|Optional; the cache filter. Possible values: ALL, SENDING, RECEIVING, PAUSED, ERROR.|
 |--sender-group|Optional: the group of the sender caches. Possible values: <groupName>, ALL, DEFAULT, NONE.|
 |--action|Optional; the action to perform. Possible values: stop, start, full-state-transfer.|
