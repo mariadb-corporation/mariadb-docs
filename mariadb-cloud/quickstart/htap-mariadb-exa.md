@@ -1,5 +1,6 @@
 ---
 icon: chart-mixed
+hidden: true
 ---
 
 # HTAP using MariaDB Exa
