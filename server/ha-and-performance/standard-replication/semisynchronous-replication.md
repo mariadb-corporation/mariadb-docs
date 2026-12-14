@@ -71,7 +71,12 @@ If this is not done, then the replica IO thread will continue to use the previou
 ### Using Semisynchronous Replication with the InnoDB-Based Binary Log
 
 {% hint style="info" %}
-This is available from MariaDB 13.2 and from MariaDB Enterprise Server 12.3.4-2. In MariaDB 12.3, and in Enterprise Server 12.3 before 12.3.4-2, enabling semisynchronous replication on a primary that uses the InnoDB-based binary log fails with the error `Semi-synchronous replication is not yet supported with --binlog-storage-engine`.
+Semisynchronous replication with the InnoDB-based binary log is available in:
+
+* MariaDB 13.2 and later
+* MariaDB Enterprise Server 12.3.4-2 and later
+
+Older versions with the InnoDB-based binary log (MariaDB 12.3 to 13.1, and Enterprise Server 12.3.3-1) don't support it: enabling semisynchronous replication on a primary that uses the InnoDB-based binary log fails with the error `Semi-synchronous replication is not yet supported with --binlog-storage-engine`.
 {% endhint %}
 
 Semisynchronous replication works when the primary uses the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), with these restrictions:
