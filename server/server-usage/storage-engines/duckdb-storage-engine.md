@@ -33,10 +33,10 @@ The plugin is bound to the server version it was built against, so the plugin pa
 
 ## Installing
 
-The engine is not part of the `mariadb-server` package. Configure the [MariaDB repository](../../server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage.md) for your release, then install the plugin package.
+The engine is not part of the `mariadb-server` package. Install the plugin package that matches your server version exactly.
 
 {% tabs %}
-{% tab title="Debian, Ubuntu" %}
+{% tab title="DEB Packages" %}
 ```sh
 sudo apt update
 sudo apt install mariadb-plugin-duckdb
@@ -46,7 +46,7 @@ sudo systemctl restart mariadb
 The package installs `/etc/mysql/mariadb.conf.d/duckdb.cnf`, which loads the plugin at startup.
 {% endtab %}
 
-{% tab title="RHEL, Rocky, AlmaLinux" %}
+{% tab title="RPM Packages" %}
 ```sh
 sudo dnf install MariaDB-duckdb-engine
 sudo systemctl restart mariadb
@@ -56,19 +56,10 @@ The package installs `/etc/my.cnf.d/duckdb.cnf`, which loads the plugin at start
 {% endtab %}
 {% endtabs %}
 
-The `duckdb.cnf` file shipped with version 2.0.1 contains these settings:
-
-```ini
-[mysqld]
-plugin-maturity=gamma
-plugin-load-add=ha_duckdb.so
-duckdb-allow-run-in-duckdb=ON
-```
+The `duckdb.cnf` file loads the plugin with `plugin-load-add=ha_duckdb.so` and also sets `duckdb-allow-run-in-duckdb=ON`.
 
 {% hint style="warning" %}
 The shipped configuration enables [`run_in_duckdb()`](#running-duckdb-sql-directly), which gives any account with the `SUPER` privilege unrestricted access to DuckDB, local files, and the network. Remove the `duckdb-allow-run-in-duckdb=ON` line unless you need the function. The [purpose-built functions](#loading-and-exporting-files) cover loading and exporting files without it.
-
-The `plugin-maturity=gamma` line is not needed for version 2.0.1, which is stable. It lowers the minimum maturity for every plugin the server loads, not only for DuckDB.
 {% endhint %}
 
 ### Verifying the Installation
@@ -258,7 +249,7 @@ The file is read and written inside the server process, as the operating system 
 * Local paths must be absolute, must not contain a `..` component, and must pass [`secure_file_priv`](../../server-management/variables-and-modes/server-system-variables.md#secure_file_priv). Because `secure_file_priv` is empty by default, set it on any server that enables `duckdb_allow_file_io`.
 * A load path can be a glob pattern in the file name, such as `/data/*.parquet`.
 * Exports never overwrite an existing file or directory.
-* Loads can also read `https://`, `http://`, and `s3://` URLs that start with an entry of `duckdb_remote_url_prefixes`. The list is empty by default, which disables remote reads. Write each entry with a trailing slash, such as `https://example.com/data/`. HTTP redirects are not checked against the list.
+* If the plugin is built with DuckDB's `httpfs` extension, loads can also read `https://`, `http://`, and `s3://` URLs that start with an entry of `duckdb_remote_url_prefixes`. The list is empty by default, which disables remote reads. Write each entry with a trailing slash, such as `https://example.com/data/`. HTTP redirects are not checked against the list.
 * All functions except `duckdb_setting()`, `duckdb_file_size()`, and `duckdb_loaded_extensions()` are refused inside an open transaction, because they run on their own DuckDB connection.
 * Rows loaded by these functions are not written to the binary log, and statements that call them are unsafe for statement-based logging.
 
@@ -474,8 +465,6 @@ cd duckdb-engine
 {% hint style="warning" %}
 When `build.sh` installs the plugin into the server, it deletes and re-creates the data directory unless you pass `-n`.
 {% endhint %}
-
-Remote reads through `duckdb_load_*` need DuckDB's `httpfs` extension, which the build links statically when the OpenSSL and libcurl development packages are installed. Without them, remote reads are refused.
 
 ## See Also
 
