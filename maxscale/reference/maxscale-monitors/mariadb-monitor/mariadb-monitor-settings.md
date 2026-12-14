@@ -506,7 +506,7 @@ considered failed. If automatic failover is enabled (`auto_failover=true`), it
 may be performed at this time. A value of 0 or 1 enables immediate failover.
 
 If automatic failover is not possible, the monitor will try to
-search for another server to fulfill the primary role. See section [Primary selection](README.md#primary-server-selection)
+search for another server to fulfill the primary role. See section [Primary server selection](README.md#primary-server-selection)
 for more details. Changing the primary may break replication as queries could be
 routed to a server without previous events. To prevent this, avoid having
 multiple valid primary servers in the cluster.
@@ -750,7 +750,7 @@ and will continue working as an alias.
 Designate additional conditions for
 _master_-status, i.e. qualified for read and write queries.
 
-Normally, if a suitable primary candidate server is found as described in [Primary selection](README.md#primary-server-selection), MaxScale designates it _Master_._master\_conditions_ sets additional conditions for a primary server. This
+Normally, if a suitable primary candidate server is found as described in [Primary server selection](README.md#primary-server-selection), MaxScale designates it _Master_._master\_conditions_ sets additional conditions for a primary server. This
 setting is an enum\_mask, allowing multiple conditions to be set simultaneously.
 Conditions 2, 3 and 4 refer to replica servers. A single replica must
 fulfill all of the given conditions for the primary to be viable.

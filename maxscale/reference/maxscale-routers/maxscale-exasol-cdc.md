@@ -297,11 +297,9 @@ in the file `cdc-state.json` in the binlog directory.
 * `gtid=<gtid>` starts replicating from the given GTID. Only the changes after
   it reach Exasol, so to get all the data, the binary logs must go back to when
   it was created; otherwise use [cdc-sync](#copying-tables).
-* `skip-diagnosed-error` allows replication to continue in face of a single replication
-  (exasol-cdc) error that was stopped at and found by replication diagnostics.
-  skip-diagnosed-error continues from the stored position, but drops the
-  transaction that replication diagnostics stopped at, see [Errors](#errors). From MaxScale
-  26.10.1.
+* **From MaxScale 26.10.1,** `skip-diagnosed-error` continues from the stored
+  position, but drops the transaction that replication stopped at and that the
+  error diagnosis identified, see [Errors](#errors).
 
 `cdc-stop` also pauses a `cdc-sync` job, and `cdc-start` resumes it. While a
 job is replaying or merging, `cdc-start gtid=<gtid>` and
