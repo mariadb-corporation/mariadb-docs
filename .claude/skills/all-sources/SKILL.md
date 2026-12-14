@@ -3,7 +3,7 @@ name: all-sources
 description: Search every source for the answer to a documentation question before anyone is asked. Trigger phrase "all sources" (also "check all sources", "search all sources", "/all-sources"). Given a question, a claim, or a DOCS ticket, it searches the related Jira tickets (DOCS, MDEV, MCDEV, GridGain GG), Slack channels and threads, source repos and GitHub (pull requests, commit history), Atlassian Confluence, Google Docs and Drive, and our own docs, then reports what each source says with quotes and dates. Read-only. If nothing answers it, it drafts one closed yes/no question for the right person but never sends it.
 allowed-tools: Bash, Read, Grep, Glob, WebFetch, mcp__claude_ai_Slack__slack_search_public_and_private, mcp__claude_ai_Slack__slack_search_public, mcp__claude_ai_Slack__slack_search_channels, mcp__claude_ai_Slack__slack_search_users, mcp__claude_ai_Slack__slack_read_channel, mcp__claude_ai_Slack__slack_read_thread, mcp__claude_ai_Slack__slack_read_file, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_Rovo__searchConfluenceUsingCql, mcp__claude_ai_Atlassian_Rovo__search, mcp__claude_ai_Atlassian_Rovo__getConfluencePage, mcp__claude_ai_Atlassian_MCP__getJiraIssue, mcp__claude_ai_Atlassian_MCP__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_MCP__searchConfluence, mcp__claude_ai_Atlassian_MCP__getConfluenceContent, mcp__claude_ai_Google_Drive__search_files, mcp__claude_ai_Google_Drive__read_file_content, mcp__claude_ai_Google_Docs__read_doc
 owners: [tauseef.khan]
-last_verified: 2026-12-10
+last_verified: 2026-12-14
 status: active
 ---
 
@@ -49,6 +49,16 @@ once it has told you what it can.
    - The workspace clones first (`server`, `MariaDBEnterprise`, `MaxScalePriv`, the connectors, `galera`,
      `codership-galera`, `skysql-*`, `mariadb-enterprise-operator`). Check release **tags**, not only the
      checkout: `git grep -n PATTERN "${tag}" -- path`. In zsh always write `"${ref}:path"` with braces.
+   - **Refresh every clone before you search it (MANDATORY).** Run `git fetch --quiet --tags origin` in
+     each repo the search will read, from inside that repo (the sandbox may need to be off). Fetch only
+     updates remote-tracking refs and tags. Never `git pull`, `checkout`, `reset` or `merge`: the user's
+     checkout and branch stay untouched. Then search the fetched refs (`origin/<branch>`, `"${tag}"`),
+     **not the working tree**, because the checkout can be months behind or on an unreleased branch.
+     Record per repo in the report: `fetched at <time>, <ref> @ <short SHA>, N commits behind the
+     checkout`. If a fetch fails (no network, private repo, renamed repo), say so in "Not reachable or
+     not checked", measure drift with `git log -1 <ref> -- <file>` and search what is there: a failed
+     fetch is not a verification gap by itself. Skip repos the question does not touch; if the user says
+     "all repos", fetch every clone in the workspace.
    - History answers intent: `git log -S"text" -- path`, the commit message in full, then the pull request.
    - GitHub through the stored login: `GH_CONFIG_DIR=$HOME/.config/gh-claude /opt/homebrew/bin/gh ...`
      (needs the sandbox off). `gh search prs --repo OWNER/REPO "MDEV-N"`, then the review comments with
@@ -82,7 +92,10 @@ Give the user, in this order:
 1. **Answer status:** ANSWERED, PARTLY ANSWERED, or NOT FOUND, in one line.
 2. **Evidence table:** `Source | Where (link, ts, commit, path:line) | Date | What it says | Kind` for each useful hit.
 3. **Contradictions** between sources, if any.
-4. **Not reachable or not checked:** private repos with no access, branches missing from the clone, and so on.
+4. **Repos refreshed, and what was not reachable or not checked:** one line per repo (`repo: fetched,
+   ref @ SHA, N behind` or `fetch failed`), then private repos with no access, branches missing from the
+   clone, and so on. If the answer came entirely from Slack or Jira and no repo was searched, say
+   "no source searched" instead of leaving the line out.
 5. **If NOT FOUND or PARTLY:** one **closed, product-only yes/no question** for the right person and
    channel, with a one-line summary of what the code or sources already show. Rules for it: it asks how
    the product behaves, never what the docs should say; one question per message; short. It is **drafted,
@@ -93,7 +106,8 @@ see `dev-docs/cookbook-fact-trail.md`).
 
 ## 4. Hard rules
 
-- **Read-only.** No Slack posts, no Jira comments or transitions, no commits, no edits to docs.
+- **Read-only.** No Slack posts, no Jira comments or transitions, no commits, no edits to docs. A
+  `git fetch` is allowed (it changes no working tree); a `git pull`, `checkout` or `reset` is not.
 - Never print or log a token, password or key. This skill needs none for MDEV (anonymous).
 - Private channels, DMs and customer data stay in the session. Do not paste them into tickets.
 - Do not ask an engineer anything this skill can still find.
