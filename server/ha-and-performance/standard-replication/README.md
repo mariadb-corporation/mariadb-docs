@@ -319,7 +319,7 @@ Understand the rules and limitations when replicating between tables with differ
 {% endcolumn %}
 
 {% column %}
-Learn how to start a consistent transaction for backups or replication setup. This command ensures a consistent view of the database without locking tables unnecessarily.
+Take a snapshot that is consistent across storage engines and the binary log, to provision a replica from a backup without blocking the primary.
 {% endcolumn %}
 {% endcolumns %}
 
