@@ -538,19 +538,19 @@ exactly one of `not_cached`, `lookups`, `populate_only` and `skipped`.
 
 * `multi_statement`: The statement contained several statements.
 * `prepared_statement`: The statement was an execution of a prepared
-  statement. See [Prepared Statements](maxscale-cache.md#prepared-statements).
+  statement. See [Prepared Statements](cache-settings.md#prepared-statements).
 * `transaction`: The statement was not cached due to the transaction state
-  and [cache\_in\_transactions](maxscale-cache.md#cache_in_transactions).
+  and [cache\_in\_transactions](cache-settings.md#cache_in_transactions).
 * `not_select`: The statement was not a `SELECT`.
 * `non_cacheable`: The `SELECT` was not cacheable, for instance because it
   uses a function such as `RAND()`. Only with
-  [selects](maxscale-cache.md#selects) being `verify_cacheable`.
+  [selects](cache-settings.md#selects) being `verify_cacheable`.
 * `disabled`: Caching was disabled, by
-  [enabled](maxscale-cache.md#enabled) being `false` or for the session
+  [enabled](cache-settings.md#enabled) being `false` or for the session
   using `@maxscale.cache.use` and `@maxscale.cache.populate`. See
-  [Runtime Configuration](maxscale-cache.md#runtime-configuration).
+  [Runtime Configuration](cache-settings.md#runtime-configuration).
   Caching is also disabled if clearing the cache fails.
-* `rules`: The [rules](maxscale-cache.md#rules) did not allow the result
+* `rules`: The [rules](cache-settings.md#rules) did not allow the result
   to be cached.
 * `key_error`: The cache key could not be created.
 
@@ -578,13 +578,13 @@ known to be faster than `min_query_duration`.
 * `unavailable`: The storage could not be used.
 * `error`: Storing failed.
 * `too_large`: The result was larger than
-  [max\_resultset\_size](maxscale-cache.md#max_resultset_size).
+  [max\_resultset\_size](cache-settings.md#max_resultset_size).
 * `too_many_rows`: The result had more rows than
-  [max\_resultset\_rows](maxscale-cache.md#max_resultset_rows).
+  [max\_resultset\_rows](cache-settings.md#max_resultset_rows).
 * `not_resultset`: The reply was not a result set, for instance an error.
 * `unparsable`: The statement could not be parsed, so the tables it
   accesses are not known and the result could not be invalidated. Only with
-  [invalidate](maxscale-cache.md#invalidate) being `current`.
+  [invalidate](cache-settings.md#invalidate) being `current`.
 * `information_schema`: The statement accessed `information_schema`. Only
   with `invalidate` being `current`.
 * `below_threshold`: The query was faster than `min_query_duration`.
@@ -684,7 +684,7 @@ threads, `storage`, `uncached_queries` and `threads` look like this:
 lookup was not skipped, and `items`, the number of queries remembered. If
 `cached_data` is `thread_specific`, `hits` and `misses` are the sums over
 the threads, and `items` is reported for each thread only. See
-[max\_uncached\_query\_count](maxscale-cache.md#max_uncached_query_count).
+[max\_uncached\_query\_count](cache-settings.md#max_uncached_query_count).
 
 ### Clearing the Statistics
 
