@@ -22,21 +22,25 @@ MariaDB Cloud includes built-in AI agents that help developers and DBAs get more
 
 To ask questions about your own documents or database from an application, use [AI Retrieval](ai-retrieval/README.md). Your knowledge bases also appear in the agent list of the chat, so you can test them there.
 
-<!-- TODO: confirm the free usage hint (1M tokens/month) still applies to the built-in agents after the launch. -->
+<!-- Free usage hint: the agents use a token quota today (skysql-gen-ai copilot quota seed: 700000 input + 300000 output tokens = 1M, a default that an org row can override). The AI Retrieval GA PRD (Confluence Product, "MariaDB Cloud AI Retrieval - GA", Egor Ustinov, 2026-11-30; US-BIL-06, MCDEV-3471) moves agent usage to MCUs drawing from the same free tier (100 MCUs), targeted for the end of January 2027. Update this hint at GA. Egor was asked on 2026-12-14 whether production still uses the token quota; no answer yet. -->
 
 ## Open the Agent Chat
 
 Select the sparkle icon in the header of the portal to open the agent chat. It opens as a panel on the right side of the page, and it is available on every page of the portal. Use the list at the top of the panel to choose what to chat with: the Developer Agent, the DBA Agent, or one of your knowledge bases that has the status **Ready**.
 
+<figure><img src="../.gitbook/assets/ai-agents-chat-panel.png" alt="The sparkle icon in the portal header and the agent chat panel with its agent list open, showing the Developer Agent, the DBA Agent, and a knowledge base."><figcaption><p>The agent chat panel</p></figcaption></figure>
+
 ## Chat with a Knowledge Base
 
-Choose a knowledge base in the list to ask it questions in plain language. For a database knowledge base, the answers come from querying it. For a document knowledge base, the answers come from its documents. Select **Open knowledge base** next to the list to go to the knowledge base.
+Choose a knowledge base in the list to ask it questions in plain language. For a database knowledge base, the answers come from querying it. For a document knowledge base, the answers come from its documents. Select the **Open knowledge base** icon next to the list to go to the knowledge base.
+
+<figure><img src="../.gitbook/assets/ai-agents-kb-chat.png" alt="The agent chat panel for a document knowledge base, titled Chat with docs-status-check, with the Open knowledge base button next to the agent list and the note that the chat isn't saved."><figcaption><p>A chat with a document knowledge base</p></figcaption></figure>
 
 A chat with a knowledge base is not saved. It is cleared when you reload the page.
 
-A document knowledge base does not support follow-up questions: it answers each question on its own, without the earlier questions of the chat. Ask each question in full.
+A database knowledge base keeps the earlier questions of the chat, so you can ask follow-up questions. A document knowledge base does not support follow-up questions: it answers each question on its own, without the earlier questions of the chat. Ask each question in full.
 
-<!-- Egor (2026-12-10): "No, there is no multi-turn queries support for Document KB", so the page says each question is answered on its own. The UI code still sends a retrieval session key with each document knowledge base question (skysql-ui-client src/composables/useAssistantChat.ts sendDocumentKbMessage), and the database knowledge base chat reuses its key on follow-ups (sendDatabaseKbMessage). Whether a database knowledge base chat keeps the conversation is NOT confirmed, so the page says nothing about it. Strings: src/locales/en.json copilot.kb*. -->
+<!-- Egor (2026-12-10): "No, there is no multi-turn queries support for Document KB". The AI Retrieval GA PRD (Confluence Product, "MariaDB Cloud AI Retrieval - GA", 2026-11-30) explains the code mismatch: multi-turn for Document KBs (RetrieveChunksAndGenerate, US-RET-08, MCDEV-5728) is a GA item, "consistent with Database KB multi-turn", so Database KBs already have it and the UI already sends a session key for both kinds (skysql-ui-client src/composables/useAssistantChat.ts sendDatabaseKbMessage reuses the key on follow-ups; sendDocumentKbMessage sends it ahead of the backend). Database KB sentence is from the PRD plus that code; it was not asked of Egor. UPDATE AT GA (end of January 2027): Document KBs get multi-turn, so remove the document KB limitation. Strings: src/locales/en.json copilot.kb*. -->
 
 ## Developer Agent
 
