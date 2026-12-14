@@ -423,7 +423,7 @@ available in the REST API at `/v1/filters/<name>`, under
 * `threads`: The state of the cache of each thread, if `cached_data` is
   `thread_specific`.
 * `uncached_queries`: The bookkeeping of
-  [min\_query\_duration](maxscale-cache.md#min_query_duration).
+  [min\_query\_duration](cache-settings.md#min_query_duration).
 
 Up until MaxScale 26.10.0, the information of each thread was reported
 using keys called `thread-0`, `thread-1`, etc. Since MaxScale 26.10.1 it
