@@ -439,7 +439,9 @@ In operator 26.6.7 and earlier, and in 26.10.0, the backup `Job` image doesn't i
 
 In all versions, `caSecretKeyRef` is only used when `tls.enabled` is `true`; otherwise the `Secret` is ignored.
 
-Alternatively, you may choose to omit the `storageAccountKey` and `storageAccountName` if you are using [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
+Alternatively, you may choose to omit the `storageAccountKey` and `storageAccountName` if you are using [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview).
+
+The managed identity token request doesn't use `tls`, so `tls.caSecretKeyRef` doesn't apply to it. In operator 26.6.8, 26.10.1, and later, the backup `Job` image trusts the public CA certificates, which that request needs. In operator 26.6.7 and earlier, and in 26.10.0, the image doesn't include a CA certificate bundle, so the request can fail certificate verification.
 
 ## S3 credentials
 
