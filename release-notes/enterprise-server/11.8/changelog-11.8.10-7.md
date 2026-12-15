@@ -7,8 +7,6 @@ hidden: true
 
 # Changelog for MariaDB Enterprise Server 11.8.10-7
 
-{% include "../../.gitbook/includes/unreleased-es-11.8.md" %}
-
 <a href="https://mariadb.com/downloads/enterprise/enterprise-server/" class="button primary">Download</a> <a href="11.8.10-7.md" class="button secondary">Release Notes</a> <a class="button secondary">Changelog</a> <a href="whats-new.md" class="button secondary">Overview of Enterprise Server 11.8</a>
 
 **Release date:** 15 Dec 2026
