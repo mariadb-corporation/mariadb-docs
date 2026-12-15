@@ -8,6 +8,8 @@
   * [Best Practices](mariadb-platform-quickstart-guides/mariadb-best-practices-guide.md)
   * [Security](mariadb-platform-quickstart-guides/security.md)
 * [Post Download](post-download/README.md)
+  * [MariaDB Connector/Python 2.0.0 RC2](post-download/mariadb-connector-python-2.0.0rc2.md)
+  * [MariaDB Connector/C 3.1.28](post-download/mariadb-connector-c-3.1.28.md)
   * [MariaDB Connector/C 3.4.12](post-download/mariadb-connector-c-3.4.12.md)
   * [MariaDB Connector/C 3.3.22](post-download/mariadb-connector-c-3.3.22.md)
   * [MariaDB Server 13.2.1](post-download/mariadb-server-13.2.1.md)
