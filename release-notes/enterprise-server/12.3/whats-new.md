@@ -280,6 +280,26 @@ The following deprecated system variables have been removed:
 * [large\_page\_size](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#large_page_size)
 * [storage\_engine](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#storage_engine)
 
+## Security Vulnerabilities (CVE) Fixed in MariaDB Enterprise Server 12.3
+
+For a complete list of security vulnerabilities (CVE) fixed across all versions of MariaDB Enterprise Server, see the [Security Vulnerabilities Fixed in MariaDB Enterprise Server](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/cve/enterprise-server) page.
+
+| CVE ID (with cve.org link)                                        | CVSS base score (v3.1) | Enterprise Server 12.3 Release |
+| ----------------------------------------------------------------- | ---------------------- | ------------------------------ |
+| [CVE-2026-101608](https://www.cve.org/CVERecord?id=CVE-2026-101608) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101614](https://www.cve.org/CVERecord?id=CVE-2026-101614) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101615](https://www.cve.org/CVERecord?id=CVE-2026-101615) | 4.4                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101617](https://www.cve.org/CVERecord?id=CVE-2026-101617) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101618](https://www.cve.org/CVERecord?id=CVE-2026-101618) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101619](https://www.cve.org/CVERecord?id=CVE-2026-101619) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101679](https://www.cve.org/CVERecord?id=CVE-2026-101679) | 7.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101725](https://www.cve.org/CVERecord?id=CVE-2026-101725) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101747](https://www.cve.org/CVERecord?id=CVE-2026-101747) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101775](https://www.cve.org/CVERecord?id=CVE-2026-101775) | 7.4                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101794](https://www.cve.org/CVERecord?id=CVE-2026-101794) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101796](https://www.cve.org/CVERecord?id=CVE-2026-101796) | 7.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+
 ## Available Versions
 
 {% include "../../.gitbook/includes/all-releases-es-12.3.md" %}
