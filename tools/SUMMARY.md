@@ -98,6 +98,7 @@
       * [26.10.1 version update guide](enterprise/mariadb-enterprise-operator/updates/update-26.10.1.md)
       * [26.10.2 version update guide](enterprise/mariadb-enterprise-operator/updates/update-26.10.2.md)
       * [26.10.3 version update guide](enterprise/mariadb-enterprise-operator/updates/update-26.10.3.md)
+      * [26.10.4 version update guide](enterprise/mariadb-enterprise-operator/updates/update-26.10.4.md)
     * [Metrics](enterprise/mariadb-enterprise-operator/metrics.md)
     * [SQL Resources](enterprise/mariadb-enterprise-operator/sql-resources.md)
     * [External MariaDB](enterprise/mariadb-enterprise-operator/external-mariadb.md)
