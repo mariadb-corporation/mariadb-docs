@@ -466,10 +466,10 @@ CDC is stopped until it is started. The first time, Exasol has no replication po
 maxctrl call command binlogrouter cdc-start binlog_cdc_service
 ```
 
-To get the data that is older than the binary logs, copy it from a frozen replica with a [bulk copy](../reference/maxscale-routers/maxscale-exasol-cdc.md#bulk-copy):
+To get the data that is older than the binary logs, copy it from a frozen replica with [cdc-sync](../reference/maxscale-routers/maxscale-exasol-cdc.md#copying-tables), which then starts replication:
 
 ```
-maxctrl call command binlogrouter cdc-start binlog_cdc_service bulk-copy=/etc/maxscale/copy.json
+maxctrl call command binlogrouter cdc-sync binlog_cdc_service conf=/etc/maxscale/copy.json
 ```
 
 or start replication from a specific GTID
