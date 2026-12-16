@@ -146,7 +146,7 @@ Read-only queries are routed by MaxScale SmartRouter to either MariaDB or Exasol
 
 ### 1. Comparison & Logic Tests
 
-In Exasol, `NULL` represents an undefined value rather than a special value, which leads to discrepancies in comparison and sorting. The following results are from queries sent through the ExasolRouter as of MaxScale 25.10.
+In Exasol, `NULL` represents an undefined value rather than a special value, which leads to discrepancies in comparison and sorting. The following results are from queries sent through the ExasolRouter as of MaxScale 25.10. The `NOT IN` and `NULLS LAST` rows were retested on MaxScale 26.10.0.
 
 | **Query**                 | **Result MariaDB** | **Result Exasol**  | **Comment**                                                  |
 | ------------------------- | ------------------ | ------------------ | ------------------------------------------------------------ |
@@ -164,6 +164,14 @@ In Exasol, `NULL` represents an undefined value rather than a special value, whi
 | `SELECT COUNT(x) FROM t;` | `2`                | `2`                | ✅ Column header becomes `COUNT(T.X)`                         |
 | `ORDER BY x` (ASC)        | `NULL`s come first | `NULL`s come first | ✅                                                            |
 | `ORDER BY x` (DESC)       | `NULL`s come last  | `NULL`s come first | ❌ Opposite default sorting                                   |
+| `ORDER BY x DESC NULLS LAST` | Syntax error    | `NULL`s come first | ❌ The router accepts the clause but drops it, so the order does not change |
+| `ORDER BY x IS NULL, x DESC` | `NULL`s come last | `NULL`s come last | ✅ Use this to get the MariaDB order on both engines         |
+| `SELECT x FROM t WHERE x NOT IN (1, NULL);` | No rows | Rows where `x` is not 1 and not `NULL` | ❌ Exasol ignores the `NULL` in the list and returns wrong rows without an error |
+| `SELECT x FROM t WHERE x NOT IN (SELECT y FROM u);` where `u.y` contains a `NULL` | No rows | Rows where `x` is not in `u.y` and not `NULL` | ❌ Same wrong result as with a list |
+
+{% hint style="warning" %}
+A `NOT IN` predicate whose list or subquery contains a `NULL` returns rows on Exasol where MariaDB returns none, and neither engine reports an error. Because SmartRouter chooses the engine, the result of such a query can depend on which engine runs it.
+{% endhint %}
 
 ### 2. Empty Strings vs. NULL
 
