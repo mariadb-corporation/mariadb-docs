@@ -5,7 +5,7 @@ hidden: true
 # Authentication with JWT, OIDC, and OAuth 2.0 via PAM
 
 {% hint style="danger" %}
-This draft, intended for technical review under DOCS-5715, requires validation for technical accuracy. It includes generated text and code blocks and needs evaluation by a subject matter expert (SME) in this format. Please refrain from relying on any information on the page.
+This draft, intended for technical review under DOCS-5715, requires validation for technical accuracy. It includes generated text and code blocks and needs evaluation by a subject matter expert (SME) in this format. Technical validation is blocked until the engineering test and write-up in [MDEV-39269](https://jira.mariadb.org/browse/MDEV-39269) is complete. Please refrain from relying on any information on the page.
 {% endhint %}
 
 MariaDB Server supports modern authentication standards—including JSON Web Tokens (JWT), OpenID Connect (OIDC), and OAuth 2.0—through its pluggable authentication architecture.
