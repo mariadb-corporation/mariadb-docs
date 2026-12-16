@@ -127,7 +127,7 @@ const conn = mariadb.createConnection({
 
 **UTC dates**
 
-Since 3.5.6, the `utcDates` option exchanges `Date` values in UTC, whatever the timezones of Node.js and of the server are. The server doesn't have to be configured in UTC: when connecting, the connector sets the timezone of its own session to UTC, and the global timezone of the server is unchanged. The `timezone` option must therefore be left unset:
+Since 3.5.6, the `utcDates` option exchanges `Date` values in UTC, whatever the timezones of Node.js and of the server are. The server doesn't have to be configured in UTC: when connecting, the connector sets the timezone of its own session to UTC, and the global timezone of the server is unchanged. The `timezone` option must therefore be left unset or be UTC:
 
 ```js
 const conn = mariadb.createConnection({
