@@ -34,7 +34,7 @@ MariaDB Enterprise Server 11.8 continues to expand its native vector search capa
   * For example matryoshka embeddings as produced by OpenAI are applicable
 * Namespace support was added to HashiCorp Vault in MariaDB
   * See the [Hashicorp namespaces documentation](https://developer.hashicorp.com/vault/docs/enterprise/namespaces) for details
-* **Audit log buffer writes**: The [MariaDB Enterprise Audit]({server}/reference/plugins/mariadb-enterprise-audit/mariadb-enterprise-audit-installation#audit-logging-buffer-writes) plugin can now buffer writes to its log file.
+* **Audit log buffer writes**: The [MariaDB Enterprise Audit](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/mariadb-enterprise-audit/mariadb-enterprise-audit-installation#audit-logging-buffer-writes) plugin can now buffer writes to its log file.
   * `server_audit_file_buffer_size` defines the size of the buffer. The default value is `0`, meaning there is no buffering. A non-zero value enables buffering with a buffer of the specified size, aligned to `8192`. The maximum value is `65536`.
   * `server_audit_sync_log_file` flushes the buffer to the log file. While a record is in the buffer, it cannot be seen in the log file, so `SET GLOBAL server_audit_sync_log_file=1;` forces the buffer to be written.
 
