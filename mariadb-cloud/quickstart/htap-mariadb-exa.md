@@ -1,6 +1,8 @@
 ---
-icon: chart-mixed
 hidden: true
+noIndex: true
+noRobotsIndex: true
+icon: chart-mixed
 ---
 
 # HTAP using MariaDB Exa
@@ -121,8 +123,7 @@ The intelligent router is **not lag-aware** and does **not** guarantee read-your
 MariaDB Exa is in Public Preview. To use it, you need:
 
 * A MariaDB Provisioned service on the **Power** or **PowerPlus** tier with the replicated (`es-replica`) topology and **Semi-sync** HA.
-* `amd64` nodes. Exa doesn't run on `arm64` nodes.
-The **Analytics (HTAP)** card on the **Provision Cloud Database** page is available to every organization on the Power and PowerPlus tiers. There is no request form. The card is greyed out until you select **Semi-sync** HA. On the Foundation tier, the card opens the tier upgrade dialog. Upgrade to Power or PowerPlus first.
+* `amd64` nodes. Exa doesn't run on `arm64` nodes. The **Analytics (HTAP)** card on the **Provision Cloud Database** page is available to every organization on the Power and PowerPlus tiers. There is no request form. The card is greyed out until you select **Semi-sync** HA. On the Foundation tier, the card opens the tier upgrade dialog. Upgrade to Power or PowerPlus first.
 
 MariaDB Exa is also available on request for [Bring Your Own Cloud (BYOC)](bring-your-own-cloud-byoc.md) services.
 

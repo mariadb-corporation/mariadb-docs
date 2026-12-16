@@ -1,13 +1,13 @@
 ---
 description: >-
-  MariaDB Cloud December 2026 is a Public Preview release. It moves MariaDB
-  Exa to Public Preview and lets you add, stop, start, and remove Exa on an
-  existing MariaDB Provisioned service.
-icon: rocket-launch
+  MariaDB Cloud December 2026 is a Public Preview release. It moves MariaDB Exa
+  to Public Preview and lets you add, stop, start, and remove Exa on an existing
+  MariaDB Provisioned service.
 hidden: true
+noIndex: true
+noRobotsIndex: true
+icon: rocket-launch
 ---
-
-<!-- HIDDEN DRAFT for DOCS-7214. No date until the production flip of the enable-dps-exasol-support flag. At the flip: set the date, rename to mariadb-cloud-2026.12.DD.md, retitle to "MariaDB Cloud 2026.12.DD Release Notes: MariaDB Exa Public Preview", update the SUMMARY.md entry, link the December row in all-releases.md, and remove hidden: true here and on quickstart/htap-mariadb-exa.md. Not yet verified against source (skysql-releases access pending): the Initial copy and users copy bullet, the Replication errors bullet, the MaxScale 26.10 bullet, the Exasol version bullet, and the rebuild limitation. Strike any that do not verify. -->
 
 # MariaDB Cloud Release Notes: MariaDB Exa Public Preview
 
@@ -36,7 +36,7 @@ This release moves MariaDB Exa from Private Preview to Public Preview and adds c
 * **MaxScale 26.10:** Exa services run MaxScale 26.10 with no MaxScale license needed.
 * **Exasol version:** Exa runs Exasol 2025.1.16 (LTS).
 
-For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/vPz15Lz0Iw3P3yKR3Prd/quickstart/htap-mariadb-exa).
+For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/s/vPz15Lz0Iw3P3yKR3Prd/quickstart/htap-mariadb-exa).
 
 ## Availability
 
