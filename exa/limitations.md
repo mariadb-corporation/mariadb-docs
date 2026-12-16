@@ -279,7 +279,7 @@ FROM orders o;
 The analytical path uses SQLglot to bridge MariaDB and Exasol dialects.
 
 {% hint style="warning" %}
-The function tables in this section were captured during earlier MariaDB Exa testing and are pending re-validation against MaxScale 25.10. Treat specific failure modes as indicative rather than authoritative.
+The function tables in this section were retested on 1 December 2026 through the ExasolRouter on MaxScale 26.10.0, using a five-row test table. A statement with several functions fails as a whole, so some functions were not tested on their own: `REPLACE`, `NOW` and `SYSDATE`, one-argument `WEEK`, `BIT_OR`, and `BIT_XOR`. `FIELD`, `ELT`, and `JSON_EXTRACT` depend on the Exasol compatibility functions and are pending confirmation. Treat the rows for these functions as indicative rather than authoritative.
 {% endhint %}
 
 <details>
@@ -295,15 +295,15 @@ The function tables in this section were captured during earlier MariaDB Exa tes
 | `SIGN`               | `SIGN`               | —                        | ✅                                 |
 | `TRUNCATE`           | `TRUNC`              | —                        | Successfully renamed              |
 | `MOD`                | `MOD`                | —                        | ✅                                 |
-| `DIV`                | `TRUNC(a / b)`       | ❌                        | Passes `DIV` as-is; Exasol fails  |
+| `DIV` | `DIV(a, b)` | — | ✅ Returns `3` for `7 DIV 2` |
 | `CONV`               | —                    | 🛑                       | Native missing in Exasol          |
 | `OCT`                | —                    | 🛑                       | Native missing in Exasol          |
 | `CRC32 / CRC32C`     | —                    | 🛑                       | Native missing in Exasol          |
-| `EXP`, `LN`, `LOG10` | `EXP`, `LN`, `LOG10` | —                        | Precision formatting differs      |
+| `EXP`, `LN`, `LOG10` | `EXP`, `LN`, `LOG(10, x)` | — | ✅ |
 | `LOG`                | `LOG / LN`           | —                        | ✅                                 |
 | `LOG2`               | `LOG(2, x)`          | —                        | ✅                                 |
-| `POW`                | `POWER`              | ❌                        | Misses alias; passes `POW`        |
-| `POWER`              | `POWER`              | ❌                        | Test mismatch: Int vs Float       |
+| `POW` | `POWER` | — | ✅ Renamed |
+| `POWER` | `POWER` | — | ✅ |
 | `SQRT`, `PI`         | `SQRT`, `PI`         | —                        | ✅                                 |
 | `SIN`, `COS`, `TAN`  | `SIN`, `COS`, `TAN`  | —                        | ✅                                 |
 | `ATAN2`              | `ATAN2`              | —                        | Exasol throws exception for (0,0) |
@@ -318,25 +318,26 @@ The function tables in this section were captured during earlier MariaDB Exa tes
 | **MariaDB Function** | **Exasol Function** | **SQLglot preprocessor** | **Comment**                       |
 | -------------------- | ------------------- | ------------------------ | --------------------------------- |
 | `BIT_LENGTH`         | `BIT_LENGTH`        | —                        | ✅                                 |
-| `CHAR_LENGTH`        | `CHARACTER_LENGTH`  | —                        | Successfully renamed              |
+| `CHAR_LENGTH` | `LENGTH` | — | Successfully renamed |
 | `LENGTH`             | `LENGTH`            | —                        | ✅                                 |
 | `INSTR`              | `INSTR`             | —                        | ✅                                 |
 | `LOWER` / `LCASE`    | `LOWER`             | —                        | ✅                                 |
 | `UPPER` / `UCASE`    | `UPPER`             | —                        | ✅                                 |
 | `LEFT`, `RIGHT`      | `LEFT`, `RIGHT`     | —                        | ✅                                 |
 | `MID`, `SUBSTR`      | `SUBSTR`            | —                        | ✅                                 |
-| `INSERT`, `REPLACE`  | `INSERT`, `REPLACE` | —                        | ✅                                 |
-| `SUBSTRING_INDEX`    | —                   | 🛑                       | Function not found                |
-| `CONCAT`             | `CONCAT / \|\|`     | ❌                        | Data mismatch (NULL handling)     |
+| `INSERT` | `STUFF` | ❌ | Translated to `STUFF`; Exasol returns function not found |
+| `REPLACE` | `REPLACE` | — | ✅ Not retested on its own |
+| `SUBSTRING_INDEX` | `SUBSTR` and `INSTR` expression | — | ✅ Rewritten to an expression; tested with counts `2` and `-1` |
+| `CONCAT` | `CONCAT / \|\|` | ❌ | Data mismatch: `CONCAT('a', NULL)` returns `a`, MariaDB returns `NULL` |
 | `CONCAT_WS`          | —                   | 🛑                       | Function not found                |
-| `SPACE`              | `SPACE`             | ❌                        | Data exception (strict typing)    |
-| `ASCII`              | `ASCII`             | ❌                        | Data exception (right truncation) |
+| `SPACE` | `REPEAT(' ', n)` | — | ✅ |
+| `ASCII` | `ASCII` | — | ✅ |
 | `ORD`, `BIN`, `HEX`  | —                   | 🛑                       | Function not found                |
-| `FORMAT`             | `TO_CHAR`           | ❌                        | Syntax error (unexpected keyword) |
+| `FORMAT` | `NUMBER_TO_STR` | ❌ | Translated to `NUMBER_TO_STR`; Exasol returns function not found |
 | `STRCMP`             | `CASE WHEN...`      | ❌                        | Function not found                |
 | `FIELD`, `ELT`       | `DECODE / CASE`     | ❌                        | Function not found                |
-| `SOUNDEX`            | `SOUNDEX`           | ❌                        | Data mismatch (NULL behavior)     |
-| `REGEXP`, `RLIKE`    | `REGEXP_LIKE`       | ❌                        | Syntax error (not translated)     |
+| `SOUNDEX` | `SOUNDEX` | ❌ | Data mismatch: `SOUNDEX('')` returns `NULL`, MariaDB returns an empty string |
+| `REGEXP`, `RLIKE` | `REGEXP_LIKE` | — | ✅ Rewritten, with the pattern wrapped in `.*` |
 | `UPDATEXML`          | —                   | 🛑                       | Function not found (XML missing)  |
 
 </details>
@@ -348,14 +349,15 @@ The function tables in this section were captured during earlier MariaDB Exa tes
 | **MariaDB Function**   | **Exasol Analog**      | **SQLglot preprocessor** | **Comment**                            |
 | ---------------------- | ---------------------- | ------------------------ | -------------------------------------- |
 | `CURDATE`              | `CURRENT_DATE`         | —                        | ✅                                      |
-| `CURRENT_TIME`         | `CURRENT_TIMESTAMP`    | ❌                        | Not supported (Exasol lacks TIME type) |
-| `CURTIME`              | `CURRENT_TIMESTAMP`    | —                        | ❌ Function not found                   |
-| `NOW`, `SYSDATE`       | `CURRENT_TIMESTAMP`    | —                        | ❌ Syntax error (`DATE_` wrapper)       |
-| `UTC_DATE`             | `CURRENT_DATE`         | —                        | 🛑 Function not found                  |
-| `DATE`, `TIME`         | `CAST(...)`            | —                        | ❌ Syntax error (unexpected keyword)    |
+| `CURRENT_TIME` | `CURRENT_TIME` | ❌ | Exasol returns `Feature not supported: CURRENT_TIME` |
+| `CURTIME` | `CURRENT_TIME` | ❌ | Exasol returns `Feature not supported: CURRENT_TIME` |
+| `NOW`, `SYSDATE` | — | ❌ | Exasol returns `Identifier as function name expected!` (tested in one statement) |
+| `UTC_DATE` | `CURRENT_DATE('UTC')` | ❌ | Syntax error |
+| `DATE` | `TO_DATE` | — | ✅ |
+| `TIME` | — | ❌ | Syntax error (unexpected keyword) |
 | `DAY`, `MONTH`, `YEAR` | `DAY`, `MONTH`, `YEAR` | —                        | ✅                                      |
-| `SECOND`               | `SECOND`               | —                        | ❌ Data mismatch (fractional vs int)    |
-| `WEEK`                 | `WEEK`                 | —                        | ❌ Argument count mismatch (2 vs 1)     |
+| `SECOND` | `SECOND` | — | ✅ |
+| `WEEK` | `WEEK` | — | ❌ The two-argument form fails: Exasol accepts one argument |
 | `MAKEDATE`             | —                      | —                        | 🛑 Function not found                  |
 | `CONVERT_TZ`           | `CONVERT_TZ`           | —                        | ❌ Data mismatch (.000000 added)        |
 
@@ -368,16 +370,16 @@ The function tables in this section were captured during earlier MariaDB Exa tes
 | **MariaDB Function** | **Exasol Function** | **Comment**                               |
 | -------------------- | ------------------- | ----------------------------------------- |
 | `COUNT, SUM, AVG`    | `COUNT, SUM, AVG`   | ✅                                         |
-| `MIN, MAX`           | `MIN, MAX`          | Max has typing differences (Float vs Int) |
+| `MIN, MAX` | `MIN, MAX` | ✅ |
 | `GROUP_CONCAT`       | `GROUP_CONCAT`      | ✅                                         |
-| `BIT_AND / OR / XOR` | —                   | 🛑 Aggregate vs Scalar logic mismatch     |
+| `BIT_AND / OR / XOR` | `BITWISE_AND_AGG` | 🛑 `BIT_AND` is translated to `BITWISE_AND_AGG`, which Exasol returns as not found; `BIT_OR` and `BIT_XOR` were not tested on their own |
 | `CAST`, `COALESCE`   | `CAST`, `COALESCE`  | ✅                                         |
-| `IFNULL`             | `NVL`               | Different names                           |
-| `ISNULL`             | —                   | Use `IS NULL` syntax                      |
+| `IFNULL` | `COALESCE` | ✅ Rewritten |
+| `ISNULL` | `x IS NULL` | ✅ Rewritten |
 | `JSON_VALUE()`       | `JSON_VALUE`        | ✅                                         |
 | `JSON_EXTRACT`       | `JSON_EXTRACT`      | Syntax differs                            |
 | `DATABASE()`         | `CURRENT_SCHEMA`    | Different name                            |
-| `CONNECTION_ID()`    | `CURRENT_SESSION`   | Different name                            |
+| `CONNECTION_ID()` | — | 🛑 Function not found |
 
 </details>
 
