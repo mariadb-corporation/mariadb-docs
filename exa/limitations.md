@@ -279,7 +279,7 @@ FROM orders o;
 The analytical path uses SQLglot to bridge MariaDB and Exasol dialects.
 
 {% hint style="warning" %}
-The function tables in this section were retested on 1 December 2026 through the ExasolRouter on MaxScale 26.10.0, using a five-row test table. A statement with several functions fails as a whole, so some functions were not tested on their own: `REPLACE`, `NOW` and `SYSDATE`, one-argument `WEEK`, `BIT_OR`, and `BIT_XOR`. `FIELD`, `ELT`, and `JSON_EXTRACT` depend on the Exasol compatibility functions and are pending confirmation. Treat the rows for these functions as indicative rather than authoritative.
+The function tables in this section were retested on 1 December 2026 through the ExasolRouter on MaxScale 26.10.0, using a five-row test table. A statement with several functions fails as a whole, so some functions were not tested on their own: `REPLACE`, `NOW` and `SYSDATE`, one-argument `WEEK`, `BIT_OR`, and `BIT_XOR`. `FIELD`, `ELT`, and `JSON_EXTRACT` need the MariaDB helper functions that you import during [deployment](deployment.md). Treat the rows for the functions not tested on their own as indicative rather than authoritative.
 {% endhint %}
 
 <details>
@@ -335,7 +335,7 @@ The function tables in this section were retested on 1 December 2026 through the
 | `ORD`, `BIN`, `HEX`  | —                   | 🛑                       | Function not found                |
 | `FORMAT` | `NUMBER_TO_STR` | ❌ | Translated to `NUMBER_TO_STR`; Exasol returns function not found |
 | `STRCMP`             | `CASE WHEN...`      | ❌                        | Function not found                |
-| `FIELD`, `ELT`       | `DECODE / CASE`     | ❌                        | Function not found                |
+| `FIELD`, `ELT` | `FIELD`, `ELT` (helper functions) | — | ✅ |
 | `SOUNDEX` | `SOUNDEX` | ❌ | Data mismatch: `SOUNDEX('')` returns `NULL`, MariaDB returns an empty string |
 | `REGEXP`, `RLIKE` | `REGEXP_LIKE` | — | ✅ Rewritten, with the pattern wrapped in `.*` |
 | `UPDATEXML`          | —                   | 🛑                       | Function not found (XML missing)  |
@@ -377,7 +377,7 @@ The function tables in this section were retested on 1 December 2026 through the
 | `IFNULL` | `COALESCE` | ✅ Rewritten |
 | `ISNULL` | `x IS NULL` | ✅ Rewritten |
 | `JSON_VALUE()`       | `JSON_VALUE`        | ✅                                         |
-| `JSON_EXTRACT`       | `JSON_EXTRACT`      | Syntax differs                            |
+| `JSON_EXTRACT` | `JSON_EXTRACT` (helper function) | ✅ Rewritten; returns `1` for `JSON_EXTRACT('{"a":1}','$.a')` |
 | `DATABASE()`         | `CURRENT_SCHEMA`    | Different name                            |
 | `CONNECTION_ID()` | — | 🛑 Function not found |
 
