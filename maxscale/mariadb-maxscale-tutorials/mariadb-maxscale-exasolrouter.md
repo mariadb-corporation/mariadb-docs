@@ -11,6 +11,10 @@ description: >-
 This functionality is available from MaxScale 25.10.1.
 {% endhint %}
 
+{% hint style="warning" %}
+This tutorial has not been run end to end on a test system. Its steps are based on the MaxScale 26.10.1 source code and the MaxScale reference documentation.
+{% endhint %}
+
 > In MaxScale configuration, this module is referred to as `exasolrouter`. For documentation purposes, it is styled as `Exasolrouter` to enhance readability.
 
 ## Description
