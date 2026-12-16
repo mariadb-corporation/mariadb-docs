@@ -5,7 +5,7 @@ description: >-
 hidden: true
 ---
 
-<!-- DRAFT for DOCS-6592: the AI Agents page after the AI Retrieval launch, for Egor Ustinov's review. Hidden. On launch, this content replaces copilot-guide.md (URL stays /cloud-ai/copilot-guide) and this draft page is deleted. Custom (user-created) agents are removed: database knowledge bases replace them (call of 2026-10-26); the change is announced in the release notes, not on this page. Agent names and descriptions from skysql-ui-client src/composables/useAssistantChat.js @ 212a105a. Egor (2026-12-10): there is no Data Agent in production (the one on the Cloud test environment is purely internal), so it is not documented; database knowledge bases replace custom agents. -->
+<!-- Draft. On launch, this content replaces copilot-guide.md (the URL stays /cloud-ai/copilot-guide) and this draft page is deleted. -->
 
 # AI Agents
 
@@ -22,7 +22,7 @@ MariaDB Cloud includes built-in AI agents that help developers and DBAs get more
 
 To ask questions about your own documents or database from an application, use [AI Retrieval](ai-retrieval/README.md). Your knowledge bases also appear in the agent list of the chat, so you can test them there.
 
-<!-- Free usage hint: the agents use a token quota today (skysql-gen-ai copilot quota seed: 700000 input + 300000 output tokens = 1M, a default that an org row can override). The AI Retrieval GA PRD (Confluence Product, "MariaDB Cloud AI Retrieval - GA", Egor Ustinov, 2026-11-30; US-BIL-06, MCDEV-3471) moves agent usage to MCUs drawing from the same free tier (100 MCUs), targeted for the end of January 2027. Update this hint at GA. Egor was asked on 2026-12-14 whether production still uses the token quota; no answer yet. -->
+<!-- Update this hint at GA. -->
 
 ## Open the Agent Chat
 
@@ -40,7 +40,7 @@ A chat with a knowledge base is not saved. It is cleared when you reload the pag
 
 A database knowledge base keeps the earlier questions of the chat, so you can ask follow-up questions. A document knowledge base does not support follow-up questions: it answers each question on its own, without the earlier questions of the chat. Ask each question in full.
 
-<!-- Egor (2026-12-10): "No, there is no multi-turn queries support for Document KB". The AI Retrieval GA PRD (Confluence Product, "MariaDB Cloud AI Retrieval - GA", 2026-11-30) explains the code mismatch: multi-turn for Document KBs (RetrieveChunksAndGenerate, US-RET-08, MCDEV-5728) is a GA item, "consistent with Database KB multi-turn", so Database KBs already have it and the UI already sends a session key for both kinds (skysql-ui-client src/composables/useAssistantChat.ts sendDatabaseKbMessage reuses the key on follow-ups; sendDocumentKbMessage sends it ahead of the backend). Database KB sentence is from the PRD plus that code; it was not asked of Egor. UPDATE AT GA (end of January 2027): Document KBs get multi-turn, so remove the document KB limitation. Strings: src/locales/en.json copilot.kb*. -->
+<!-- Revisit the document knowledge base limitation at GA. -->
 
 ## Developer Agent
 
@@ -95,7 +95,7 @@ Turning on the Performance Schema restarts the service and adds some overhead. T
 
 You can also call the built-in agents through the Copilot REST API, for example to start a chat session and send questions. See the MariaDB Cloud API reference.
 
-<!-- TODO: link the Copilot section of the public API reference. Egor (2026-10-26): the Copilot API keeps its name; only the custom-agent endpoints (/copilot/v1/agent create, import, generate, rebuild, and so on) are deprecated and removed at AI Retrieval GA; built-in agent endpoints such as chat and sessions stay. Decide whether ai-api-guide.md stays (Egor questioned it). -->
+<!-- TODO: link the Copilot section of the public API reference. -->
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
