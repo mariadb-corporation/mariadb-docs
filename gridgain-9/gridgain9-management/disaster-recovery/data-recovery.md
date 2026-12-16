@@ -39,7 +39,7 @@ Once a minority offline status has been discovered:
 4. If the state is `Broken`:
    1. Restart your GridGain node or the relevant partitions using the `recovery partitions restart` command.
    2. Rerun the `recovery partition states` command.
-   3. If the partition state remains `Broken`, reset the partitions with deletion by using the `recovery partitions restart --with-cleanup` command. Local partition data will be deleted and restored from the cluster.
+   3. If the partition state remains `Broken`, reset the partitions with deletion by using the `recovery partitions restart --with-cleanup` command. Local partition data will be deleted and restored from the cluster. This command requires the `RESTART_PARTITIONS` [privilege](../../security/user-permissions-and-roles.md#disaster-recovery).
 5. If the partition state is `Read-only partition`, `Degraded partition`, or `Unavailable partition`, reset the relevant partitions using the `recovery reset partitions` command.
 
 ### Majority Offline
@@ -68,7 +68,7 @@ Once a majority offline status has been discovered:
 4. If the state is `Broken`:
    1. Restart your GridGain nodes or the relevant partitions using the `recovery partitions restart` command.
    2. Rerun the `recovery partition states` command.
-   3. If the partition state remains `Broken`, reset the partitions with deletion by using the `recovery partitions restart --with-cleanup` command. Local partition data will be deleted and restored from the cluster.
+   3. If the partition state remains `Broken`, reset the partitions with deletion by using the `recovery partitions restart --with-cleanup` command. Local partition data will be deleted and restored from the cluster. This command requires the `RESTART_PARTITIONS` [privilege](../../security/user-permissions-and-roles.md#disaster-recovery).
 5. If the partition state is `Read-only partition`, `Degraded partition`, or `Unavailable partition`, reset the relevant partitions using the `recovery partitions reset` CLI command.
 
 In the Majority Offline scenario, you would typically lose part of the data. For example, if you reset partition A while partition B was in the `Available partition` state, you would lose:
