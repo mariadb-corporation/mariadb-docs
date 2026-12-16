@@ -808,7 +808,7 @@ _boolean, default: false_
 
 _Since version 3.5.6_
 
-Returns [SET]({server}/reference/data-types/string-data-types/set-data-type) columns as the string the server sends, rather than as an array of strings.
+Returns [SET](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/data-types/string-data-types/set-data-type) columns as the string the server sends, rather than as an array of strings.
 
 ```javascript
 // column 'v' is defined as SET('a', 'b', 'c')
