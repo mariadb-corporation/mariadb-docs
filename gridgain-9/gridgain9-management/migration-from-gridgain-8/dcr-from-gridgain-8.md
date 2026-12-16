@@ -38,6 +38,7 @@ Before starting replication, complete the following:
    gridgain9 cluster init --name <cluster-name> --metastorage-group <node-name> --license <path-to-license> --url http://localhost:10300
    ```
 5. Contact MariaDB [support](https://mariadb.com/support/) to enable data center replication for any existing caches you plan to replicate.
+6. If authorization is enabled in the GridGain 9 cluster, make sure that the user the DR connector connects as can create the tombstones table and its distribution zone. See [Tombstones Table](#tombstones-table) for the privileges required.
 
 ## Type Mapping
 
@@ -233,6 +234,64 @@ If a sender in the source GridGain 8 cluster has larger `tombstoneTtl` than the 
 ```
 Sending DataCenter has higher tombstone TTL than Receiving one (remoteTombstoneTTL > localTombstoneTTL) [remoteAddress=<sender-address>, dataCenterId=<dataCenterId>, remoteTombstoneTTL=<sender-TombstoneTTL>, localTombstoneTTL=<dr-connector-TombstoneTTL>]
 ```
+
+#### Tombstones Table
+
+The DR connector stores tombstones in the `PUBLIC._DR_TOMBSTONES` table. The connector reads the tombstone of every key it applies, so if a partition of this table is unavailable, all replication stops.
+
+When the DR connector starts and the tombstones table does not exist, the connector creates a distribution zone named `DR_SYSTEM_ZONE` and the table in that zone:
+
+```sql
+CREATE ZONE IF NOT EXISTS "DR_SYSTEM_ZONE" (PARTITIONS 8, REPLICAS 3, AUTO SCALE DOWN 0) STORAGE PROFILES ['default'];
+CREATE TABLE IF NOT EXISTS PUBLIC._DR_TOMBSTONES (key VARBINARY PRIMARY KEY, version VARBINARY, ttl TIMESTAMP WITH LOCAL TIME ZONE) ZONE "DR_SYSTEM_ZONE" EXPIRE AT ttl;
+```
+
+The zone has 3 replicas, so in a cluster of 3 or more nodes the tombstones table stays available when one node leaves the cluster. The zone uses the `default` storage profile, which must exist in the cluster.
+
+If the tombstones table already exists, the connector uses it in its current zone and runs no DDL statements. If the table is not in `DR_SYSTEM_ZONE`, the connector writes a warning to its log at startup:
+
+```
+The DR tombstones table PUBLIC._DR_TOMBSTONES is in zone <zone-name>, not in zone DR_SYSTEM_ZONE. The replication stops when a partition of that zone is not available. To move the table, stop every connector, drop the table and start the connectors. The tombstones of the dropped table are lost.
+```
+
+To check the zone, the connector reads the `SYSTEM.TABLES` system view. If the connector user cannot read this view, the connector does not write the warning.
+
+To move the table to `DR_SYSTEM_ZONE`, see [Move the Tombstones Table to Its Own Zone](#move-the-tombstones-table-to-its-own-zone).
+
+**Required privileges**
+
+If authorization is enabled, the user the DR connector connects as needs the following privileges to create the zone and the table:
+
+- `CREATE_TABLE`.
+- `CREATE_DISTRIBUTION_ZONE`. The `CREATE ZONE IF NOT EXISTS` statement checks this privilege even when the zone already exists.
+
+If you do not want to grant `CREATE_DISTRIBUTION_ZONE` to the connector user, an administrator can do one of the following before the connector starts:
+
+- Create the `DR_SYSTEM_ZONE` zone with the `CREATE ZONE` statement above. The connector user still needs the `CREATE_TABLE` privilege.
+- Create both the zone and the table with the statements above.
+
+If the connector user does not have the `CREATE_DISTRIBUTION_ZONE` privilege and the zone does not exist, the connector fails to start. See [Problem: DR Connector Fails to Create the Tombstones Table](#problem-dr-connector-fails-to-create-the-tombstones-table).
+
+For more information on privileges, see [User Permissions and Roles](../../security/user-permissions-and-roles.md).
+
+#### Move the Tombstones Table to Its Own Zone
+
+DR connectors of GridGain 9 versions before 9.1.31 created the tombstones table in the default distribution zone. By default, that zone has 1 replica, so if the node that holds a partition of the tombstones table leaves the cluster, replication stops. After you upgrade the DR connector, it keeps using the existing table in the default zone.
+
+{% hint style="warning" %}
+Dropping the tombstones table deletes all tombstones stored in it.
+{% endhint %}
+
+To move the table to `DR_SYSTEM_ZONE`:
+
+1. Stop all DR connectors that replicate to the GridGain 9 cluster. See [Stopping the Connector](dcr-connector.md#stopping-the-connector).
+2. Drop the tombstones table:
+
+   ```sql
+   DROP TABLE PUBLIC._DR_TOMBSTONES;
+   ```
+3. If authorization is enabled, make sure the connector can create the zone: grant the `CREATE_DISTRIBUTION_ZONE` privilege to the connector user, or ask an administrator to create the `DR_SYSTEM_ZONE` zone. Connector users set up for earlier versions usually do not have this privilege. Without it, the connector fails to start. See the required privileges in [Tombstones Table](#tombstones-table).
+4. Start the DR connectors. On startup, the connectors create the `DR_SYSTEM_ZONE` zone, if it does not exist, and the tombstones table in it.
 
 ### Ensure That Time Zones Are in Sync
 
@@ -738,12 +797,22 @@ ALTER TABLE <target-schema>.<target-table> DROP COLUMN drVersion;
 
 #### Drop the Tombstones Table
 
-Each time DR connector starts, it automatically creates a table named `_DR_TOMBSTONES` in the `PUBLIC` schema to store cache entries removed from the source GridGain 8 cluster.
+When the DR connector starts, it creates a table named `_DR_TOMBSTONES` in the `PUBLIC` schema, if the table does not exist, to store cache entries removed from the source GridGain 8 cluster. See [Tombstones Table](#tombstones-table).
 When replication is complete, this table is no longer needed and can be dropped:
 
 ```sql
 DROP TABLE PUBLIC._DR_TOMBSTONES;
 ```
+
+#### Drop the Tombstones Zone
+
+After you drop the tombstones table, the `DR_SYSTEM_ZONE` distribution zone is no longer needed and can be dropped. The zone does not exist if your tombstones table was created by a DR connector of a version before 9.1.31 and was never moved.
+
+```sql
+DROP ZONE IF EXISTS "DR_SYSTEM_ZONE";
+```
+
+Dropping a zone requires the `DROP_DISTRIBUTION_ZONE` privilege. The statement fails if other tables are still in the zone.
 
 ## Rollback
 
@@ -887,6 +956,33 @@ DR connector loses network connectivity with the source GridGain 8 cluster or th
 *Action:*
 
 No action is needed. Network connection is reestablished automatically.
+
+### Problem: DR Connector Fails to Create the Tombstones Table
+
+```
+Failed to create the DR tombstones table PUBLIC._DR_TOMBSTONES in zone DR_SYSTEM_ZONE. The user has no CREATE_DISTRIBUTION_ZONE privilege. Grant the privilege, or ask an administrator to create the zone or the table before the connector starts.
+```
+
+The tombstones table and the `DR_SYSTEM_ZONE` zone do not exist, and the user the DR connector connects as does not have the `CREATE_DISTRIBUTION_ZONE` privilege. The connector stops.
+
+*Action:*
+
+Do one of the following, and then start the DR connector again:
+
+- Grant the `CREATE_DISTRIBUTION_ZONE` privilege to the connector user.
+- Ask an administrator to create the `DR_SYSTEM_ZONE` zone, or both the zone and the tombstones table. See [Tombstones Table](#tombstones-table) for the statements.
+
+### Problem: Replication Stops When a Node Leaves the Cluster
+
+```
+The DR tombstones table PUBLIC._DR_TOMBSTONES is in zone <zone-name>, not in zone DR_SYSTEM_ZONE. The replication stops when a partition of that zone is not available. ...
+```
+
+The tombstones table was created by an earlier version of the DR connector, in a zone that does not keep its partitions available when a node leaves the cluster.
+
+*Action:*
+
+Move the tombstones table to `DR_SYSTEM_ZONE`. See [Move the Tombstones Table to Its Own Zone](#move-the-tombstones-table-to-its-own-zone).
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
