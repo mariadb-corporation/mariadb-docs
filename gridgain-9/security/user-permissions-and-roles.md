@@ -127,7 +127,7 @@ access before either privilege has any effect.
 |---|---|---|
 |RESET_DISTRIBUTION_STATE|no|Allows the user to reset the distribution state of distribution zones during [data recovery](../gridgain9-management/disaster-recovery/data-recovery.md).|
 |RESET_PARTITIONS|no|Allows the user to reset partitions of a distribution zone during [data recovery](../gridgain9-management/disaster-recovery/data-recovery.md).|
-|RESTART_PARTITIONS|no|Allows the user to restart partitions of a distribution zone during [data recovery](../gridgain9-management/disaster-recovery/data-recovery.md).|
+|RESTART_PARTITIONS|no|Allows the user to restart partitions of a distribution zone during [data recovery](../gridgain9-management/disaster-recovery/data-recovery.md), including a restart with storage cleanup (`recovery partitions restart --with-cleanup`). _A restart with cleanup requires this privilege since 9.1.31._|
 
 ### Rolling Upgrade
 
