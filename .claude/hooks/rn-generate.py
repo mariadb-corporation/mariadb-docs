@@ -253,10 +253,10 @@ def custom_ids(tok):
     return _custom
 
 
-def search(tok, jql):
+def search(tok, jql, base_fields=FIELDS):
     """Every issue matching jql, with CUSTOM's fields under their CUSTOM keys."""
     ids = custom_ids(tok)
-    fields = ','.join([FIELDS, *ids.values()])
+    fields = ','.join([base_fields, *ids.values()])
     out, start, page = [], 0, None
     while True:
         if LEGACY:

@@ -22,7 +22,7 @@ WHY THIS EXISTS
 
     This script applies the script's field rules to one release, corrects the
     list against the release commits, and then applies Ralf Gebhardt's review
-    rules from the Q4 round. It only reads: jira.mariadb.org over REST, and
+    rules from the Q4 round. It only reads: MariaDB Jira over REST, and
     `git log` in the MariaDBEnterprise clone. It never fetches, checks out,
     or resets, so fetch the clone first.
 
@@ -34,7 +34,7 @@ SELECTION (the script's field rules, from RN_buildMaintenanceJQL, docType ES)
       * an MDEV Task or New Feature
       * a MENT Task labeled cherry-pick or with "cherry" in its summary
       * a MENT New Feature
-    and Bug Category (customfield_13205) not "Not for ES Release Notes" or
+    and Bug Category (a custom field, looked up by name) not "Not for ES Release Notes" or
     "Not for Release Notes". Not reproduced: the backport-label clause
     (cf[11404] = RM_BACKPORT_<year>_Q<n>), which selected nothing extra in Q4.
 
@@ -97,7 +97,7 @@ WHERE EACH ITEM GOES
       * The decisions file's "drop" entries.
 
 TEXT
-    The Release Note Summary (customfield_13206), else the Jira summary, with
+    The Release Note Summary (a custom field, looked up by name), else the Jira summary, with
     rn-generate.py's rules (one line, lists flattened with semicolons, no
     trailing period, Markdown escaped outside code spans). On top of that:
     an "AI generated:" prefix and "patch by ..." credits are removed, a
@@ -163,8 +163,10 @@ USAGE
 
     --rev is the release commit from the release TODO's table, or
     origin/<version> once that branch exists (dbart creates one per release).
-    --prev is the previous release's branch. The token is found as for
-    rn-generate.py and is never printed.
+    --prev is the previous release's branch. Jira access is rn-generate.py's
+    (see its JIRA ACCESS: Atlassian Cloud by default, $JIRA_API_URL to
+    override). Tokens are never printed. Links in the pages keep the
+    jira.mariadb.org address, which redirects to the new site.
 
 Exit: 0 = files written, 2 = usage error, missing token, or a ref git cannot
 resolve.
@@ -178,17 +180,14 @@ import pathlib
 import re
 import subprocess
 import sys
-import urllib.parse
-import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location('rn_generate', HERE / 'rn-generate.py')
 rn = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rn)
 
-JIRA = 'https://jira.mariadb.org'
-FIELDS = ('summary,status,resolution,priority,fixVersions,issuetype,components,versions,'
-          'customfield_13205,customfield_13206,issuelinks,labels')
+# Bug Category and Release Note Summary come from rn.search() as 'bug_category' and 'rns'.
+FIELDS = 'summary,status,resolution,priority,fixVersions,issuetype,components,versions,issuelinks,labels'
 KEY_RE = re.compile(r'\b(?:MDEV|MENT)-\d+\b', re.I)
 CATS = ['Can result in data loss', 'Can result in hang or crash', 'Can result in unexpected behaviour',
         'Related to install and upgrade', 'Related to performance', 'Unexpected results']
@@ -218,16 +217,7 @@ def die(msg):
 
 
 def search(tok, jql):
-    out, start = [], 0
-    while True:
-        q = urllib.parse.urlencode({'jql': jql, 'fields': FIELDS, 'startAt': start,
-                                    'maxResults': 200, 'validateQuery': 'false'})
-        req = urllib.request.Request(f'{JIRA}/rest/api/2/search?{q}', headers={'Authorization': 'Bearer ' + tok})
-        d = json.load(urllib.request.urlopen(req))
-        out += d['issues']
-        start += len(d['issues'])
-        if start >= d['total'] or not d['issues']:
-            return out
+    return rn.search(tok, jql, FIELDS)
 
 
 def fetch(tok, keys):
@@ -239,9 +229,7 @@ def fetch(tok, keys):
 
 
 def mdev_versions(tok):
-    req = urllib.request.Request(f'{JIRA}/rest/api/2/project/MDEV/versions',
-                                 headers={'Authorization': 'Bearer ' + tok})
-    return {v['name'] for v in json.load(urllib.request.urlopen(req))}
+    return {v['name'] for v in rn.get(tok, '/rest/api/2/project/MDEV/versions')}
 
 
 def git_keys(repo, *args):
@@ -264,7 +252,7 @@ def selection_jql(fix_versions):
 
 
 def category(f):
-    c = f.get('customfield_13205')
+    c = f.get('bug_category')
     return (c if isinstance(c, str) else (c or {}).get('value')) or ''
 
 
@@ -349,7 +337,7 @@ def escape(text):
 
 
 def text_of(f, override=None):
-    raw = override or (f.get('customfield_13206') or '').strip() or f.get('summary') or ''
+    raw = override or (f.get('rns') or '').strip() or f.get('summary') or ''
     raw = re.sub(r'^\s*AI generated:\s*', '', raw, flags=re.I)
     raw = re.sub(r'\(\s*patch\s+(by|contributed\s+by)\s+[^)]*\)', '', raw, flags=re.I)
     raw = re.sub(r'[ \t]*\bpatch\s+(by|contributed\s+by)\s+[^.\n]*\.?', '', raw, flags=re.I)
@@ -462,9 +450,9 @@ def main(argv):
         if engines:
             leave(k, f'{engines[0]}: Enterprise Server does not ship this engine')
             continue
-        if not override and re.match(r'\s*AI generated:', f.get('customfield_13206') or '', re.I):
+        if not override and re.match(r'\s*AI generated:', f.get('rns') or '', re.I):
             flag(k, 'Release Note Summary was AI generated: check the wording')
-        if not (f.get('customfield_13206') or '').strip() and not override:
+        if not (f.get('rns') or '').strip() and not override:
             flag(k, 'no Release Note Summary: the text is the Jira summary')
         if REGRESSION_RE.search(text):
             flag(k, 'regression: name the Enterprise Server version that introduced it, '
@@ -474,7 +462,7 @@ def main(argv):
         for scope in ('*', a.version):
             if not why and k in dec.get('changelog_only', {}).get(scope, {}):
                 why = 'decision: ' + dec['changelog_only'][scope][k]
-        rns = (f.get('customfield_13206') or '').strip()
+        rns = (f.get('rns') or '').strip()
         if not why and not override and (DEBUG_ONLY_RE.search(rns.split('\n', 1)[0]) or (not rns and DEBUG_RE.search(f.get('summary') or ''))):
             why = 'debug-build-only fix (assertion or sanitizer)'
         if why:
