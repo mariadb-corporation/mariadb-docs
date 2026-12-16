@@ -66,6 +66,10 @@ To get the matching GTID position, pass the file and position to [BINLOG\_GTID\_
 
 ## Provisioning a Replica Without Blocking
 
+{% hint style="warning" %}
+None of this works with the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md). It doesn't accept file and position for replication, and it doesn't have `BINLOG_GTID_POS()` to convert them to a GTID position (see its [limitations](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md#replication-positioning)). `mariadb-dump --single-transaction --master-data` fails on it with error 4247, and the dump contains neither the `CHANGE MASTER TO` statement nor any table data ([MDEV-43235](https://jira.mariadb.org/browse/MDEV-43235)). To provision a replica without blocking the primary, use [mariadb-backup](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md#setting-up-a-replica-from-backup) instead.
+{% endhint %}
+
 To provision a new replica from a logical dump of the primary:
 
 1. On the primary, run `START TRANSACTION WITH CONSISTENT SNAPSHOT`.
@@ -83,10 +87,6 @@ mariadb-dump --single-transaction --master-data ...
 ```
 
 It writes the `CHANGE MASTER TO` statement with the snapshot's position into the dump, and, with [--gtid](../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md#gtid), the GTID position from `BINLOG_GTID_POS()`. It still takes `FLUSH TABLES WITH READ LOCK` if you also use `--flush-logs` or `--lock-all-tables`, or if the server doesn't provide the two status variables.
-
-{% hint style="info" %}
-With the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), replication must use GTIDs, and `BINLOG_GTID_POS()` isn't available. See its [limitations](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md#replication-positioning).
-{% endhint %}
 
 ## See Also
 

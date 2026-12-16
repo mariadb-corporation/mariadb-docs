@@ -470,6 +470,10 @@ The `CHANGE MASTER TO` statement might also need other parameters, such as `MAST
 {% endstep %}
 {% endstepper %}
 
+{% hint style="warning" %}
+With the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), `--single-transaction --master-data` fails with error 4247, `BINLOG_GTID_POS() is not available when --binlog-storage-engine is enabled`. The dump contains neither the `CHANGE MASTER TO` statement nor any table data ([MDEV-43235](https://jira.mariadb.org/browse/MDEV-43235)). Without `--single-transaction`, the dump completes, but `--master-data` then turns on `--lock-all-tables`, which locks all tables for the whole dump. To provision a replica without blocking the primary, use [mariadb-backup](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md#setting-up-a-replica-from-backup).
+{% endhint %}
+
 #### --max-allowed-packet=\#
 
 The maximum packet length to send to or receive from the server. The maximum is 1GB.
