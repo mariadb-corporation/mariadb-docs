@@ -231,10 +231,6 @@ If a remove fails, the service can show Exa as running even though some of its d
 
 You scale the Exa node and its storage separately from the MariaDB nodes. You can't scale either while Exa is stopped.
 
-{% hint style="warning" %}
-When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
-{% endhint %}
-
 * **Exa node size:** in the portal, open the service, then click **Manage** → **Exa** → **Scale nodes vertically** and select another size. Through the REST API, send `POST /provisioning/v1/services/{service_id}/analytics-node-pool` with the new `size`.
 * **Exa storage:** in the portal, click **Manage** → **Exa** → **Scale storage** and change the size, IOPS, or throughput. Through the REST API, send `PATCH /provisioning/v1/services/{service_id}/analytics-storage` with `size`, `iops`, or `throughput`. The request returns an error if the service has no Exa volume, and it returns HTTP 425 while the storage is in a cooldown period after a recent change.
 
@@ -302,7 +298,6 @@ Deep Dive: For a full list of supported SQL functions, detailed data type mappin
 **Service limits**
 
 * A single transaction larger than about 3.1 GB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
-* When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
 * Restoring MariaDB from a backup breaks CDC replication and leaves Exa in an inconsistent state relative to the restored MariaDB data.
 * Each service has one Exasol node. Multi-node Exasol and node-count selection are not available.
 * Port **3311** is not read-only. It accepts write statements, but they are not supported and can break replication. Do not send writes to port 3311.

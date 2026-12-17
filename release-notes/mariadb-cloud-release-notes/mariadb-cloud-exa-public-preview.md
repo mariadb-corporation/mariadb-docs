@@ -49,7 +49,6 @@ For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/s/vPz15Lz0Iw3P
 * The first copy reads from one replica. That replica stops receiving changes until the copy ends.
 * The only way to rebuild tables in Exa, or to recover from a replication error, is to remove Exa and add it again.
 * A single transaction larger than about 3.1 GB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
-* When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
 * Restoring MariaDB from a backup breaks CDC replication and leaves Exa in an inconsistent state relative to the restored MariaDB data.
 * Each service has one Exasol node. Multi-node Exasol and node-count selection are not available.
 * The Exa port (3311) is not read-only. It accepts write statements, but they are not supported and can break replication. Do not send writes to port 3311.
