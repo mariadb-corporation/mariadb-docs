@@ -985,7 +985,7 @@ If a required password is not provided, displays a password prompt.
 
 If a credential is already in storage, its value is overwritten.
 
-The URL must have the form `user@(host[:port]|socket)`. A password dictionary may contain `password` or `password1`.
+The URL must have the form `user@(host[:port]|socket)`. A password dictionary may contain `password`.
 
 **Errors:**
 
