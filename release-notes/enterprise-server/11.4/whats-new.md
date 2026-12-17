@@ -1030,6 +1030,7 @@ MAX_MEMORY_USED: 392544
 ### [MariaDB Enterprise Server 11.4.9-6](11.4.9-6.md)
 
 {% include "../../.gitbook/includes/backports-11.4.9-6-audit-buffering.md" %}
+
 {% include "../../.gitbook/includes/backports-11.8.5-2-and-11.4.9-6.md" %}
 
 ### [MariaDB Enterprise Server 11.4.10-7](11.4.10-7.md)
