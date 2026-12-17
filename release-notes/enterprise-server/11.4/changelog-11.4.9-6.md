@@ -21,8 +21,8 @@ MariaDB Enterprise Server 11.4.9-6 is a Stable (GA) maintenance release of [Mari
 * Log write buffering added to the SERVER\_AUDIT and SERVER\_AUDIT2 plugins.
   * The buffering is controlled by the added variables:
     * `server_audit_file_buffer_size` - defines the size of the buffer.
-      * The default value is 0 meaning there's no buffering at all.
-      * Setting non-zero value enables the buffering with the buffer of the specified size aligned by 8192. The maximum value is 65536.
+      * The default value is `0`, meaning there is no buffering.
+      * A non-zero value enables buffering with a buffer of the specified size, aligned to `8192`. The maximum value is `65536`.
     * `server_audit_sync_log_file` - flushes the buffer to the log file.
       * While a record is in the buffer, it cannot be seen in the log file, so `SET GLOBAL server_audit_sync_log_file=1;` forces the buffer to be written. ([MENT-2438](https://jira.mariadb.org/browse/MENT-2438))
 * Hashicorp Plugin: enable key version caching by default ([MDEV-30849](https://jira.mariadb.org/browse/MDEV-30849))
