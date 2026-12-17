@@ -156,6 +156,22 @@ Session commands include for example:
 
 **NOTE**: if variable assignment is embedded in a write statement it is routed to _primary_ only. For example, `INSERT INTO t1 values(@myvar:=5, 7)` would be routed to _primary_ only.
 
+{% hint style="warning" %}
+A session command executed inside a transaction is still routed to all backends, not only to the primary that runs the transaction. If the command reads data that the transaction has changed, it gets a different result on the primary than on the replicas, and the session state differs between servers.
+
+```sql
+CREATE TABLE t1(id INT);
+INSERT INTO t1 VALUES (1);
+
+BEGIN;
+UPDATE t1 SET id = 2; -- The value of id is now 2
+SELECT id INTO @a FROM t1; -- The result is 2 on the primary but 1 on the other servers
+COMMIT;
+
+SELECT @a; -- Returns 1 instead of 2 if routed to a replica
+```
+{% endhint %}
+
 The router stores all of the executed session commands so that in case of a connection failure, a replacement connection can be opened and the session command history can be replayed on that new connections. The number of stored session commands depends on the router configuration. For more information, refer to the documentation of [`max_sescmd_history`](../../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/service-settings.md#max_sescmd_history).
 
 ### Routing to previous target
