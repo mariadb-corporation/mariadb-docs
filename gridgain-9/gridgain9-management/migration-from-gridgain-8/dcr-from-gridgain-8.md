@@ -38,6 +38,7 @@ Before starting replication, complete the following:
    gridgain9 cluster init --name <cluster-name> --metastorage-group <node-name> --license <path-to-license> --url http://localhost:10300
    ```
 5. Contact MariaDB [support](https://mariadb.com/support/) to enable data center replication for any existing caches you plan to replicate.
+6. If authorization is enabled in the GridGain 9 cluster, make sure that the user the DR connector connects as can create the tombstones table. See [Tombstones Table](#tombstones-table).
 
 ## Type Mapping
 
@@ -233,6 +234,62 @@ If a sender in the source GridGain 8 cluster has larger `tombstoneTtl` than the 
 ```
 Sending DataCenter has higher tombstone TTL than Receiving one (remoteTombstoneTTL > localTombstoneTTL) [remoteAddress=<sender-address>, dataCenterId=<dataCenterId>, remoteTombstoneTTL=<sender-TombstoneTTL>, localTombstoneTTL=<dr-connector-TombstoneTTL>]
 ```
+
+#### Tombstones Table
+
+The DR connector stores tombstones in the `PUBLIC._DR_TOMBSTONES` table. The connector reads the tombstone of every key it applies, so if a partition of this table is unavailable, replication stops.
+
+When the DR connector starts and the tombstones table does not exist, the connector creates the table in the `SYSTEM_ZONE` distribution zone:
+
+```sql
+CREATE TABLE IF NOT EXISTS PUBLIC._DR_TOMBSTONES (key VARBINARY PRIMARY KEY, version VARBINARY, ttl TIMESTAMP WITH LOCAL TIME ZONE) ZONE "SYSTEM_ZONE" EXPIRE AT ttl;
+```
+
+GridGain 9 creates `SYSTEM_ZONE` automatically. The zone has as many replicas as the metastorage group had when the zone was created. The tombstones table stays available while a majority of the zone's replicas is available. If the metastorage group has a single node, the zone has 1 replica, and replication stops when the node that holds a partition of the tombstones table leaves the cluster. The replica count of the zone does not change if the metastorage group grows later. The replicas of the zone are not tied to the metastorage nodes. In a cluster upgraded from an earlier version, the zone is created after the rolling upgrade is committed.
+
+If the tombstones table already exists, the connector uses it in its current zone. The connector does not move the table and does not write a warning to its log. To check which zone the table is in, run:
+
+```sql
+SELECT ZONE_NAME FROM SYSTEM.TABLES WHERE SCHEMA_NAME = 'PUBLIC' AND TABLE_NAME = '_DR_TOMBSTONES';
+```
+
+To move the table to `SYSTEM_ZONE`, see [Move the Tombstones Table to the System Zone](#move-the-tombstones-table-to-the-system-zone).
+
+If authorization is enabled, the user the DR connector connects as needs the `CREATE_TABLE` privilege. The connector runs the `CREATE TABLE IF NOT EXISTS` statement on every start, so it needs this privilege even when the tombstones table already exists. The connector does not create distribution zones, so it needs no zone privileges. For more information on privileges, see [User Permissions and Roles](../../security/user-permissions-and-roles.md).
+
+{% hint style="info" %}
+While a rolling upgrade of the cluster is in progress, the cluster rejects all DDL statements, including `CREATE TABLE IF NOT EXISTS`. Because the connector runs this statement on every start, it cannot start during a rolling upgrade, even if the tombstones table exists. The connector also fails to start if `SYSTEM_ZONE` does not exist yet. Start the DR connector after the rolling upgrade is committed. If the connector fails to start at that point, start it again.
+{% endhint %}
+
+#### Move the Tombstones Table to the System Zone
+
+DR connectors of earlier GridGain 9 versions created the tombstones table in a different zone:
+
+- Versions before 9.1.31 created the table in the default distribution zone. By default, that zone has 1 replica, so if the node that holds a partition of the tombstones table leaves the cluster, replication stops.
+- Version 9.1.31 and later 9.1 versions created the table in the `DR_SYSTEM_ZONE` zone, which has 3 replicas.
+
+After you upgrade, the DR connector keeps using the existing table in its current zone. If the table is in the default zone, move it to `SYSTEM_ZONE`. If the table is in `DR_SYSTEM_ZONE`, moving it is optional.
+
+{% hint style="warning" %}
+Dropping the tombstones table deletes all tombstones stored in it.
+{% endhint %}
+
+To move the table to `SYSTEM_ZONE`:
+
+1. Stop all DR connectors that replicate to the GridGain 9 cluster. See [Stopping the Connector](dcr-connector.md#stopping-the-connector).
+2. Drop the tombstones table:
+
+   ```sql
+   DROP TABLE PUBLIC._DR_TOMBSTONES;
+   ```
+3. Start the DR connectors. On startup, the connectors create the tombstones table in `SYSTEM_ZONE`.
+4. If the table was in `DR_SYSTEM_ZONE`, that zone is no longer used. You can drop it:
+
+   ```sql
+   DROP ZONE IF EXISTS "DR_SYSTEM_ZONE";
+   ```
+
+   Dropping a zone requires the `DROP_DISTRIBUTION_ZONE` privilege. The statement fails if other tables are still in the zone.
 
 ### Ensure That Time Zones Are in Sync
 
@@ -738,7 +795,7 @@ ALTER TABLE <target-schema>.<target-table> DROP COLUMN drVersion;
 
 #### Drop the Tombstones Table
 
-Each time DR connector starts, it automatically creates a table named `_DR_TOMBSTONES` in the `PUBLIC` schema to store cache entries removed from the source GridGain 8 cluster.
+When the DR connector starts, it creates a table named `_DR_TOMBSTONES` in the `PUBLIC` schema, if the table does not exist, to store cache entries removed from the source GridGain 8 cluster. See [Tombstones Table](#tombstones-table).
 When replication is complete, this table is no longer needed and can be dropped:
 
 ```sql
@@ -887,6 +944,16 @@ DR connector loses network connectivity with the source GridGain 8 cluster or th
 *Action:*
 
 No action is needed. Network connection is reestablished automatically.
+
+### Problem: Replication Stops When a Node Leaves the Cluster
+
+Replication stops after one node leaves the cluster, although every target table still has a majority of its replicas.
+
+The tombstones table was created by a DR connector of a version before 9.1.31, in the default distribution zone. That zone does not keep its partitions available when a node leaves the cluster.
+
+*Action:*
+
+Check the zone of the tombstones table and move the table to `SYSTEM_ZONE`. See [Move the Tombstones Table to the System Zone](#move-the-tombstones-table-to-the-system-zone).
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
