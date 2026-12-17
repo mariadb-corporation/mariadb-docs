@@ -1,28 +1,28 @@
 ---
 description: >-
-  MariaDB Cloud December 2026 is a Public Preview release. It moves MariaDB Exa
-  to Public Preview and lets you add, stop, start, and remove Exa on an existing
-  MariaDB Provisioned service.
+  MariaDB Cloud December 2026 is a Limited Preview release. It lets you add,
+  stop, start, and remove MariaDB Exa on an existing MariaDB Provisioned
+  service.
 icon: rocket-launch
 ---
 
-# MariaDB Cloud Release Notes: MariaDB Exa Public Preview
+# MariaDB Cloud Release Notes: MariaDB Exa Limited Preview
 
 **Release Date:** 17 December 2026
 
-This release is a Public Preview release.
+This release is a Limited Preview release.
 
 ## New Features
 
-### MariaDB Exa (Public Preview)
+### MariaDB Exa (Limited Preview)
 
 {% hint style="info" %}
-MariaDB Exa is in **Public Preview**. Features and behavior may change before general availability.
+MariaDB Exa is in **Limited Preview**. Features and behavior may change before general availability.
 {% endhint %}
 
-This release moves MariaDB Exa from Private Preview to Public Preview and adds control over Exa on services that already run.
+This release adds control over Exa on services that already run.
 
-* **Public Preview:** the **Analytics (HTAP)** add-on is labeled **Public Preview**, and the portal no longer has a request form for it. The card is available to every organization on the Power and PowerPlus tiers.
+* **Limited Preview:** the **Analytics (HTAP)** add-on is available on request on the Power and PowerPlus tiers. Select the card to submit a request, and our Sales team will be in touch.
 * **Add Exa to an existing service:** click **Manage** → **Exa** → **Add**, or send `POST /provisioning/v1/services/{service_id}/analytics`. The first copy reads from one replica, which stops receiving changes until the copy ends.
 * **Stop and start Exa:** click **Manage** → **Exa** → **Stop** or **Start**, or use the `analytics/stop` and `analytics/start` REST API endpoints. The MariaDB service keeps running. A stopped Exa is billed for storage only. When you start Exa, replication catches up with the changes made while it was stopped.
 * **Remove Exa:** click **Manage** → **Exa** → **Remove**, or send `DELETE /provisioning/v1/services/{service_id}/analytics`. This deletes the Exa node, its storage, and all Exasol data. MariaDB keeps running and keeps its data.

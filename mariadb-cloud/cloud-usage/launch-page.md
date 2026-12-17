@@ -34,7 +34,7 @@ For provisioned services, select a high-availability mode:
 
 ## Add-ons
 
-* **Analytics (HTAP)** — adds the MariaDB Exa engine for real-time analytical queries alongside your transactional workload. Requires Semi-sync HA. The card is labeled **Public Preview**, and it is greyed out until you select Semi-sync HA. See [HTAP using MariaDB Exa](../quickstart/htap-mariadb-exa.md#availability-and-access).
+* **Analytics (HTAP)** — adds the MariaDB Exa engine for real-time analytical queries alongside your transactional workload. Requires Semi-sync HA. The card is available on request, and it is greyed out until you select Semi-sync HA. See [HTAP using MariaDB Exa](../quickstart/htap-mariadb-exa.md#availability-and-access).
 * **Query Result Cache** — adds an in-memory query result cache alongside your transactional workload. See [Query Result Cache](../quickstart/query-cache-gridgain-8.md).
 
 <figure><img src="../.gitbook/assets/provision-addons.png" alt="Add-on cards for Analytics (HTAP) and Query Result Cache with starting prices."><figcaption><p>Add-ons</p></figcaption></figure>

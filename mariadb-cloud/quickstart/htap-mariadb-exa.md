@@ -7,9 +7,9 @@ icon: chart-mixed
 MariaDB Exa adds **hybrid transactional/analytical processing (HTAP)** to MariaDB Cloud. You get MariaDB for **OLTP** and the in-memory **columnar** MariaDB Exa engine (powered by Exasol) behind one intelligent entry point—without standing up a separate analytics database, ETL pipelines, or custom CDC wiring.
 
 {% hint style="warning" %}
-**Public Preview**
+**Limited Preview**
 
-HTAP using MariaDB Exa is in Public Preview and is not intended for production use. Features and behavior can change before general availability. This feature is available on Power and PowerPlus tiers only. See [Availability and access](htap-mariadb-exa.md#availability-and-access).
+HTAP using MariaDB Exa is in Limited Preview and is not intended for production use. Features and behavior can change before general availability. This feature is available on Power and PowerPlus tiers only. See [Availability and access](htap-mariadb-exa.md#availability-and-access).
 {% endhint %}
 
 ## Architecture overview
@@ -117,10 +117,10 @@ The intelligent router is **not lag-aware** and does **not** guarantee read-your
 
 ## Availability and access
 
-MariaDB Exa is in Public Preview. To use it, you need:
+MariaDB Exa is in Limited Preview. To use it, you need:
 
 * A MariaDB Provisioned service on the **Power** or **PowerPlus** tier with the replicated (`es-replica`) topology and **Semi-sync** HA.
-* `amd64` nodes. Exa doesn't run on `arm64` nodes. The **Analytics (HTAP)** card on the **Provision Cloud Database** page is available to every organization on the Power and PowerPlus tiers. There is no request form. The card is greyed out until you select **Semi-sync** HA. On the Foundation tier, the card opens the tier upgrade dialog. Upgrade to Power or PowerPlus first.
+* `amd64` nodes. Exa doesn't run on `arm64` nodes. The **Analytics (HTAP)** card on the **Provision Cloud Database** page is available on request: select it to submit a request, and our Sales team will be in touch. The card is greyed out until you select **Semi-sync** HA. On the Foundation tier, the card opens the tier upgrade dialog. Upgrade to Power or PowerPlus first.
 
 MariaDB Exa is also available on request for [Bring Your Own Cloud (BYOC)](bring-your-own-cloud-byoc.md) services.
 
@@ -134,7 +134,7 @@ Exa must already be available to your organization. See [Availability and access
 2. Click **Create New Service** to open the **Provision Cloud Database** page.
 3. Select **MariaDB Provisioned**.
 4. Under **High Availability**, select **Semi-sync**. The **Analytics (HTAP)** add-on requires Semi-sync HA.
-5. Under **Add-ons**, select **Analytics (HTAP)**. The card is labeled **Public Preview**.
+5. Under **Add-ons**, select **Analytics (HTAP)**.
 
 <figure><img src="../.gitbook/assets/provision-addons.png" alt="Add-on cards for Analytics (HTAP) and Query Result Cache, both marked Tech Preview with starting prices."><figcaption><p>Add-ons</p></figcaption></figure>
 
