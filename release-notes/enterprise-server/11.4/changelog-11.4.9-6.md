@@ -24,7 +24,7 @@ MariaDB Enterprise Server 11.4.9-6 is a Stable (GA) maintenance release of [Mari
       * The default value is 0 meaning there's no buffering at all.
       * Setting non-zero value enables the buffering with the buffer of the specified size aligned by 8192. The maximum value is 65536.
     * `server_audit_sync_log_file` - flushes the buffer to the log file.
-      * While the log record is in the buffer, it cannot be seen in the log file. And if there are not many events to log, the time before records can be observed can be significant. So user can do `SET GLOBAL server_audit_sync_log_file=1` to this variable to force write the buffer to the file, to make sure he doesn't miss the recent records. ([MENT-2438](https://jira.mariadb.org/browse/MENT-2438))
+      * While a record is in the buffer, it cannot be seen in the log file, so `SET GLOBAL server_audit_sync_log_file=1;` forces the buffer to be written. ([MENT-2438](https://jira.mariadb.org/browse/MENT-2438))
 * Hashicorp Plugin: enable key version caching by default ([MDEV-30849](https://jira.mariadb.org/browse/MDEV-30849))
 * Backport MDEV-9804 "Implement a caching\_sha2\_password plugin" to MariaDB Community Server 11.4/11.8 ([MDEV-37600](https://jira.mariadb.org/browse/MDEV-37600))
 * Two new fields are available via SHOW REPLICA STATUS:
