@@ -106,11 +106,11 @@ If a node marked as primary inside MaxScale happens to fail and the primary stat
 * Dynamic: Yes
 * Description: Allows Galera nodes to continue performing normal operations while acting as donors during non-blocking SST methods, preventing them from losing synchronized or read/write state.
 
-This option allows Galera nodes to be used normally when they are donors in an SST operation when the SST method is non-blocking (e.g. `wsrep_sst_method=mariadb-backup`).
+This option allows Galera nodes to be used normally when they are donors in an SST operation when the SST method is non-blocking (e.g. `wsrep_sst_method=mariabackup`).
 
 Normally when an SST is performed, both participating nodes lose their `Synced`, `Write` or `Read` statuses. When this option is enabled, the donor is treated as if it was a normal member of the cluster (i.e. `wsrep_local_state = 4`). This is especially useful if the cluster drops down to one node and an SST is required to increase the cluster size.
 
-The current list of non-blocking SST methods are `xtrabackup`, `xtrabackup-v2` and `mariadb-backup`. Read the [wsrep\_sst\_method](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/reference/galera-cluster-system-variables) documentation for more details.
+The current list of non-blocking SST methods are `xtrabackup`, `xtrabackup-v2` and `mariabackup`. Read the [wsrep\_sst\_method](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/reference/galera-cluster-system-variables) documentation for more details.
 
 ### `disable_master_role_setting`
 

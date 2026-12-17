@@ -55,8 +55,8 @@ Markdown files your own PR changes, so that follow-up commit never edits a file 
 
 - **Use an alias for any cross-space link.** Use a relative `.md` path for links within the
   same space. **One exception:** the Community Tools pages synced from product repos
-  (`tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`) use absolute
-  `https://mariadb.com/docs/…` URLs, because they must match their source. See
+  (`tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`,
+  `tools/community/mariadb-rest-service/`) use absolute `https://mariadb.com/docs/…` URLs, because they must match their source. See
   [the sync cookbook](cookbook-community-tools-sync.md). A relative path into another space,
   such as `../../../../server/...`, fails `crossspacecheck.py` (DOCS-7156): it addresses the
   target by file path and breaks when that file moves.

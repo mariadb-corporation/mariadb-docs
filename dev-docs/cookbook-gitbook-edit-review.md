@@ -22,7 +22,8 @@ practical, so the docs team reviews them after they land. This page describes ho
   list lives in `generated_pages` in `.github/scripts/gitbook-edit-digest.jq`. Today it holds
   the MaxScale settings reference (`dev-docs/cookbook-maxscale-settings-reference.md`), the
   Plugin API pages under `server/reference/plugins/api-plugin/`, and the Community Tools pages
-  synced into `tools/community/mariadb-ai-plugins/` and `tools/community/mariadb-shell/`
+  synced into `tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`, and
+  `tools/community/mariadb-rest-service/`
   (`dev-docs/cookbook-community-tools-sync.md`). The gates can't catch this,
   because a hand edit to a generated page usually passes all of them;
 - the content-gate result.
@@ -148,7 +149,7 @@ not the whole review. For a deleted page, look for inbound links
 | Fine | Nothing. |
 | A small mistake: typo, wrong version, broken link | **Fix it forward** in a normal PR (below). Don't revert. |
 | Wrong in substance | Revert that page (step 4), or correct it in a PR. Tell the author. |
-| 🚨 Synced Community Tools page (`tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`) | **Don't revert**: the next weekday sync copies the page again, and merging its PR restores it (check with `git log -1 -- <file>`). If the change was meant seriously, make it upstream under `docs-ref/content/` ([cookbook-community-tools-sync.md](cookbook-community-tools-sync.md)). Tell the author. |
+| 🚨 Synced Community Tools page (`tools/community/mariadb-ai-plugins/`, `tools/community/mariadb-shell/`, `tools/community/mariadb-rest-service/`) | **Don't revert**: the next weekday sync copies the page again, and merging its PR restores it (check with `git log -1 -- <file>`). If the change was meant seriously, make it upstream under `docs-ref/content/` ([cookbook-community-tools-sync.md](cookbook-community-tools-sync.md)). Tell the author. |
 | 🚨 Plugin API page (`server/reference/plugins/api-plugin/`) | **Don't revert**: the daily Plugin API sync regenerates the pages, and merging its PR restores the page. A change meant seriously goes upstream in the server source. Tell the author. |
 | 🚨 MaxScale settings reference | Revert that file (step 4), make the change in the setting's module page and regenerate ([cookbook-maxscale-settings-reference.md](cookbook-maxscale-settings-reference.md)). Tell the author. |
 | Lost alt text, a lost anchor, or a deleted HTML comment that held a TODO | Restore it in a PR, or file a ticket for the page owner. |

@@ -109,7 +109,7 @@ mariadb+ssh://mcp@db.internal:3306?ssh-host=bastion.example.com&ssh-user=tunnel
 
 When you add a connection, the setup does the following:
 
-1. It normalizes the URI and shows the form it stores, if that differs from what you entered. A missing scheme becomes `mariadb://`, and a missing port becomes `3306`.
+1. It normalizes the URI and shows the form it stores, if that differs from what you entered. A missing scheme becomes `mariadb://`, and a missing port becomes `3306`. For a MySQL server, enter a `mysql://` URI: a `mariadb://` connection verifies the server certificate, which a MySQL server's self-signed certificate can't pass, so the verification in step 3 fails.
 2. It prompts for the password of the account.
 3. It verifies the connection by opening a session and closing it again. If this fails, it reports the error and doesn't store the connection.
 4. It stores the password in the credential store, under a key that starts with `MCP:CONN:` followed by the normalized URI.
@@ -140,7 +140,7 @@ GRANT ALL PRIVILEGES ON `shop_dev`.* TO 'mcp'@'10.0.0.%';
 
 ### Schemas and Options Are Part of the Connection
 
-The server compares the URI that the agent asks for with the configured connections. Spellings that mean the same connection match: a missing scheme, `mysql://` instead of `mariadb://`, a missing default port, or a different capitalization of the host name.
+The server compares the URI that the agent asks for with the configured connections. Spellings that mean the same connection match: a missing scheme instead of `mariadb://`, a missing default port, or a different capitalization of the host name. `mysql://` is a different connection from `mariadb://`, because the two schemes handle TLS differently; see [Encrypted Connections](../connecting/encrypted-connections.md).
 
 A default schema, connection options, and the scheme are part of the connection. If you configure `mariadb://mcp@db.example.com:3306?ssl-mode=VERIFY_IDENTITY`, the server refuses to open the same server without `ssl-mode`, and if you configure a `mariadb+ssh://` URI, the server refuses a `mariadb://` URI for the same host. This way, the options you configure always apply, and the agent can't bypass a tunnel or TLS by accident.
 

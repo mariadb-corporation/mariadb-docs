@@ -289,7 +289,7 @@ The primary reason that mariadb-backup needs to be able to encrypt and decrypt d
 
 ## Using `mariadb-backup` for Galera SSTs
 
-The `mariadb-backup` SST method uses the `mariadb-backup` utility for performing SSTs. See [mariadb-backup SST method](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/high-availability/state-snapshot-transfers-ssts-in-galera-cluster/mariadb-backup-sst-method) for more information.
+The `mariabackup` SST method uses the `mariadb-backup` utility for performing SSTs. See [mariadb-backup SST method](https://app.gitbook.com/s/3VYeeVGUV4AMqrA3zwy7/high-availability/state-snapshot-transfers-ssts-in-galera-cluster/mariadb-backup-sst-method) for more information.
 
 ## Files Backed up by `mariadb-backup`
 

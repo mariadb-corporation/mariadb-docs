@@ -53,8 +53,7 @@ DENY SELECT ON secrets.payroll TO alice;
 The typical use is the "everything except" case that `GRANT` and `REVOKE` alone handle awkwardly:
 grant broadly, then carve out the objects or columns that must stay out of reach.
 
-Use `REVOKE DENY` to remove a deny. Nothing else restores the privilege — there is no privilege
-that lets an account bypass a deny, and a later `GRANT` does not cancel one.
+Use `REVOKE DENY` to remove a deny. A later `GRANT` does not cancel one.
 
 To issue `DENY` or `REVOKE DENY`, you need the `GRANT OPTION` privilege plus the privileges you
 are denying, exactly as you would to `GRANT` them. `REVOKE DENY ... FROM PUBLIC` is the one

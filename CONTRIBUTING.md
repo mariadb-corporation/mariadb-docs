@@ -60,6 +60,11 @@ Please note that these expanded URLs (starting with app.gitbook.com/...) are int
 
 Don't panic if these links do not work when clicked from within a local text editor (like VS Code), the GitHub web interface, or the GitHub app. They are designed to work perfectly once the documentation is live and when accessed through the GitBook application. This tool is intended to assist with authoring content for the published docs, not for local repository browsing.
 
+### What the Bot Does to Your Pull Request
+
+* **Pull request from a branch in this repository:** the bot adds a commit to your branch with the aliases expanded. Run `git pull` before you push again, so your branch includes that commit.
+* **Pull request from a fork:** the bot cannot write to your fork, so it does not expand anything. If a changed file has an alias in a link target, the `expand-links` check fails and lists each line. Replace each alias with the full `https://app.gitbook.com/...` URL of that space (see `dev-docs/link-aliases.md`), or ask a maintainer to expand them for you after review. A pull request without aliases passes the check as it is.
+
 ## Technical Writing and Formatting Guidelines
 
 Before you start making larger contributions, make yourself familiar with [the basics of technical writing](https://developers.google.com/style/highlights) (a 1-minute read). This is about using proper tone and content, language and grammar, as well as formatting, punctuation, and organization.

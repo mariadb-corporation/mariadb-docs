@@ -419,26 +419,29 @@ spec:
   storage:
     azureBlob:
       containerName: physicalbackup
-      serviceURL: https://examplestorageaccount.blob.core.windows.net # Format is: `https://%s.blob.core.windows.net/` where `%s` is the storage account name. The container goes in `containerName`.
+      serviceURL: https://examplestorageaccount.blob.core.windows.net # Format is: `https://%s.blob.core.windows.net/` where `%s` is the storage account name
       prefix: mariadb
       storageAccountName: examplestorageaccount
       storageAccountKey:
         name: azurite-key
         key: storageAccountKey
-      # Required for public Azure endpoints. See the notes below.
       tls:
         enabled: true
+        # Required on 26.6.7 and earlier and on 26.10.0; on later versions, only needed for a private CA.
         caSecretKeyRef:
           name: azurite-certs
           key: cert.pem
 ```
 
-The operator image that runs the backup Job doesn't include a CA certificate bundle. Because of this, uploads to public Azure endpoints (`*.blob.core.windows.net`) fail with `x509: certificate signed by unknown authority` unless you supply a CA through `azureBlob.tls`. Keep the following in mind when you configure `tls`:
+In operator 26.6.8, 26.10.1, and later, the backup `Job` image trusts the public CA certificates. For a public Azure endpoint (`*.blob.core.windows.net`), set `tls.enabled: true` and omit `caSecretKeyRef`. A CA you provide through `tls.caSecretKeyRef` is added to the trusted roots instead of replacing them.
 
-* `tls.caSecretKeyRef` only takes effect when `tls.enabled` is `true`. Without `enabled: true`, the operator ignores the Secret and the backup fails as if no CA were set.
-* The CA file replaces the trusted root certificates instead of adding to them. The PEM in the Secret, whether a single certificate or a concatenated bundle, becomes the complete set of roots trusted for Azure Blob traffic. It must contain every root that the endpoint's certificate chains to.
+In operator 26.6.7 and earlier, and in 26.10.0, the backup `Job` image doesn't include a CA certificate bundle. A CA must be provided through `tls`, even for a public Azure endpoint, and the PEM you provide, either a single certificate or a concatenated bundle, replaces the default trust store, so it must include the CA certificates needed to verify the endpoint's certificate.
 
-Alternatively, you may choose to omit the `storageAccountKey` and `storageAccountName` if you are using [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
+In all versions, `caSecretKeyRef` is only used when `tls.enabled` is `true`; otherwise the `Secret` is ignored.
+
+Alternatively, you may choose to omit the `storageAccountKey` and `storageAccountName` if you are using [managed identity](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview).
+
+The managed identity token request doesn't use `tls`, so `tls.caSecretKeyRef` doesn't apply to it. In operator 26.6.8, 26.10.1, and later, the backup `Job` image trusts the public CA certificates, which that request needs. In operator 26.6.7 and earlier, and in 26.10.0, the image doesn't include a CA certificate bundle, so the request can fail certificate verification.
 
 ## S3 credentials
 

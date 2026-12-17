@@ -1,12 +1,13 @@
 # Cookbook: the Community Tools sync
 
-The docs for **MariaDB AI Plugins** and **MariaDB Shell** are written in their product repos, not
-here. A workflow copies them into the Tools space, one way (DOCS-6926):
+The docs for **MariaDB AI Plugins**, **MariaDB Shell**, and the **MariaDB REST Service** are written
+in their product repos, not here. A workflow copies them into the Tools space, one way (DOCS-6926):
 
 | Product | Source repo | Source folder | Published from |
 |---------|-------------|---------------|----------------|
 | MariaDB AI Plugins | [`mariadb-corporation/ai-plugins`](https://github.com/mariadb-corporation/ai-plugins) | `docs-ref/content/community/mariadb-ai-plugins/` | `tools/community/mariadb-ai-plugins/` |
 | MariaDB Shell | [`mariadb-corporation/mariadb-shell`](https://github.com/mariadb-corporation/mariadb-shell) | `docs-ref/content/community/mariadb-shell/` | `tools/community/mariadb-shell/` |
+| MariaDB REST Service | [`mariadb-corporation/mariadb-shell`](https://github.com/mariadb-corporation/mariadb-shell) | `docs-ref/content/community/mariadb-rest-service/` | `tools/community/mariadb-rest-service/` |
 
 Each repo's `docs-ref/content/` is laid out like our `tools/` space, so the paths match one to one.
 The rest of `docs-ref/` is a Docusaurus preview of the pages and isn't copied. The repos' `docs/`
@@ -45,7 +46,7 @@ calls `.github/scripts/sync_community_tools.py`, which, for each product:
 - replaces `tools/community/<product>/` with the source folder, **byte for byte**, with one
   exception: a link to a page the sync doesn't publish becomes its plain link text, and a
   content-ref to such a page is dropped. That covers pages excluded in the config and pages in
-  a `community/` folder that isn't a synced product (such as `mariadb-rest-service/`). Code
+  a `community/` folder that isn't a synced product. Code
   blocks are left alone. The source keeps its links, so they come back by themselves when the
   exclusion is removed;
 - replaces the product's subtree in `tools/SUMMARY.md`, under Community Tools;
@@ -79,7 +80,7 @@ The sync stops without a PR if the source needs fixing first:
     "title": "MariaDB Shell",
     "repo": "mariadb-corporation/mariadb-shell",
     "ref": "main",
-    "exclude": ["mcp-server/rest-daemon-tools.md"]
+    "exclude": ["mcp-server/unreleased-feature.md"]
   }
 }
 ```
@@ -103,10 +104,11 @@ images it copied. Don't edit it by hand. When no synced page or image changed, t
 keeps the old commits and opens no PR. So the recorded commit is the last one that changed the
 docs, not the last one checked, and upstream commits outside `docs-ref/content/` never cause a PR.
 
-**Adding a product** (for example the MariaDB REST Service, from `mariadb-shell`'s
-`docs-ref/content/community/mariadb-rest-service/`): add an entry to `products`, then add its
-folder to the exclusions in `expand-gitbook-aliases.yml` and to this page's table. The guard reads
-the config, so it needs no change.
+**Adding a product:** add an entry to `products`, then add its folder to the exclusions in
+`expand-gitbook-aliases.yml`, to `generated_pages` in `.github/scripts/gitbook-edit-digest.jq`,
+and to this page's table. The guard reads the config, so it needs no change. Two products can
+come from one repo: the MariaDB REST Service and MariaDB Shell both come from `mariadb-shell`,
+and the workflow clones the repo once per product.
 
 ## Running it locally
 
@@ -115,6 +117,7 @@ From the repo root, with a checkout of each product repo in a folder named after
 ```bash
 git clone --depth 1 https://github.com/mariadb-corporation/ai-plugins /tmp/src/mariadb-ai-plugins
 git clone --depth 1 https://github.com/mariadb-corporation/mariadb-shell /tmp/src/mariadb-shell
+ln -s mariadb-shell /tmp/src/mariadb-rest-service
 python3 .github/scripts/sync_community_tools.py --src /tmp/src
 ```
 

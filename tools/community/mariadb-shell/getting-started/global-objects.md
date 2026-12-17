@@ -1,7 +1,7 @@
 ---
 description: >-
   The objects that MariaDB Shell makes available in Python mode: shell,
-  session, db, mysql, util, sandbox, plugins, msm, mcp, and dba.
+  session, mysql, util, sandbox, plugins, task, msm, mcp, dba, and rest.
 ---
 
 # Global Objects
@@ -13,20 +13,21 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-When the shell starts in Python mode, or when you switch to it with `\py`, a set of global objects is ready for use without an import. To list them, run `\?`. For the members of an object, run `\? <object>` or call its `help()` method, for example `util.help()`.
+When the shell starts in Python mode, or when you switch to it with `\py`, a set of global objects is ready for use without an import. To list them, run `\?`. For the members of an object, run `\? <object>` or call its `help()` method, for example `util.help()`. The [API Reference](../api-reference/README.md) has the same help for every object, function, and property.
 
 | Object | Purpose |
 | --- | --- |
-| `shell` | General shell functions: connections, configuration options, credentials, reports, output, and extensions. |
-| `session` | The global session, or `None` when the shell is not connected. |
-| `db` | Defined for compatibility with scripts written for MySQL Shell. Its value is always `None`. |
-| `mysql` | Functions for opening classic sessions and for parsing SQL and quoting identifiers. |
-| `util` | The dump, load, copy, export, import, password change, and diagnostics utilities. |
-| `sandbox` | Deploys and manages local MariaDB and MySQL test servers. |
-| `plugins` | Installs, lists, updates, and removes shell plugins. |
-| `msm` | Develops, releases, and deploys versioned database schemas with [Schema Management](../schema-management/README.md). Included in the release packages. |
-| `mcp` | Configures and starts the [MCP server](../mcp-server/README.md). Included in the release packages. |
-| `dba` | Deploys and manages MariaDB on cloud vendors (MariaDB Cloud, Hetzner, and UpCloud). Each vendor's functions are under `dba.vendor`, for example `dba.vendor.hetzner`. Included in the release packages. |
+| [`shell`](#shell) | General shell functions: connections, configuration options, credentials, reports, output, and extensions. |
+| [`session`](#session) | The global session, a `ClassicSession`, or `None` when the shell is not connected. |
+| [`mysql`](#mysql) | Functions for opening classic sessions and for parsing SQL and quoting identifiers. |
+| [`util`](#util) | The dump, load, copy, export, import, password change, and diagnostics utilities. |
+| [`sandbox`](#sandbox) | Deploys and manages local MariaDB and MySQL test servers. |
+| [`plugins`](#plugins) | Installs, lists, updates, and removes shell plugins. |
+| [`task`](#task) | Follows and cancels the background tasks that long-running plugin functions start. |
+| [`msm`](#msm) | Develops, releases, and deploys versioned database schemas. Included in the release packages. |
+| [`mcp`](#mcp) | Configures and starts the MCP server. Included in the release packages. |
+| [`dba`](#dba) | Deploys and manages MariaDB on cloud vendors. Included in the release packages. |
+| [`rest`](#rest) | Generates the SDK files of the MariaDB REST Service, and dumps and loads its services. Included in the release packages. |
 
 Plugins and the [extension object](../extending-mariadb-shell/extension-objects.md) API can register additional global objects.
 
@@ -43,6 +44,8 @@ The `shell` object provides functions that don't belong to a particular session 
 * User interaction and logging: `prompt()` asks the user for input, and `log()` writes to the [shell log](../logging-and-debugging.md).
 * Extensions: the `shell.reports` property and `register_report()` ([Reports](../extending-mariadb-shell/reports.md)), `create_extension_object()`, `add_extension_object_member()`, and `register_global()` ([Extension Objects](../extending-mariadb-shell/extension-objects.md)), and `register_sql_handler()` ([SQL Handlers](../extending-mariadb-shell/sql-handlers.md)).
 
+For every function and property, see [`shell`](../api-reference/shell.md) in the API Reference.
+
 ## session
 
 `session` is the `ClassicSession` object of the global session. Use it to run SQL from Python:
@@ -51,33 +54,15 @@ The `shell` object provides functions that don't belong to a particular session 
 MariaDB localhost:3306 ssl  Py > session.run_sql("SELECT name, population FROM world.city ORDER BY population DESC LIMIT 3")
 ```
 
-The variable changes when you connect, reconnect, call `shell.set_session()`, or disconnect. For its properties and methods, see [ClassicSession Methods](sessions.md#classicsession-methods).
+The variable changes when you connect, reconnect, call `shell.set_session()`, or disconnect.
 
-## db
-
-MariaDB Shell defines the `db` variable but never assigns a schema object to it, so its value is always `None`, even after `\use`. To read the default schema of the global session, query the server, or check the `Current schema` line of `\status`:
-
-```python
-session.run_sql("SELECT DATABASE()").fetch_one()[0]
-```
+For every property and method, see [`mysql.ClassicSession`](../api-reference/mysql/mysql-classic-session.md) in the API Reference.
 
 ## mysql
 
-The `mysql` module provides functions for working with classic sessions and SQL text. It is loaded automatically in interactive mode.
+The `mysql` module opens classic sessions with `get_session()` (or its alias `get_classic_session()`), quotes and unquotes identifiers, builds and splits account names such as `'app'@'%'`, and splits, tokenizes and parses SQL text, for example `split_script()` to break a script into statements. It also provides the `ErrorCode` constants for server error codes. It is loaded automatically in interactive mode.
 
-| Function | Description |
-| --- | --- |
-| `get_session(connectionData[, password])` | Opens and returns a new session. |
-| `get_classic_session(connectionData[, password])` | Same as `get_session()`. |
-| `quote_identifier(name)` | Encloses a name in backticks, doubling any backticks inside it, so that it can be used as an identifier. |
-| `unquote_identifier(name)` | Removes identifier quoting. |
-| `make_account(user, host)` | Builds a quoted account name, for example `'app'@'%'`. |
-| `split_account(account)` | Splits an account name into user and host. |
-| `split_script(script[, options])` | Splits an SQL script into individual statements. |
-| `tokenize_statement(statement[, options])` | Splits a statement into tokens. |
-| `parse_statement_ast(statements[, options])` | Parses statements and returns their syntax tree. |
-
-The module also provides the `ErrorCode` constants for server error codes.
+For every function, see [`mysql`](../api-reference/mysql.md) in the API Reference.
 
 ## util
 
@@ -93,13 +78,49 @@ The `util` object groups the shell's utilities:
 
 All of these functions are also available from the operating system shell through [command line integration](../using-mariadb-shell/command-line-integration.md).
 
+For every function, see [`util`](../api-reference/util.md) in the API Reference.
+
 ## sandbox
 
 The `sandbox` object deploys, starts, stops, kills, and deletes local server instances for testing and development. It works with MariaDB and MySQL server binaries and detects the vendor automatically. For example, `sandbox.deploy(3310)` creates and starts an instance on port 3310. See [Sandbox Instances](../sandbox-instances.md).
 
+For every function, see [`sandbox`](../api-reference/sandbox.md) in the API Reference.
+
 ## plugins
 
 The `plugins` object manages plugins that extend the shell: `list()`, `install()`, `update()`, `uninstall()`, `details()`, and the `repositories` property for plugin repositories. `plugins.about()` describes how to write a plugin. See [Plugins](../extending-mariadb-shell/plugins.md).
+
+For every function and property, see [`plugins`](../api-reference/plugins.md) in the API Reference.
+
+## task
+
+Some plugin functions, such as `dba.create.vendor.object()`, start a background task and return its id at once instead of waiting for the work to finish. The `task` object follows those tasks: `task.list()` lists them, optionally of one type, `task.get()` returns the state, progress, and messages of one, and `task.cancel()` asks one to stop. Tasks live in the shell process that started them, and a finished task is kept for an hour. `task` isn't available through command line integration; there, those functions wait for their task and return its result instead.
+
+For every function, see [`task`](../api-reference/task.md) in the API Reference.
+
+## msm
+
+The `msm` object develops, releases, and deploys versioned database schemas. See [Schema Management](../schema-management/README.md). It is included in the release packages.
+
+For every function, see [`msm`](../api-reference/msm.md) in the API Reference.
+
+## mcp
+
+The `mcp` object configures and starts the MCP server, which gives AI clients access to your servers. See [MCP Server](../mcp-server/README.md). It is included in the release packages.
+
+For every function, see [`mcp`](../api-reference/mcp.md) in the API Reference.
+
+## dba
+
+The `dba` object deploys and manages MariaDB on cloud vendors: MariaDB Cloud, Hetzner, and UpCloud. Each vendor's functions are under `dba.vendor`, for example `dba.vendor.hetzner`. Some of its functions, such as `dba.create.vendor.object()`, run as background tasks; follow them with [`task`](#task). It is included in the release packages.
+
+For every function, see [`dba`](../api-reference/dba.md) in the API Reference.
+
+## rest
+
+The `rest` object generates the SDK files of the [MariaDB REST Service](../../mariadb-rest-service/README.md), and dumps and loads its services, content sets, and projects. The services themselves are managed with REST SQL statements. It is included in the release packages.
+
+For every function, see [`rest`](../api-reference/rest.md) in the API Reference.
 
 ## Using Global Objects in Python Modules
 

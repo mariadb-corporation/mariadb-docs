@@ -422,6 +422,21 @@ On a service with MariaDB Exa enabled, the monitoring view includes an **Exasol*
 * **SQL Statements per Minute:** the number of read, write, and other statements per minute over the last 5 minutes.
 * **Concurrent Queries:** the largest number of queries that ran at the same time in the last 5 minutes.
 
+## Replication to Exa (CDC)
+
+On a service with MariaDB Exa enabled, **Service overview** has a **CDC** tab that shows how changes from MariaDB reach Exa. The **Lags** panel also has a **Replication lag to Exasol** chart. It shows the age of the oldest MariaDB transaction that isn't in Exasol yet.
+
+The **CDC** tab has these panels:
+
+* **Replication lag:** the replication lag to Exasol over the selected interval.
+* **State:** the current state of the CDC process: **Stopped**, **Copying** (the first copy of the data), **Connecting**, **Replicating**, or **Unknown** when the CDC process reports no state.
+* **Initial copy progress:** the progress of the first copy of the data into Exasol. It shows 100% once the first copy is done and the CDC process replicates.
+* **Users copy:** the state of the last copy of the MariaDB users into Exasol: **Running**, **Done**, **Failed**, or **Unknown**.
+* **Rows in the last 60 s:** the number of rows the CDC process committed to Exasol in the last 60 seconds.
+* **Rows replicated (rows/s):** the number of rows per second that the CDC process commits to Exasol.
+* **Average lag and cycle time:** the average lag is the time from the first buffered row of an update cycle to its commit. The average cycle time is the time from the start of an update cycle to its commit.
+* **Update cycles (per min):** the number of update cycles per minute that the CDC process committed to Exasol.
+
 ## MariaDB Exa alerts
 
 MariaDB Cloud adds three default warning alerts to services with MariaDB Exa enabled. Each fires when its condition holds for 30 minutes:

@@ -24,42 +24,16 @@ There are multiple natural sort implementations, differing in the way they handl
 
 MariaDB's implementation ignores leading zeroes when performing the sort.
 
-You can use also use `NATURAL_SORT_KEY` with [generated columns](../../sql-statements/data-definition/create/generated-columns.md). The value is not stored permanently in the table. When using a generated column, the virtual column must be longer than the base column to cater for embedded numbers in the string and [MDEV-24582](https://jira.mariadb.org/browse/MDEV-24582).
+You can also use `NATURAL_SORT_KEY` with [generated columns](../../sql-statements/data-definition/create/generated-columns.md). The value is not stored permanently in the table. When using a generated column, the virtual column must be longer than the base column to cater for embedded numbers in the string and [MDEV-24582](https://jira.mariadb.org/browse/MDEV-24582).
 
 ## Examples
 
 ### Strings and Numbers
 
-```sql
-CREATE TABLE t1 (c TEXT);
-
-INSERT INTO t1 VALUES ('b1'),('a2'),('a11'),('a1');
-
-SELECT c FROM t1;
-+------+
-| c    |
-+------+
-| b1   |
-| a2   |
-| a11  |
-| a1   |
-+------+
-
-SELECT c FROM t1 ORDER BY c;
-+------+
-| c    |
-+------+
-| a1   |
-| a11  |
-| a2   |
-| b1   |
-+------+
-```
-
 Unsorted, regular sort and natural sort:
 
 ```sql
-TRUNCATE t1;
+CREATE TABLE t1 (c TEXT);
 
 INSERT INTO t1 VALUES 
   ('5.5.31'),('10.7.0'),('10.2.1'),
@@ -104,7 +78,7 @@ SELECT c FROM t1 ORDER BY NATURAL_SORT_KEY(c);
 
 ### IPs
 
-Sorting IPs, unsorted, regular sort and natural sort::
+Sorting IPs, unsorted, regular sort and natural sort:
 
 ```sql
 TRUNCATE t1;

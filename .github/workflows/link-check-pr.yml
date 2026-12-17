@@ -304,6 +304,13 @@ jobs:
           # how-to-guides/prometheus-grafana-step-by-step.md. It answers lychee with
           # 403 Forbidden (the bot is blocked) while serving 200 to a browser, so
           # the link is fine and can't be fixed on our side.
+          #
+          # DOCS-7245: www.embarcadero.com and www.geeklog.net, cited from
+          # server/clients-and-utilities/server-client-software/
+          # applications-supporting-mariadb.md. Embarcadero answers non-browser
+          # clients with a Cloudflare challenge (403, cf-mitigated: challenge);
+          # Geeklog answers them with an Apache 403 "Access denied". Both pages
+          # load in a browser (checked 2026-12-08), so the links are valid.
           args: >-
             --no-progress
             --exclude 'bazaar\.launchpad\.net'
@@ -395,6 +402,8 @@ jobs:
             --exclude 'www\.javatpoint\.com'
             --exclude 'openai\.com'
             --exclude 'mvnrepository\.com'
+            --exclude 'www\.embarcadero\.com'
+            --exclude 'www\.geeklog\.net'
             ${{ steps.list.outputs.files }}
           fail: true
           # Don't error when the changed files contain no links to check. lychee

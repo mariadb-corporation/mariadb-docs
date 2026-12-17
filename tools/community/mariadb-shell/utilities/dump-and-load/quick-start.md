@@ -56,10 +56,10 @@ util.load_dump("backups/2026-10-05", {
 })
 ```
 
-Without `s3BucketName`, the same calls write to and read from a local directory. See [Object Storage](object-storage.md) for S3-compatible services, OCI, and Azure.
+Without `s3BucketName`, the same calls write to and read from a local directory. See [Object Storage](object-storage/README.md) for S3-compatible services, OCI, and Azure.
 
 {% hint style="warning" %}
-The object storage backends have not been validated against MariaDB. Local and network file systems are fully tested. See [Object Storage](object-storage.md).
+The object storage backends have not been validated against MariaDB. Local and network file systems are fully tested. See [Object Storage](object-storage/README.md).
 {% endhint %}
 
 ## Restore a Schema Under a New Name

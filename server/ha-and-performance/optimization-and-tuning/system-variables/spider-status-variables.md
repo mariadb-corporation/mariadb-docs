@@ -17,20 +17,20 @@ See also the [Full list of MariaDB options, system and status variables](../../.
 
 #### `Spider_direct_delete`
 
-* Description:
+* Description: Number of times Spider has accepted a direct delete. That is, instead of reading the matching rows and deleting them one at a time, Spider sends the whole `DELETE` statement to the remote server. The counter is incremented when Spider decides that a `DELETE` statement can be sent this way, not for each row deleted. For a partitioned table, each partition can add to the count. The count is kept per connection, so both `SHOW GLOBAL STATUS` and `SHOW SESSION STATUS` show the count for the current connection.
 * Scope: Global, Session
 * Data Type: `numeric`
 * Introduced: [MariaDB 10.3.3](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.3/10.3.3)
 
 #### `Spider_direct_order_limit`
 
-* Description:
+* Description: Number of times Spider has applied the direct order limit optimization to a `SELECT` statement. With this optimization, Spider sends the `ORDER BY` and `LIMIT` to the remote server and reads only as many rows as the `LIMIT` and `OFFSET` need. It applies only when the statement has an explicit `LIMIT` that is small enough compared to the [spider\_direct\_order\_limit](../../../server-usage/storage-engines/spider/spider-system-variables.md#spider_direct_order_limit) system variable (or the `direct_order_limit` table parameter), and does not use `SQL_CALC_FOUND_ROWS`. The count is kept per connection, so both `SHOW GLOBAL STATUS` and `SHOW SESSION STATUS` show the count for the current connection.
 * Scope: Global, Session
 * Data Type: `numeric`
 
 #### `Spider_direct_update`
 
-* Description:
+* Description: Number of times Spider has accepted a direct update. That is, instead of reading the matching rows and updating them one at a time, Spider sends the whole `UPDATE` statement to the remote server. The counter is incremented when Spider decides that an `UPDATE` statement can be sent this way, not for each row updated. For a partitioned table, each partition can add to the count. The count is kept per connection, so both `SHOW GLOBAL STATUS` and `SHOW SESSION STATUS` show the count for the current connection.
 * Scope: Global, Session
 * Data Type: `numeric`
 * Introduced: [MariaDB 10.3.3](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.3/10.3.3)
@@ -51,7 +51,7 @@ See also the [Full list of MariaDB options, system and status variables](../../.
 
 #### `Spider_parallel_search`
 
-* Description:
+* Description: Number of times Spider has run a query as a parallel search. That is, Spider starts the remote queries for a scan ahead of fetching the rows (a pre-scan), so that the scans of the partitions of a partitioned table, or the scans of a pushed-down query, can run at the same time. A query is counted at most once for each table handler. Queries are not counted when the [spider\_skip\_parallel\_search](../../../server-usage/storage-engines/spider/spider-system-variables.md#spider_skip_parallel_search) system variable (or the `skip_parallel_search` table parameter) excludes them. The count is kept per connection, so both `SHOW GLOBAL STATUS` and `SHOW SESSION STATUS` show the count for the current connection.
 * Scope: Global, Session
 * Data Type: `numeric`
 * Introduced: [MariaDB 10.3.3](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.3/10.3.3)

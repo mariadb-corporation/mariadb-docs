@@ -72,6 +72,7 @@ jobs:
             ':(exclude,glob)**/general-resources/about/about-links.md' \
             ':(exclude)tools/community/mariadb-ai-plugins/' \
             ':(exclude)tools/community/mariadb-shell/' \
+            ':(exclude)tools/community/mariadb-rest-service/' \
             > "$CHANGED_MD"
 
           echo "CHANGED_MD=$CHANGED_MD" >> "$GITHUB_ENV"

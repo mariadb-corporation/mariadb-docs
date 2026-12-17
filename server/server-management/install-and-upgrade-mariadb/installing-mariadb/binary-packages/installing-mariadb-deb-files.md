@@ -9,7 +9,7 @@ description: >-
 
 ## Installing MariaDB with APT
 
-On Debian, Ubuntu, and other similar Linux distributions, it is highly recommended to install the relevant `.deb` packages from MariaDB's repository using [apt](https://manpages.ubuntu.com/manpages/bionic/man8/apt.8.html), [aptitude](https://manpages.ubuntu.com/manpages/bionic/man8/aptitude-curses.8.html), [Ubuntu Software Center](https://web.archive.org/web/20231224042152/https://help.ubuntu.com/community/UbuntuSoftwareCenter), [Synaptic Package Manager](https://web.archive.org/web/20240112002937/https://help.ubuntu.com/community/SynapticHowto), or another package manager.
+On Debian, Ubuntu, and other similar Linux distributions, it is highly recommended to install the relevant `.deb` packages from MariaDB's repository using [apt](https://manpages.ubuntu.com/manpages/noble/man8/apt.8.html), [aptitude](https://manpages.ubuntu.com/manpages/noble/man8/aptitude-curses.8.html), or another package manager.
 
 This page walks you through the simple installation steps using `apt`.
 
@@ -50,18 +50,32 @@ If you want to install MariaDB with `apt`, then you can configure `apt` to insta
 
 The MariaDB Foundation provides a MariaDB repository for several Linux distributions that use `apt-get` to manage packages. This repository contains software packages related to MariaDB Server, including the server itself, [clients and utilities](../../../../clients-and-utilities/README.md), [client libraries](../../../../clients-and-utilities/server-client-software/client-libraries/), [plugins](../../../../reference/plugins/), and [mariadb-backup](../../../../server-usage/backup-and-restore/mariadb-backup/README.md). The MariaDB Repository Configuration Tool can easily generate the appropriate commands to add the repository for your distribution.
 
-There are several ways to add the repository.
-
-**Executing add-apt-repository**
-
-One way to add an `apt` repository is by using the [add-apt-repository](https://manpages.ubuntu.com/manpages/bionic/man1/add-apt-repository.1.html) command. This command will add the repository configuration to `/etc/apt/sources.list`.
-
-For example, if you wanted to use the repository to install [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106) on Ubuntu 18.04 LTS (Bionic), then you could use the following commands to add the MariaDB `apt` repository:
+To add the repository, first download the signing key to a keyring file, so that `apt` can verify the packages:
 
 ```bash
-sudo apt-get install software-properties-common
-sudo add-apt-repository 'deb [arch=amd64,arm64,ppc64el] http://sfo1.mirrors.digitalocean.com/mariadb/repo/10.6/ubuntu bionic main'
+sudo apt-get install curl
+sudo mkdir -p /etc/apt/keyrings
+sudo curl -o /etc/apt/keyrings/mariadb-keyring.pgp 'https://mariadb.org/mariadb_release_signing_key.pgp'
 ```
+
+See [GPG](gpg.md#mariadb-community-server-debian-ubuntu-key) for the key's fingerprint.
+
+Then create a [source list](https://manpages.ubuntu.com/manpages/noble/man5/sources.list.5.html) file in `/etc/apt/sources.list.d/`. The MariaDB Repository Configuration Tool generates this file in the Deb822 format, which current Debian and Ubuntu releases support. Its `Signed-By` field points to the keyring file, so `apt` trusts the key for this repository only.
+
+For example, if you wanted to use the repository to install [MariaDB 11.8](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.8/what-is-mariadb-118) on Ubuntu 24.04 LTS (Noble), then you could create the `mariadb.sources` file in `/etc/apt/sources.list.d/` with the following contents to add the MariaDB `apt` repository:
+
+```
+# MariaDB 11.8 repository list
+# https://mariadb.org/download/?t=repo-config
+X-Repolib-Name: MariaDB
+Types: deb
+URIs: https://deb.mariadb.org/11.8/ubuntu
+Suites: noble
+Components: main
+Signed-By: /etc/apt/keyrings/mariadb-keyring.pgp
+```
+
+`deb.mariadb.org` redirects requests to a MariaDB mirror. To use a specific mirror instead, put the mirror URL that the MariaDB Repository Configuration Tool shows in `URIs`.
 
 And then you would have to update the package cache by executing the following command:
 
@@ -69,44 +83,9 @@ And then you would have to update the package cache by executing the following c
 sudo apt update
 ```
 
-**Creating a Source List File**
-
-Another way to add an `apt` repository is by creating a [source list](https://manpages.ubuntu.com/manpages/bionic/man5/sources.list.5.html) file in `/etc/apt/sources.list.d/`.
-
-For example, if you wanted to use the repository to install [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106) on Ubuntu 18.04 LTS (Bionic), then you could create the `MariaDB.list` file in `/etc/apt/sources.list.d/` with the following contents to add the MariaDB `apt` repository:
-
-```bash
-# MariaDB 10.6 repository list - created 2019-01-27 09:50 UTC
-# http://downloads.mariadb.org/mariadb/repositories/
-deb [arch=amd64,arm64,ppc64el] http://sfo1.mirrors.digitalocean.com/mariadb/repo/10.6/ubuntu bionic main
-deb-src http://sfo1.mirrors.digitalocean.com/mariadb/repo/10.6/ubuntu bionic main
-```
-
-And then you would have to update the package cache by executing the following command:
-
-```bash
-sudo apt update
-```
-
-**Using Ubuntu Software Center**
-
-Another way to add an `apt` repository is by using [Ubuntu Software Center](https://web.archive.org/web/20231224042152/https://help.ubuntu.com/community/UbuntuSoftwareCenter).
-
-You can do this by going to the **Software Sources** window. This window can be opened either by navigating to **Edit** > **Software Sources** or by navigating to **System** > **Administration** > **Software Sources**.
-
-Once the **Software Sources** window is open, go to the **Other Software** tab, and click the **Add** button. At that point, you can input the repository information provided by the [MariaDB Repository Configuration Tool](https://downloads.mariadb.org/mariadb/repositories/).
-
-See [here](https://web.archive.org/web/20231224042152/https://help.ubuntu.com/community/UbuntuSoftwareCenter#Managing_software_sources) for more information.
-
-**Using Synaptic Package Manager**
-
-Another way to add an `apt` repository is by using [Synaptic Package Manager](https://web.archive.org/web/20240112002937/https://help.ubuntu.com/community/SynapticHowto).
-
-You can do this by going to the **Software Sources** window. This window can be opened either by navigating to **System** > **Administrator** > **Software Sources** or by navigating to **Settings** > **Repositories**.
-
-Once the **Software Sources** window is open, go to the **Other Software** tab, and click the **Add** button. At that point, you can input the repository information provided by the [MariaDB Repository Configuration Tool](https://downloads.mariadb.org/mariadb/repositories/).
-
-See [here](https://web.archive.org/web/20240112002937/https://help.ubuntu.com/community/SynapticHowto#Managing_Repositories) for more information.
+{% hint style="info" %}
+Ubuntu's [add-apt-repository](https://manpages.ubuntu.com/manpages/noble/man1/add-apt-repository.1.html) command doesn't accept the `[signed-by=…]` option in a repository line, so it can't use the keyring file above. Use a source list file instead.
+{% endhint %}
 
 #### Pinning the MariaDB Repository to the repository of a Specific Minor Release
 
@@ -122,23 +101,23 @@ The full list of MariaDB Enterprise Server releases can be found on the [Enterpr
 {% endtab %}
 
 {% tab title="MariaDB Foundation repo config tool" %}
-If you used the [MariaDB Foundation's Repository Configuration tool](https://mariadb.org/download/?t=repo-config), then you need to update the repository file you created to include the full version number. By default the Foundation's tool configures repositories with just the main series of MariaDB, e.g. `mariadb-11.8`, and to pin to a specific version you need to specify the full version, for example `mariadb-11.8.6`. The full list of MariaDB Community Server releases can be found on the [Community Server - All Releases](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/all-releases) page.
+If you used the [MariaDB Foundation's Repository Configuration tool](https://mariadb.org/download/?t=repo-config), then you need to update the repository file you created to include the full version number. By default the Foundation's tool configures repositories with just the main series of MariaDB, e.g. `mariadb-11.8`, and to pin to a specific version you need to specify the full version, for example `mariadb-11.8.9`. The full list of MariaDB Community Server releases can be found on the [Community Server - All Releases](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/all-releases) page.
 
-Archives are only of the distros and architectures supported at the time of release. For example, MariaDB Community Server 10.6.21 exists for Ubuntu `bionic`, `focal`, `jammy`, and `kinetic`, and the list of what distributions are available is obtained by looking in the `dists` folder of the [10.6.21 Debian](https://archive.mariadb.org/mariadb-10.6.21/repo/debian/dists/) or [Ubuntu](https://archive.mariadb.org/mariadb-10.6.21/repo/ubuntu/dists) repositories.
+Archives are only of the distros and architectures supported at the time of release. For example, MariaDB Community Server 11.8.9 exists for Ubuntu `jammy`, `noble`, and `resolute`. To see which distributions are available for a release, look in the `dists` folder of its [Debian](https://archive.mariadb.org/mariadb-11.8.9/repo/debian/dists/) or [Ubuntu](https://archive.mariadb.org/mariadb-11.8.9/repo/ubuntu/dists/) repository.
 
-For example, if you wanted to pin your repository to MariaDB Community Server 10.6.21 on Ubuntu 20.04 LTS (Focal), then you would have to first remove any existing MariaDB repository source list file from `/etc/apt/sources.list.d/`. And then you could use the following commands to add the MariaDB `apt-get` repository:
+For example, if you wanted to pin your repository to MariaDB Community Server 11.8.9 on Ubuntu 24.04 LTS (Noble), then you would have to first remove any other MariaDB repository source list file from `/etc/apt/sources.list.d/`. And then you could create the `mariadb.sources` file in `/etc/apt/sources.list.d/` with the following contents:
 
-```bash
-sudo add-apt-repository 'deb [arch=amd64,arm64,ppc64el,s390x] http://archive.mariadb.org/mariadb-10.6.21/repo/ubuntu/ focal main main/debug'
+```
+# MariaDB 11.8.9 repository list
+X-Repolib-Name: MariaDB
+Types: deb
+URIs: https://archive.mariadb.org/mariadb-11.8.9/repo/ubuntu
+Suites: noble
+Components: main main/debug
+Signed-By: /etc/apt/keyrings/mariadb-keyring.pgp
 ```
 
-Ensure you have the [signing key installed](installing-mariadb-deb-files.md#importing-the-mariadb-gpg-public-key).
-
-Ubuntu Xenial and older will need:
-
-```bash
-sudo apt-get install -y apt-transport-https
-```
+This file uses the keyring file described in [Using the MariaDB Repository Configuration Tool](installing-mariadb-deb-files.md#using-the-mariadb-repository-configuration-tool).
 
 And then you would have to update the package cache by executing the following command:
 
@@ -158,25 +137,12 @@ If you configured `apt` to install from MariaDB Corporation's MariaDB Package Re
 
 #### Updating the Major Release with the MariaDB Foundation's Repository Configuration Tool
 
-If you configured `apt` to install from MariaDB Foundation's MariaDB Repository by using the [MariaDB Repository Configuration Tool](https://downloads.mariadb.org/mariadb/repositories/), then you can update the major release in various ways, depending on how you originally added the repository.
+If you configured `apt` to install from MariaDB Foundation's MariaDB Repository by using the [MariaDB Repository Configuration Tool](https://mariadb.org/download/?t=repo-config), then you can update the major release by editing the source list file.
 
-**Updating a Repository with add-apt-repository**
-
-If you added the `apt` repository by using the [add-apt-repository](https://manpages.ubuntu.com/manpages/bionic/man1/add-apt-repository.1.html) command, then you can update the major release that the repository uses by using the [add-apt-repository](https://manpages.ubuntu.com/manpages/bionic/man1/add-apt-repository.1.html) command again.
-
-First, look for the repository string for the old version in `/etc/apt/sources.list`.
-
-And then, you can remove the repository for the old version by executing the [add-apt-repository](https://manpages.ubuntu.com/manpages/bionic/man1/add-apt-repository.1.html) command and providing the `--remove` option. For example, if you wanted to remove a [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106) repository, then you could do so by executing something like the following:
+You can update the major release that the repository uses by updating the [source list](https://manpages.ubuntu.com/manpages/noble/man5/sources.list.5.html) file in place. For example, if you wanted to change the repository from MariaDB 11.4 to [MariaDB 11.8](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.8/what-is-mariadb-118), and if the source list file was at `/etc/apt/sources.list.d/mariadb.sources`, then you could execute the following:
 
 ```bash
-sudo add-apt-repository --remove 'deb [arch=amd64,arm64,ppc64el] http://sfo1.mirrors.digitalocean.com/mariadb/repo/10.6/ubuntu bionic main'
-```
-
-After that, you can add the repository for the new version with the [add-apt-repository](https://manpages.ubuntu.com/manpages/bionic/man1/add-apt-repository.1.html) command. For example, if you wanted to use the repository to install [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106) on Ubuntu 18.04 LTS (Bionic), then you could use the following commands to add the MariaDB `apt` repository:
-
-```bash
-sudo apt-get install software-properties-common
-sudo add-apt-repository 'deb [arch=amd64,arm64,ppc64el] http://sfo1.mirrors.digitalocean.com/mariadb/repo/10.6/ubuntu bionic main'
+sudo sed -i 's/11\.4/11.8/g' /etc/apt/sources.list.d/mariadb.sources
 ```
 
 And then you would have to update the package cache by executing the following command:
@@ -185,41 +151,28 @@ And then you would have to update the package cache by executing the following c
 sudo apt update
 ```
 
-After that, the repository should refer to [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106) and you can [upgrade to the new version of MariaDB](installing-mariadb-deb-files.md#upgrading-to-a-new-version-of-mariadb).
-
-**Updating a Source List File**
-
-If you added the `apt` repository by creating a [source list](https://manpages.ubuntu.com/manpages/bionic/man5/sources.list.5.html) file in `/etc/apt/sources.list.d/`, then you can update the major release that the repository uses by updating the source list file in-place. For example, if you wanted to change the repository from [MariaDB 10.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/what-is-mariadb-106) to MariaDB 10.11, and if the source list file was at `/etc/apt/sources.list.d/MariaDB.list`, then you could execute the following:
-
-```bash
-sudo sed -i 's/10.6/10.11/' /etc/apt/sources.list.d/MariaDB.list
-```
-
-And then you would have to update the package cache by executing the following command:
-
-```bash
-sudo apt update
-```
-
-After that, the repository should refer to MariaDB 10.11 and you can [upgrade to the new version of MariaDB](installing-mariadb-deb-files.md#upgrading-to-a-new-version-of-mariadb).
+After that, the repository should refer to MariaDB 11.8 and you can [upgrade to the new version of MariaDB](installing-mariadb-deb-files.md#upgrading-to-a-new-version-of-mariadb).
 
 ### Importing the MariaDB GPG Public Key
 
-Before MariaDB can be installed, you also have to import the GPG public key that is used to verify the digital signatures of the packages in our repositories. This allows the `apt` utility to verify the integrity of the packages that it installs.
+Before MariaDB can be installed, `apt` needs the GPG public key that is used to verify the digital signatures of the packages in our repositories. This allows the `apt` utility to verify the integrity of the packages that it installs. Where the key goes depends on how you added the repository:
 
-For **MariaDB Community Server**, see the [MariaDB Community Server Debian / Ubuntu key](gpg.md#mariadb-community-server-debian-ubuntu-key) section of the [GPG](gpg.md) page for details on how to import the key used by those repositories on your Debian or Ubuntu system.
+* **MariaDB Package Repository setup script:** the script imports the keys itself, unless you run it with `--skip-key-import` or `--write-to-stdout`.
+* **MariaDB Repository Configuration Tool:** download the key to `/etc/apt/keyrings/mariadb-keyring.pgp`, as shown in [Using the MariaDB Repository Configuration Tool](installing-mariadb-deb-files.md#using-the-mariadb-repository-configuration-tool). The source list file's `Signed-By` field refers to that file.
+
+For details of the key used by **MariaDB Community Server** repositories, see the [MariaDB Community Server Debian / Ubuntu key](gpg.md#mariadb-community-server-debian-ubuntu-key) section of the [GPG](gpg.md) page.
 
 For **MariaDB Enterprise Server**, see the [MariaDB Enterprise GPG Keys](gpg.md#mariadb-enterprise-gpg-keys) section of the [GPG](gpg.md) page for details on how to import the key used by those repositories on your Debian or Ubuntu system.
 
 {% hint style="info" %}
-Starting with Debian 9 (Stretch), the [dirmngr](https://manpages.debian.org/stretch/dirmngr/dirmngr.8.en.html) package needs to be installed before the GPG public key can be imported. To install it, execute: `sudo apt install dirmngr`
+If you import the key from a keyserver (for example, with `gpg --recv-keys`), the [dirmngr](https://manpages.debian.org/trixie/dirmngr/dirmngr.8.en.html) package must be installed first. To install it, execute: `sudo apt install dirmngr`. Downloading the keyring file with `curl`, as shown above, doesn't need it.
 {% endhint %}
 
 Once the GPG public key is imported, you are ready to install packages from the repository.
 
 ### Installing MariaDB Packages with APT
 
-After the `apt` repository is configured, you can install MariaDB by executing the [apt-get](https://manpages.ubuntu.com/manpages/bionic/man8/apt-get.8.html) command. The specific command that you would use would depend on which specific packages that you want to install.
+After the `apt` repository is configured, you can install MariaDB by executing the [apt-get](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html) command. The specific command that you would use would depend on which specific packages that you want to install.
 
 #### Installing the Most Common Packages with APT
 
@@ -364,7 +317,7 @@ Starting with MariaDB 10.5, on most architectures the plugin package depends on 
 
 ### Installing Older Versions from the Repository
 
-The MariaDB `apt` repository contains the last few versions of MariaDB. To show what versions are available, use the [apt-cache](https://manpages.ubuntu.com/manpages/bionic/man8/apt-cache.8.html) command:
+The MariaDB `apt` repository contains the last few versions of MariaDB. To show what versions are available, use the [apt-cache](https://manpages.ubuntu.com/manpages/noble/man8/apt-cache.8.html) command:
 
 ```bash
 sudo apt-cache showpkg mariadb-server

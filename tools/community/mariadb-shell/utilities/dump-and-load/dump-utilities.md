@@ -25,7 +25,7 @@ The three dump utilities write a logical, parallel dump of a running MariaDB Ser
 Load any of these dumps with [`util.load_dump()`](load-dump-utility.md). To move data between two servers without writing files, use the [copy utilities](copy-utilities.md). For how a dump achieves consistency and how its chunks are written, see [How Dump and Load Work](how-dump-and-load-work.md). For the files a dump contains, see [What a Dump Carries](what-a-dump-carries.md).
 
 {% hint style="info" %}
-Options that exist only for MySQL HeatWave Service and other MySQL-only features (`ocimds`, `compatibility`, `lakehouseTarget`, data masking, libraries) are not available for MariaDB sources. The built-in help still lists some of them. `ocimds` and `compatibility` are refused with an error, `lakehouseTarget` cannot be used without `ocimds`, and the data masking and library options have no effect on a MariaDB server.
+MariaDB Shell has no dump options for MySQL HeatWave Service (`ocimds`, `compatibility`, `lakehouseTarget`). The options for other MySQL-only features (data masking, libraries) are not available for MariaDB sources: the built-in help still lists them, and they have no effect on a MariaDB server.
 {% endhint %}
 
 ## Syntax
@@ -59,6 +59,8 @@ Option names are accepted in camelCase (`--outputUrl`) or kebab-case (`--output-
 | `options` | A dictionary of options. Keys use camelCase, for example `{"threads": 8, "ddlOnly": True}`. |
 
 All three functions use the global session's connection and open additional connections with the same options (TLS, compression and so on), one per thread.
+
+The API Reference has the built-in help of [`util.dump_instance()`](../../api-reference/util.md#dump_instance), [`util.dump_schemas()`](../../api-reference/util.md#dump_schemas), and [`util.dump_tables()`](../../api-reference/util.md#dump_tables).
 
 ## Requirements
 
@@ -111,7 +113,7 @@ If the account lacks `LOCK TABLES` as well, the dump stops with error 52002 (`Un
 | `container/path` with `azureContainerName` | Azure Blob Storage. |
 | An OCI pre-authenticated request (PAR) URL | OCI Object Storage, through the PAR. |
 
-Remote storage options are described in [Object Storage](object-storage.md).
+Remote storage options are described in [Object Storage](object-storage/README.md).
 
 For a local directory:
 
@@ -251,7 +253,7 @@ ValueError: Target MariaDB version '99.0.0' is newer than the MariaDB version th
 | `osBucketName` | string | not set | OCI Object Storage bucket. Related options: `osNamespace`, `ociConfigFile`, `ociProfile`, `ociAuth`. |
 | `azureContainerName` | string | not set | Azure Blob Storage container. Related options: `azureConfigFile`, `azureStorageAccount`, `azureStorageSasToken`. |
 
-The bucket or container must already exist. Individual files are limited to 1.2 TiB. For every storage option, see [Object Storage](object-storage.md).
+The bucket or container must already exist. Individual files are limited to 1.2 TiB. For every storage option, see [Object Storage](object-storage/README.md).
 
 ## Examples
 

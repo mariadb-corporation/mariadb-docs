@@ -3450,6 +3450,15 @@ description: >-
 * Default: `true`
 * Description: Controls whether switchover waits for open transactions to finish before proceeding.
 
+[**use\_priority**](maxscale-monitors/mariadb-monitor/mariadb-monitor-settings.md#use_priority)
+
+* Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
+* Mandatory: No
+* Dynamic: Yes
+* Default: `false`
+* Introduced: MaxScale 26.10.1
+* Description: Use server priorities when selecting a primary.
+
 [**verify\_master\_failure**](maxscale-monitors/mariadb-monitor/mariadb-monitor-settings.md#verify_master_failure)
 
 * Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
@@ -3587,7 +3596,7 @@ description: >-
 * Type: count
 * Mandatory: No
 * Range: `[35, 2048]`
-* \*Default: `35`
+* Default: `128`
 * Description: Sets the length of the `id` column for automatically created tables.
 
 [**internal\_cache**](maxscale-protocols/maxscale-nosql-protocol-module/nosql-protocol-settings.md#internal_cache)
@@ -3847,7 +3856,7 @@ description: >-
 * Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: Yes
-* Default: `true`
+* Default: `true` (MaxScale < 25.10.3), `false` (MaxScale >= 25.10.3).
 * Description: Controls whether replication on other is reset and restarted after a read-write Diff session completes.
 
 [**retain\_faster\_statements**](maxscale-routers/maxscale-diff.md#retain_faster_statements)
@@ -3871,9 +3880,9 @@ description: >-
 * Type: count
 * Mandatory: No
 * Dynamic: Yes
-* Min: 100
-* Default: 1000
-* Description: Defines the number of samples collected to determine histrogram bin edges and counts.
+* Min: 100 (MaxScale < 25.10.3), 10 (MaxScale >= 25.10.3)
+* Default: 1000 (MaxScale < 25.10.3), 100 (MaxScale >= 25.10.3)
+* Description: Defines the number of samples collected to determine histogram bin edges and counts.
 
 [**service**](maxscale-routers/maxscale-diff.md#service)
 
@@ -3910,6 +3919,14 @@ description: >-
 * Dynamic: No
 * Default: `false`
 * Description: Create tables from `CREATE TABLE`
+
+[**odbc\_exclude\_tables**](maxscale-routers/maxscale-exasol-cdc.md#odbc_exclude_tables)
+
+* Type: stringlist
+* Mandatory: No
+* Dynamic: No
+* Default: `""`
+* Description: The schemas and tables not to replicate
 
 [**odbc\_include\_tables**](maxscale-routers/maxscale-exasol-cdc.md#odbc_include_tables)
 
@@ -4006,13 +4023,21 @@ description: >-
 * Default: `read_only`
 * Description: Determines whether the Exasolrouter appears as read-only or read-write to other MaxScale components.
 
+[**collect\_untranspiled\_statements**](maxscale-routers/maxscale-exasolrouter.md#collect_untranspiled_statements)
+
+* Type: [boolean](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
+* Mandatory: No
+* Dynamic: Yes
+* Default: `false`
+* Description: Sets whether the statements that could not be transpiled, but that Exasol executed as they were, are stored.
+
 [**gtid\_poll\_interval**](maxscale-routers/maxscale-exasolrouter.md#gtid_poll_interval)
 
 * Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: 1s
-* Description: Sets how often the GTID position is polled when `gtid_polling` is enabled.
+* Description: Deprecated alias of `poll_interval`.
 
 [**gtid\_polling**](maxscale-routers/maxscale-exasolrouter.md#gtid_polling)
 
@@ -4061,6 +4086,14 @@ description: >-
 * Default: 30s
 * Description: Sets the query timeout for a connection, overriding `QUERYTIMEOUT` in the connection string. A value of `0` leaves the connection string value in effect.
 
+[**poll\_interval**](maxscale-routers/maxscale-exasolrouter.md#poll_interval)
+
+* Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
+* Mandatory: No
+* Dynamic: Yes
+* Default: 1s
+* Description: Sets how often Exasol is polled for whether it can be reached and, if `gtid_polling` is enabled, for the GTID position.
+
 [**preprocessor**](maxscale-routers/maxscale-exasolrouter.md#preprocessor)
 
 * Type: string
@@ -4085,6 +4118,15 @@ description: >-
 * Dynamic: No
 * Default: true
 * Description: Determines whether the router quotes identifiers when converting a `COM_INIT_DB` packet to `OPEN SCHEMA`, and when transpiling internally with `preprocessor` set to `disabled`.
+
+[**statement\_failure\_errors**](maxscale-routers/maxscale-exasolrouter.md#statement_failure_errors)
+
+* Type: [enum](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `none`, `full`
+* Default: `none`
+* Description: Sets whether the error of a statement that Exasol rejected, and the message of the preprocessor if the statement could not be transpiled, are reported.
 
 #### [maxscale-gridgainrouter](maxscale-routers/maxscale-gridgainrouter.md)
 
@@ -4129,6 +4171,23 @@ description: >-
 * Dynamic: Yes
 * Default: 30s
 * Description: Sets the query timeout for a connection.
+
+[**poll\_interval**](maxscale-routers/maxscale-gridgainrouter.md#poll_interval)
+
+* Type: [duration](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
+* Mandatory: No
+* Dynamic: Yes
+* Default: 1s
+* Description: Sets how often GridGain is polled for whether it can be reached.
+
+[**statement\_failure\_errors**](maxscale-routers/maxscale-gridgainrouter.md#statement_failure_errors)
+
+* Type: [enum](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `none`, `full`
+* Default: `none`
+* Description: Sets whether the error of a statement that GridGain rejected is reported in the statement failures.
 
 #### [maxscale-kafkacdc](maxscale-routers/maxscale-kafkacdc.md)
 
@@ -4850,6 +4909,15 @@ description: >-
 * Mandatory: Yes
 * Dynamic: No
 * Description: Identifies the primary target cluster to which all write operations are directed.
+
+[**on\_unavailable\_target**](maxscale-routers/maxscale-smartrouter.md#on_unavailable_target)
+
+* Type: [enum](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `error`, `master`
+* Default: `error`
+* Description: Determines whether a query whose cluster is unavailable returns an error or is routed to the master.
 
 ***
 

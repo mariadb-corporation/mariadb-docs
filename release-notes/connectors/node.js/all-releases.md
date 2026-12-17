@@ -10,6 +10,7 @@ description: A list of all MariaDB Connector/Node.js releases
 
 | Release               | Release Date | Release Status         |
 |-----------------------|--------------| ---------------------- |
+| [3.5.6](3.x/3.5.6.md) | 2026-12-16   | Stable (GA)            |
 | [3.5.5](3.x/3.5.5.md) | 2026-11-05   | Stable (GA)            |
 | [3.5.4](3.x/3.5.4.md) | 2026-08-07   | Stable (GA)            |
 | [3.5.3](3.x/3.5.3.md) | 2026-06-09   | Stable (GA)            |
@@ -21,6 +22,7 @@ description: A list of all MariaDB Connector/Node.js releases
 
 | Release               | Release Date | Release Status |
 | --------------------- | ------------ | -------------- |
+| [3.4.9](3.x/3.4.9.md) | 2026-12-16   | Stable (GA)    |
 | [3.4.8](3.x/3.4.8.md) | 2026-11-05   | Stable (GA)    |
 | [3.4.7](3.x/3.4.7.md) | 2026-08-07   | Stable (GA)    |
 | [3.4.6](3.x/3.4.6.md) | 2026-06-09   | Stable (GA)    |
@@ -35,6 +37,7 @@ description: A list of all MariaDB Connector/Node.js releases
 
 | Release               | Release Date | Release Status |
 | --------------------- | ------------ | -------------- |
+| [3.3.6](3.x/3.3.6.md) | 2026-12-16   | Stable (GA)    |
 | [3.3.5](3.x/3.3.5.md) | 2026-11-05   | Stable (GA)    |
 | [3.3.4](3.x/3.3.4.md) | 2026-08-07   | Stable (GA)    |
 | [3.3.3](3.x/3.3.3.md) | 2026-06-09   | Stable (GA)    |
@@ -46,6 +49,7 @@ description: A list of all MariaDB Connector/Node.js releases
 
 | Release               | Release Date | Release Status |
 | --------------------- | ------------ | -------------- |
+| [3.2.7](3.x/3.2.7.md) | 2026-12-16   | Stable (GA)    |
 | [3.2.6](3.x/3.2.6.md) | 2026-11-05   | Stable (GA)    |
 | [3.2.5](3.x/3.2.5.md) | 2026-08-07   | Stable (GA)    |
 | [3.2.4](3.x/3.2.4.md) | 2026-06-09   | Stable (GA)    |

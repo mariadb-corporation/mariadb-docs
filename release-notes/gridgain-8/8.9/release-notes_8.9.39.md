@@ -16,7 +16,7 @@ GridGain 8.9.39 adds an option that reduces the disk space required for defragme
 
 ### Jetty 9.4 REST Module
 
-Starting with this release, the `ignite-rest-http` module, which is based on Jetty 9.4, is deprecated and will be removed in GridGain 8.10. Use the `ignite-rest-http-jetty-12` module, which requires Java 17 or later, instead. A node that uses the deprecated module logs a warning at startup. For details, see the [Jetty 12 REST Module](https://www.gridgain.com/docs/gridgain8/latest/developers-guide/restapi#jetty-12-rest-module-java-17) documentation.
+Starting with this release, the `ignite-rest-http` module, which is based on Jetty 9.4, is deprecated and will be removed in GridGain 8.10. Use the `ignite-rest-http-jetty-12` module, which requires Java 17 or later, instead. A node that uses the deprecated module logs a warning at startup.
 
 ### Mesos Integration Module
 

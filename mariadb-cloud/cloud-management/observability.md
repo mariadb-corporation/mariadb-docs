@@ -158,7 +158,7 @@ The following metrics are exported as part of the [metrics](observability.md#met
 * `maxscale_*`: MaxScale
 * `mariadb_xpand_*`: Xpand
 * `gridgain_*`: GridGain, including the query result cache
-* `exasol_*`: the Exasol node of [MariaDB Exa](../quickstart/htap-mariadb-exa.md), which is available as a private preview
+* `exasol_*`: the Exasol node of [MariaDB Exa](../quickstart/htap-mariadb-exa.md), which is in Public Preview, including its CDC replication (`exasol_maxscale_cdc_*`)
 
 The endpoint returns only the metrics for components your services run. For example, `maxscale_*` metrics appear only for services that include MaxScale.
 

@@ -63,6 +63,8 @@ Common categories of change that may prevent downgrading include:
 * **New InnoDB table formats**: Tables created or rebuilt in a format the older version does not recognize cannot be opened after the downgrade.
 * **Removed subsystems**: A subsystem removed in the newer version, such as the InnoDB change buffer removed in MariaDB 11.0 (MariaDB Enterprise Server 11.4), changes what the older version expects to find on disk.
 
+* **InnoDB-based binary logs**: A server running with `binlog_storage_engine=innodb` writes binary logs in a format that servers without InnoDB-based binlog support cannot read. From MariaDB 13.2, [mariadb-binlog --convert-engine-binlog](../../clients-and-utilities/logging-tools/mariadb-binlog/mariadb-binlog-options.md#convert-engine-binlog) can convert them to the legacy format. This converts the binary logs only; it does not make the data directory downgradable. See [Converting an InnoDB-Based Binary Log to the Legacy Format](../../clients-and-utilities/logging-tools/mariadb-binlog/using-mariadb-binlog.md#converting-an-innodb-based-binary-log-to-the-legacy-format).
+
 See [Version-Specific Considerations](downgrading-between-major-versions-of-mariadb.md#version-specific-considerations) for the cases that apply to currently supported versions.
 
 #### Configuration Compatibility

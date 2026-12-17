@@ -131,7 +131,7 @@ The following IAM policy grants these permissions. Replace `YOUR_BUCKET_NAME` wi
 ```
 
 {% hint style="warning" %}
-If you remove `s3:ListBucket` or `s3:PutObject`, or deny them in a bucket policy, scheduled external backups fail the bucket check that runs before each backup. Without `s3:GetObject`, MariaDB Cloud cannot read the backup inventory or restore from the bucket, so existing backups might not appear in the backup list even though the files are still in your bucket.
+If you remove `s3:ListBucket` or `s3:PutObject`, or deny them in a bucket policy, scheduled external backups fail the bucket check that runs before each backup. Without `s3:GetObject`, MariaDB Cloud cannot read the backup inventory or restore from the bucket, so your external backups no longer appear in the backup list, even though the files are still in your bucket.
 {% endhint %}
 
 {% hint style="info" %}
@@ -145,6 +145,23 @@ MariaDB Cloud doesn't delete or expire backup files in your bucket. Configure an
 {% hint style="info" %}
 When you create an external backup schedule in the MariaDB Cloud console, **Test Connection** checks that the credentials can list the bucket (`s3:ListBucket`). It doesn't test `s3:PutObject` or `s3:GetObject`, so a successful test doesn't confirm that backups can be uploaded or restored.
 {% endhint %}
+
+### Backup File Format
+
+MariaDB Cloud writes each backup to its own folder in your bucket. The folder name starts with the backup date and time (`YYYYmmdd_HHMMSS`) and also includes the service, the node number, and the backup ID. Inside the folder, the backup is a compressed stream split into numbered files of up to 250 MB each:
+
+| Backup type | File names | Contents |
+| --- | --- | --- |
+| Physical (`mariabackup`) | `skybackup.gz_00000`, `skybackup.gz_00001`, and so on | A `mariabackup` backup in `xbstream` format, compressed with `pigz` (gzip format). |
+| Logical (`mariadb-dump`) | `skydump_<databases>.gz_00000`, `skydump_<databases>.gz_00001`, and so on | The SQL statements from `mariadb-dump`, compressed with `pigz` (gzip format). |
+
+The GTID position of a physical backup is stored in the backup's metadata, in the backup inventory in the `backup_manager/` folder of your bucket. For logical backups, see [GTID Considerations for Logical Dumps](#gtid-considerations-for-logical-dumps).
+
+MariaDB Cloud reads these files back when you restore, so don't rename, merge, or delete them. To extract a physical backup yourself, join the files in order, decompress them, and unpack the stream with `mbstream`:
+
+```bash
+cat skybackup.gz_* | pigz -dc | mbstream -x -C /path/to/restore-directory
+```
 
 ### Limitations
 

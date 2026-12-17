@@ -204,7 +204,7 @@ MariaDB and MySQL have differing [GTID](../../../ha-and-performance/standard-rep
 ## See Also
 
 * [Function Differences Between MariaDB 11.4 and MySQL 8.0](function-differences-between-mariadb-11-4-and-mysql-8-0.md)
-* [System Variable Differences Between MariaDB Rolling and MySQL 8.0](../system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-rolling-and-mysql-8-0.md)
+* [System Variable Differences Between MariaDB Rolling and MySQL 8.4 LTS](../system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-rolling-and-mysql-8-4-lts.md)
 * [MariaDB versus MySQL - Compatibility](../mariadb-vs-mysql-compatibility.md)
 * [MariaDB versus MySQL - Features](../mariadb-vs-mysql-features.md)
 
