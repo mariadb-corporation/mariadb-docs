@@ -225,18 +225,18 @@ sandbox.deploy(3320, {"password": "sandbox-root-pw", "mariadbdPath": "/opt/mysql
 
 ## Sandbox Server Packages
 
-Each MariaDB Shell release on [GitHub](https://github.com/mariadb-corporation/mariadb-shell/releases) also carries minimal MariaDB Server packages for sandboxes, with the checksums in `SERVER_SHA256SUMS`. The 26.9.5 release includes MariaDB Server 11.8.9, 12.3.3, and 13.1.1 for each supported platform, named like the shell packages with a `-sandbox` suffix:
+Each MariaDB Shell release on [GitHub](https://github.com/mariadb-corporation/mariadb-shell/releases) also carries minimal MariaDB Server packages for sandboxes, with the checksums in `SERVER_SHA256SUMS`. A release includes one package per supported platform for each MariaDB Server series it carries, such as 11.8, 12.3, and 13.2, named like the shell packages with a `-sandbox` suffix:
 
 ```text
-mariadb-13.1.1-linux-glibc2.34-x86-64bit-sandbox.tar.gz
-mariadb-13.1.1-linux-glibc2.34-arm-64bit-sandbox.tar.gz
-mariadb-13.1.1-macos15-x86-64bit-sandbox.tar.gz
-mariadb-13.1.1-macos26-arm-64bit-sandbox.tar.gz
-mariadb-13.1.1-windows-x86-64bit-sandbox.tar.gz
-mariadb-13.1.1-windows-arm-64bit-sandbox.tar.gz
+mariadb-<version>-linux-glibc2.34-x86-64bit-sandbox.tar.gz
+mariadb-<version>-linux-glibc2.34-arm-64bit-sandbox.tar.gz
+mariadb-<version>-macos15-x86-64bit-sandbox.tar.gz
+mariadb-<version>-macos15-arm-64bit-sandbox.tar.gz
+mariadb-<version>-windows-x86-64bit-sandbox.tar.gz
+mariadb-<version>-windows-arm-64bit-sandbox.tar.gz
 ```
 
-The packages contain only what a sandbox needs, such as the server, `mariadb-install-db`, and `mariadb-admin`. The Linux packages run on distributions with glibc 2.34 or later, such as RHEL 9, Ubuntu 22.04, and Debian 12. Every package includes its own OpenSSL libraries, and the Windows packages also include the Visual C++ runtime, so nothing else needs to be installed.
+The packages contain only what a sandbox needs, such as the server, `mariadb-install-db`, and `mariadb-admin`. The Linux packages run on distributions with glibc 2.34 or later, such as RHEL 9, Ubuntu 22.04, and Debian 12. The macOS packages run on macOS 15 or later, on Intel and Apple silicon, like the shell. Every package includes its own OpenSSL libraries, and the Windows packages also include the Visual C++ runtime, so nothing else needs to be installed. At the top of each package are the server's license and third-party notices (`COPYING`, `THIRDPARTY`, `CREDITS`, and `README.md`), and OpenSSL's license (`LICENSE.OpenSSL`). The binaries in the macOS packages are signed by MariaDB and notarized by Apple, and those in the Windows packages carry MariaDB's Authenticode signature: Gatekeeper accepts a macOS package downloaded with a browser, and Windows names MariaDB as the publisher of the Windows binaries.
 
 Neither the `sandbox` plugin nor the installation scripts download these packages. Download one, verify it, unpack it, and point `mariadbdPath` at it, or put its `bin` directory on the `PATH`:
 

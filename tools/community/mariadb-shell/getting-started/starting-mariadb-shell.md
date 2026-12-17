@@ -65,7 +65,7 @@ The following options control how the shell obtains the password:
 | `--no-password` | Connect with an empty password and don't prompt. |
 | `--passwords-from-stdin` | Read passwords from standard input instead of the terminal, for example in scripts. |
 
-The shell also reads connection options from the `[mariadb-shell]`, `[mysqlsh]`, and `[client]` groups of your option files. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md).
+The shell also reads connection options from the `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]` groups of your option files. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md).
 
 For all connection methods, including sockets, TLS, and SSH tunnels, see [Connecting to a Server](../connecting/). For working with the session once it is open, see [Sessions](sessions.md).
 

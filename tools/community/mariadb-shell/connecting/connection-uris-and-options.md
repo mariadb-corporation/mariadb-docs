@@ -158,15 +158,19 @@ The following options are valid for use either in a URI or in a dictionary:
 * ssl-crlpath: The path of directory that contains certificate revocation list files.
 * ssl-fp: The server certificate's fingerprint, in hexadecimal (SHA-1 to SHA-512). Requires TLS, and is checked instead of the certificate authority and the host name.
 * ssl-fplist: The path to a file with the accepted server certificate fingerprints, one per line. Requires TLS, and is checked instead of the certificate authority and the host name.
-* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites.
+* ssl-cipher: The list of permissible encryption ciphers. With OpenSSL, the list also selects the TLS v1.3 cipher suites. Cannot be combined with tls-ciphersuites.
 * tls-version: List of protocols permitted for secure connections.
+* tls-ciphersuites: List of TLS v1.3 ciphers to use. Requires OpenSSL.
 * auth-method: Authentication method.
 * enable-cleartext-plugin: Allow mysql\_clear\_password, which sends the password unencrypted, on a mysql:// connection. Boolean option, default value "false".
+* get-server-public-key: Accepted for compatibility. The public key the server requires for RSA key pair-based password exchange is always requested from the server, unless server-public-key-path gives a copy of it.
 * server-public-key-path: The path name to a file containing a client-side copy of the public key required by the server for RSA key pair-based password exchange. Used by the sha256\_password and caching\_sha2\_password authentication plugins on a connection without TLS.
 * connect-timeout: The connection timeout in milliseconds. If not provided a default timeout of 10 seconds will be used. Specifying a value of 0 disables the connection timeout.
 * compression: Enable compression in client/server protocol.
+* compression-level: Use this zstd compression level in the client/server protocol.
 * connection-attributes: List of connection attributes to be registered at the PERFORMANCE\_SCHEMA connection attributes tables.
 * local-infile: Enable/disable LOAD DATA LOCAL INFILE.
+* init-command: An SQL statement to execute after connecting to the server, and again after a reconnection. If it fails, so does the connection.
 * net-buffer-length: The buffer size for TCP/IP and socket communication.
 * client-interactive: Enable/disable interactive mode for the session.
 * can-handle-expired-passwords: Enable handling of expired account passwords.
@@ -182,7 +186,6 @@ The following options are also valid when a dictionary is used:
 * user: the user name to be used on the connection.
 * password: the password. If omitted or set to `null`, a stored password is used if available; otherwise, it is prompted for.
 * no-password: if `true`, sets an empty password and prevents prompting for it.
-* password1: alias for password. Takes precedence over password.
 * host: the hostname or IP address to be used on the connection.
 * port: the port to be used in a TCP connection.
 * socket: the socket file name to be used on a connection through unix sockets.
@@ -291,9 +294,11 @@ MariaDB Shell logs in with whichever authentication plugin the account uses; you
 | `mysql_native_password` | Built in |
 | `ed25519` | `client_ed25519` |
 | `parsec` | `parsec` |
-| `pam` | `dialog`, or `mysql_clear_password` when the server sets `pam_use_cleartext_plugin` |
+| `pam` | `dialog` (built in), or `mysql_clear_password` when the server sets `pam_use_cleartext_plugin` |
 | `gssapi` | `auth_gssapi_client`. On Linux it uses the system Kerberos libraries (`libgssapi_krb5.so.2`, from the `krb5-libs` or `libgssapi-krb5-2` package). It logs in with your Kerberos ticket, so with `auth-method=auth_gssapi_client` MariaDB Shell doesn't ask for a password. |
 | `caching_sha2_password`, `sha256_password` | `caching_sha2_password`, `sha256_password` |
+
+With `dialog`, the server can ask more than the password, for example a one-time code, or the password again after a wrong one. MariaDB Shell answers the first password question with the password you gave and asks you the other questions the way it asks for a password: at its prompt, or as prompt objects in JSON output (`--json`).
 
 If a client plugin is missing, the login fails with `Plugin <name> could not be loaded`. MySQL Shell's own client plugins, `authentication_kerberos_client`, `authentication_ldap_sasl_client`, `authentication_oci_client` and `authentication_openid_connect_client`, are not included: naming one in `auth-method` is an error. For Kerberos with MariaDB Server, use `auth_gssapi_client`.
 
@@ -378,10 +383,10 @@ You can pass a URI as the first argument of `mariadb-shell`, or with `--uri`, an
 | `--no-password` | Connect without a password and don't prompt for one. |
 | `--passwords-from-stdin` | Read passwords from standard input instead of the terminal. |
 | `-D`, `--schema=<name>`, `--database=<name>` | The default schema. |
-| `--connect-timeout=<ms>` | The connection timeout, in milliseconds. |
+| `--connect-timeout=<ms>` | The connection timeout, in milliseconds. In a client group of an option file, such as `[client]`, it's in seconds, as for the `mariadb` client. See [Option Files and Login Paths](option-files-and-login-paths.md). |
 | `-C`, `--compress[=<value>]` | Protocol compression. See [Compressed Connections](compressed-connections.md). |
 | `--local-infile[=<bool>]` | Allow or refuse `LOAD DATA LOCAL INFILE`. |
-| `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-fp`, `--ssl-fplist`, `--ssl-cipher`, `--tls-version` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
+| `--ssl-mode`, `--ssl-ca`, `--ssl-capath`, `--ssl-cert`, `--ssl-key`, `--ssl-crl`, `--ssl-crlpath`, `--ssl-fp`, `--ssl-fplist`, `--ssl-cipher`, `--tls-version`, `--tls-ciphersuites` | TLS settings. See [Encrypted Connections](encrypted-connections.md). |
 | `--ssh`, `--ssh-identity-file`, `--ssh-config-file` | An SSH tunnel. See [SSH Tunnels](ssh-tunnels.md). |
 | `--credential-store-helper`, `--save-passwords` | The credential store. See [Credential Store](credential-store.md). |
 
