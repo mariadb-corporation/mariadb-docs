@@ -138,7 +138,7 @@ If things are setup correctly as described earlier, one should never get duplica
 To fix this:
 
 * Use [SET GLOBAL SQL\_SLAVE\_SKIP\_COUNTER](../../reference/sql-statements/administrative-sql-statements/replication-statements/set-global-sql_slave_skip_counter.md) to skip the error.
-* Use \`mariadb-binlog --base64-output=decode-rows --verbose --start-position= binlog-name\` to see what is missing and apply the changes missing on the server (minus the conflict).
+* Use `mariadb-binlog --base64-output=decode-rows --verbose --start-position=<position> <binlog-name>` to see what is missing and apply the changes missing on the server (minus the conflict).
 
 ## Multi-Master Ring Replication through slaves
 
