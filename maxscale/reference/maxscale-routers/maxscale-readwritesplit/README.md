@@ -159,7 +159,7 @@ Session commands include for example:
 {% hint style="warning" %}
 A session command executed inside a transaction is still routed to all backends, not only to the primary that runs the transaction. If the command reads data that the transaction has changed, it gets a different result on the primary than on the replicas, and the session state differs between servers.
 
-```
+```sql
 CREATE TABLE t1(id INT);
 INSERT INTO t1 VALUES (1);
 
