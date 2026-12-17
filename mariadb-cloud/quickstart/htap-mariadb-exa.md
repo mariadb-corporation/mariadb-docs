@@ -1,7 +1,4 @@
 ---
-hidden: true
-noIndex: true
-noRobotsIndex: true
 icon: chart-mixed
 ---
 
@@ -108,7 +105,7 @@ Data reaches Exa through the binary log and MaxScale CDC. That path is **out of 
 
 When you add Exa to a service, or launch a service with Exa, MariaDB first copies the existing data to Exa, and then replication starts. The copy includes the MariaDB users with their permissions. When the copy ends, the row counts and the grants in Exa match the source. The **CDC** tab in **Service overview** shows the progress of the copy.
 
-If replication hits an error, it stops and reports the error. It doesn't skip the failed change.
+If a change can't be applied to Exa, replication skips it, logs a warning, and continues. The data in Exa can then differ from the data in MariaDB.
 
 #### **Replication lag**
 
@@ -304,7 +301,7 @@ Deep Dive: For a full list of supported SQL functions, detailed data type mappin
 
 **Service limits**
 
-* A single transaction larger than about 50 MB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
+* A single transaction larger than about 3 GB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
 * When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
 * Restoring MariaDB from a backup breaks CDC replication and leaves Exa in an inconsistent state relative to the restored MariaDB data.
 * Rows written to MariaDB while the Exasol node restarts can be lost: they never reach Exa, so they are not returned on port 3311.

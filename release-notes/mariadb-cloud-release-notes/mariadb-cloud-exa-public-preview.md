@@ -3,15 +3,12 @@ description: >-
   MariaDB Cloud December 2026 is a Public Preview release. It moves MariaDB Exa
   to Public Preview and lets you add, stop, start, and remove Exa on an existing
   MariaDB Provisioned service.
-hidden: true
-noIndex: true
-noRobotsIndex: true
 icon: rocket-launch
 ---
 
 # MariaDB Cloud Release Notes: MariaDB Exa Public Preview
 
-**Release Date:** December 2026
+**Release Date:** 17 December 2026
 
 This release is a Public Preview release.
 
@@ -32,7 +29,7 @@ This release moves MariaDB Exa from Private Preview to Public Preview and adds c
 * **Replication monitoring:** **Service overview** has a **CDC** tab with replication lag, state, initial copy progress, users copy, and throughput panels. The **Lags** panel has a **Replication lag to Exasol** chart.
 * **Scaling menu:** **Scale nodes vertically** and **Scale storage** moved under **Manage** → **Exa**. You can't scale Exa while it is stopped.
 * **Initial copy and users copy:** the initial copy includes the MariaDB users with their permissions, and the row counts and grants in Exa match the source when it ends.
-* **Replication errors:** replication stops and reports an error instead of skipping the failed change.
+* **Replication errors:** if a change can't be applied to Exa, replication skips it, logs a warning, and continues. The data in Exa can then differ from MariaDB.
 * **MaxScale 26.10:** Exa services run MaxScale 26.10 with no MaxScale license needed.
 * **Exasol version:** Exa runs Exasol 2025.1.16 (LTS).
 
@@ -51,7 +48,7 @@ For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/s/vPz15Lz0Iw3P
 
 * The first copy reads from one replica. That replica stops receiving changes until the copy ends.
 * The only way to rebuild tables in Exa, or to recover from a replication error, is to remove Exa and add it again.
-* A single transaction larger than about 50 MB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
+* A single transaction larger than about 3 GB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
 * When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
 * Restoring MariaDB from a backup breaks CDC replication and leaves Exa in an inconsistent state relative to the restored MariaDB data.
 * Rows written to MariaDB while the Exasol node restarts can be lost: they never reach Exa, so they are not returned on port 3311.
