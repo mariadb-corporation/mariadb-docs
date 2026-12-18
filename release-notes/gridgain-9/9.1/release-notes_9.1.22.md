@@ -42,7 +42,7 @@ Statement statement = client.sql().statementBuilder()
 
 ### SqlBatchException.UpdateCounters in .NET Clients
 
-When a batch SQL execution fails, .NET clients [now expose](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/dotnet#error-handling) `SqlBatchException.UpdateCounters` — a list containing the number of rows affected by each statement that completed successfully before the failure, in batch command order. If the failure occurs before any statement executes, the list is empty.
+When a batch SQL execution fails, .NET clients [now expose](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/dotnet#error-handling) `SqlBatchException.UpdateCounters` — a list containing the number of rows affected by each statement that completed successfully before the failure, in batch command order. If the failure occurs before any statement executes, the list is empty.
 
 ```csharp
 try

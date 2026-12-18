@@ -62,7 +62,7 @@ This release features major changes in migration tools:
 
 ### Windows Support for C++ Client
 
-With this release, you can use the [C++ client](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/cpp) on Windows systems with MSVC toolchain versions 2017, 2019 and 2022.
+With this release, you can use the [C++ client](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/cpp) on Windows systems with MSVC toolchain versions 2017, 2019 and 2022.
 
 ## Improvements and Fixed Issues
 

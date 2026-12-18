@@ -99,7 +99,7 @@ public sealed class PocoMapper : IMapper<Poco> {}
 IJobTarget<Poco> target = JobTarget.Colocated("PUBLIC.MY_TABLE", key, new PocoMapper());
 ```
 
-For more details on usage of `IMapper<T>` see corresponding [SQL](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/dotnet#sql-api) and [Partition Manager](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/dotnet#partition-management) API sections.
+For more details on usage of `IMapper<T>` see corresponding [SQL](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/dotnet#sql-api) and [Partition Manager](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/dotnet#partition-management) API sections.
 
 #### .NET Client AOT Compilation
 
@@ -192,7 +192,7 @@ GridGain JDBC driver was reworked in GridGain 9.1.16. The new driver is only com
 
 #### Apache Ignite 3 Clients
 
-Apache Ignite thin clients are not compatible with GridGain. When switching to GridGain, change the dependency to GridGain client as described in the [GridGain client documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/java).
+Apache Ignite thin clients are not compatible with GridGain. When switching to GridGain, change the dependency to GridGain client as described in the [GridGain client documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/java).
 
 ## Known Limitations
 
