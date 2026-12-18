@@ -8,6 +8,7 @@ description: A list of all MariaDB Connector/ODBC releases
 
 | Release                 | Release Date | Release Status         |
 | ----------------------- | ------------ | ---------------------- |
+| [3.2.11](3.2/3.2.11.md) | 2026-12-18   | Stable (GA)            |
 | [3.2.10](3.2/3.2.10.md) | 2026-10-05   | Stable (GA)            |
 | [3.2.9](3.2/3.2.9.md)   | 2026-07-07   | Stable (GA)            |
 | [3.2.8](3.2/3.2.8.md)   | 2025-12-19   | Stable (GA)            |
@@ -24,6 +25,7 @@ description: A list of all MariaDB Connector/ODBC releases
 
 | Release                 | Release Date | Release Status         |
 | ----------------------- | ------------ | ---------------------- |
+| [3.1.25](3.1/3.1.25.md) | 2026-12-18   | Stable (GA)            |
 | [3.1.24](3.1/3.1.24.md) | 2026-10-05   | Stable (GA)            |
 | [3.1.23](3.1/3.1.23.md) | 2026-07-07   | Stable (GA)            |
 | [3.1.22](3.1/3.1.22.md) | 2025-05-30   | Stable (GA)            |
