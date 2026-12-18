@@ -182,6 +182,7 @@ def find_columns(pattern, **options):
 | `shell` | Whether the function is available in the shell. The default is `True`. |
 | `cli` | Whether the function is also available through [command line integration](../using-mariadb-shell/command-line-integration.md). The default is `False`, and `cli=True` requires `shell=True`. |
 | `mcp` | Offers the function as a tool of the MariaDB MCP Server. See [Offering a Function as an MCP Tool](#offering-a-function-as-an-mcp-tool). With `shell=False`, the function is an MCP tool only. |
+| `msm` | Offers the function as an extension of MSM, the schema management plugin. See [Offering a Function as an MSM Extension](#offering-a-function-as-an-msm-extension). |
 
 The decorator wraps your function: if it raises an exception, the shell shows the message to the user and writes the traceback to the log at `debug` level. Raise `mysqlsh.Error("message")` for errors that the user should act on.
 
@@ -241,6 +242,42 @@ Raise `mysqlsh.Error("message")` to refuse a call; the agent receives the messag
 MariaDB Shell only checks that `mcp` is a dictionary. The MCP server checks its keys and values when it starts: it doesn't serve a tool whose definition has a mistake, and its log says why. A result of `run_sql()` reaches the agent as its rows. A plugin that uses `mcp` needs a shell that supports it, so declare the version with `@plugin(shell_version_min=...)`.
 
 An extension group is not served just because its plugin is installed. Name it in `mcp start-server --functionGroups`, or have every server serve it by default with `mcp setup --extensionGroups=orders`. `mcp setup --show` lists the groups that the loaded plugins offer. A multi-tenant server serves no extension groups.
+
+### Offering a Function as an MSM Extension
+
+MSM (`msm`), the MariaDB Schema Management plugin, manages a database schema as a project of SQL scripts. Any plugin can add functions that work on such a project, for example one that generates audit log triggers for the schema's tables, by passing `msm` to `@plugin_function`. MSM lists them with `msm.listExtensions()` and runs them with `msm.runExtension()`, the MariaDB MCP Server offers them to agents, and the MariaDB VS Code extension shows them in its MSM Extension wizard.
+
+```python
+@plugin_function("auditLog.generateTriggers", cli=True, msm={
+    "caption": "Generate audit log triggers",
+    "icon": "history",
+    "targets": ["project", "schema", "table"],
+    "objects": {"kinds": ["tables"], "default": "all"},
+})
+def generate_triggers(schema_project_path, objects=None, row_id_type="UUID"):
+    """Generates the audit log triggers of a schema project.
+
+    Args:
+        schema_project_path (str): The path to the schema project.
+        objects (dict): The tables to audit, {"tables": [names]}.
+        row_id_type (str): The type of the logged row ids.
+    """
+    from msm_plugin.lib import extension_api
+    ...
+```
+
+The function's first parameter is the project's path. MSM fills in `objects`, the objects the user selected, or `object`, the one object an extension works on; every other parameter is a value the user is asked for. The description and the parameters come from the docstring, as for every plugin function. The `msm` dictionary adds what a docstring can't say:
+
+| Key | Description |
+| --- | --- |
+| `caption` | The extension's name in a list. The docstring's first line by default. |
+| `icon` | The name of a [codicon](https://microsoft.github.io/vscode-codicons/dist/codicon.html). |
+| `targets` | Where the extension is offered: `project`, `schema`, or an object kind such as `table`. |
+| `objects` | `{"kinds": [...], "default": "all"}`: the extension works on a selection of objects of these kinds, such as `tables` or `views`. |
+| `object` | `{"kinds": [...]}`: the extension works on one object of these kinds, such as `view`. |
+| `parameters` | A caption and a list of `choices` per parameter. |
+
+MariaDB Shell only checks that `msm` is a dictionary. MSM checks its keys and lists an extension whose definition has a mistake under `problems` of `msm.listExtensions()`, with the reason. The extension reads and changes the project through `msm_plugin.lib.extension_api`, documented in the MSM plugin's `docs/extensions.md`. An MCP server started without `--gui` runs only the extensions allowed with `mcp setup --msmExtensions`.
 
 ## Example: A Schema Explorer Plugin
 
