@@ -25,7 +25,7 @@ SHOW CREATE TABLE middleint_example\G
        Table: middleint_example
 Create Table: CREATE TABLE `middleint_example` (
   `example` mediumint(9) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

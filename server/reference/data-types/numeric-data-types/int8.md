@@ -32,7 +32,7 @@ SHOW CREATE TABLE int8_example\G
        Table: int8_example
 Create Table: CREATE TABLE `int8_example` (
   `example` bigint(20) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>

@@ -71,7 +71,7 @@ SHOW CREATE TABLE t\G
        Table: t
 Create Table: CREATE TABLE `t` (
   `x` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci WITH SYSTEM VERSIONING
 ```
 
 Similarly, system versioning can be removed from a table:
@@ -86,7 +86,7 @@ SHOW CREATE TABLE t\G
        Table: t
 Create Table: CREATE TABLE `t` (
   `x` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 You can also add system versioning with all columns created explicitly:
@@ -107,7 +107,7 @@ Create Table: CREATE TABLE `t` (
   `ts` timestamp(6) GENERATED ALWAYS AS ROW START,
   `te` timestamp(6) GENERATED ALWAYS AS ROW END,
   PERIOD FOR SYSTEM_TIME (`ts`, `te`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci WITH SYSTEM VERSIONING
 ```
 
 {% tabs %}

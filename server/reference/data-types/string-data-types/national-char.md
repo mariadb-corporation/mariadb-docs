@@ -27,7 +27,7 @@ SHOW CREATE TABLE national_char_example\G
        Table: national_char_example
 Create Table: CREATE TABLE `national_char_example` (
   `example` char(32) CHARACTER SET utf8mb3 DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ## External References

@@ -118,7 +118,7 @@ SHOW CREATE TABLE mariadb5312_timestamp\G
 Create Table: CREATE TABLE `mariadb5312_timestamp` (
   `ts0` timestamp /* mariadb-5.3 */ NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `ts6` timestamp(6) /* mariadb-5.3 */ NOT NULL DEFAULT '0000-00-00 00:00:00.000000'
-) ENGINE=MyISAM DEFAULT CHARSET=latin1
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ## Examples

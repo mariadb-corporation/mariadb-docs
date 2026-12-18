@@ -71,7 +71,7 @@ SHOW CREATE TABLE mariadb5312_datetime\G
 Create Table: CREATE TABLE `mariadb5312_datetime` (
   `dt0` datetime /* mariadb-5.3 */ DEFAULT NULL,
   `dt6` datetime(6) /* mariadb-5.3 */ DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ## Examples
