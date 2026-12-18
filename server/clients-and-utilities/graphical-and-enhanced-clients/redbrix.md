@@ -1,6 +1,6 @@
 ---
 description: >-
-  Redbrix is a zero-install front-end for MariaDB, MySQL and PostgreSQL
+  Redbrix is a zero-install front end for MariaDB, MySQL and PostgreSQL
   databases aimed at non-technical users.
 ---
 
