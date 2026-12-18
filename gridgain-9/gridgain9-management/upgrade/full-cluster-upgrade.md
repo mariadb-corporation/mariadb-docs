@@ -83,6 +83,10 @@ Run a sample of read operations against pre-existing tables to confirm that the 
 
 Check the standard cluster health metrics. Persistent state recovery happens during node startup; errors surfaced during this phase usually point at storage or cluster-state issues.
 
+#### Check Row-Level Security Policies
+
+{% include "../../.gitbook/includes/rls-policies-after-upgrade.md" %}
+
 ## What the Cluster Does at First Start on the New Version
 
 When you start a cluster on new binaries against existing persistent state, the cluster:
