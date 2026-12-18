@@ -51,6 +51,7 @@ Add the options to the `[mysqld]` section of your `my.cnf` file.
 
 * Description: Secret key for plain-text authentication on the listener for read requests. If the option is not set, a random 16-character secret is generated at startup, so authentication is always enabled unless you set the option to an empty string. In MariaDB 10.6, and in releases of later series before 10.11.19, 11.4.13, 11.8.9, 12.3.3, and 13.0.2, authentication is enabled only when the option is set.
 * Command line: `--handlersocket-plain-secret="value"`
+* Scope: Global
 * Dynamic: No
 * Type: string
 * Default Value: A random 16-character secret (from 10.11.19, 11.4.13, 11.8.9, 12.3.3, and 13.0.2); empty in 10.6 and earlier releases
@@ -59,6 +60,7 @@ Add the options to the `[mysqld]` section of your `my.cnf` file.
 
 * Description: Secret key for plain-text authentication on the listener for write requests. If the option is not set, it takes the value of [handlersocket\_plain\_secret](#handlersocket_plain_secret). In MariaDB 10.6, and in releases of later series before 10.11.19, 11.4.13, 11.8.9, 12.3.3, and 13.0.2, authentication is enabled only when the option is set.
 * Command line: `--handlersocket-plain-secret-wr="value"`
+* Scope: Global
 * Dynamic: No
 * Type: string
 * Default Value: The value of `handlersocket_plain_secret` (from 10.11.19, 11.4.13, 11.8.9, 12.3.3, and 13.0.2); empty in 10.6 and earlier releases
@@ -161,6 +163,7 @@ Add the options to the `[mysqld]` section of your `my.cnf` file.
 * Scope: Global
 * Dynamic: No
 * Type: number
+* Default Value: `12`
 * Range: `0` to `3600`
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
