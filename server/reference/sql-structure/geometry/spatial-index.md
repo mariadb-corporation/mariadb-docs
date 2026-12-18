@@ -41,7 +41,7 @@ DROP INDEX sp_index ON geom;
 
 ### Data-at-Rest Encryption
 
-If [innodb\_checksum\_algorithm](../../../clients-and-utilities/administrative-tools/innochecksum.md) is set to `full_crc32` or `strict_full_crc32`, and if the table does not use [ROW\_FORMAT=COMPRESSED](../../../server-usage/storage-engines/innodb/innodb-row-formats/), InnoDB spatial indexes are encrypted if the table is encrypted.
+If [innodb\_checksum\_algorithm](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_checksum_algorithm) is set to `full_crc32` or `strict_full_crc32`, and if the table does not use [ROW\_FORMAT=COMPRESSED](../../../server-usage/storage-engines/innodb/innodb-row-formats/), InnoDB spatial indexes are encrypted if the table is encrypted.
 
 See [MDEV-12026](https://jira.mariadb.org/browse/MDEV-12026) for more information.
 

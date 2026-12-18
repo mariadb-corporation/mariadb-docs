@@ -7,7 +7,7 @@ description: >-
 
 User-defined variables are variables which can be created by the user and exist in the session. This means that no one can access user-defined variables that have been set by another user, and when the session is closed these variables expire. However, these variables can be shared between several queries and [stored programs](../../../server-usage/stored-routines/).
 
-User-defined variables names must be preceded by a single _at_ character (`@`). While it is safe to use a reserved word as a user-variable name, the only allowed characters are ASCII letters, digits, dollar sign (`$`), underscore (`_`) and dot (`.`). If other characters are used, the name can be quoted in one of the following ways:
+User-defined variables names must be preceded by a single _at_ character (`@`). While it is safe to use a reserved word as a user-variable name, the only allowed characters are letters (including non-ASCII letters of the connection character set), digits, dollar sign (`$`), underscore (`_`) and dot (`.`). If other characters are used, the name can be quoted in one of the following ways:
 
 * @`var_name`
 * @'var\_name'
@@ -47,7 +47,7 @@ User-defined variables can be used in most MariaDB's statements and clauses whic
 They must be used to [PREPARE](../../sql-statements/prepared-statements/prepare-statement.md) a prepared statement:
 
 ```sql
-@sql = 'DELETE FROM my_table WHERE c>1;';
+SET @sql = 'DELETE FROM my_table WHERE c>1;';
 PREPARE stmt FROM @sql;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;

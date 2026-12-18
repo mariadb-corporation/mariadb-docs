@@ -8,7 +8,7 @@ description: >-
 
 ## Overview
 
-See [YEAR](../../sql-functions/date-time-functions/year.md).
+See [YEAR](year-data-type.md).
 
 ## EXAMPLES
 

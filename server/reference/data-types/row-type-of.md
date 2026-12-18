@@ -8,7 +8,7 @@ description: >-
 
 ## Overview
 
-This is special declaration only available inside a stored procedure.
+This is a special declaration, available in `DECLARE` statements inside stored programs (procedures, functions, triggers, events, and anonymous `BEGIN NOT ATOMIC` blocks) and in stored procedure and function parameter declarations.
 
 ## EXAMPLES
 

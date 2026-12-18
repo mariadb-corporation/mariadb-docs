@@ -19,7 +19,6 @@ A typical use case is when one needs to store items that may have many different
 The table should have a blob column which will be used as storage for dynamic columns:
 
 ```sql
-main
 CREATE TABLE assets (
   item_name VARCHAR(32) PRIMARY KEY, -- A common attribute for all items
   dynamic_cols  BLOB  -- Dynamic columns will be stored here
@@ -284,7 +283,7 @@ The set of possible datatypes is mostly the same as that used by the [CAST](../.
 
 #### A Note About Lengths
 
-If you're running queries without specifying a maximum length (i.e. using #as CHAR#, not `as CHAR(n)`), MariaDB reports the maximum length of the result set column to be`53,6870,911` (bytes or characters?). This may cause excessive memory usage in some client libraries, because they try to pre-allocate a buffer of maximum result set width. If you suspect you're hitting this problem, use `CHAR(n)`
+If you're running queries without specifying a maximum length (that is, using `AS CHAR`, not `AS CHAR(n)`), the result set column is a `LONGTEXT` column with a very large maximum length. This may cause excessive memory usage in some client libraries, because they try to pre-allocate a buffer of maximum result set width. If you suspect you're hitting this problem, use `CHAR(n)`
 whenever you're using `COLUMN_GET` in the select list.
 
 ```sql
@@ -293,7 +292,7 @@ SELECT COLUMN_GET(blob, 'colname' as CHAR) ...
 
 ### Client-side API
 
-It is also possible to create or parse dynamic columns blobs on the client side. `libmysql` client library now includes an API for writing/reading dynamic column blobs. See [dynamic-columns-api](dynamic-column-api.md) for details.
+It is also possible to create or parse dynamic columns blobs on the client side. The MariaDB Connector/C client library includes an API for writing and reading dynamic column blobs (`ma_dyncol.h`). See [Dynamic Column API](dynamic-column-api.md) for details.
 
 ### Limitations
 

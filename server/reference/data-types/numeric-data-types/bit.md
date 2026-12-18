@@ -18,7 +18,7 @@ A bit-field type. `M` indicates the number of bits per value, from `1` to`64`. T
 
 Bit values can be inserted with `b'value'` notation, where `value` is the bit value in 0's and 1's.
 
-Bit fields are automatically zero-padded from the left to the full length of the bit, so for example in a `BIT(4)` field, '10' is equivalent to '0010'.
+Bit fields are automatically zero-padded from the left to the full length of the bit, so for example in a `BIT(4)` field, `b'10'` is equivalent to `b'0010'`. A quoted string such as `'10'` is not a bit value: it is a string of two bytes, which doesn't fit in a `BIT(4)` field.
 
 Bits are returned as binary, so to display them, either add 0, or use a function such as [HEX](../../sql-functions/string-functions/hex.md), [OCT](../../sql-functions/numeric-functions/oct.md) or [BIN](../../sql-functions/string-functions/bin.md) to convert them.
 

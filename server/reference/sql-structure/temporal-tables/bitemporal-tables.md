@@ -31,7 +31,7 @@ FOR PORTION OF system_time
     FROM '2000-01-01' TO '2018-01-01';
 ERROR 42000: You have an error in your SQL syntax; check the manual that corresponds 
   to your MariaDB server version for the right syntax to use near
-  'of system_time from '2000-01-01' to '2018-01-01'' at line 1
+  'OF system_time FROM '2000-01-01' TO '2018-01-01'' at line 1
 ```
 
 ## See Also

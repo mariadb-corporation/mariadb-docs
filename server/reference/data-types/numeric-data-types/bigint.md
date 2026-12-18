@@ -10,7 +10,7 @@ description: >-
 ## Syntax
 
 ```bnf
-BIGINT[(M)] [SIGNED | UNSIGNED | ZEROFILL]
+BIGINT[(M)] [SIGNED | UNSIGNED [ZEROFILL] | ZEROFILL [UNSIGNED]]
 ```
 
 ## Description
