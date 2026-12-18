@@ -20,13 +20,13 @@ MariaDB displays `DATETIME` values in '`YYYY-MM-DD HH:MM:SS.ffffff`' format, but
 
 `DATETIME` columns also accept [CURRENT\_TIMESTAMP](../../sql-functions/date-time-functions/now.md) as the default value.
 
-The [--mysql56-temporal-format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) option, on by default, allows MariaDB to store `DATETME` values using the same low-level format MySQL 5.6 uses. For more information, see [Internal Format](datetime.md#internal-format), below.
+The [--mysql56-temporal-format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) option, on by default, allows MariaDB to store `DATETIME` values using the same low-level format MySQL 5.6 uses. For more information, see [Internal Format](datetime.md#internal-format), below.
 
 For storage requirements, see [Data Type Storage Requirements](../data-type-storage-requirements.md).
 
 ## Supported Values
 
-MariaDB stores values that use the `DATETIME` data type in a format that supports values between `1000-01-01 00:00:00.000000` and `9999-12-31 23:59:59.999999`.
+MariaDB stores values that use the `DATETIME` data type in a format that supports values between `0001-01-01 00:00:00.000000` and `9999-12-31 23:59:59.999999`.
 
 MariaDB can also store [microseconds](../../sql-functions/date-time-functions/microseconds-in-mariadb.md) with a precision between 0 and 6. If no microsecond precision is specified, then 0 is used by default.
 
@@ -40,7 +40,7 @@ In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-data
 
 A new temporal format was introduced from MySQL 5.6 that alters how the `TIME`, `DATETIME` and `TIMESTAMP` columns operate at lower levels. These changes allow these temporal data types to have fractional parts and negative values. You can disable this feature using the [mysql56\_temporal\_format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) system variable.
 
-Tables that include `TIMESTAMP` values that were created on an older version of MariaDB or that were created while the [mysql56\_temporal\_format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) system variable was disabled continue to store data using the older data type format.
+Tables that include `DATETIME` values that were created on an older version of MariaDB or that were created while the [mysql56\_temporal\_format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) system variable was disabled continue to store data using the older data type format.
 
 In order to update table columns from the older format to the newer format, execute an [ALTER TABLE... MODIFY COLUMN](../../sql-statements/data-definition/alter/alter-table/#modify-column) statement that changes the column to the _same_ data type. This change may be needed if you want to export the table's tablespace and import it onto a server that has `mysql56_temporal_format=ON` set (see [MDEV-15225](https://jira.mariadb.org/browse/MDEV-15225)).
 
@@ -105,7 +105,7 @@ SELECT * FROM t2;
 | 2011-03-11 00:00:00.000000 |
 | 2012-04-19 13:08:22.000000 |
 | 2013-07-18 13:44:22.123456 |
-+----------------------------++
++----------------------------+
 ```
 
 Strings used in datetime context are automatically converted to datetime(6). If you want to have a datetime without seconds, you should use [CONVERT(..,datetime)](../../sql-functions/string-functions/convert.md).

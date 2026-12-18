@@ -65,6 +65,8 @@ Columns with the current format are not marked with a comment.
 ## Examples
 
 ```sql
+CREATE TABLE time (t TIME);
+
 INSERT INTO time VALUES ('90:00:00'), ('800:00:00'), (800), (22), (151413), ('9:6:3'), ('12 09');
 
 SELECT * FROM time;
