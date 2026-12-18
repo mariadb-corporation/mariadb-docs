@@ -213,7 +213,7 @@ SHOW CREATE TABLE t1;
 | Table | Create Table                                                 |
 +-------+--------------------------------------------------------------+
 | t1    | CREATE TABLE "t1" (                                          |
-|       |   "d" mariadb_schema.DATE DEFAULT NULL                       |
+|       |   "d" mariadb_schema.date DEFAULT NULL                       |
 |       |  )                                                           |
 +-------+--------------------------------------------------------------+
 ```
@@ -282,7 +282,7 @@ SHOW CREATE TABLE t1;
 | Table | Create Table                                                 |
 +-------+--------------------------------------------------------------+
 | t1    | CREATE TABLE "t1" (                                          |
-|       |   "d" mariadb_schema.DATE DEFAULT NULL                       |
+|       |   "d" mariadb_schema.date DEFAULT NULL                       |
 |       |  )                                                           |
 +-------+--------------------------------------------------------------+
 ```
