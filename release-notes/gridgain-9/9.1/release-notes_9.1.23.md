@@ -67,7 +67,7 @@ auto preferred = ignite::detail::make_typed_preferred_node_fn(
 auto value = table.get(transaction, key_tuple, preferred).get();
 ```
 
-For more information, see [C++ client documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/cpp).
+For more information, see [C++ client documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/cpp).
 
 ### Partition-Operation Backpressure
 

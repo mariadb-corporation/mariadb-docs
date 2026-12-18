@@ -66,7 +66,7 @@ The .NET client can now broadcast a compute job to every partition of a table. `
 
 ### New ADO.NET Parameter Types
 
-The ADO.NET driver now accepts `char`, `DateOnly`, `TimeOnly`, `DateTimeOffset`, `TimeSpan`, and `ulong` parameters. `DateOnly` and `TimeOnly` are sent as `DATE` and `TIME`, `DateTimeOffset` as `TIMESTAMP WITH LOCAL TIME ZONE`, and `TimeSpan` as a `VARCHAR` string. The data reader adds `GetChar`, and `GetFieldValue<T>` reads the new types back. See [ADO.NET Integration](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/dotnet/ado).
+The ADO.NET driver now accepts `char`, `DateOnly`, `TimeOnly`, `DateTimeOffset`, `TimeSpan`, and `ulong` parameters. `DateOnly` and `TimeOnly` are sent as `DATE` and `TIME`, `DateTimeOffset` as `TIMESTAMP WITH LOCAL TIME ZONE`, and `TimeSpan` as a `VARCHAR` string. The data reader adds `GetChar`, and `GetFieldValue<T>` reads the new types back. See [ADO.NET Integration](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/ado).
 
 ### Client Type in Connection Events
 
