@@ -12,9 +12,6 @@ name: Check Published URLs in PR
 # in full:
 #   * `new` and not `check`: main still carries pre-existing mismatches (take the count fresh
 #     with `urlcheck.py check`), so only what the PR introduces fails.
-#
-# The GridGain docs (their spaces, their release notes and clients, and Control Center) are not
-# checked: urlcheck.py's NOT_CHECKED, until the GridGain docs team decides how to file them.
 #   * no changed-files filter: re-nesting an entry in SUMMARY.md moves the URLs of pages the diff
 #     doesn't contain, and the stale-acknowledgment audit has to run on every PR.
 #   * the acknowledgment is the `url-path:` section of .claude/hooks/doc-lint-allow.yml, for a

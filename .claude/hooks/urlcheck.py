@@ -41,15 +41,11 @@ WHAT IS A MISMATCH
     nothing for readers. Changing SUMMARY.md instead changes the URL, and the
     old one then needs a redirect.
 
-WHAT IS NOT CHECKED
-    The GridGain docs: the GridGain, GridGain 8, and GridGain 9 spaces, the
-    GridGain release notes and clients in Release Notes and Connectors, and
-    Control Center in Tools. Those pages belong to the GridGain docs team, and
-    452 of them mismatched on 2026-11-19, mostly by design: each release-notes
-    file sits in a per-version folder while the nav files it under its series,
-    so every new GridGain release would fail the gate. They are left out until
-    that team decides how to file them (DOCS-7069), so drop a prefix from
-    NOT_CHECKED once its pages match.
+    Every space is checked, the GridGain docs included. They were left out
+    at first: 452 GridGain pages mismatched on 2026-11-19. PR#1724 moved their
+    files to match their URLs, and PR#1863 moved the GridGain 9 clients and
+    ODBC pages' nav to match their files, so none mismatch as of 2026-12-18
+    (DOCS-7069).
 
 WHY IT IS HISTORY-AWARE
     main carried 618 mismatches when DOCS-7069 was filed, most of them in spaces
@@ -98,18 +94,6 @@ except ImportError:  # pragma: no cover - a broken checkout, not a missing tool
 
 SUMMARY = 'SUMMARY.md'
 SECTION = 'url-path'
-
-# Repo-relative path prefixes the gate skips; see WHAT IS NOT CHECKED above.
-NOT_CHECKED = (
-    'gridgain/',
-    'gridgain-8/',
-    'gridgain-9/',
-    'connectors/gridgain-8/',
-    'connectors/gridgain-9/',
-    'release-notes/gridgain-8/',
-    'release-notes/gridgain-9/',
-    'tools/enterprise/control-center/',
-)
 
 ENTRY_RE = re.compile(r'^(\s*)[*+-] \[.*\]\(\s*<?([^)>\s]+?)>?\s*\)\s*$')
 GROUP_RE = re.compile(r'^##+ +(.*?)\s*$')
@@ -187,8 +171,6 @@ def mismatches(text, space, exists=None):
         if target == home:
             continue
         rel = f'{space}/{target}'
-        if rel.startswith(NOT_CHECKED):
-            continue
         if exists is not None and not exists(rel):
             continue
         if url != file_url(target) or 'readme' in url.split('/'):
@@ -243,8 +225,6 @@ def stale(root, acks):
             out.append((e, 'no such file'))
         elif space not in spaces:
             out.append((e, 'not a page in any space'))
-        elif rel.startswith(NOT_CHECKED):
-            out.append((e, 'a GridGain page, which this check skips'))
         elif os.path.normpath(rel[len(space) + 1:]) not in derive(summary_now(root, space))[1]:
             out.append((e, f'not listed in {space}/{SUMMARY}'))
         elif rel not in mismatches_now(root, space)[0]:
@@ -308,8 +288,7 @@ def cmd_check(args):
     if found:
         report(found, 'present')
         return 1
-    print(f'urlcheck: every published URL matches its file path ({pages} page(s) scanned; '
-          'GridGain paths not checked)')
+    print(f'urlcheck: every published URL matches its file path ({pages} page(s) scanned)')
     return rc
 
 
@@ -351,7 +330,7 @@ def cmd_new(args):
         return 1
     print(f'urlcheck: no newly mismatched URLs vs {rev} '
           f'({pre} pre-existing, unchanged; '
-          f'{pages} page(s) scanned in {spaces} space(s); GridGain paths not checked)')
+          f'{pages} page(s) scanned in {spaces} space(s))')
     return rc
 
 
