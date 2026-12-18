@@ -66,7 +66,7 @@ SELECT PREVIOUS VALUE FOR s;
 Now try to start the new connection and check that the last value is still `NULL`, before updating the value in the new connection after the output of the new connection gets current value (110 in the example below). Note that first connection cannot see this change and the result of last value still remains the same (100 in the example above).
 
 ```sql
-$ .mysql -uroot test -e"SELECT PREVIOUS VALUE FOR s; SELECT NEXT VALUE FOR s; SELECT PREVIOUS VALUE FOR s;"
+$ mariadb -uroot test -e"SELECT PREVIOUS VALUE FOR s; SELECT NEXT VALUE FOR s; SELECT PREVIOUS VALUE FOR s;"
 +----------------------+
 | PREVIOUS VALUE FOR s |
 +----------------------+
