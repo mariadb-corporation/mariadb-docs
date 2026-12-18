@@ -36,7 +36,7 @@ Typically, you don't want to. Gaps are hardly ever a problem; if your applicatio
 
 ## Can I do group-wise auto\_increment?
 
-Yes, if you use the [MyISAM engine](../../server-usage/storage-engines/myisam-storage-engine/).
+Yes, with storage engines that allow the `AUTO_INCREMENT` column to be a secondary column of a multi-column index, such as [MyISAM](../../server-usage/storage-engines/myisam-storage-engine/) and [Aria](../../server-usage/storage-engines/aria/). [InnoDB](../../server-usage/storage-engines/innodb/) doesn't support this. See [AUTO\_INCREMENT](auto_increment.md) for the full list of engines.
 
 ## How do I get the AUTO\_INCREMENT value in a BEFORE INSERT trigger?
 
