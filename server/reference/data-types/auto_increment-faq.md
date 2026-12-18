@@ -28,7 +28,7 @@ Run a query, `ALTER TABLE yourTable AUTO_INCREMENT = x;` . The next insert will 
 
 As an alternative, run `INSERT INTO yourTable (autoField) VALUES (x);` . The next insert will contain `x+1` or `MAX(autoField) + 1`, whichever is higher.
 
-Issuing [TRUNCATE TABLE](../sql-statements/table-statements/truncate-table.md) will delete all the rows in the table, and will reset the auto\_increment value to 0 in most cases.
+Issuing [TRUNCATE TABLE](../sql-statements/table-statements/truncate-table.md) will delete all the rows in the table, and will reset the auto\_increment counter in most cases, so that the next generated value is 1.
 
 ## How do I renumber rows once I deleted some in the middle?
 
@@ -86,7 +86,7 @@ See [AUTO\_INCREMENT handling in InnoDB](../../server-usage/storage-engines/inno
 
 ## Manual Notes
 
-There can be only one `AUTO_INCREMENT` column per table, it must be indexed, and it cannot have a `DEFAULT` value. An `AUTO_INCREMENT` column works properly only if it contains only positive values. Inserting a negative number is regarded as inserting a very large positive number. This is done to avoid precision problems when numbers wrap over from positive to negative and also to ensure that you do not accidentally get an `AUTO_INCREMENT` column that contains 0.
+There can be only one `AUTO_INCREMENT` column per table, it must be indexed, and it cannot have a `DEFAULT` value. An `AUTO_INCREMENT` column works properly only if it contains only positive values. In a signed `AUTO_INCREMENT` column, a negative number is stored as is, and it doesn't affect the generated values: after inserting `-5` into an empty table, the next generated value is `1`.
 
 ## How to start a table with a set AUTO\_INCREMENT value?
 
