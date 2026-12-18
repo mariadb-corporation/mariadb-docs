@@ -32,7 +32,7 @@ CREATE TABLE v (
 );
 ```
 
-The distance function used to build the vector index can be `euclidean` (the default) or `cosine`. An additional option, `M`, can be used to configure the vector index. Larger values mean slower `SELECT` and `INSERT` statements, larger index size and higher memory consumption but more accurate results. The valid range is from `3` to `200`.
+The distance function used to build the vector index can be `euclidean` (the default) or `cosine`. An additional option, `M`, can be used to configure the vector index. Larger values mean slower `SELECT` and `INSERT` statements, larger index size and higher memory consumption but more accurate results. The valid range is from `3` to `127` (from `3` to `200` before MariaDB 11.8.10, 12.3.4, and 13.1.2).
 
 ```sql
 CREATE TABLE embeddings (

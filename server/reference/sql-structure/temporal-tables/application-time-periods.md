@@ -22,7 +22,7 @@ CREATE TABLE t1(
    PERIOD FOR date_period(date_1, date_2));
 ```
 
-This creates a table with a `time_period` period and populates the table with some basic temporal values.
+This creates a table with a `date_period` period.
 
 Examples are available in the MariaDB Server source code, at `mysql-test/suite/period/r/create.result`.
 
@@ -114,7 +114,7 @@ SELECT * FROM t1 ORDER BY name;
 Here:
 
 * `a` is unchanged, as the range falls entirely out of the specified portion to be deleted.
-* `b`, with values ranging from 1999 to 2018, is split into two rows, 1999 to 2000 and 2018-01 to 2018-12 (i.e. one extra row has been inserted).
+* `b`, with values ranging from 1999 to 2018, is split into two rows, 1999 to 2001 and 2018-01 to 2018-12 (i.e. one extra row has been inserted).
 * `c`, with values ranging from 1999 to 2017, where only the upper value falls within the portion to be deleted, has been shrunk to 1999 to 2001.
 * `d`, with values ranging from 2017 to 2019, where only the lower value falls within the portion to be deleted, has been shrunk to 2018 to 2019.
 
@@ -175,14 +175,13 @@ SELECT * FROM t1 ORDER BY name;
 
 * `a` is unchanged, as the range falls entirely out of the specified portion to be updated.
 * For `b`, with years ranging from 1999 to 2018, two extra rows are inserted, with ranges 1999-01 to 2000-01 and 2018-01 to 2018-12. The original row's period has been shrunk to years 2000 and 2018, and the `name` field has got "\_original" appended.
-* `c`, with values ranging from 1999 to 2017, where only the upper value falls within the portion to be updated, has been shrunk to 1999 to 2001.
-* `d`, with values ranging from 2017 to 2019, where only the lower value falls within the portion to be updated, has been shrunk to 2018 to 2019.
+* `c`, with values ranging from 1999 to 2017, where only the upper value falls within the portion to be updated, has been split: the `c` row now covers 1999 to 2000, and a new `c_original` row covers 2000 to 2017.
+* `d`, with values ranging from 2017 to 2019, where only the lower value falls within the portion to be updated, has been split: the `d` row now covers 2018 to 2019, and a new `d_original` row covers 2017 to 2018.
 * Original rows affected by the update have "\_original" appended to the name.
 
 The `UPDATE FOR PORTION` statement has the following limitations:
 
-* The operation cannot modify the two temporal columns used by the time period.
-* The operation cannot reference period values in the `SET` expression.
+* The operation cannot modify the two temporal columns used by the time period. (The `SET` expression can read them.)
 * `FROM...TO` expressions must be constant.
 
 ### WITHOUT OVERLAPS
