@@ -153,8 +153,11 @@ following:
    criteria are the same as for [failover](#failover), above.
 3. Wait for the new primary to catch up with the old primary.
 4. Promote new primary and redirect replicas as in failover steps 3 and 4, except
-   that the new primary removes all of its replica connections, not only the
-   one to the old primary. Also redirect the demoted old primary.
+   that the new primary removes all of its replica connections and takes over
+   those of the old primary. The demoted old primary takes over the new
+   primary's former replica connections. A connection that would point to
+   the server itself points to the other server instead, so the two servers
+   swap places in the replication topology.
 5. Check that all replicas are replicating.
 
 Similar to failover, switchover is considered successful if the new primary was
@@ -570,19 +573,23 @@ several replicas). Using these commands with complicated topologies
 (multiple primaries, relays, circular replication) may give unpredictable results
 and should be tested before use on a production system.
 
-This includes multiprimary groups, such as a dual-master pair. MariaDB Monitor
-selects one primary from the group, but failover and switchover don't keep the
-group multiprimary:
+This includes multiprimary groups, such as a dual-master pair or a larger
+ring. MariaDB Monitor selects one primary from the group. What happens to the
+group depends on the operation:
 
-* **Failover** removes only the new primary's replica connection to the failed
-  primary. The old primary keeps its replica connection to the new primary, so
-  when it comes back, it replicates from the new primary.
-* **Switchover** removes all of the new primary's replica connections and
-  redirects the old primary to replicate from the new primary.
-
-Either way, the servers end up in primary-replica replication. MaxScale doesn't
-re-create the ring. To restore it, configure the new primary to replicate from
-the old primary again.
+* **Switchover** keeps the group intact. The new and the old primary swap
+  replica connections, so a dual-master pair stays a pair and a ring stays a
+  ring, with the two servers in each other's places.
+* **Failover** removes the new primary's replica connection to the failed
+  primary, and the new primary takes over the failed primary's own replica
+  connections, except one that points to the new primary itself. In a ring of
+  three or more servers, the ring closes around the failed server and has one
+  member fewer. In a dual-master pair, the new primary is left with no replica
+  connection. The failed primary keeps its connection to the new primary, so
+  when it comes back, it replicates from the new primary, and the pair has
+  become primary-replica replication. MaxScale doesn't re-create the pair or
+  add the failed server back into a ring. To restore the pair, configure the
+  new primary to replicate from the old primary again.
 
 The server cluster is assumed to be well-behaving with no significant
 replication lag (within `failover_timeout`/`switchover_timeout`) and all
