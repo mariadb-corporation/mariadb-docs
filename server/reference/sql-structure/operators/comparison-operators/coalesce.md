@@ -64,14 +64,13 @@ SELECT * FROM t1;
 | a    | b    |
 +------+------+
 |   49 | a    |
-|    1 | a    |
+|   49 | a    |
 +------+------+
 ```
 
-The reason for the differing results above is that when `0x31` is inserted directly to the column, it's treated as a number (see [Hexadecimal Literals](../../sql-language-structure/hexadecimal-literals.md)), while when `0x31` is passed to `COALESCE()`, it's treated as a string, because:
+A [hexadecimal literal](../../sql-language-structure/hexadecimal-literals.md) keeps its type when it is passed to `COALESCE()`, so both rows store `49` in the `INT` column.
 
-* `HEX` values have a string data type by default.
-* `COALESCE()` has the same data type as the argument.
+In MariaDB 10.6, and in earlier releases of later series (before 10.11.19, 11.4.13, 11.8.9, 12.3.3, and 13.0.2), the second row stores `1` instead: `COALESCE(0x31)` is treated as the string `'1'`, while `0x31` inserted directly is treated as a number ([MDEV-39380](https://jira.mariadb.org/browse/MDEV-39380)).
 
 Substituting zero for `NULL` (in this case when the aggregate function returns `NULL` after finding no rows):
 

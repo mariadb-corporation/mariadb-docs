@@ -16,7 +16,7 @@ INTERVAL(N0,N1,N2,N3,...)
 
 Returns the index of the last argument that is less than or equal to the first argument, or is NULL.
 
-Returns `0` if `N0 < N1`, `1` if `N1 <= N0 < N2`, `2` if `N2 <= N0 < N3` and so on or `-1` if `N0` is `NULL`. All arguments are treated as integers. It is required that `N1 <= N2 <= N3 <= ... <= Nn` for this function to work correctly because a fast binary search is used.
+Returns `0` if `N0 < N1`, `1` if `N1 <= N0 < N2`, `2` if `N2 <= N0 < N3` and so on or `-1` if `N0` is `NULL`. The arguments are compared as numbers (`DECIMAL` or `DOUBLE`), not truncated to integers: for example, `INTERVAL(2.5, 1, 2.6, 3)` returns `1`. It is required that `N1 <= N2 <= N3 <= ... <= Nn` for this function to work correctly because a fast binary search is used.
 
 ## Examples
 
@@ -50,7 +50,7 @@ SELECT INTERVAL(25, 24, 26, 28);
 
 ```
 +--------------------------+
-| interval(25, 24, 26, 28) |
+| INTERVAL(25, 24, 26, 28) |
 +--------------------------+
 |                        1 |
 +--------------------------+
@@ -62,7 +62,7 @@ SELECT INTERVAL(27, 24, 26, 28);
 
 ```
 +--------------------------+
-| interval(27, 24, 26, 28) |
+| INTERVAL(27, 24, 26, 28) |
 +--------------------------+
 |                        2 |
 +--------------------------+
@@ -74,7 +74,7 @@ SELECT INTERVAL(27, 25, 26, 27);
 
 ```
 +--------------------------+
-| interval(27, 25, 26, 27) |
+| INTERVAL(27, 25, 26, 27) |
 +--------------------------+
 |                        3 |
 +--------------------------+
