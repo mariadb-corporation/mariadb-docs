@@ -142,7 +142,7 @@ SELECT SETVAL(s, 100);
 +----------------+
 ```
 
-`SETVAL` can only be used to increase the sequence value. Attempting to set a lower value will fail, returning `NULL`:
+`SETVAL` can only move the sequence value in the direction of its increment: for an ascending sequence, it can only increase the value, and for a descending sequence (negative `INCREMENT`), it can only decrease it. Attempting to move the value the other way fails, returning `NULL`:
 
 ```sql
 SELECT SETVAL(s, 50);

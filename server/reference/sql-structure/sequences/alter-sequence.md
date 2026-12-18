@@ -19,7 +19,7 @@ ALTER SEQUENCE [IF EXISTS] sequence_name
 
 `ALTER SEQUENCE` allows one to change any values for a `SEQUENCE` created with [CREATE SEQUENCE](create-sequence.md).
 
-The options for `ALTER SEQUENCE` can be given in any order.
+The options for `ALTER SEQUENCE` can be given in any order. The exception is `AS`: it cannot be combined with any other option in the same statement, and trying to do so fails with `ERROR 1235 (42000): This version of MariaDB doesn't yet support 'ALTER SEQUENCE with both AS <type> and something else.'`
 
 ### Description
 
