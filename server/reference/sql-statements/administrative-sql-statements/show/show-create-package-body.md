@@ -28,13 +28,66 @@ The `SHOW CREATE PACKAGE BODY` statement shows the `CREATE PACKAGE BODY` stateme
 Before MariaDB 11.4:
 {% endhint %}
 
-The `SHOW CREATE PACKAGE BODY` statement shows the `CREATE PACKAGE BODY` statement that creates the given package body (that is, the implementation of the package). `CREATE PACKAGE BODY` can be used when [Oracle SQL\_MODE](https://kb-archive.mariadb.net/kb/en/sql_modeoracle-from-mariadb-103/) is set.
+The `SHOW CREATE PACKAGE BODY` statement shows the `CREATE PACKAGE BODY` statement that creates the given package body (that is, the implementation of the package). `CREATE PACKAGE BODY` can be used when [Oracle SQL\_MODE](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md) is set.
 {% endtab %}
 {% endtabs %}
 
 `SHOW CREATE PACKAGE BODY` quotes identifiers according to the value of the [sql\_quote\_show\_create](../../../../server-management/variables-and-modes/server-system-variables.md#sql_quote_show_create) system variable.
 
 ## Examples
+
+### Default mode
+
+```sql
+SHOW CREATE PACKAGE BODY employee_tools\G
+*************************** 1. row ***************************
+        Package body: employee_tools
+            sql_mode: STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+ Create Package Body: CREATE DEFINER=`root`@`localhost` PACKAGE BODY `employee_tools` DECLARE stdRaiseAmount DECIMAL(10,2) DEFAULT 500;
+
+  
+  PROCEDURE log(eid INT, ecmnt TEXT)
+    INSERT INTO employee_log (id, cmnt) VALUES (eid, ecmnt);
+
+  
+  PROCEDURE hire(ename TEXT, esalary DECIMAL(10,2))
+  BEGIN
+    DECLARE eid INT;
+    INSERT INTO employee (name, salary) VALUES (ename, esalary);
+    SET eid= last_insert_id();
+    CALL log(eid, CONCAT('hire ', ename));
+  END;
+
+  FUNCTION getSalary(eid INT) RETURNS DECIMAL(10,2)
+  BEGIN
+    DECLARE nSalary DECIMAL(10,2);
+    SELECT salary INTO nSalary FROM employee WHERE id=eid;
+    CALL log(eid, CONCAT('getSalary id=', eid, ' salary=', nSalary));
+    RETURN nSalary;
+  END;
+
+  PROCEDURE raiseSalary(eid INT, amount DECIMAL(10,2))
+  BEGIN
+    UPDATE employee SET salary=salary+amount WHERE id=eid;
+    CALL log(eid, CONCAT('raiseSalary id=', eid, ' amount=', amount));
+  END;
+
+  PROCEDURE raiseSalaryStd(eid INT)
+  BEGIN
+    CALL raiseSalary(eid, stdRaiseAmount);
+    CALL log(eid, CONCAT('raiseSalaryStd id=', eid));
+  END;
+
+  
+  
+  CALL log(0, CONCAT('Session ', connection_id(), ' ', current_user(), ' started'));
+END
+character_set_client: utf8mb4
+collation_connection: utf8mb4_uca1400_ai_ci
+  Database Collation: utf8mb4_uca1400_ai_ci
+```
+
+### Oracle mode
 
 ```sql
 SHOW CREATE PACKAGE BODY employee_tools\G
