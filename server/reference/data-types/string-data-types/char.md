@@ -26,7 +26,7 @@ Trailing spaces are removed when `CHAR` values are retrieved unless the `PAD_CHA
 
 If a unique index consists of a column where trailing pad characters are stripped or ignored, inserts into that column where values differ only by the number of trailing pad characters will result in a duplicate-key error.
 
-`CHAR(0)` columns can contain 2 values: an empty string or `NULL`. Such columns cannot be part of an index. The [CONNECT](../../../server-usage/storage-engines/connect/) storage engine does not support `CHAR(0)`.
+`CHAR(0)` columns can contain 2 values: an empty string or `NULL`. A `CHAR(0) NOT NULL` column cannot be part of an index; a nullable `CHAR(0)` column can. The [CONNECT](../../../server-usage/storage-engines/connect/) storage engine does not support `CHAR(0)`.
 
 ### Use Cases for Zero Length
 

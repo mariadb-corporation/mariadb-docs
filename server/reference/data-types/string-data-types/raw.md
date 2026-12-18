@@ -16,7 +16,7 @@ See [VARBINARY](varbinary.md).
 SET sql_mode='oracle';
 ```
 
-```
+```sql
 CREATE TABLE raw_example (
   example RAW(32)
 );

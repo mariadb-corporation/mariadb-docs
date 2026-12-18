@@ -14,7 +14,7 @@ description: >-
 
 ## Description
 
-A variable-length string. M represents the maximum column length in characters. The range of M is 0 to 65,532. The effective maximum length of a `VARCHAR` is subject to the maximum row size and the character set used. For example, utf-8 characters can require up to three bytes per character, so a `VARCHAR` column that uses the utf-8 character set can be declared to be a maximum of 21,844 characters.
+A variable-length string. M represents the maximum column length in characters. The range of M is 0 to 65,532. The effective maximum length of a `VARCHAR` is subject to the maximum row size and the character set used. For example, `utf8mb3` characters can require up to three bytes per character, so a `VARCHAR` column that uses the `utf8mb3` character set can be declared to be a maximum of 21,844 characters.
 
 `VARCHAR` is shorthand for `CHARACTER VARYING`. `NATIONAL VARCHAR` is the standard SQL way to define that a `VARCHAR` column should use some predefined character set. MariaDB uses utf-8 as its
 predefined character set, as does MySQL. `NVARCHAR` is shorthand for `NATIONAL VARCHAR`.
@@ -49,7 +49,7 @@ The following are synonyms for `VARCHAR`:
 
 * CHAR VARYING
 * CHARACTER VARYING
-* VARCHAR2
+* VARCHAR2 (in [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md))
 * VARCHARACTER
 
 ## Examples
@@ -57,7 +57,7 @@ The following are synonyms for `VARCHAR`:
 The following are equivalent:
 
 ```sql
-VARCHAR(30) CHARACTER SET utf8
+VARCHAR(30) CHARACTER SET utf8mb3
 NATIONAL VARCHAR(30)
 NVARCHAR(30)
 NCHAR VARCHAR(30)

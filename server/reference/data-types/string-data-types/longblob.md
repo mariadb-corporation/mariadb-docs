@@ -48,7 +48,7 @@ ERROR 1301 (HY000): Result of rpad() was larger than max_allowed_packet (1677721
 
 When `SQL_MODE` is strict (the default) a value is considered "too long" when its length exceeds the size of the data type, and an error is generated.
 
-Example of data too long behavior for `LONGBLOB`:
+For `LONGBLOB`, this error can't occur in practice: the column holds up to 4 GB, but no single value can be larger than [max\_allowed\_packet](../../../server-management/variables-and-modes/server-system-variables.md#max_allowed_packet), which is at most 1 GB. Building a larger value fails with a different error first:
 
 ```sql
 TRUNCATE longblob_example;

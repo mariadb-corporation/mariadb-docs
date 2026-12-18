@@ -113,7 +113,8 @@ MariaDB supports the following locale values:
 | sk\_SK | Slovak            | Slovakia                                                                                                                                                                                                                                                      |
 | sl\_SI | Slovenian         | Slovenia                                                                                                                                                                                                                                                      |
 | sq\_AL | Albanian          | Albania                                                                                                                                                                                                                                                       |
-| sr\_YU | Serbian           | Serbia (Deprecated, use sr\_RS instead) |
+| sr\_RS | Serbian           | Serbia |
+| sr\_YU | Serbian           | Serbia (removed in MariaDB 11.3; use sr\_RS instead) |
 | sv\_FI | Swedish           | Finland                                                                                                                                                                                                                                                       |
 | sv\_SE | Swedish           | Sweden                                                                                                                                                                                                                                                        |
 | sw\_KE | Swahili           | Kenya (from [MariaDB 11.1.2](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.1/11.1.2))                                                                                                                                       |
@@ -123,7 +124,7 @@ MariaDB supports the following locale values:
 | tr\_TR | Turkish           | Turkey                                                                                                                                                                                                                                                        |
 | uk\_UA | Ukrainian         | Ukraine                                                                                                                                                                                                                                                       |
 | ur\_PK | Urdu              | Pakistan                                                                                                                                                                                                                                                      |
-| vi\_VN | Vietnamese        | Viet Name                                                                                                                                                                                                                                                      |
+| vi\_VN | Vietnamese        | Vietnam                                                                                                                                                                                                                                                        |
 | zh\_CN | Chinese           | China                                                                                                                                                                                                                                                         |
 | zh\_HK | Chinese           | Hong Kong                                                                                                                                                                                                                                                     |
 | zh\_TW | Chinese           | Taiwan Province of China                                                                                                                                                                                                                                      |
@@ -150,12 +151,12 @@ SELECT DAYNAME('2013-04-01'), MONTHNAME('2013-04-01');
 +-----------------------+-------------------------+
 
 SELECT blah;
-ERROR 1054 (42S22): Unknown column 'blah' in 'field' list'
+ERROR 1054 (42S22): Unknown column 'blah' in 'SELECT'
 
 SET lc_messages = 'nl_NL';
 
 SELECT blah;
-ERROR 1054 (42S22): Onbekende kolom 'blah' in field list
+ERROR 1054 (42S22): Onbekende kolom 'blah' in SELECT
 ```
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>

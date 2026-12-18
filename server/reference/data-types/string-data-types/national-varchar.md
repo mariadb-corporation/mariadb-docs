@@ -1,7 +1,7 @@
 ---
 description: >-
   NATIONAL VARCHAR is a synonym for the VARCHAR data type using the predefined
-  utf8 character set.
+  utf8mb3 character set.
 ---
 
 # NATIONAL VARCHAR
@@ -26,7 +26,7 @@ SHOW CREATE TABLE national_varchar_example\G
 *************************** 1. row ***************************
        Table: national_varchar_example
 Create Table: CREATE TABLE `national_varchar_example` (
-  `example` varchar(32) CHARACTER SET utf8 DEFAULT NULL
+  `example` varchar(32) CHARACTER SET utf8mb3 DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 

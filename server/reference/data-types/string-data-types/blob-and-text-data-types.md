@@ -44,7 +44,7 @@ When working with very large `BLOB` or `TEXT` values, the data may exceed the li
 ### **Technical Rules for C/C++**
 
 * 0-Based Indexing: Parameter numbering starts at `0`.
-* The  `is_null` Flag: This must be `0`; if set to nonzero, the server may discard the streamed data.
+* The `is_null` Flag: Leave it at `0`. For a parameter that has received long data, the server ignores the NULL indicator and uses the streamed data.
 * Resetting: Use  [mysql\_stmt\_reset()](https://app.gitbook.com/s/CjGYMsT2MVP4nd3IyW2L/mariadb-connector-c/api-prepared-statement-functions/mysql_stmt_reset) to clear all accumulated long data on the server if you need to abort or retry.
 * Chunk Size: A practical performance "sweet spot" is between `64` KB and `1` MB per chunk.
 

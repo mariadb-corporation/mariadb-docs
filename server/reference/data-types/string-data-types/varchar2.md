@@ -1,14 +1,14 @@
 ---
 description: >-
   Variable-length character string type. VARCHAR2 columns store strings of
-  variable length up to a specified maximum (up to 65,535).
+  variable length up to a specified maximum (up to 65,532).
 ---
 
 # VARCHAR2
 
 ## Overview
 
-This is a synonym for [VARCHAR](varchar.md).
+In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), this is a synonym for [VARCHAR](varchar.md). In the default SQL mode, `VARCHAR2` is not a data type.
 
 ## EXAMPLES
 

@@ -8,7 +8,7 @@ description: >-
 
 ## Overview
 
-Fixed-length string of specific character set with limit up to 255 bytes.
+Fixed-length string of specific character set with limit up to 255 characters.
 
 ## Examples
 

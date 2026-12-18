@@ -124,7 +124,7 @@ language=/usr/share/mysql/french/
 
 ## Character Set
 
-The character set that the error messages are returned in is determined by the [character\_set\_results](../../../../../server-management/variables-and-modes/server-system-variables.md#character_set_results) variable, which defaults to UTF8.
+The character set that the error messages are returned in is determined by the [character\_set\_results](../../../../../server-management/variables-and-modes/server-system-variables.md#character_set_results) variable. Its server default is the server's default character set: `latin1` before MariaDB 11.6, and `utf8mb4` from MariaDB 11.6. Clients usually set it when they connect.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

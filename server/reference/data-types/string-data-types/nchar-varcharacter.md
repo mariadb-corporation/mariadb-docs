@@ -1,12 +1,12 @@
 ---
-description: NCHAR VARCHARACTER is a synonym for VARCHAR using the utf8 character set.
+description: NCHAR VARCHARACTER is a synonym for VARCHAR using the utf8mb3 character set.
 ---
 
 # NCHAR VARCHARACTER
 
 ## Overview
 
-See [NATIONAL VARCHAR](national-char.md).
+See [NATIONAL VARCHAR](national-varchar.md).
 
 ## EXAMPLES
 
@@ -24,7 +24,7 @@ SHOW CREATE TABLE nchar_varcharacter_example\G
 *************************** 1. row ***************************
        Table: nchar_varcharacter_example
 Create Table: CREATE TABLE `nchar_varcharacter_example` (
-  `example` varchar(32) CHARACTER SET utf8 DEFAULT NULL
+  `example` varchar(32) CHARACTER SET utf8mb3 DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
