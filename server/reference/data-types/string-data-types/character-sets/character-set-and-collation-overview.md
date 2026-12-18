@@ -73,7 +73,7 @@ For example, `ue` and `ü` are by default evaluated differently.
 ```sql
 SELECT 'Mueller' = 'Müller';
 +----------------------+
-| 'Müller' = 'Mueller' |
+| 'Mueller' = 'Müller' |
 +----------------------+
 |                    0 |
 +----------------------+

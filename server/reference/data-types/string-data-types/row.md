@@ -72,7 +72,7 @@ where `cur` is a `CURSOR` and `rec` is a `ROW` type stored procedure variable.
 
 `FETCH` from a cursor `cur` into a `ROW` variable `rec` works as follows:
 
-* The number of fields in `cur` must match the number of fields in `rec`. Otherwise, `ERROR 1328 (HY000): Incorrect number of FETCH variables` is reported.
+* The number of fields in `cur` must match the number of fields in `rec`. Otherwise, `ERROR 1328 (HY000): Incorrect number of FETCH variables` is reported. If `cur` returns a single column, the error is `ERROR 1241 (21000): Operand should contain N column(s)` instead.
 * Assignment is done from left to right. The first cursor field is assigned to the first variable field, the second cursor field is assigned to the second variable field, etc.
 * Field names in `rec` are not important and can differ from field names in `cur`.
 
@@ -92,7 +92,7 @@ See [SELECT...INTO Examples](row.md#select...into-examples) (below) for examples
 
 The following features are planned, but not implemented yet:
 
-* Returning a `ROW` type expression from a stored function (see [MDEV-12252](https://jira.mariadb.org/browse/MDEV-12252)). This will need some grammar change to support field names after parentheses:
+* Accessing a field of a `ROW` value returned by a stored function. Stored functions can return `ROW` values from MariaDB 11.7 (see [MDEV-12252](https://jira.mariadb.org/browse/MDEV-12252)), but field names after the parentheses aren't supported:
 
 ```sql
 SELECT f1().x FROM DUAL;

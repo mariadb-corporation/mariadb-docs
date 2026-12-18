@@ -302,7 +302,7 @@ NATIONAL CHAR VARYING is a synonym for VARCHAR that uses the predefined utf8 cha
 {% endcolumn %}
 
 {% column %}
-NATIONAL CHARACTER VARYING is a synonym for VARCHAR using the predefined utf8 character set.
+NATIONAL CHARACTER VARYING is a synonym for VARCHAR using the predefined utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -314,7 +314,7 @@ NATIONAL CHARACTER VARYING is a synonym for VARCHAR using the predefined utf8 ch
 {% endcolumn %}
 
 {% column %}
-NATIONAL CHARACTER is a synonym for the CHAR data type using the predefined utf8 character set.
+NATIONAL CHARACTER is a synonym for the CHAR data type using the predefined utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -326,7 +326,7 @@ NATIONAL CHARACTER is a synonym for the CHAR data type using the predefined utf8
 {% endcolumn %}
 
 {% column %}
-NATIONAL VARCHAR is a synonym for the VARCHAR data type using the predefined utf8 character set.
+NATIONAL VARCHAR is a synonym for the VARCHAR data type using the predefined utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -338,7 +338,7 @@ NATIONAL VARCHAR is a synonym for the VARCHAR data type using the predefined utf
 {% endcolumn %}
 
 {% column %}
-NATIONAL VARCHARACTER is a synonym for VARCHAR using the predefined utf8 character set.
+NATIONAL VARCHARACTER is a synonym for VARCHAR using the predefined utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -362,7 +362,7 @@ NCHAR is a synonym for the fixed-length CHAR string data type using the utf8mb3 
 {% endcolumn %}
 
 {% column %}
-NCHAR VARCHAR is a synonym for the VARCHAR string data type using the utf8 character set.
+NCHAR VARCHAR is a synonym for the VARCHAR string data type using the utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -374,7 +374,7 @@ NCHAR VARCHAR is a synonym for the VARCHAR string data type using the utf8 chara
 {% endcolumn %}
 
 {% column %}
-NCHAR VARCHARACTER is a synonym for VARCHAR using the utf8 character set.
+NCHAR VARCHARACTER is a synonym for VARCHAR using the utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -386,7 +386,7 @@ NCHAR VARCHARACTER is a synonym for VARCHAR using the utf8 character set.
 {% endcolumn %}
 
 {% column %}
-NCHAR VARYING is a synonym for the VARCHAR string data type using the utf8 character set.
+NCHAR VARYING is a synonym for the VARCHAR string data type using the utf8mb3 character set.
 {% endcolumn %}
 {% endcolumns %}
 

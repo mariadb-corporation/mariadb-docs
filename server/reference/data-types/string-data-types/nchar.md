@@ -8,7 +8,7 @@ description: >-
 
 ## Overview
 
-See [NATIONAL VARCHAR](national-char.md).
+See [NATIONAL CHAR](national-char.md).
 
 ## EXAMPLES
 

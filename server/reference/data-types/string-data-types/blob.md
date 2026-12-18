@@ -36,7 +36,7 @@ In previous releases, setting a unique index on a column that uses the `BLOB` da
 
 ### Oracle Mode
 
-In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `BLOB` is a synonym for `LONGBLOB`.
+In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `BLOB` without a length is a synonym for `LONGBLOB`. `BLOB(M)` is still a `BLOB`.
 
 ## EXAMPLES
 
