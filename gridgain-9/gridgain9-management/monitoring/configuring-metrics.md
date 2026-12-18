@@ -165,11 +165,15 @@ OpenTelemetry exporter created by this command will look like this:
             enabled=false
             keyStore {
                 password="********"
+                passwordPath=""
                 path=""
                 type=PKCS12
             }
+            reloadEnabled=false
+            reloadIntervalMillis=60000
             trustStore {
                 password="********"
+                passwordPath=""
                 path=""
                 type=PKCS12
             }
@@ -192,9 +196,13 @@ Below are the descriptions of configuration parameters:
 | ssl.clientAuth | Whether the SSL client authentication is enabled and whether it is mandatory. | |
 | ssl.enabled | Defines if SSL is enabled. | `false` |
 | ssl.keyStore.password | SSL keystore password. | |
+| ssl.keyStore.passwordPath | Path to a file that holds the keystore password. Set either this or `ssl.keyStore.password`, not both. | |
 | ssl.keyStore.path | Path to the SSL keystore. | |
 | ssl.keyStore.type | Keystore type. | `PKCS12` |
+| ssl.reloadEnabled | Defines if the keystore and truststore files are checked for changes while the node runs. See [Renewing Certificates Without a Restart](../../security/ssl-tls.md#renewing-certificates-without-a-restart). | `false` |
+| ssl.reloadIntervalMillis | How often the files are checked if `ssl.reloadEnabled` is set, in milliseconds, from 1000 to 86400000. | 60000 |
 | ssl.trustStore.password | Truststore password. | |
+| ssl.trustStore.passwordPath | Path to a file that holds the truststore password. Set either this or `ssl.trustStore.password`, not both. | |
 | ssl.trustStore.path | Path to the truststore. | |
 | ssl.trustStore.type | Truststore type. | `PKCS12` |
 
