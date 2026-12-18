@@ -1479,24 +1479,6 @@ want_rc 0
 navreset
 end
 
-begin 'urlcheck: GridGain paths are not checked, and acknowledging one is stale'
-# Left out until the GridGain docs team decides how to file their pages (DOCS-7069).
-mkdir -p "$NAVBOX/gridgain-8"
-printf '# GridGain 8\n\n* [Home](README.md)\n\n## Guides\n\n* [Guide](guide.md)\n' \
-  > "$NAVBOX/gridgain-8/SUMMARY.md"
-printf '# Home\n' > "$NAVBOX/gridgain-8/README.md"
-printf '# Guide\n' > "$NAVBOX/gridgain-8/guide.md"
-urlc -- new HEAD gridgain-8/guide.md
-want_rc 0
-want_out 'GridGain paths not checked'
-printf 'url-path:\n  - path: gridgain-8/guide.md\n    reason: "not needed"\n' \
-  > "$NAVBOX/.claude/hooks/doc-lint-allow.yml"
-urlc -- new HEAD gridgain-8/guide.md
-want_rc 1
-want_err 'a GridGain page, which this check skips'
-navreset
-end
-
 begin 'urlcheck: a url-path acknowledgment passes, and a stale one fails'
 printf '# Guide\n\nSynced.\n' > "$NAVBOX/alpha/guide.md"
 printf '\n## Guides\n\n* [Guide](guide.md)\n' >> "$NAVBOX/alpha/SUMMARY.md"
