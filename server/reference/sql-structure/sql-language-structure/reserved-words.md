@@ -70,6 +70,7 @@ The definitive list of reserved words for each version can be found by examining
 | DELAYED                           |
 | DELETE                            |
 | DELETE\_DOMAIN\_ID                |
+| DENY (13.1+)                      |
 | DESC                              |
 | DESCRIBE                          |
 | DETERMINISTIC                     |
@@ -148,7 +149,7 @@ The definitive list of reserved words for each version can be found by examining
 | LONGTEXT                          |
 | LOOP                              |
 | LOW\_PRIORITY                     |
-| MASTER\_DEMOTE\_TO\_REPLICA (10.10+) |
+| MASTER\_DEMOTE\_TO\_REPLICA (10.11.8+, 11.4+) |
 | MASTER\_DEMOTE\_TO\_SLAVE (10.10+) |
 | MASTER\_SSL\_VERIFY\_SERVER\_CERT (before 11.8.6 and 12.2.2) |
 | MATCH                             |
@@ -205,7 +206,7 @@ The definitive list of reserved words for each version can be found by examining
 | REVOKE                            |
 | RIGHT                             |
 | RLIKE                             |
-| ROW\_NUMBER (10.7+)               |
+| ROW\_NUMBER (10.7+; see note)     |
 | ROWS                              |
 | SCHEMAS                           |
 | SECOND\_MICROSECOND               |
@@ -270,6 +271,8 @@ The definitive list of reserved words for each version can be found by examining
 | XOR                               |
 | YEAR\_MONTH                       |
 | ZEROFILL                          |
+
+`ROW_NUMBER` is no longer reserved from MariaDB 10.11.20, 11.4.14, 11.8.10, 12.3.4, and 13.1.2 ([MDEV-41566](https://jira.mariadb.org/browse/MDEV-41566)).
 
 ## Exceptions
 

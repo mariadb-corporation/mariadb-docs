@@ -11,7 +11,7 @@ Hexadecimal literals can be written using any of the following syntaxes:
 * X'`value`' (SQL standard)
 * 0x`value` (ODBC)
 
-`value` is a sequence of hexadecimal digits (from `0` to `9` and from `A` to `F`). The case of the digits does not matter. With the first two syntaxes, `value` must consist of an even number of digits. With the last syntax, digits can be even, and they are treated as if they had an extra 0 at the beginning.
+`value` is a sequence of hexadecimal digits (from `0` to `9` and from `A` to `F`). The case of the digits does not matter. With the first two syntaxes, `value` must consist of an even number of digits. With the last syntax, the number of digits can be odd, and they are treated as if they had an extra 0 at the beginning.
 
 Normally, hexadecimal literals are interpreted as binary string, where each pair of digits represents a character. When used in a numeric context, they are interpreted as integers. (See the example below). In no case can a hexadecimal literal be a decimal number.
 
@@ -52,14 +52,13 @@ SELECT * FROM t1;
 | a    | b    |
 +------+------+
 |   49 | a    |
-|    1 | a    |
+|   49 | a    |
 +------+------+
 ```
 
-The reason for the differing results above is that when 0x31 is inserted directly to the column, it's treated as a number, while when 0x31 is passed to [COALESCE()](../operators/comparison-operators/coalesce.md), it's treated as a string, because:
+A hexadecimal literal keeps its type when it is passed to [COALESCE()](../operators/comparison-operators/coalesce.md), `IF()`, `CASE`, and similar functions, so both rows store `49` in the `INT` column.
 
-* `HEX` values have a string data type by default.
-* `COALESCE()` has the same data type as the argument.
+In MariaDB 10.6, and in earlier releases of later series (before 10.11.19, 11.4.13, 11.8.9, 12.3.3, and 13.0.2), the second row stores `1` instead: `COALESCE(0x31)` is treated as the string `'1'`, while `0x31` inserted directly is treated as a number ([MDEV-39380](https://jira.mariadb.org/browse/MDEV-39380)).
 
 ### Differences Between MariaDB and MySQL
 
