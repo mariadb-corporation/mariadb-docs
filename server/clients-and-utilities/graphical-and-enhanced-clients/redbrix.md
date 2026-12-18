@@ -16,7 +16,7 @@ Redbrix is third-party software, not developed or maintained by MariaDB and not 
 
 The hosted service connects to your database over the internet, so the database must accept connections from the Redbrix IP addresses on its port. If the database can't be reached from the internet, use the self-hosted Docker version.
 
-Read more at [redbrix.io](https://redbrix.io).
+Redbrix is a subscription-based service and has free and paid packages. You will need to set up an account to use the service with your own database; alternatively, you can try it out with one of our demo databases, for which no registration is required.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
