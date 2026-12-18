@@ -1159,6 +1159,16 @@ Because the [Event Scheduler](../../server-usage/triggers-events/event-scheduler
 * Command line: `--symbolic-links`
 * Description: Enables symbolic link support. When set, the [have\_symlink](../variables-and-modes/server-system-variables.md#have_symlink) system variable shows as `YES`. Silently ignored in Windows. Use `--skip-symbolic-links` to disable.
 
+#### `--system-schemas`
+
+* Command line: `--system-schemas=schema[,schema...]`
+* Description: Lists schemas that only system accounts can write to or change objects in. Requires [--system-users](#system-users). Entries must be lowercase. Startup option only; it is not a system variable. Available in MariaDB Enterprise Server only. See [Protecting System Accounts and Schemas](../../security/user-account-management/protecting-system-accounts-and-schemas.md).
+
+#### `--system-users`
+
+* Command line: `--system-users=user@host[,user@host...]`
+* Description: Lists accounts that only system accounts can create, alter, rename, drop, grant to or revoke from. Startup option only; it is not a system variable. Available in MariaDB Enterprise Server only. See [Protecting System Accounts and Schemas](../../security/user-account-management/protecting-system-accounts-and-schemas.md).
+
 #### `--tc-heuristic-recover`
 
 * Command line: `--tc-heuristic-recover=name`

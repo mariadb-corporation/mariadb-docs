@@ -49,6 +49,18 @@ Explains how to lock and unlock user accounts using CREATE USER and ALTER USER s
 
 {% columns %}
 {% column %}
+{% content-ref url="protecting-system-accounts-and-schemas.md" %}
+[protecting-system-accounts-and-schemas.md](protecting-system-accounts-and-schemas.md)
+{% endcontent-ref %}
+{% endcolumn %}
+
+{% column %}
+Describes the Enterprise Server --system-users and --system-schemas options, which reserve designated accounts and schemas for system accounts and deny changes from all other sessions.
+{% endcolumn %}
+{% endcolumns %}
+
+{% columns %}
+{% column %}
 {% content-ref url="authentication-from-mariadb-10-4.md" %}
 [authentication-from-mariadb-10-4.md](authentication-from-mariadb-10-4.md)
 {% endcontent-ref %}
