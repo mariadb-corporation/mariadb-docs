@@ -46,6 +46,23 @@ Use the following data types instead:
 - `java.time.LocalDateTime`
 - `java.time.Instant`
 
+### Unsigned Integer Data Types
+
+The Java client supports tables with unsigned integer columns. The following table shows the range and the Java class of each type:
+
+| Column type | Range | Java class |
+| --- | --- | --- |
+| `UINT8` | 0 to 255 | `java.lang.Short` |
+| `UINT16` | 0 to 65535 | `java.lang.Integer` |
+| `UINT32` | 0 to 4294967295 | `java.lang.Long` |
+| `UINT64` | 0 to 18446744073709551615 | `java.math.BigDecimal` with zero scale |
+
+The client checks the range of a value before it sends the value to the cluster. If a value is outside the range of the column, or a `UINT64` value has a fractional part, the operation fails with an error and the client does not write the value.
+
+{% hint style="warning" %}
+GridGain 9.1 clients do not support unsigned columns. To work with tables that have unsigned columns, use a GridGain 9.2 client.
+{% endhint %}
+
 ## Getting a Table Instance
 
 First, get an instance of the table. To obtain an instance of table, use the `IgniteTables.table(String)` method. You can also use `IgniteTables.tables()` method to list all existing tables.
@@ -466,7 +483,7 @@ The following types are natively supported and can be used without custom type c
 - **Boolean**
 - **UUID**
 - **byte[]**
-- **Numeric types**: **Byte**, **Short**, **Integer**, **Long**, **Float**, **Double**, **BigDecimal**
+- **Numeric types**: **Byte**, **Short**, **Integer**, **Long**, **Float**, **Double**, **BigDecimal** (including the Java classes of the [unsigned integer types](#unsigned-integer-data-types))
 - **Date/Time types**: **LocalDate**, **LocalTime**, **LocalDateTime**, **Instant**
 
 {% hint style="info" %}
