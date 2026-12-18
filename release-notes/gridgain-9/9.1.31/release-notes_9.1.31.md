@@ -1,8 +1,8 @@
 ---
 description: >-
-  GridGain 9.1.31 adds full snapshots of in-memory tables, checks the
-  RESTART_PARTITIONS privilege for partition restarts with cleanup, and moves
-  the DR connector tombstones table to its own zone.
+  GridGain 9.1.31 adds full snapshots of in-memory tables, requires
+  RESTART_PARTITIONS for partition restarts with cleanup, and moves the DR
+  tombstones table to its own zone.
   Released on 2026-12-23.
 ---
 
