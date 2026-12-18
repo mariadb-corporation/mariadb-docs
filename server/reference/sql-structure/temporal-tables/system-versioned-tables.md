@@ -124,7 +124,7 @@ CREATE OR REPLACE TABLE t1 (x INT) WITH SYSTEM VERSIONING;
 SET system_versioning_alter_history = keep;
 
 ALTER TABLE t1 ADD COLUMN rs TIMESTAMP(6) AS ROW START, 
-  ADD COLUMN re TIMESTAMP(6) AS ROW END, ADD PERIOD FOR SYSTEM_TIME (rs,re)
+  ADD COLUMN re TIMESTAMP(6) AS ROW END, ADD PERIOD FOR SYSTEM_TIME (rs,re);
 ```
 {% endtab %}
 
@@ -153,6 +153,8 @@ ERROR 4134 (HY000): Duplicate ROW START column `rs`
 When data is inserted into a system-versioned table, it is given a _row\_start_ value of the current timestamp, and a _row\_end_ value of [FROM\_UNIXTIME](../../sql-functions/date-time-functions/from_unixtime.md) (`2147483647.999999`). The current timestamp can be adjusted by setting the [timestamp system variable](../../../server-management/variables-and-modes/server-system-variables.md#timestamp):
 
 ```sql
+CREATE OR REPLACE TABLE t (a INT) WITH SYSTEM VERSIONING;
+
 SELECT NOW();
 +---------------------+
 | NOW()               |
@@ -551,9 +553,15 @@ CREATE TABLE t (x INT) WITH SYSTEM VERSIONING
     PARTITIONS 12;
 ```
 
-Specifying the number of partitions without specifying a rotation condition results in a warning:
+Specifying the number of partitions without specifying a rotation condition results in an error with the default, strict SQL mode, and in a warning otherwise:
 
 ```sql
+CREATE OR REPLACE TABLE t (x INT) WITH SYSTEM VERSIONING
+  PARTITION BY SYSTEM_TIME PARTITIONS 12;
+ERROR 4115 (HY000): Maybe missing parameters: no rotation condition for multiple HISTORY partitions.
+
+SET SESSION sql_mode='';
+
 CREATE OR REPLACE TABLE t (x INT) WITH SYSTEM VERSIONING
   PARTITION BY SYSTEM_TIME PARTITIONS 12;
 Query OK, 0 rows affected, 1 warning (0.518 sec)

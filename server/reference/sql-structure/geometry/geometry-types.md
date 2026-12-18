@@ -27,7 +27,7 @@ The basic geometry type is `GEOMETRY`, but the type can be more specific. The fo
 **Note:** For clarity, only one type is listed per table in the examples below, but a table row can contain multiple types.
 
 ```sql
-CREATE TABLE object (shapeA POLYGON, shapeB LINESTRING);
+CREATE TABLE geometry_example (g GEOMETRY);
 ```
 
 ```sql
