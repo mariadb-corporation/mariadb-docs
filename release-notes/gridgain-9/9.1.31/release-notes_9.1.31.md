@@ -12,7 +12,7 @@ description: >-
 
 ## Overview
 
-GridGain 9.1.31 is a maintenance release that add support for full snapshots of in-memory tables, as well as adding multiple improvements for DR connector and permissions management.
+GridGain 9.1.31 is a maintenance release that adds support for full snapshots of in-memory tables, as well as adding multiple improvements for DR connector and permissions management.
 
 ## Major Changes
 
@@ -27,15 +27,15 @@ When the tombstones table `PUBLIC._DR_TOMBSTONES` does not exist, the DR connect
 
 ## New Features
 
-### Full Snapshots of aimem Tables
+### Full Snapshots of In-Memory Tables
 
-Full snapshots now include tables that are stored on the `aimem` storage engine. Incremental snapshots of these tables are not supported. See [Data Snapshots](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/gridgain9-management/backup-and-replication/snapshots/data-snapshots).
+Full snapshots now include tables that are stored on the in-memory storage engine. Incremental snapshots of these tables are not supported. See [Data Snapshots](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/gridgain9-management/backup-and-replication/snapshots/data-snapshots).
 
 ## Improvements and Fixed Issues
 
 | Issue ID | Category | Description |
 | --- | --- | --- |
-| GG-54931 | Cluster Storage Engine | Fixed empty data pages of the `aimem` storage engine not being reused, so that the memory region counted them as used. |
+| GG-54931 | Cluster Storage Engine | Fixed empty data pages of the in-memory storage engine not being reused, so that the memory region counted them as used. |
 | GG-54741 | Cluster Data Replication | The DR connector creates its tombstones table in the new `DR_SYSTEM_ZONE` distribution zone. |
 | GG-54730 | General | A commit of a transaction that was rolled back because of its timeout or a failed operation now fails instead of reporting success. |
 | GG-54661 | Cluster Storage Engine | Fixed an `aipersist` issue where a node under heavy write load could stop saving data to disk during a rebalance. Operations then hung or failed with "Timeout on waiting for lock acquisition". |
@@ -57,7 +57,7 @@ Full snapshots now include tables that are stored on the `aimem` storage engine.
 | GG-52022 | Cluster Data Snapshots and Recovery | Fixed a partition without a leader being reported as `AVAILABLE`, and partition reset refusing to recover it. |
 | GG-52005 | General | A transaction commit now fails immediately when the primary replica of one of its partitions changes, instead of waiting for its pending writes to be replicated. |
 | GG-50154 | Cluster Security | Restarting partitions with cleanup now requires the `RESTART_PARTITIONS` privilege. |
-| GG-45437 | Cluster Data Snapshots and Recovery | Full snapshots now include tables on the `aimem` storage engine. Incremental snapshots of these tables are not supported. |
+| GG-45437 | Cluster Data Snapshots and Recovery | Full snapshots now include tables on the in-memory storage engine. Incremental snapshots of these tables are not supported. |
 
 ## Upgrade Information
 
