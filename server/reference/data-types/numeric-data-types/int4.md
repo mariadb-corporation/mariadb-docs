@@ -32,7 +32,7 @@ SHOW CREATE TABLE int4_example\G
        Table: int4_example
 Create Table: CREATE TABLE `int4_example` (
   `example` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>

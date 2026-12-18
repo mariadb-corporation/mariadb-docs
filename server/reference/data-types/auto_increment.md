@@ -53,7 +53,7 @@ Create Table: CREATE TABLE `t` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `c` char(1) DEFAULT NULL,
   UNIQUE KEY `id` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ## Setting or Changing the Auto\_Increment Value

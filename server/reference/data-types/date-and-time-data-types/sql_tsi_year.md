@@ -27,7 +27,7 @@ SHOW CREATE TABLE sql_tsi_year_example\G
        Table: sql_tsi_year_example
 Create Table: CREATE TABLE `sql_tsi_year_example` (
   `example` year(4) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

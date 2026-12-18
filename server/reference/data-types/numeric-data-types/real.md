@@ -27,7 +27,7 @@ SHOW CREATE TABLE real_example\G
        Table: real_example
 Create Table: CREATE TABLE `real_example` (
   `example` double DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

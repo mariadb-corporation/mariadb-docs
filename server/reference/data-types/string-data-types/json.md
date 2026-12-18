@@ -62,7 +62,7 @@ SHOW CREATE TABLE json_example\G
 Create Table: CREATE TABLE `json_example` (
   `description` varchar(20) DEFAULT NULL,
   `example` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`example`))
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ```sql

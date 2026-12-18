@@ -55,7 +55,7 @@ SHOW CREATE TABLE mariadb5312_time\G
 Create Table: CREATE TABLE `mariadb5312_time` (
   `t0` time /* mariadb-5.3 */ DEFAULT NULL,
   `t6` time(6) /* mariadb-5.3 */ DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1
+) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 {% hint style="warning" %}

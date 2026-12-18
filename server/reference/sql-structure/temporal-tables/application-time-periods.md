@@ -260,7 +260,7 @@ Create Table: CREATE TABLE `t2` (
   `d1` datetime NOT NULL,
   `d2` datetime NOT NULL,
   PERIOD FOR `p` (`d1`, `d2`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 Due to this constraint, trying to add a time period where `NULL` data already exist fails:

@@ -35,7 +35,7 @@ SHOW CREATE TABLE boolean_example\G
        Table: boolean_example
 Create Table: CREATE TABLE `boolean_example` (
   `example` tinyint(1) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ```sql
