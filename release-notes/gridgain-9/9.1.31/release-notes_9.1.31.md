@@ -67,6 +67,10 @@ You can upgrade to current GridGain version from previous releases. Below is a l
 
 When updating from older versions, we recommend updating to version `9.1.21` first, before performing an update to current version.
 
+{% hint style="warning" %}
+If you created [row-level security](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/security/row-level-security) policies on a GridGain 9.1.30 or earlier cluster, you must save them again after the upgrade. See [Rolling Upgrade](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/gridgain9-management/upgrade/rolling-upgrade).
+{% endhint %}
+
 ## Known Limitations
 
 ### Data Restoration After Data Rebalance
