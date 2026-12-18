@@ -120,7 +120,7 @@ First, define mariadb\_dyncol\_init(A) memset((A), 0, sizeof(\*(A))). It is the 
 
 ### mariadb\_dyncol\_free <a href="#mariadb_dyncol_free" id="mariadb_dyncol_free"></a>
 
-Copy where str is IN. Packed dynamic blob which memory should be freed.
+Frees the memory of the packed dynamic blob `str` (IN).
 
 ```c
 void mariadb_dyncol_free(DYNAMIC_COLUMN *str);
@@ -132,7 +132,7 @@ Create a packed dynamic blob from arrays of values and names.
 
 ```c
 enum enum_dyncol_func_result
-mariadb_dyncol_create_many(DYNAMIC_COLUMN *str,
+mariadb_dyncol_create_many_num(DYNAMIC_COLUMN *str,
                            uint column_count,
                            uint *column_numbers,
                            DYNAMIC_COLUMN_VALUE *values,
@@ -162,7 +162,7 @@ Add or update columns in a dynamic columns blob. To delete a column, update its 
 
 ```c
 enum enum_dyncol_func_result
-mariadb_dyncol_update_many(DYNAMIC_COLUMN *str,
+mariadb_dyncol_update_many_num(DYNAMIC_COLUMN *str,
                            uint column_count,
                            uint *column_numbers,
                            DYNAMIC_COLUMN_VALUE *values);
@@ -187,7 +187,7 @@ Check if column with given names exist in the blob:
 
 ```c
 enum enum_dyncol_func_result
-mariadb_dyncol_exists(DYNAMIC_COLUMN *str, uint column_number);
+mariadb_dyncol_exists_num(DYNAMIC_COLUMN *str, uint column_number);
 enum enum_dyncol_func_result
 mariadb_dyncol_exists_named(DYNAMIC_COLUMN *str, MYSQL_LEX_STRING *column_key);
 ```
@@ -220,7 +220,7 @@ List columns in a dynamic column blob:
 
 ```c
 enum enum_dyncol_func_result
-mariadb_dyncol_list(DYNAMIC_COLUMN *str, uint *column_count, uint **column_numbers);
+mariadb_dyncol_list_num(DYNAMIC_COLUMN *str, uint *column_count, uint **column_numbers);
 enum enum_dyncol_func_result
 mariadb_dyncol_list_named(DYNAMIC_COLUMN *str, uint *column_count,
                           MYSQL_LEX_STRING **column_keys);
@@ -239,7 +239,7 @@ Get a value of one column:
 
 ```c
 enum enum_dyncol_func_result
-mariadb_dyncol_get(DYNAMIC_COLUMN *org, uint column_number,
+mariadb_dyncol_get_num(DYNAMIC_COLUMN *org, uint column_number,
                    DYNAMIC_COLUMN_VALUE *value);
 enum enum_dyncol_func_result
 mariadb_dyncol_get_named(DYNAMIC_COLUMN *str, MYSQL_LEX_STRING *column_key,
@@ -273,6 +273,13 @@ mariadb_dyncol_unpack(DYNAMIC_COLUMN *str,
 | column\_count | OUT   | Number of columns in following arrays                  |
 | column\_keys  | OUT   | Column names array (should be free by caller)          |
 | values        | OUT   | Values of the columns array (should be free by caller) |
+
+Free both arrays with `mariadb_dyncol_unpack_free()`:
+
+```c
+void mariadb_dyncol_unpack_free(MYSQL_LEX_STRING *names,
+                                DYNAMIC_COLUMN_VALUE *vals);
+```
 
 ### mariadb\_dyncol\_has\_names
 
