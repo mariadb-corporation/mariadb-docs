@@ -3007,6 +3007,7 @@
     * [GridGain 8.10.0 Release Notes](gridgain-8/8.10/release-notes_8.10.0.md)
     * [GridGain 8.10.0-b1 Release Notes](gridgain-8/8.10/release-notes_8.10.0-b1.md)
   * [GridGain 8.9](gridgain-8/8.9/README.md)
+    * [GridGain 8.9.41 Release Notes](gridgain-8/8.9/release-notes_8.9.41.md)
     * [GridGain 8.9.40 Release Notes](gridgain-8/8.9/release-notes_8.9.40.md)
     * [GridGain 8.9.39 Release Notes](gridgain-8/8.9/release-notes_8.9.39.md)
     * [GridGain 8.9.38 Release Notes](gridgain-8/8.9/release-notes_8.9.38.md)

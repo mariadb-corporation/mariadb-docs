@@ -135,6 +135,8 @@ AWS-specific properties:
   - Environment variables `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`.
   - Java system properties `aws.accessKeyId`, `aws.secretAccessKey`, and `aws.sessionToken`.
 
+  Credentials passed as bulk export properties apply only to that `COPY` statement. The environment variables and Java system properties are set on the node and apply to every `COPY` that passes no credentials.
+
 ## Examine the Export Results
 
 When the export is complete:

@@ -23,11 +23,11 @@ The Java thin client resolves its configured addresses through `DnsClientAddress
 
 ## Java Thin Client Partition Awareness Is Enabled by Default
 
-This section applies if you upgrade the Java thin client to 8.10.2 or later and do not call `setAffinityAwarenessEnabled()`.
+This section applies if you upgrade the Java thin client from 8.9.40 or earlier to 8.10.2 or later and do not call `setAffinityAwarenessEnabled()`. The 8.9.41 Java thin client already enables partition awareness by default, so an upgrade from 8.9.41 to 8.10.2 or later does not change it.
 
-Starting with 8.10.2, partition awareness (`ClientConfiguration.affinityAwarenessEnabled`) is enabled by default. In 8.9.x and in 8.10.0 and 8.10.1, it was disabled by default. The client now opens a connection to every server node it knows about, instead of one connection to a single node, and sends key-based operations and service calls directly to the node that owns the key or runs the service.
+Starting with 8.10.2, partition awareness (`ClientConfiguration.affinityAwarenessEnabled`) is enabled by default. In 8.9.40 and earlier, and in 8.10.0 and 8.10.1, it was disabled by default. The client now opens a connection to every server node it knows about, instead of one connection to a single node, and sends key-based operations and service calls directly to the node that owns the key or runs the service.
 
-Make sure that the client can reach every server node on its client connector port. If it can reach only some of them, for example when the cluster is exposed through a single address, call `ClientConfiguration.setAffinityAwarenessEnabled(false)` to keep the 8.9.x behavior.
+Make sure that the client can reach every server node on its client connector port. If it can reach only some of them, for example when the cluster is exposed through a single address, call `ClientConfiguration.setAffinityAwarenessEnabled(false)` to keep the behavior of 8.9.40 and earlier.
 
 ## Java Thin Client Transactions Start Lazily
 
