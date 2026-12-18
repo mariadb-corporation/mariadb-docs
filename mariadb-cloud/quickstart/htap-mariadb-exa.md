@@ -1,6 +1,5 @@
 ---
 icon: chart-mixed
-hidden: true
 ---
 
 # HTAP using MariaDB Exa
@@ -8,9 +7,9 @@ hidden: true
 MariaDB Exa adds **hybrid transactional/analytical processing (HTAP)** to MariaDB Cloud. You get MariaDB for **OLTP** and the in-memory **columnar** MariaDB Exa engine (powered by Exasol) behind one intelligent entry point—without standing up a separate analytics database, ETL pipelines, or custom CDC wiring.
 
 {% hint style="warning" %}
-**Public Preview**
+**Limited Preview**
 
-HTAP using MariaDB Exa is in Public Preview and is not intended for production use. Features and behavior can change before general availability. This feature is available on Power and PowerPlus tiers only. See [Availability and access](htap-mariadb-exa.md#availability-and-access).
+HTAP using MariaDB Exa is in Limited Preview and is not intended for production use. Features and behavior can change before general availability. This feature is available on Power and PowerPlus tiers only. See [Availability and access](htap-mariadb-exa.md#availability-and-access).
 {% endhint %}
 
 ## Architecture overview
@@ -106,7 +105,7 @@ Data reaches Exa through the binary log and MaxScale CDC. That path is **out of 
 
 When you add Exa to a service, or launch a service with Exa, MariaDB first copies the existing data to Exa, and then replication starts. The copy includes the MariaDB users with their permissions. When the copy ends, the row counts and the grants in Exa match the source. The **CDC** tab in **Service overview** shows the progress of the copy.
 
-If replication hits an error, it stops and reports the error. It doesn't skip the failed change.
+If a change can't be applied to Exa, replication skips it, logs a warning, and continues. The data in Exa can then differ from the data in MariaDB.
 
 #### **Replication lag**
 
@@ -118,11 +117,10 @@ The intelligent router is **not lag-aware** and does **not** guarantee read-your
 
 ## Availability and access
 
-MariaDB Exa is in Public Preview. To use it, you need:
+MariaDB Exa is in Limited Preview. To use it, you need:
 
 * A MariaDB Provisioned service on the **Power** or **PowerPlus** tier with the replicated (`es-replica`) topology and **Semi-sync** HA.
-* `amd64` nodes. Exa doesn't run on `arm64` nodes.
-The **Analytics (HTAP)** card on the **Provision Cloud Database** page is available to every organization on the Power and PowerPlus tiers. There is no request form. The card is greyed out until you select **Semi-sync** HA. On the Foundation tier, the card opens the tier upgrade dialog. Upgrade to Power or PowerPlus first.
+* `amd64` nodes. Exa doesn't run on `arm64` nodes. The **Analytics (HTAP)** card on the **Provision Cloud Database** page is available on request: select it to submit a request, and our Sales team will be in touch. The card is greyed out until you select **Semi-sync** HA. On the Foundation tier, the card opens the tier upgrade dialog. Upgrade to Power or PowerPlus first.
 
 MariaDB Exa is also available on request for [Bring Your Own Cloud (BYOC)](bring-your-own-cloud-byoc.md) services.
 
@@ -136,9 +134,9 @@ Exa must already be available to your organization. See [Availability and access
 2. Click **Create New Service** to open the **Provision Cloud Database** page.
 3. Select **MariaDB Provisioned**.
 4. Under **High Availability**, select **Semi-sync**. The **Analytics (HTAP)** add-on requires Semi-sync HA.
-5. Under **Add-ons**, select **Analytics (HTAP)**. The card is labeled **Public Preview**.
+5. Under **Add-ons**, select **Analytics (HTAP)**.
 
-<figure><img src="../.gitbook/assets/provision-addons.png" alt="Add-on cards for Analytics (HTAP) and Query Result Cache, both marked Tech Preview with starting prices."><figcaption><p>Add-ons</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/provision-addons.png" alt="Add-ons section of the Provision Cloud Database page, showing the Analytics (HTAP) card with its Power feature label and a starting price."><figcaption><p>Add-ons</p></figcaption></figure>
 
 6. Select your cloud provider and region.
 7. Under **Instance Resources**, pick the instance size for the MariaDB nodes. In the **Exa** group, pick the Exa node size and storage capacity separately. The minimum size for the Exa node is **4 vCPU / 32 GB RAM**. Size the Exa node RAM for your analytical working set, and the MariaDB nodes for your transactional load.
@@ -233,10 +231,6 @@ If a remove fails, the service can show Exa as running even though some of its d
 
 You scale the Exa node and its storage separately from the MariaDB nodes. You can't scale either while Exa is stopped.
 
-{% hint style="warning" %}
-When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
-{% endhint %}
-
 * **Exa node size:** in the portal, open the service, then click **Manage** → **Exa** → **Scale nodes vertically** and select another size. Through the REST API, send `POST /provisioning/v1/services/{service_id}/analytics-node-pool` with the new `size`.
 * **Exa storage:** in the portal, click **Manage** → **Exa** → **Scale storage** and change the size, IOPS, or throughput. Through the REST API, send `PATCH /provisioning/v1/services/{service_id}/analytics-storage` with `size`, `iops`, or `throughput`. The request returns an error if the service has no Exa volume, and it returns HTTP 425 while the storage is in a cooldown period after a recent change.
 
@@ -303,14 +297,11 @@ Deep Dive: For a full list of supported SQL functions, detailed data type mappin
 
 **Service limits**
 
-* A single transaction larger than about 50 MB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
-* When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
+* A single transaction larger than about 3.1 GB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
 * Restoring MariaDB from a backup breaks CDC replication and leaves Exa in an inconsistent state relative to the restored MariaDB data.
-* Rows written to MariaDB while the Exasol node restarts can be lost: they never reach Exa, so they are not returned on port 3311.
 * Each service has one Exasol node. Multi-node Exasol and node-count selection are not available.
 * Port **3311** is not read-only. It accepts write statements, but they are not supported and can break replication. Do not send writes to port 3311.
 * The `pymysql` client can't run queries on port 3311. Use MariaDB Connector/Python or another MariaDB connector.
-* On port 3311, `DATETIME` (without fractional seconds) and `TIMESTAMP` values come back padded with NUL bytes. `DATETIME(6)` and `DATE` values are not affected, and neither are queries on port 3306. To get clean text, use `TO_CHAR()` or `CAST(<column> AS VARCHAR(40))`.
 * On port 3311, queries that return rows with non-ASCII (UTF-8) characters, such as emoji, Cyrillic, or symbols like `©`, return no rows. The data is replicated to Exa. To read it, query on port 3306 or 3310.
 * The portal does not show replication failures between MariaDB and Exa.
 * The only way to rebuild tables in Exa, or to recover from a replication error, is to remove Exa and add it again.

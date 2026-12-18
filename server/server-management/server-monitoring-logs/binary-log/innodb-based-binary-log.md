@@ -122,7 +122,7 @@ For additional configuration options, see [Replication and Binary Log System Var
 [Replication](../../../ha-and-performance/standard-replication/) configuration from the primary can be performed as usual. Requirements:
 
 * Replicas must use GTID to connect to the primary (this is the default). The old filename/offset-based replication position is not available when using the new binlog on the primary.
-* Replicas should be upgraded to at least MariaDB 12.3 before switching the primary to the new binlog format. [Semisynchronous](../../../ha-and-performance/standard-replication/semisynchronous-replication.md) replicas must run MariaDB 13.2 or later; see [Using Semisynchronous Replication with the InnoDB-Based Binary Log](../../../ha-and-performance/standard-replication/semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
+* Replicas should be upgraded to at least MariaDB 12.3 before switching the primary to the new binlog format. [Semisynchronous](../../../ha-and-performance/standard-replication/semisynchronous-replication.md) replicas must run MariaDB 13.2 or later (MariaDB Enterprise Server 12.3.4-2 or later with an Enterprise Server 12.3 primary); see [Using Semisynchronous Replication with the InnoDB-Based Binary Log](../../../ha-and-performance/standard-replication/semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
 * The primary and replica can independently use either the traditional or new binlog format.
 
 ### Viewing Binlog Events
@@ -443,7 +443,7 @@ Old-style filename/offset replication positions are not supported. Replication m
 
 #### Semi-Synchronous Replication
 
-Semisynchronous replication works with the InnoDB-based binary log from MariaDB 13.2, with restrictions on the wait point and on the replicas' version. See [Using Semisynchronous Replication with the InnoDB-Based Binary Log](../../../ha-and-performance/standard-replication/semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
+Semisynchronous replication works with the InnoDB-based binary log from MariaDB 13.2 and from MariaDB Enterprise Server 12.3.4-2, with restrictions on the wait point and on the replicas' version. See [Using Semisynchronous Replication with the InnoDB-Based Binary Log](../../../ha-and-performance/standard-replication/semisynchronous-replication.md#using-semisynchronous-replication-with-the-innodb-based-binary-log).
 
 The `--init-rpl-role` option is not supported.
 

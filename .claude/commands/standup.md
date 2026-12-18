@@ -65,6 +65,10 @@ them seen in practice:
   hasn't happened yet.
 - **"In Review" does not create a reviewer.** A ticket can sit for weeks with no reviewer named
   and no review requested. That is a "waiting on you to ask", not a "waiting on them".
+- **No branch and no PR need not mean no work.** Some work is pushed straight to `main`. Check
+  `git log origin/main --oneline --grep="DOCS-XXXX"` before calling a ticket unstarted. Commits
+  there mean the work landed without a PR: list it as such (for a ticket still open, a
+  post-merge chore — hand off or close), not as normal progress.
 
 ## Don't sort on `updated`
 
@@ -80,7 +84,11 @@ Four groups, in this order, one line per item — key, one-phrase state, next ac
   you), then your own PRs in review with their CI state and findings to act on.
 - **Waiting on someone else** — name the person and what was asked, and how long it has been
   waiting. This is usually the group the user wants to chase; `/jira-chase` does that.
-- **Ready to pick up** — open tickets not yet started, with anything already known about scope.
+- **Ready to pick up** — your `Confirmed` tickets first (triaged, a writer can start), then
+  unassigned `Confirmed` tickets anyone can take (`project = DOCS AND status = Confirmed AND
+  assignee IS EMPTY ORDER BY Rank ASC`, one line each, up to five). Your `TODO` tickets go last,
+  marked **not yet triaged**: they need `Confirmed` before work starts (MINE already labels both
+  groups).
 - **Post-merge chores** — redirects to load, branches to delete, timesheet lines, follow-up tickets
   to file. These get forgotten precisely because they outlive their ticket.
 

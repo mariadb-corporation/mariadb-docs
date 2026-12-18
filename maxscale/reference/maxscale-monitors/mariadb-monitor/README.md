@@ -134,35 +134,60 @@ CREATE USER 'replication'@'replicationhost' IDENTIFIED BY 'replication-password'
 GRANT REPLICATION REPLICA ON *.* TO 'replication'@'replicationhost';
 ```
 
-## Primary selection
+## Primary server selection
 
-Only one backend can be primary at any given time. A primary must be running
-(successfully connected to by the monitor) and its _read\_only_-setting must be
-off. A primary may not be replicating from another server in the monitored
-cluster unless the primary is part of a multiprimary group. Primary selection
-prefers to select the server with the most replicas, possibly in multiple
-replication layers. Only replicas reachable by a chain of running relays or
-directly connected to the primary count. When multiple servers are tied for
-primary status, the server which appears earlier in the `servers`-setting of the
-monitor is selected.
+MaxScale needs to decide which server to prefer as primary in three main cases:
 
-Servers in a cyclical replication topology (multiprimary group) are interpreted
-as having all the servers in the group as replicas. Even from a multiprimary group
-only one server is selected as the overall primary.
+1. During initial startup, when there is no previous knowledge of the cluster
+2. When the replication topology has changed so that the current primary is no
+   longer valid
+3. When selecting a server to promote to primary during failover or switchover
+
+Cases 1 and 2 concern selecting a primary from an existing cluster. For a server
+to be a valid primary candidate, it must be running (monitor can connect to it)
+and its _read\_only_-setting must be off. A primary may not replicate from
+another server in the monitored cluster unless the servers are members of a
+multiprimary group. Replication from an external server is allowed.
+If [enforce_simple_topology](mariadb-monitor-settings.md#enforce_simple_topology)
+is on, even a server that is offline can be a primary if there are no other
+candidates. Regardless, only one server per cluster can be primary at any given
+time.
+
+Cases 1 and 2 are typically straightforward as servers should already be
+arranged into a clear replication topology with an obvious primary server. With
+multiple candidates for primary status, a selection must be made. If
+[priorities](mariadb-monitor-settings.md#use_priority) are enabled, the server
+priority decides which candidate gets selected. If priorities are not in use or
+are equal, MariaDB Monitor selects the primary with the most replicas, possibly
+in multiple replication layers. Only replicas reachable by a chain of running
+relays or directly connected to the primary count. If even this ends in a tie,
+the monitor selects the server that is listed earlier in the `servers`-setting.
+Servers in a cyclic replication topology (multiprimary group) are interpreted
+as having all the servers in the group as replicas. Even from a multiprimary
+group only one server is selected as the overall primary.
+
+Just because a server is primary, does not necessarily mean it is used for
+writes. *Write*/*Master* status may have additional requirements in addition to
+primary status.
+
+Case 3 follows its own [rules](cluster-manipulation-operations.md#operation-details)
+when selecting a server to promote.
+
+### Primary server invalidation
 
 After a primary has been selected, the monitor prefers to stick with the choice
-even if other potential primaries with more replica servers are available. Only if
-the current primary is clearly unsuitable does the monitor try to select another
-primary. An existing primary turns invalid if:
+even if other potential primaries with more replica servers or a higher priority
+become available. Only if the current primary is clearly unsuitable does the
+monitor try to select another primary. An existing primary turns invalid if:
 
 1. It is unwritable (read\_only is on).
-2. It has been down for more than failcount monitor passes and has no running
-   replicas. Running replicas behind a downed relay count. A replica in this
-   context is any server with at least a partially running replication connection
-   (either io or sql thread is running). The replicas must also be down for more
-   than failcount monitor passes to allow new master selection.
-3. It did not previously replicate from another server in the cluster but it
-   is now replicating.
+2. It has been down for more than `failcount` monitor intervals, and it has had
+   no running replicas during that time. A replica counts as running if at least
+   one of its replication threads (IO or SQL) is running. A running replica of a
+   relay server also counts as a replica of the primary, even if the relay
+   itself is down.
+3. It did not previously replicate from another server in the cluster but it is
+   now replicating.
 4. It was previously part of a multiprimary group but is no longer, or the
    multiprimary group is replicating from a server not in the group.
 

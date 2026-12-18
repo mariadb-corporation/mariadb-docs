@@ -57,7 +57,7 @@ The new block size applies to queries that start after the change. A node restar
 
 A smaller block lets more queries share the node quota, but a memory-intensive query has to reserve blocks more often, which adds synchronization overhead. A larger block has the opposite effect. The block size is never larger than the statement memory quota.
 
-You can also set the block size for an individual statement in the Java, .NET, and JDBC clients. For more information, see [Memory Quota Block Size](../../gridgain9-development/sql/sql-api.md#memory-quota-block-size).
+You can also set the block size for an individual statement in the Java, .NET, and JDBC clients. For more information, see [Memory Quota Block Size](../../gridgain9-development/accessing-data/sql/sql-api.md#memory-quota-block-size).
 
 ## Memory Offloading
 

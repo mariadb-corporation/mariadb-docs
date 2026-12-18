@@ -170,12 +170,28 @@ Enhanced compatibility with Sybase SQL Anywhere through \[sql\_mode=EXTENDED\_AL
 
 {% include "../../.gitbook/includes/backports-10.6.24-20.md" %}
 
+### [MariaDB Enterprise Server 10.6.28-25](10.6.28-25.md)
+
+{% include "../../.gitbook/includes/backports-10.6.28-25.md" %}
+
 ## Security Vulnerabilities (CVE) Fixed in MariaDB Enterprise Server 10.6
 
 For a complete list of security vulnerabilities (CVE) fixed across all versions of MariaDB Enterprise Server, see the [Security Vulnerabilities Fixed in MariaDB Enterprise Server](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/cve/enterprise-server) page.
 
 | CVE ID (with cve.org link)                                        | CVSS base score                                 | Enterprise Server 10.6 Release |
 | ----------------------------------------------------------------- | ----------------------------------------------- | ------------------------------ |
+| [CVE-2026-101608](https://www.cve.org/CVERecord?id=CVE-2026-101608) | 6.5                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101614](https://www.cve.org/CVERecord?id=CVE-2026-101614) | 4.9                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101615](https://www.cve.org/CVERecord?id=CVE-2026-101615) | 4.4                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101617](https://www.cve.org/CVERecord?id=CVE-2026-101617) | 4.9                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101618](https://www.cve.org/CVERecord?id=CVE-2026-101618) | 4.9                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101619](https://www.cve.org/CVERecord?id=CVE-2026-101619) | 4.9                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101725](https://www.cve.org/CVERecord?id=CVE-2026-101725) | 6.5                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101747](https://www.cve.org/CVERecord?id=CVE-2026-101747) | 6.5                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101775](https://www.cve.org/CVERecord?id=CVE-2026-101775) | 7.4                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101794](https://www.cve.org/CVERecord?id=CVE-2026-101794) | 6.5                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101796](https://www.cve.org/CVERecord?id=CVE-2026-101796) | 7.5                    | [10.6.28-25](10.6.28-25.md)    |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802) | 6.5                    | [10.6.28-25](10.6.28-25.md)    |
 | [CVE-2026-47023](https://www.cve.org/CVERecord?id=CVE-2026-47023) | 4.9                    | [10.6.28-24](10.6.28-24.md)    |
 | [CVE-2026-60184](https://www.cve.org/CVERecord?id=CVE-2026-60184) | 4.4                    | [10.6.28-24](10.6.28-24.md)    |
 | [CVE-2026-60331](https://www.cve.org/CVERecord?id=CVE-2026-60331) | 6.4                    | [10.6.28-24](10.6.28-24.md)    |

@@ -119,7 +119,7 @@ The **MANAGE** menu has an **Exa** submenu. On a service with the **Analytics (H
 
 On a service without Exa, **Exa** → **Add** adds it. See [Adding, stopping, and removing MariaDB Exa](../quickstart/htap-mariadb-exa.md#adding-stopping-and-removing-mariadb-exa).
 
-When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa. You can't change the Exa storage type, and you can't reduce the Exa storage size. See [Scaling MariaDB Exa](../quickstart/htap-mariadb-exa.md#scaling-mariadb-exa) for the REST API calls.
+You can't change the Exa storage type, and you can't reduce the Exa storage size. See [Scaling MariaDB Exa](../quickstart/htap-mariadb-exa.md#scaling-mariadb-exa) for the REST API calls.
 
 ## Delete a Service
 

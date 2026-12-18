@@ -95,6 +95,8 @@ The [in\_transaction](../../../server-management/variables-and-modes/server-syst
 
 The `WITH CONSISTENT SNAPSHOT` option starts a consistent read for storage engines such as [InnoDB](../../../server-usage/storage-engines/innodb/) that can do so, the same as if a `START TRANSACTION` followed by a `SELECT` from any InnoDB table was issued.
 
+Without this option, InnoDB creates the read view later: at the first consistent (non-locking) read at `REPEATABLE READ`, or when the first statement that accesses an InnoDB table starts at `SERIALIZABLE`. With [innodb\_snapshot\_isolation](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_snapshot_isolation) enabled, this decides which changes of other transactions are detected as conflicts. See [SET TRANSACTION](../administrative-sql-statements/set-commands/set-transaction.md#innodb_snapshot_isolation).
+
 See [Enhancements for START TRANSACTION WITH CONSISTENT SNAPSHOT](../../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md).
 
 ## Examples

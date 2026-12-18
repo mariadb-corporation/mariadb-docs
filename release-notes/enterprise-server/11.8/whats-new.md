@@ -34,7 +34,9 @@ MariaDB Enterprise Server 11.8 continues to expand its native vector search capa
   * For example matryoshka embeddings as produced by OpenAI are applicable
 * Namespace support was added to HashiCorp Vault in MariaDB
   * See the [Hashicorp namespaces documentation](https://developer.hashicorp.com/vault/docs/enterprise/namespaces) for details
-* [Audit logging buffer writes](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/mariadb-enterprise-audit/mariadb-enterprise-audit-installation#audit-logging-buffer-writes) are possible now
+* **Audit log buffer writes**: The [MariaDB Enterprise Audit](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/plugins/mariadb-enterprise-audit/mariadb-enterprise-audit-installation#audit-logging-buffer-writes) plugin can now buffer writes to its log file.
+  * `server_audit_file_buffer_size` defines the size of the buffer. The default value is `0`, meaning there is no buffering. A non-zero value enables buffering with a buffer of the specified size, aligned to `8192`. The maximum value is `65536`.
+  * `server_audit_sync_log_file` flushes the buffer to the log file. While a record is in the buffer, it cannot be seen in the log file, so `SET GLOBAL server_audit_sync_log_file=1;` forces the buffer to be written.
 
 ## Indexes, SQL Functions, and Query Enhancements <a href="#indexes-sql-functions-and-query-enhancements" id="indexes-sql-functions-and-query-enhancements"></a>
 
@@ -270,12 +272,30 @@ The implementation supports the following associative array methods:
   * This is a last-resort emergency-recovery path for extracting a logical dump from a corrupted or incompatible database, **not** a substitute for the normal upgrade procedure
   * See [Configure the InnoDB Redo Log: Emergency Recovery Across Major Versions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/storage-engines/innodb/mariadb-enterprise-server-innodb-operations/configure-the-innodb-redo-log#emergency-recovery-across-major-versions) ([MDEV-39303](https://jira.mariadb.org/browse/MDEV-39303), available in Enterprise Server 11.8 builds based on MariaDB 11.8.7 and later)
 
+### [MariaDB Enterprise Server 11.8.10-7](11.8.10-7.md)
+
+{% include "../../.gitbook/includes/backports-11.8.10-7.md" %}
+
 ## Security Vulnerabilities (CVE) Fixed in MariaDB Enterprise Server 11.8
 
 For a complete list of security vulnerabilities (CVE) fixed across all versions of MariaDB Enterprise Server, see the [Security Vulnerabilities Fixed in MariaDB Enterprise Server](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/cve/enterprise-server) page.
 
 | CVE ID (with cve.org link)                                        | CVSS base score (v3.1) | Enterprise Server 11.8 Release |
 | ----------------------------------------------------------------- | ---------------------- | ------------------------------ |
+| [CVE-2026-85748](https://www.cve.org/CVERecord?id=CVE-2026-85748) | 9.9                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101608](https://www.cve.org/CVERecord?id=CVE-2026-101608) | 6.5                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101614](https://www.cve.org/CVERecord?id=CVE-2026-101614) | 4.9                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101615](https://www.cve.org/CVERecord?id=CVE-2026-101615) | 4.4                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101617](https://www.cve.org/CVERecord?id=CVE-2026-101617) | 4.9                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101618](https://www.cve.org/CVERecord?id=CVE-2026-101618) | 4.9                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101619](https://www.cve.org/CVERecord?id=CVE-2026-101619) | 4.9                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101679](https://www.cve.org/CVERecord?id=CVE-2026-101679) | 7.5                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101725](https://www.cve.org/CVERecord?id=CVE-2026-101725) | 6.5                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101747](https://www.cve.org/CVERecord?id=CVE-2026-101747) | 6.5                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101775](https://www.cve.org/CVERecord?id=CVE-2026-101775) | 7.4                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101794](https://www.cve.org/CVERecord?id=CVE-2026-101794) | 6.5                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101796](https://www.cve.org/CVERecord?id=CVE-2026-101796) | 7.5                    | [11.8.10-7](11.8.10-7.md)      |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802) | 6.5                    | [11.8.10-7](11.8.10-7.md)      |
 | [CVE-2026-47023](https://www.cve.org/CVERecord?id=CVE-2026-47023) | 4.9                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-60184](https://www.cve.org/CVERecord?id=CVE-2026-60184) | 4.4                    | [11.8.9-6](11.8.9-6.md)        |
 | [CVE-2026-60331](https://www.cve.org/CVERecord?id=CVE-2026-60331) | 6.4                    | [11.8.9-6](11.8.9-6.md)        |

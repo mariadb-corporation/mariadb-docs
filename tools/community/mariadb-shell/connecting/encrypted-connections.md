@@ -105,7 +105,13 @@ If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, the connection requires 
 MySQL Error 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
 ```
 
-Without TLS, passwords never travel in clear text through `caching_sha2_password` or `sha256_password`: the shell encrypts them with the server's RSA key.
+Without TLS, passwords never travel in clear text through `caching_sha2_password` or `sha256_password`: the shell encrypts them with the server's RSA public key. It asks the server for that key, unless `server-public-key-path` (`--server-public-key-path`) names a file with a copy of it. A key received over a connection without TLS can be replaced by anyone in between, who can then read the password, so when you can't use TLS, give the key in a file:
+
+```sh
+mariadb-shell "mysql://app@db1.example.com?ssl-mode=DISABLED&server-public-key-path=(/etc/mysql/db1-public-key.pem)"
+```
+
+The server shows its key in the `Caching_sha2_password_rsa_public_key` and `Rsa_public_key` status variables. If the file can't be read, the connection fails rather than ask the server for the key. `get-server-public-key` is accepted for compatibility with MySQL Shell, but MariaDB Connector/C always asks for the key when no file is given, so `get-server-public-key=false` only gives a warning.
 
 {% hint style="warning" %}
 A mode that doesn't check the server certificate encrypts the connection but doesn't prove who is at the other end. To protect against a server impersonator, keep the `mariadb://` default or use `VERIFY_CA` or `VERIFY_IDENTITY`.
@@ -212,6 +218,16 @@ For example, to restrict a connection to TLS 1.2 with one cipher:
 
 ```sh
 mariadb-shell dba@db1.example.com --tls-version=TLSv1.2 --ssl-cipher=ECDHE-RSA-AES128-GCM-SHA256
+```
+
+The `tls-ciphersuites` option takes a colon-separated list of TLS 1.3 cipher suites, such as `TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`, and leaves the TLS 1.2 ciphers as they are, as in MySQL Shell. MariaDB Connector/C has a single cipher setting for both, so:
+
+* `tls-ciphersuites` can't be combined with `ssl-cipher`;
+* each name must be a TLS 1.3 cipher suite, starting with `TLS_`, and the list can't be empty. Names that OpenSSL doesn't know are skipped, as long as one is known;
+* it requires a MariaDB Connector/C built with OpenSSL, as in MariaDB Shell's packages.
+
+```sh
+mariadb-shell dba@db1.example.com --tls-ciphersuites=TLS_CHACHA20_POLY1305_SHA256
 ```
 
 If client and server have no protocol version or cipher in common, the connection fails with error 2026.

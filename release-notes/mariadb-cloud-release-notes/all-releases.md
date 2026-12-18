@@ -8,7 +8,7 @@ description: A list of all MariaDB Cloud releases, grouped by month
 
 | Version  | Release Date | Highlights                                     | Release Status |
 | -------- | ------------ | ---------------------------------------------- | -------------- |
-| December 2026 | December 2026 | MariaDB Exa: Public Preview, add, stop, start, and remove Exa on existing services | Public Preview |
+| [2026.12.17](mariadb-cloud-exa-public-preview.md) | 2026-12-17   | MariaDB Exa: add, stop, start, and remove Exa on existing services | Limited Preview |
 
 ## November 2026
 

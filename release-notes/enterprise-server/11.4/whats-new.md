@@ -1029,6 +1029,8 @@ MAX_MEMORY_USED: 392544
 
 ### [MariaDB Enterprise Server 11.4.9-6](11.4.9-6.md)
 
+{% include "../../.gitbook/includes/backports-11.4.9-6-audit-buffering.md" %}
+
 {% include "../../.gitbook/includes/backports-11.8.5-2-and-11.4.9-6.md" %}
 
 ### [MariaDB Enterprise Server 11.4.10-7](11.4.10-7.md)
@@ -1041,6 +1043,19 @@ For a complete list of security vulnerabilities (CVE) fixed across all versions 
 
 | CVE ID (with cve.org link)                                        | CVSS base score (v3.1) | Enterprise Server 11.4 Release |
 | ----------------------------------------------------------------- | ---------------------- | ------------------------------ |
+| [CVE-2026-101608](https://www.cve.org/CVERecord?id=CVE-2026-101608) | 6.5                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101614](https://www.cve.org/CVERecord?id=CVE-2026-101614) | 4.9                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101615](https://www.cve.org/CVERecord?id=CVE-2026-101615) | 4.4                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101617](https://www.cve.org/CVERecord?id=CVE-2026-101617) | 4.9                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101618](https://www.cve.org/CVERecord?id=CVE-2026-101618) | 4.9                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101619](https://www.cve.org/CVERecord?id=CVE-2026-101619) | 4.9                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101679](https://www.cve.org/CVERecord?id=CVE-2026-101679) | 7.5                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101725](https://www.cve.org/CVERecord?id=CVE-2026-101725) | 6.5                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101747](https://www.cve.org/CVERecord?id=CVE-2026-101747) | 6.5                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101775](https://www.cve.org/CVERecord?id=CVE-2026-101775) | 7.4                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101794](https://www.cve.org/CVERecord?id=CVE-2026-101794) | 6.5                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101796](https://www.cve.org/CVERecord?id=CVE-2026-101796) | 7.5                    | [11.4.14-11](11.4.14-11.md)    |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802) | 6.5                    | [11.4.14-11](11.4.14-11.md)    |
 | [CVE-2026-47023](https://www.cve.org/CVERecord?id=CVE-2026-47023) | 4.9                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-60184](https://www.cve.org/CVERecord?id=CVE-2026-60184) | 4.4                    | [11.4.13-10](11.4.13-10.md)    |
 | [CVE-2026-60331](https://www.cve.org/CVERecord?id=CVE-2026-60331) | 6.4                    | [11.4.13-10](11.4.13-10.md)    |
