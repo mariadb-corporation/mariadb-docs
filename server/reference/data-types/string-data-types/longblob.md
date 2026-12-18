@@ -18,7 +18,7 @@ A [BLOB](blob.md) column with a maximum length of 4,294,967,295 bytes (2³² - 1
 
 ### Oracle Mode
 
-In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `BLOB` is a synonym for `LONGBLOB`.
+In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `BLOB` without a length is a synonym for `LONGBLOB`. `BLOB(M)` is still a `BLOB`.
 
 ## Examples
 
