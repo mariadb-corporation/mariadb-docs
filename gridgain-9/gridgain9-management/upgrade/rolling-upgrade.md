@@ -105,6 +105,10 @@ upgrade commit
 5. Cluster-wide features that depend on the new version are activated.
 6. The `upgrade.rolling` metric `State` becomes `NOT_STARTED`.
 
+#### Check Row-Level Security Policies
+
+{% include "../../.gitbook/includes/rls-policies-after-upgrade.md" %}
+
 ## Monitoring Update Progress
 
 ### The `upgrade state` Command
