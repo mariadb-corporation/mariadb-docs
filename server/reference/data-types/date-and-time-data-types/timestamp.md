@@ -123,6 +123,10 @@ Create Table: CREATE TABLE `mariadb5312_timestamp` (
 
 ## Examples
 
+{% hint style="info" %}
+The examples show the behavior with [explicit\_defaults\_for\_timestamp](../../../server-management/variables-and-modes/server-system-variables.md#explicit_defaults_for_timestamp) set to `OFF`, the default in MariaDB 10.6. From MariaDB 10.10, the default is `ON`. To reproduce the examples there, first run `SET SESSION explicit_defaults_for_timestamp=OFF;`.
+{% endhint %}
+
 ```sql
 CREATE TABLE t (id INT, ts TIMESTAMP);
 
@@ -263,7 +267,15 @@ SELECT SLEEP(1);
 INSERT INTO t4(id,ts) VALUES (2,NULL);
 
 SELECT * FROM t4;
++------+---------------------+
+| id   | ts                  |
++------+---------------------+
+|    1 | 2013-07-22 15:39:01 |
+|    2 | 2013-07-22 15:39:02 |
++------+---------------------+
 ```
+
+With `explicit_defaults_for_timestamp=ON`, the first `INSERT` fails with `ERROR 1364 (HY000): Field 'ts' doesn't have a default value` in strict mode, while the second one still stores the current date and time.
 
 ## See Also
 

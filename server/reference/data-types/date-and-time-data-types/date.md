@@ -132,7 +132,7 @@ SELECT * FROM date_range_example;
 
 ### Date Expressions
 
-When using a date value in an expression, such as `DATE_ADD()`, the following illustrates that a `NULL` is generated when a date value is not a real date and when a real date overflows:
+The following example uses the data inserted above with a non-strict `SQL_MODE`. When using a date value in an expression, such as `DATE_ADD()`, the following illustrates that a `NULL` is generated when a date value is not a real date and when a real date overflows:
 
 ```sql
 SELECT example, DATE_ADD(example, INTERVAL 1 DAY)
@@ -167,6 +167,8 @@ SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ALLOW_INVALID_DATES'));
 ```
 
 ```sql
+TRUNCATE date_range_example;
+
 INSERT INTO date_range_example VALUES
   ('day is invalid for all months', '2019-12-32'),
   ('day is just large for February', '2019-02-31');
