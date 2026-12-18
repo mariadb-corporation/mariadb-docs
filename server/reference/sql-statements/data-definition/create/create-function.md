@@ -280,6 +280,8 @@ If the `IF NOT EXISTS` clause is used, MariaDB will return a warning instead of 
 
 The `[NOT] DETERMINISTIC` clause also affects [binary logging](../../../../server-management/server-monitoring-logs/binary-log/), because the `STATEMENT` format can not be used to store or replicate non-deterministic statements.
 
+When the binary log format is `STATEMENT` and [log\_bin\_trust\_function\_creators](../../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#log_bin_trust_function_creators) is `OFF`, a function that is not declared `DETERMINISTIC` and is declared `CONTAINS SQL` or `MODIFIES SQL DATA` returns an error. MariaDB trusts these declarations, so declaring a non-deterministic function as `DETERMINISTIC` bypasses the error but does not make the function safe for statement-based replication. See [Binary Logging of Stored Routines](../../../../server-usage/stored-routines/binary-logging-of-stored-routines.md) and [Unsafe Statements for Statement-Based Replication](../../../../ha-and-performance/standard-replication/unsafe-statements-for-statement-based-replication.md).
+
 `CONTAINS SQL`, `NO SQL`, `READS SQL DATA`, and `MODIFIES SQL DATA` are informative clauses that tell the server what the function does. MariaDB does not check in any way whether the specified clause is correct. If none of these clauses are specified, `CONTAINS SQL` is used by default.
 
 ### MODIFIES SQL DATA

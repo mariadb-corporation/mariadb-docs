@@ -32,9 +32,14 @@ The following statements are regarded as unsafe:
 * [INSERT ... ON DUPLICATE KEY UPDATE](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert-on-duplicate-key-update.md) statements using tables with multiple primary or unique keys, as the order that the keys are checked in, and which affect the rows chosen to update, is not deterministic. The warning about this was removed, because we always check keys in the same order on the primary and replica if the primary and replica are using the same storage engine.
 * [INSERT-DELAYED](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert-delayed.md). These statements are inserted in an indeterminate order.
 * [INSERT ... SELECT](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert-select.md) for a table that has an [AUTO\_INCREMENT](../../reference/data-types/auto_increment.md) column.
+* [INSERT ... SELECT](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert-select.md) statements that use `ON DUPLICATE KEY UPDATE` or `IGNORE`, and [REPLACE ... SELECT](../../reference/sql-statements/data-manipulation/changing-deleting-data/replace.md) statements. The order in which the `SELECT` returns rows is not predictable, and it determines which rows are written.
+* [CREATE TABLE ... SELECT](../../reference/sql-statements/data-definition/create/create-table.md) statements that use `IGNORE` or `REPLACE`, or that create an [AUTO\_INCREMENT](../../reference/data-types/auto_increment.md) column, for the same reason.
+* Statements that write to a table with an [AUTO\_INCREMENT](../../reference/data-types/auto_increment.md) column after reading from another table.
 * [INSERTs](../../reference/sql-statements/data-manipulation/inserting-loading-data/insert.md) on tables with a composite primary key that has an [AUTO\_INCREMENT](../../reference/data-types/auto_increment.md) column that isn't the first column of the composite key.
 * When a table has an [AUTO\_INCREMENT](../../reference/data-types/auto_increment.md) column and a [trigger](../../server-usage/triggers-events/triggers/) or [stored procedure](../../server-usage/stored-routines/) executes an [UPDATE](../../reference/sql-statements/data-manipulation/changing-deleting-data/update.md) statement against the table.
 * [UPDATE](../../reference/sql-statements/data-manipulation/changing-deleting-data/update.md) statements that use [LIMIT](../../reference/sql-statements/data-manipulation/selecting-data/select.md#limit), since the order of the returned rows is unspecified. This applies even to statements using an ORDER BY clause, which are deterministic (a known bug). However, `LIMIT 0` is an exception to this rule (see [MDEV-6170](https://jira.mariadb.org/browse/MDEV-6170)), and these statements are safe for replication.
+* Single-table [UPDATE IGNORE](../../reference/sql-statements/data-manipulation/changing-deleting-data/update.md) statements, since the order in which rows are updated determines which rows are changed when some of them cause errors.
+* Statements that use the `SKIP LOCKED` clause.
 * When using a [user-defined function](../../server-usage/user-defined-functions/).
 * Statements using any of the following functions, which can return different results on the replica:
   * [CURRENT\_ROLE()](../../reference/sql-functions/secondary-functions/information-functions/current_role.md)
@@ -64,6 +69,13 @@ The following statements are regarded as unsafe:
 * [LOAD DATA INFILE](../../reference/sql-statements/data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-data-infile.md) statements.
 * Non-transactional reads or writes that execute after transactional reads within a transaction.
 * If row-based logging is used for a statement, and the session executing the statement has any temporary tables, row-based logging is used for the remaining statements until the temporary table is dropped. This is because temporary tables can't use row-based logging, so if it is used due to one of the above conditions, all subsequent statements using that table are unsafe. The server deals with this situation by treating all statements in the session as unsafe for statement-based logging until the temporary table is dropped.
+
+## Statements That Return an Error
+
+In some cases, an unsafe statement returns an error instead of a warning or a switch to row-based logging:
+
+* When the binary log is enabled, the binary logging format is `STATEMENT` and [log\_bin\_trust\_function\_creators](replication-and-binary-log-system-variables.md#log_bin_trust_function_creators) is `OFF`, a [stored function](../../server-usage/stored-routines/stored-functions/) that is not declared `DETERMINISTIC` and is declared `CONTAINS SQL` or `MODIFIES SQL DATA` returns an error. MariaDB relies on the declared characteristics and does not check them against the function body. See [Binary Logging of Stored Routines](../../server-usage/stored-routines/binary-logging-of-stored-routines.md).
+* If a statement is unsafe, the binary logging format is `MIXED`, and a table in the statement uses a storage engine limited to statement-based logging, the statement returns an error, because it can be logged in neither format. The `EXAMPLE` storage engine, which exists for testing, is limited to statement-based logging.
 
 ## Safe Statements
 
