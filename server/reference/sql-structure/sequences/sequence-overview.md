@@ -26,7 +26,7 @@ The [CREATE SEQUENCE](create-sequence.md) statement is used to create a sequence
 CREATE SEQUENCE s START WITH 100 INCREMENT BY 10;
 ```
 
-The CREATE SEQUENCE statement, along with defaults, can be viewd with the [SHOW CREATE SEQUENCE STATEMENT](../../sql-statements/administrative-sql-statements/show/show-create-sequence.md), for example:
+The CREATE SEQUENCE statement, along with defaults, can be viewed with the [SHOW CREATE SEQUENCE STATEMENT](../../sql-statements/administrative-sql-statements/show/show-create-sequence.md), for example:
 
 ```sql
 SHOW CREATE SEQUENCE s\G
@@ -195,7 +195,7 @@ The special properties for sequence tables are:
 * When one creates a sequence, either with [CREATE TABLE](../../sql-statements/data-definition/create/create-table.md) or [CREATE SEQUENCE](create-sequence.md), one row will be inserted.
 * If one tries to insert into a sequence table, the single row will be updated. This allows [mariadb-dump](../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md) to work but also gives the additional benefit that one can change all properties of a sequence with a single insert. New applications should of course also use `ALTER SEQUENCE`.
 * [UPDATE](../../sql-statements/data-manipulation/changing-deleting-data/update.md) or [DELETE](../../sql-statements/data-manipulation/changing-deleting-data/delete.md) can't be performed on Sequence objects.
-* Doing a select on the sequence shows the current state of the sequence, except the values that are reserved in the cache. The `next_value` column shows the next value not reserved by the cache.
+* Doing a select on the sequence shows the current state of the sequence, except the values that are reserved in the cache. The `next_not_cached_value` column shows the next value not reserved by the cache.
 * [FLUSH TABLES](../../sql-statements/administrative-sql-statements/flush-commands/flush.md) will close the sequence and the next sequence number generated will be according to what's stored in the Sequence object. In effect, this will discard the cached values.
 * A number of normal table operations work on Sequence tables. See next section.
 
@@ -210,7 +210,7 @@ The special properties for sequence tables are:
 
 ## Implementation
 
-Internally, sequence tables are created as a normal table without rollback (the [InnoDB](../../../server-usage/storage-engines/innodb/), [Aria](../../../server-usage/storage-engines/aria/) and [MySAM](../../../server-usage/storage-engines/myisam-storage-engine/) engines support this), wrapped by a sequence engine object. This allowed us to create sequences with
+Internally, sequence tables are created as a normal table without rollback (the [InnoDB](../../../server-usage/storage-engines/innodb/), [Aria](../../../server-usage/storage-engines/aria/) and [MyISAM](../../../server-usage/storage-engines/myisam-storage-engine/) engines support this), wrapped by a sequence engine object. This allowed us to create sequences with
 almost no performance impact for normal tables. (The cost is one 'if' per insert if the [binary log](../../../server-management/server-monitoring-logs/binary-log/) is enabled).
 
 ## Underlying Table Structure
