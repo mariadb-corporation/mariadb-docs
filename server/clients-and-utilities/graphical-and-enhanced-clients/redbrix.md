@@ -12,7 +12,7 @@ Redbrix is third-party software, not developed or maintained by MariaDB and not 
 
 [Redbrix](https://redbrix.io) is a browser-based front end for MariaDB, MySQL and PostgreSQL databases, designed for non-technical users. It needs minimal configuration.
 
-![](../../.gitbook/assets/redbrix.png)
+![Redbrix table view of a MariaDB table, with a record's details and linked records](../../.gitbook/assets/redbrix.png)
 
 It requires the target database to be accessible from the Redbrix IP address over the designated server
 port, or, alternatively, there is a Docker-based self-hosted option for when access to your database over the public
