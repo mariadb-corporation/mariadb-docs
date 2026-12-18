@@ -10,9 +10,7 @@ description: >-
 Redbrix is third-party software, not developed or maintained by MariaDB and not included with MariaDB Server. MariaDB doesn't test, validate, or support it. Refer to its own documentation and license terms.
 {% endhint %}
 
-[Redbrix](https://redbrix.io) is a browser-based front end for MariaDB, MySQL and PostgreSQL databases that's designed
-with **non-technical users** in mind. It creates an instant elegant, powerful interface for any database with minimal
-configuration.
+[Redbrix](https://redbrix.io) is a browser-based front end for MariaDB, MySQL and PostgreSQL databases, designed for non-technical users. It needs minimal configuration.
 
 ![](../../.gitbook/assets/redbrix.png)
 
