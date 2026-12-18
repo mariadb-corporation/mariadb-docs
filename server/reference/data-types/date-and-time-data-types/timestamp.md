@@ -11,14 +11,14 @@ This page is about the `TIMESTAMP` **data type**. For the timestamp function, se
 ## Syntax
 
 ```bnf
-TIMESTAMP [(<microsecond precision)]
+TIMESTAMP [(<microsecond precision>)]
 ```
 
 ## Description
 
 A timestamp in the format `YYYY-MM-DD HH:MM:SS.ffffff`.
 
-The timestamp field is generally used to define at which moment in time a row was added or updated and by default will automatically be assigned the current datetime when a record is inserted or updated. The automatic properties only apply to the first `TIMESTAMP` in the record; subsequent `TIMESTAMP` columns will not be changed.
+The timestamp field is generally used to define at which moment in time a row was added or updated and can be assigned the current datetime automatically when a record is inserted or updated. When [explicit\_defaults\_for\_timestamp](../../../server-management/variables-and-modes/server-system-variables.md#explicit_defaults_for_timestamp) is `OFF` (the default in MariaDB 10.6), this happens by default for the first `TIMESTAMP` in the record; subsequent `TIMESTAMP` columns will not be changed. From MariaDB 10.10, the variable defaults to `ON`, and a `TIMESTAMP` column gets these automatic properties only if you declare them with `DEFAULT CURRENT_TIMESTAMP` and `ON UPDATE CURRENT_TIMESTAMP`.
 
 MariaDB includes the [--mysql56-temporal-format](../../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) option, on by default, which allows MariaDB to store `TIMESTAMP` values using the same low-level format MySQL 5.6 uses.
 
@@ -191,10 +191,6 @@ Default `NULL`:
 
 ```sql
 CREATE TABLE t2 (id INT, ts TIMESTAMP NULL ON UPDATE CURRENT_TIMESTAMP);
-
-INSERT INTO t(id)  VALUES (1),(2);
-
-SELECT * FROM t2;
 
 INSERT INTO t2(id)  VALUES (1),(2);
 
