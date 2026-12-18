@@ -66,6 +66,50 @@ Possible values: [`-9223372036854775808`, `9223372036854775807`].
 |---|---|---|---|---|
 | INT64 | BIGINT | Long | long | std::int64_t |
 
+### TINYINT UNSIGNED
+
+Possible values: [`0`, `255`].
+
+**Type Mapping**
+
+| ColumnType | SQL | Java | .NET | C++ |
+|---|---|---|---|---|
+| UINT8 | TINYINT UNSIGNED | Short | byte | std::uint8_t |
+
+### SMALLINT UNSIGNED
+
+Possible values: [`0`, `65535`].
+
+**Type Mapping**
+
+| ColumnType | SQL | Java | .NET | C++ |
+|---|---|---|---|---|
+| UINT16 | SMALLINT UNSIGNED | Integer | ushort | std::uint16_t |
+
+### INT UNSIGNED
+
+Possible values: [`0`, `4294967295`].
+
+Alias: `INTEGER UNSIGNED`
+
+**Type Mapping**
+
+| ColumnType | SQL | Java | .NET | C++ |
+|---|---|---|---|---|
+| UINT32 | INT UNSIGNED | Long | uint | std::uint32_t |
+
+### BIGINT UNSIGNED
+
+Possible values: [`0`, `18446744073709551615`].
+
+**Type Mapping**
+
+| ColumnType | SQL | Java | .NET | C++ |
+|---|---|---|---|---|
+| UINT64 | BIGINT UNSIGNED | BigDecimal | ulong | std::uint64_t |
+
+The `UNSIGNED` modifier is available only for `TINYINT`, `SMALLINT`, `INT` and `BIGINT`. You can use the unsigned types in `CREATE TABLE`, `ALTER TABLE` and `CAST`.
+
 ### DECIMAL
 
 Possible values: Exact number of selectable precision.
@@ -361,7 +405,7 @@ In GridGain 9, implicit type conversion is limited to types within the same type
 | Type Family | Available Types |
 |---|---|
 | Boolean | `BOOLEAN` |
-| Numeric | `TINYINT`, `SMALLINT`, `INT`, `BIGINT`, `DECIMAL`, `FLOAT`, `DOUBLE` |
+| Numeric | `TINYINT`, `SMALLINT`, `INT`, `BIGINT`, `TINYINT UNSIGNED`, `SMALLINT UNSIGNED`, `INT UNSIGNED`, `BIGINT UNSIGNED`, `DECIMAL`, `FLOAT`, `DOUBLE` |
 | Character String | `VARCHAR`, `CHAR` |
 | Binary String | `VARBINARY` `BINARY` |
 | Date | `DATE` |
