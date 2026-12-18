@@ -107,9 +107,9 @@ The allowed actions for `ON DELETE` and `ON UPDATE` are:
 * `SET NULL`: The change is allowed, and the child row's foreign key columns are set to `NULL`.
 * `SET DEFAULT`: This clause is not supported.
 
-`DELETE` or `UPDATE` statements triggered by foreign keys do not activate [triggers](../../../server-usage/triggers-events/triggers/) and are not counted in the [Com\_delete](../system-variables/server-status-variables.md#com_delete) and [Com\_update](../system-variables/server-status-variables.md#com_update) status variables.
+`DELETE` or `UPDATE` statements triggered by foreign keys do not activate [triggers](../../../server-usage/triggers-events/triggers/) and are not counted in the [Com\_delete](../../../server-management/variables-and-modes/server-status-variables.md#com_delete) and [Com\_update](../../../server-management/variables-and-modes/server-status-variables.md#com_update) status variables.
 
-Foreign key constraints can be disabled by setting the [foreign\_key\_checks](../system-variables/server-system-variables.md#foreign_key_checks) server system variable to `0`. This speeds up the insertion of large quantities of data.
+Foreign key constraints can be disabled by setting the [foreign\_key\_checks](../../../server-management/variables-and-modes/server-system-variables.md#foreign_key_checks) server system variable to `0`. This speeds up the insertion of large quantities of data.
 
 Setting `foreign_key_checks` to `0` suspends the checks on data, but it does not permit schema changes that would leave the constraint itself invalid. Regardless of the setting, a column used in a foreign key cannot be dropped, renamed, or changed in a way that alters how its values compare, including a change of type, character set, or collation. See [Changing the Character Set or Collation of a Foreign Key Column](foreign-keys.md#changing-the-character-set-or-collation-of-a-foreign-key-column).
 

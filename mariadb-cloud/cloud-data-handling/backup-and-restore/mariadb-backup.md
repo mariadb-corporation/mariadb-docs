@@ -7,6 +7,12 @@ description: >-
 
 # MariaDB Backup
 
+{% hint style="info" %}
+The command-line examples on this page apply to MariaDB Servers that you run yourself. MariaDB Cloud doesn't give you shell access to the nodes behind a managed service, so you can't run `mariadb-backup` or `mariabackup` against one. To back up a managed service, use the snapshot and full physical backups described in [Backup and Restore](README.md).
+
+You can use these commands on your own server to migrate to MariaDB Cloud. Take a `mariabackup` physical backup, upload it to your own Amazon S3 or Google Cloud Storage bucket, and restore it to a service as described in [Restore From Your Own Bucket](restore-examples/restore-from-your-own-bucket.md).
+{% endhint %}
+
 Regular and reliable backups are essential to successful recovery of mission critical applications. [MariaDB Server](https://mariadb.org/en/#mariadb-server) backup and restore operations are performed using MariaDB Backup, an [open source backup tool](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/backup-and-restore/mariadb-backup/mariadb-backup-overview).
 
 ## **Storage Engines and Backup Types**
@@ -114,6 +120,10 @@ Full backups performed with MariaDB Backup contain all table data present in the
 When performing a full backup, MariaDB Backup makes a file-level copy of the MariaDB Server data directory. This backup omits log data such as the binary logs (binlog), error logs, general query logs, and slow query logs.
 
 ### **Performing Full Backups**
+
+{% hint style="info" %}
+These commands apply to self-managed servers only. For a managed MariaDB Cloud service, schedule or start a [full physical backup](README.md#full-physical-backups) through the MariaDB Cloud API instead. To restore a backup that you took yourself, see [Restore From Your Own Bucket](restore-examples/restore-from-your-own-bucket.md).
+{% endhint %}
 
 When you perform a full backup, MariaDB Backup writes the backup to the `--target-dir` path. The directory must be empty or non-existent and the operating system user account must have permission to write to that directory. A database user account is required to perform the backup.
 

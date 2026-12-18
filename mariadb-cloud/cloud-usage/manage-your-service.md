@@ -110,12 +110,16 @@ Storage upgrades are not reversible.
 
 ## Scale MariaDB Exa
 
-On a service with the **Analytics (HTAP)** add-on, the **MANAGE** menu has two more options that scale MariaDB Exa separately from the MariaDB nodes:
+The **MANAGE** menu has an **Exa** submenu. On a service with the **Analytics (HTAP)** add-on, it scales MariaDB Exa separately from the MariaDB nodes and controls Exa independently of the MariaDB service:
 
-* **Scale Exa nodes vertically:** select a different Exa node size.
-* **Scale Exa storage:** change the Exa storage size, IOPS, or throughput.
+* **Scale nodes vertically:** select a different Exa node size.
+* **Scale storage:** change the Exa storage size, IOPS, or throughput.
+* **Stop** and **Start:** stop or start Exa while the MariaDB service keeps running.
+* **Remove:** delete Exa and all of its data.
 
-When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa. You can't change the Exa storage type, and you can't reduce the Exa storage size. See [Scaling MariaDB Exa](../quickstart/htap-mariadb-exa.md#scaling-mariadb-exa) for the REST API calls.
+On a service without Exa, **Exa** → **Add** adds it. See [Adding, stopping, and removing MariaDB Exa](../quickstart/htap-mariadb-exa.md#adding-stopping-and-removing-mariadb-exa).
+
+You can't change the Exa storage type, and you can't reduce the Exa storage size. See [Scaling MariaDB Exa](../quickstart/htap-mariadb-exa.md#scaling-mariadb-exa) for the REST API calls.
 
 ## Delete a Service
 

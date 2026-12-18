@@ -3,13 +3,16 @@ description: >-
   Learn how to configure the Exasolrouter in MariaDB MaxScale to route
   analytical queries to Exasol while maintaining transactional workloads in
   MariaDB
-hidden: true
 ---
 
 # MariaDB MaxScale Exasolrouter
 
 {% hint style="info" %}
 This functionality is available from MaxScale 25.10.1.
+{% endhint %}
+
+{% hint style="warning" %}
+This tutorial has not been run end to end on a test system. Its steps are based on the MaxScale 26.10.1 source code and the MaxScale reference documentation.
 {% endhint %}
 
 > In MaxScale configuration, this module is referred to as `exasolrouter`. For documentation purposes, it is styled as `Exasolrouter` to enhance readability.
@@ -33,6 +36,7 @@ This architecture allows applications to use a single connection endpoint for bo
 
 * MariaDB MaxScale **25.10.1 or later** must be installed (CDC to Exasol requires **26.10 or later**).\
   See the [getting started guide](../maxscale-quickstart-guides/maxscale-getting-started-guide.md) if required.
+* A license key if you use MaxScale 26.10 or later. Starting with MaxScale 26.10, MaxScale does not start without `license_key`. To get a key, see [Install a MaxScale License Key](../maxscale-management/deployment/installation-and-configuration/maxscale-license-key.md).
 * MaxScale running on x86\_64 architecture
   * The Exasolrouter module uses the Exasol ODBC driver to establish communication with Exasol.
   * The Exasol ODBC driver requires x86\_64.
@@ -239,12 +243,18 @@ The `master` parameter designates the cluster that receives all write operations
 
 ### Step 6: Configure the MaxScale service and listeners.
 
-Create a listener that defines the port on which MaxScale will accept client connections for the SmartRouter service.\
+Create a listener that defines the port on which MaxScale accepts client connections for the SmartRouter service. The SmartRouter listens on port 3310, as in the table above.\
 \
 Replace the port number if a different port is required:
 
 ```
-maxctrl create listener mariadb_smartrouter mariadb_smartrouter_listener 3306
+maxctrl create listener mariadb_smartrouter mariadb_smartrouter_listener 3310
+```
+
+Create a second listener for the Exasolrouter service, so that you can connect to Exasol directly and test it in Step 7. Leave this listener out if clients should reach Exasol only through the SmartRouter:
+
+```
+maxctrl create listener mariadb_exasolrouter mariadb_exasolrouter_listener 3311
 ```
 
 ### Step 7: Test and verify the configuration.
@@ -257,8 +267,8 @@ This step provides guidance on verifying whether the Exasol and SmartRouter comp
 
     <pre><code><strong>mariadb \
     </strong>  -h &#x3C;maxscale-ip> \
-      -P &#x3C;mariadb exa port> \
-      -u &#x3C;user> \
+      -P &#x3C;exa-listener-port> \
+      -u &#x3C;username> \
       -p
     </code></pre>
 
@@ -266,7 +276,7 @@ This step provides guidance on verifying whether the Exasol and SmartRouter comp
     Replace:
 
     * `<maxscale-ip>` with the IP address of your MaxScale host.
-    * `<exa-listener-port>` with the port you configured for the `exasolrouter` listener.
+    * `<exa-listener-port>` with the port you configured for the `exasolrouter` listener (3311 in Step 6).
     * `<username>` with a valid MariaDB username that MaxScale can authenticate.<br>
 
     To perform a very basic connectivity test:<br>
@@ -274,8 +284,8 @@ This step provides guidance on verifying whether the Exasol and SmartRouter comp
     ```
     mariadb \
     -h <maxscale-ip> \
-    -P <mariadb exa port> \
-    -u <user> \
+    -P <exa-listener-port> \
+    -u <username> \
     -p -e "select 1 as connected"
     ```
 
@@ -466,7 +476,13 @@ CDC is stopped until it is started. The first time, Exasol has no replication po
 maxctrl call command binlogrouter cdc-start binlog_cdc_service
 ```
 
-To get the data that is older than the binary logs, copy it from a frozen replica with a [bulk copy](../reference/maxscale-routers/maxscale-exasol-cdc.md#bulk-copy):
+To get the data that is older than the binary logs, copy it from a frozen replica with [cdc-sync](../reference/maxscale-routers/maxscale-exasol-cdc.md#copying-tables), which then starts replication. `cdc-sync` is available from MaxScale 26.10.1:
+
+```
+maxctrl call command binlogrouter cdc-sync binlog_cdc_service conf=/etc/maxscale/copy.json
+```
+
+In MaxScale 26.10.0, the same copy is made with `cdc-start` and the `bulk-copy` argument. See [Bulk Copy](../reference/maxscale-routers/maxscale-exasol-cdc.md#bulk-copy):
 
 ```
 maxctrl call command binlogrouter cdc-start binlog_cdc_service bulk-copy=/etc/maxscale/copy.json
@@ -482,7 +498,7 @@ After that, CDC continues from the position stored in Exasol.
 
 ### Step 5. Verify replication.
 
-After the service starts, changes committed to MariaDB should appear in Exasol within a short delay. Insert a row in MariaDB, then query it through the SmartRouter listener to confirm the pipeline is flowing. Enable info logging (see Step 7 above) to watch the pipeline apply batches.
+After the service starts, changes committed to MariaDB should appear in Exasol within a short delay. Insert a row in MariaDB, then query it through the SmartRouter listener to confirm the pipeline is flowing. Enable info logging (see "Enabling debug logs for verification" in Step 7 above) to watch the pipeline apply batches.
 
 ## Behavior during Backend Unavailability
 

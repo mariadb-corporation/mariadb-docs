@@ -97,11 +97,13 @@ See [Microseconds in MariaDB](../../sql-functions/date-time-functions/microsecon
 
 ## Date and time literals and the `SQL_MODE`
 
-Unless the [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md) `NO_ZERO_DATE` flag is set, some special values are allowed: the `'0000-00-00'` `DATE`, the `'00:00:00'` `TIME`, and the `0000-00-00 00:00:00` `DATETIME`.
+A zero date is a value where every part is `0`, including the time part: `'0000-00-00'` for a `DATE` and `'0000-00-00 00:00:00'` for a `DATETIME`. Unless the [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md) `NO_ZERO_DATE` flag is set, zero dates are allowed, as is the `'00:00:00'` `TIME`. With `NO_ZERO_DATE` set, a zero-date literal such as `DATE'0000-00-00'` produces error 1525.
 
 If the `ALLOW_INVALID_DATES` flag is set, the invalid dates (for example, 30th February) are allowed. If not, if the `NO_ZERO_DATE` is set, an error is produced; otherwise, a zero-date is returned.
 
-Unless the `NO_ZERO_IN_DATE` flag is set, each subpart of a date or time value (years, hours...) can be set to `0`.
+A zero-in-date value is a date where the month or day is `0`, whatever the year, and that is not a zero date. For example, `'2010-00-01'`, `'0000-00-01'`, and `'0000-00-00 00:00:01'` are zero-in-date values, but `'0000-01-01'` is not. Unless the `NO_ZERO_IN_DATE` flag is set, zero-in-date values are allowed.
+
+See [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md#no_zero_date) for how `NO_ZERO_DATE` and `NO_ZERO_IN_DATE` apply to columns, functions, and `CAST()`.
 
 ## See also
 

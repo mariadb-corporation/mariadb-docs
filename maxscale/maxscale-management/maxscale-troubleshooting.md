@@ -33,7 +33,7 @@ If a problem in memory usage is identified and it appears to be due to a bug in 
 
 #### Profiling Release Mode Binaries
 
-The instructions on the [profiling-memory-usage](../../general-resources/community/community/bug-tracking/profiling-memory-usage.md) page that are for the MariaDB server also apply to MaxScale. The following modifications to the commands must be done in order for them to work with MaxScale.
+The instructions on the [profiling-memory-usage](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/WCInJQ9cmGjq1lsTG91E/community/community/bug-tracking/profiling-memory-usage) page that are for the MariaDB server also apply to MaxScale. The following modifications to the commands must be done in order for them to work with MaxScale.
 
 * Replace `/usr/sbin/mariadbd` with `/usr/bin/maxscale`
 * Replace `/var/lib/mysql/` with `/var/log/maxscale/`
@@ -66,18 +66,18 @@ ERROR 1045 (28000): Access denied for user 'bob'@'office' (using password: YES)
 
 Make sure you create users for both `'bob'@'office'` and `'bob'@'maxscale'`. The host `'office'` is where the client is attempting to connect from and `'maxscale'` is the host where MaxScale is installed.
 
-If you do not want to create a second set of users, you can enable `proxy_protocol` in MaxScale and configure the MariaDB server to [allow proxied connections](../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#proxy_protocol_networks) from the MaxScale host.
+If you do not want to create a second set of users, you can enable `proxy_protocol` in MaxScale and configure the MariaDB server to [allow proxied connections](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#proxy_protocol_networks) from the MaxScale host.
 
 #### Verifying that a user is allowed to connect
 
 * MaxScale connection
   1. SSH to the server where MaxScale is installed
   2. Connect to MariaDB
-  3. Check output of [SHOW GRANTS](../../server/reference/sql-statements/administrative-sql-statements/show/show-grants.md)
+  3. Check output of [SHOW GRANTS](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/show/show-grants)
 * Client connection
   1. SSH to theserver where client is connecting from
   2. Connect to MariaDB
-  3. Check output of [SHOW GRANTS](../../server/reference/sql-statements/administrative-sql-statements/show/show-grants.md)
+  3. Check output of [SHOW GRANTS](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/administrative-sql-statements/show/show-grants)
 
 #### Checking MaxScale has correct grants
 
@@ -246,7 +246,7 @@ JournalSizeMax=1G
 #KeepFree=
 ```
 
-Read the MariaDB documentation for [enabling core dumps](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/debugging-mariadb/enabling-core-dumps) and [how to produce a full stack trace for mysqld](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/debugging-mariadb/how-to-produce-a-full-stack-trace-for-mariadbd). Most of the operating system level documentation applies to MaxScale as well except that MaxScale is always run as a SystemD service and it only supports Linux as the platform.
+Read the MariaDB documentation for [enabling core dumps](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/mariadb-fault-finding/enabling-core-dumps) and [how to produce a full stack trace for mysqld](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/product-development/mariadb-fault-finding/how-to-produce-a-full-stack-trace-for-mariadbd). Most of the operating system level documentation applies to MaxScale as well except that MaxScale is always run as a SystemD service and it only supports Linux as the platform.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

@@ -17,7 +17,7 @@ In addition to this, there are Enterprise Features and some backported features.
 * [MariaDB Backup](../../server-usage/backup-and-restore/mariadb-backup/README.md)
 * [MariaDB Enterprise Audit](../../reference/plugins/mariadb-enterprise-audit/README.md)
 * Index limit increased to 128 indexes.
-* [Slow master shutdown](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#shutdown_wait_for_slaves) as default
+* [Slow master shutdown](../../server-management/variables-and-modes/server-system-variables.md#shutdown_wait_for_slaves) as default
 * [MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/)
   * XA Support
   * [Non-Blocking Operations (NBO) for DDLs](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/galera-management/general-operations/performing-schema-upgrades-in-galera-cluster#non-blocking-operations-nbo)

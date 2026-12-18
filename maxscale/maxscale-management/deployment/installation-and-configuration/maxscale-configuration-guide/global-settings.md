@@ -149,7 +149,7 @@ The encryption key is only read on startup. This means that the tokens will be s
 
 * Type: [duration](README.md#durations)
 * Mandatory: No
-* Dynamic: No
+* Dynamic: Yes
 * Default: `24h`
 * Description: Specifies the maximum duration of JWTs issued by the REST API.
 
@@ -195,7 +195,7 @@ The client secret that's used when doing OpenID Connect requests. When using ano
 
 * Type: string
 * Mandatory: No
-* Dynamic: No
+* Dynamic: Yes
 * Default: `""`
 * Description: Defines additional parameters that should be included in authorization requests for OIDC. 
 
@@ -523,7 +523,7 @@ The current auto tunable parameters are:
 | MaxScale Parameter                                                            | Server Variable Dependency                                                                                                                                                                    |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [connection\_keepalive](service-settings.md#connection_keepalive) | 80% of the smallest value of the servers used by the service                                                                                                                                  |
-| [wait\_timeout](service-settings.md#wait_timeout)                 | The smallest [wait\_timeout](../../../../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#wait_timeout) value of the servers used by the service |
+| [wait\_timeout](service-settings.md#wait_timeout)                 | The smallest [wait\_timeout](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#wait_timeout) value of the servers used by the service |
 
 The values of the server variables are collected by monitors, which means that if the servers of a service are not monitored by a monitor, then the parameters of that service will not be auto tuned.
 

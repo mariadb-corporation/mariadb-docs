@@ -29,11 +29,44 @@ Products not listed here do not require a license to run. MariaDB Enterprise Ser
 is authenticated at download time with a Customer Download Token rather than a license at runtime —
 see [MariaDB Package Repository Setup](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage).
 
-<!-- TODO (DOCS-6634): confirm the full product list with Allen Herrera. The Enterprise Platform
-     Plus key lists enterprise_kubernetes_operator and enterprise_mcp_server among its products
-     (#proj-gridgain-license-support, 2026-10-29). The Operator docs show the Operator only passes
-     the key to MaxScale and does not check one itself. Whether MCP Server or Enterprise Manager
-     checks a key is unverified. -->
+<!-- TODO (DOCS-6634, DOCS-7180): confirm the full product list with Allen Herrera. The Enterprise
+     Platform Plus key lists enterprise_kubernetes_operator and enterprise_mcp_server among its
+     products (#proj-gridgain-license-support, 2026-10-29).
+     Operator, checked in its source on origin/release-26.10.0 (not yet on origin/main): it embeds
+     the key in the MaxScale config (spec.licenseSecretKeyRef, or the operator-level default) and
+     also decodes the key, without verifying its signature, only to emit a MaxScaleLicenseExpired
+     warning Event. It never blocks reconciliation, so it does not enforce a license and is
+     correctly not in the table.
+     Enterprise Server (10.6-enterprise, 12.3-enterprise): no license key check in the source.
+     MCP Server (Vijay Mullangi, 2026-12-09, group DM; he writes "I think"): only the AI RAG
+     container checks the key, and MCP Server does not work if AI RAG is not reachable. So MCP
+     Server has no check of its own, but it depends on a licensed AI RAG.
+     Enterprise Manager (Egor Ustinov): in #enterprise-manager on 2025-10-27 he wrote "There is no
+     actual license enforcement in the product. But it's available as part of Platform license."
+     (thread with Anders Karlsson, ts 1761563872.425309). Asked on 2026-12-10 in a DM whether that
+     is still true, he answered "Yes". So Enterprise Manager checks no key and is correctly not in
+     the table. No source check: the backend repo is not readable with the available GitHub login,
+     and mema-agent has no license code. Whether a check is planned was not asked. -->
+
+<!-- Item 1 of DOCS-7180 is now answered for both products. Item 3 (the GridGain 9 link) is settled
+     for now: Igor chose "Start a GridGain 9 Cluster" until his own license page exists.
+
+     Item 4 (GridGain license formats), settled 2026-12-10 from three sources:
+     * GridGain 9 source, ggprivate/gridgain-9 main @ fc4c2f4 (2026-12-10): the license is a JSON file
+       (modules/core/src/testFixtures/resources/gridgain-license.json: edition, features, id, infos,
+       limits, releaseType, signatures). The GridGain 9 quick start mounts it as license.json. The
+       same source has LicenseFormat.isJwt (modules/core/.../license/LicenseFormat.java), which
+       recognizes a compact JWT ("eyJ" prefix, three dot-separated segments): the MaxScale-style key.
+     * GridGain Jira GG-53981 ("GG8 Add the MariaDB license to the public key", resolved 2026-12-09):
+       fix version 8.10.3 (release date 2027-01-13, not released), target versions 9.2.0 (2027-01-15, not
+       released) and 8.10.2 (released 2026-12-02, but the fix missed it). The old 8.10/9.2 wording on this
+       page was imprecise; the hint now says 8.10.3 and 9.2.0.
+     * #proj-gridgain-license-support, Igor Akkuratov 2026-11-26: customers who do not upgrade need
+       "old-formatted xml and json licenses" signed with the old key (ITDEV-965), so both XML (GridGain 8)
+       and JSON (GridGain 9) licenses exist.
+     NOT verified: that GridGain 8's old license is XML (taken from the existing page, Allen Herrera's
+     request for XML examples on 2026-12-04, and the XML sample in gg-dr-connector). Unhide only after
+     8.10.3 and 9.2.0 are released, or reword the hint to say the key format is coming. -->
 
 ## License keys
 
@@ -114,15 +147,17 @@ Behavior differs once the product is already running:
 
 ## GridGain license files
 
-GridGain products use a GridGain license: an XML file signed by GridGain, issued to you by the
-sales team, carrying a license type, an expiry date, and node and CPU quotas. GridGain licenses are
-issued separately from a MariaDB Enterprise Platform subscription.
+GridGain products use a GridGain license: a license file signed by GridGain, issued to you by the
+sales team, carrying a license type, an expiry date, and node and CPU quotas. GridGain 8 uses an XML
+file, and GridGain 9 uses a JSON file. GridGain licenses are issued separately from a MariaDB
+Enterprise Platform subscription.
 
 {% hint style="info" %}
-Starting with GridGain 8.10 and 9.2, GridGain also accepts a GridGain license key in the same
+Starting with GridGain 8.10.3 and 9.2.0, GridGain also accepts a GridGain license key in the same
 format that MaxScale uses. If your account has one, it is on its own card, such as **GridGain 8**,
-on the License Portal's **Enterprise** tab. Earlier versions accept only the XML license, and
-existing XML licenses keep working after an upgrade, so this page covers the XML license.
+on the License Portal's **Enterprise** tab. Earlier versions accept only the XML license (GridGain 8)
+or the JSON license (GridGain 9), and existing license files keep working after an upgrade, so this
+page covers the license files.
 {% endhint %}
 
 There are two of them, and they are separate things:
@@ -133,10 +168,17 @@ There are two of them, and they are separate things:
 
 To install one, see:
 
-<!-- TODO (DOCS-6634): link the GridGain cluster license installation page here, the same way the
-     Control Center pages are linked below. Stanislav Lukianov asked for it on 2026-10-05, and Igor
-     Gusev is to name the page as GridGain docs move to mariadb.com. Do not link the gridgain.com
-     installation-guide/licenses page, because most of it does not apply to 8.10. -->
+<!-- DOCS-6634: Igor Gusev (2026-11-25) chose the GridGain 8 Licensing page and, for GridGain 9,
+     Start a GridGain 9 Cluster until he adds a dedicated license page. Swap the GridGain 9 link
+     when that page exists. -->
+
+{% content-ref url="https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/gridgain8-management/licensing-and-support/licensing" %}
+GridGain 8 Licensing
+{% endcontent-ref %}
+
+{% content-ref url="https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/oHbGEk22iR73P3x6DryR/gridgain9-get-started/start-cluster" %}
+Start a GridGain 9 Cluster
+{% endcontent-ref %}
 
 {% content-ref url="https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/kuTXWg0NDbRx6XUeYpGD/enterprise/control-center/getting-started/adding-license" %}
 Install Control Center and Add License

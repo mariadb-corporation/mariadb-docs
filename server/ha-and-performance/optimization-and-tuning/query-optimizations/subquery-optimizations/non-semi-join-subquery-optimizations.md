@@ -179,7 +179,7 @@ The times to run this query is as follows:
 |id|select_type       |table   |type          |key                |ref |rows  |Extra                      |
 +--+------------------+--------+--------------+-------------------+----+------+---------------------------+
 | 1|PRIMARY           |part    |ALL           |NULL               |NULL|199755|Using where; Using filesort|
-| 2|DEPENDENT SUBQUERY|lineitem|index_subquery|i_l_suppkey_partkey|func|    14|Using where                |
+| 2|DEPENDENT SUBQUERY|lineitem|index_subquery|i_l_suppkey_partkey|func| 14   |Using where                |
 +--+------------------+--------+--------------+-------------------+----+------+---------------------------+
 ```
 
@@ -191,7 +191,7 @@ The times to run this query is as follows:
 |id|select_type |table      |type  |key               |ref |rows  |Extra                          |
 +--+------------+-----------+------+------------------+----+------+-------------------------------+
 | 1|PRIMARY     |part       |ALL   |NULL              |NULL|199755|Using temporary; Using filesort|
-| 1|PRIMARY     |<subquery2>|eq_ref|distinct_key      |func|     1|                               |
+| 1|PRIMARY     |<subquery2>|eq_ref|distinct_key      |func| 1    |                               |
 | 2|MATERIALIZED|lineitem   |range |l_shipdate_partkey|NULL|160060|Using where; Using index       |
 +--+------------+-----------+------+------------------+----+------+-------------------------------+
 ```
@@ -234,13 +234,13 @@ TODO
 
 In certain cases it may be necessary to override the choice of the optimizer. Typically this is needed for benchmarking or testing purposes, or to mimic the behavior of an older version of the server, or if the optimizer made a poor choice.
 
-All the above strategies can be controlled via the following switches in [optimizer\_switch](../../system-variables/server-system-variables.md#optimizer_switch) system variable.
+All the above strategies can be controlled via the following switches in [optimizer\_switch](../../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch) system variable.
 
 * materialization=on/off\
   In some very special cases, even if materialization was forced, the optimizer may still revert to the IN-TO-EXISTS strategy if materialization is not applicable. In the cases when materialization requires partial matching (because of the presence of NULL values), there are two subordinate switches that
   control the two partial matching strategies:
   * partial\_match\_rowid\_merge=on/off\
-    This switch controls the Rowid-merge strategy. In addition to this switch, the system variable [rowid\_merge\_buff\_size](../../system-variables/server-system-variables.md#rowid_merge_buff_size) controls the maximum memory available to the Rowid-merge strategy.
+    This switch controls the Rowid-merge strategy. In addition to this switch, the system variable [rowid\_merge\_buff\_size](../../../../server-management/variables-and-modes/server-system-variables.md#rowid_merge_buff_size) controls the maximum memory available to the Rowid-merge strategy.
   * partial\_match\_table\_scan=on/off\
     Controls the alternative partial match strategy that performs matching via a table scan.
 * in\_to\_exists=on/off\

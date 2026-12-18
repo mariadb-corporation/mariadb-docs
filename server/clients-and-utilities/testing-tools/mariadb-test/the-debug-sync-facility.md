@@ -154,7 +154,7 @@ separated by '&|' must be present or both of them.
 
 ### Activation/Deactivation
 
-With a [MariaDB for debug build](../../../reference/product-development/debugging-mariadb/compiling-mariadb-for-debugging.md), it can be enabled by a mysqld command line option:
+With a [MariaDB for debug build](../../../reference/product-development/mariadb-fault-finding/compiling-mariadb-for-debugging.md), it can be enabled by a mysqld command line option:
 
 ```
 --debug-sync-timeout[=default_wait_timeout_value_in_seconds]
@@ -175,7 +175,7 @@ Likewise the default wait timeout can be set:
 mariadb-test-run.pl ... --debug-sync-timeout=10 ...
 ```
 
-The command line option influences the readable value of the [debug\_sync](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#debug_sync) system variable.
+The command line option influences the readable value of the [debug\_sync](../../../server-management/variables-and-modes/server-system-variables.md#debug_sync) system variable.
 
 * If the facility is not compiled in, the system variable does not exist.
 * If `--debug-sync-timeout=0` the value of the variable reads as `"OFF"`.
@@ -184,7 +184,7 @@ The command line option influences the readable value of the [debug\_sync](../..
 The readable variable value is the same, regardless if read as a global
 or session value.
 
-Setting the [debug\_sync](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#debug_sync) system variable requires the `'SUPER'` privilege. You can never read back the
+Setting the [debug\_sync](../../../server-management/variables-and-modes/server-system-variables.md#debug_sync) system variable requires the `'SUPER'` privilege. You can never read back the
 string that you assigned to the variable, unless you assign the value
 that the variable already has. But that would give a parse
 error. A syntactically correct string is parsed into a debug sync

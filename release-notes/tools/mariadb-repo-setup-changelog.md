@@ -10,6 +10,10 @@ description: >-
 
 The version of the script is a date, which you can display by running the script with the `--version` option. The changes made in each version are listed below, reproduced from the changelog comments at the top of the script. For the checksum of each released version, see the [Versions](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/mariadb-package-repository-setup-and-usage#versions) section of the setup and usage page.
 
+* **2026-12-01**
+  * Stop configuring the MaxScale repository by default; add --include-maxscale, which --mariadb-maxscale-version implies. --skip-maxscale is still accepted, and still wins
+  * Exit with an error when there is no repository left to configure
+  * Check the MariaDB Server version and OS combination before disabling any existing repository file
 * **2026-09-15**
   * Update MariaDB default to 13.rolling
   * Add support for 13.0 and 13.1 release series

@@ -181,7 +181,7 @@ Once the replication has started and a GTID position has been recorded, this par
 * Default: `1234`
 * Description: Specifies the server ID used when connecting to the primary for replication.
 
-The [server\_id](../../../server/ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#server_id) used when replicating from the primary in direct replication mode. The default value is 1234. This parameter was added in MaxScale 2.5.7.
+The [server\_id](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#server_id) used when replicating from the primary in direct replication mode. The default value is 1234. This parameter was added in MaxScale 2.5.7.
 
 ### `match`
 
@@ -274,7 +274,7 @@ On startup, the latest GTID is by default read from the Kafka cluster. This make
 
 If enabled, all events will have their database and table names converted to their lowercase form. The conversion only works for names in the ASCII character set.
 
-Enable this parameter when the MariaDB server runs with [lower\_case\_table\_names](../../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lower_case_table_names) set to `1`. The server then writes lowercase table names into row events but keeps the original case in DDL statements, so without this parameter KafkaCDC can't match the row events to the table definitions.
+Enable this parameter when the MariaDB server runs with [lower\_case\_table\_names](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#lower_case_table_names) set to `1`. The server then writes lowercase table names into row events but keeps the original case in DDL statements, so without this parameter KafkaCDC can't match the row events to the table definitions.
 
 This parameter was added in MaxScale 23.02.19, 24.02.10, 25.01.7, and 25.10.3.
 

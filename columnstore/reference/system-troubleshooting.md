@@ -2,15 +2,17 @@
 
 ## Verifying CMAPI Cluster Status
 
-The `mcsStatus` command is an administrative alias for an HTTP `curl` request. Firewalls and security programs can block or interfere with this communication channel.
+Use the `mcs status` command to check the cluster. It sends an HTTPS request to CMAPI, so firewalls and security programs can block or interfere with it. In ColumnStore 25.10.5 and later, the `mcsStatus` alias runs `mcs status`. In earlier releases, `mcsStatus` is a wrapper around a `curl` request to the CMAPI REST API.
 
 ### Status Verification Commands
 
-*   Execute via administrative alias:
+*   Execute with the `mcs` command:
 
     ```bash
-    mcsStatus
+    mcs status
     ```
+
+    In ColumnStore 25.10.5 and later, add `-h` (`--human-readable`) for plain-text output instead of JSON.
 *   Execute via explicit network request:
 
     <pre class="language-bash" data-overflow="wrap"><code class="lang-bash">curl -s https://127.0.0.1:8640/cmapi/0.4.0/cluster/status --header 'Content-Type:application/json' --header 'x-api-key:xxxxxxxxxxxxxxxx' -k | jq .
@@ -21,7 +23,7 @@ The `mcsStatus` command is an administrative alias for an HTTP `curl` request. F
 If the status check command fails, encounters a connection break, or returns empty results, execute the following diagnostic verification steps in sequence:
 
 1. Check for security programs interfering: Try running the connection string with elevated permissions (`sudo curl`), as local system configurations can cut the connection. Use tracking utilities like `htop`, `top`, or `ps` to look for interfering security services.
-   * _Examples to audit:_ `falcon-senor`, `falcond`, `falcon-sensor`, `AppArmor`, or `seliux`.
+   * _Examples to audit:_ `falcond`, `falcon-sensor`, `AppArmor`, or `seliux`.
    * _Remediation:_ Turn these applications off, recycle the cluster instance, and attempt the status check again.
 2. Verify node port connectivity: The remote nodes must have port `8640` open for communication via a TCP connection.
    *   Run the socket inspection utility to verify which processes are actively bound to system ports:

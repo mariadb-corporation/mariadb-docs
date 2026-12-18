@@ -1,12 +1,12 @@
 # System Variables Added in MariaDB 11.6
 
-This is a list of [system variables](../../server-system-variables.md) that have been added in the [MariaDB 11.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/what-is-mariadb-116) series.
+This is a list of [system variables](../../../../../server-management/variables-and-modes/server-system-variables.md) that have been added in the [MariaDB 11.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/what-is-mariadb-116) series.
 
 | Variable                                                                                                                      | Added                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | [innodb\_log\_file\_mmap](../../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_log_file_mmap) | [MariaDB 11.6.2](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/11.6.2) |
-| [optimizer\_join\_limit\_pref\_ratio](../../server-system-variables.md#optimizer_join_limit_pref_ratio)                       | [MariaDB 11.6.2](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/11.6.2) |
-| [server\_uid](../../server-system-variables.md#server_uid)                                                                    | [MariaDB 11.6.1](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/11.6.1) |
+| [optimizer\_join\_limit\_pref\_ratio](../../../../../server-management/variables-and-modes/server-system-variables.md#optimizer_join_limit_pref_ratio)                       | [MariaDB 11.6.2](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/11.6.2) |
+| [server\_uid](../../../../../server-management/variables-and-modes/server-system-variables.md#server_uid)                                                                    | [MariaDB 11.6.1](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.6/11.6.1) |
 
 ## See Also
 

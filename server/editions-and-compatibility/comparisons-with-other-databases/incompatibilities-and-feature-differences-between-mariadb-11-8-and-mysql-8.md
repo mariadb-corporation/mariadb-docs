@@ -28,7 +28,7 @@ In addition to the standard [InnoDB](../../server-usage/storage-engines/innodb/R
 The most notable features available in MariaDB, but not in MySQL, are:
 
 * [Galera](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/) is a standard part of MariaDB Server.
-* [Vector search](../../reference/sql-structure/vectors/vector-overview.md) using the [VECTOR](../../reference/data-types/numeric-data-types/vector.md) data type and vector indexes (`CREATE ... VECTOR INDEX`) for approximate-nearest-neighbor search. MySQL 8.0 has no vector data type or vector index.
+* [Vector search](../../reference/sql-structure/vectors/vector-overview.md) using the [VECTOR](../../reference/sql-structure/vectors/vector.md) data type and vector indexes (`CREATE ... VECTOR INDEX`) for approximate-nearest-neighbor search. MySQL 8.0 has no vector data type or vector index.
 * [Temporal data tables](../../reference/sql-structure/temporal-tables/README.md) in the form of:
   * [System-versioned tables](../../reference/sql-structure/temporal-tables/system-versioned-tables.md) (allow you to query and operate on historic data).
   * [Application-time periods](../../reference/sql-structure/temporal-tables/application-time-periods.md) (allow you to query and operate on a temporal range of data), including the [WITHOUT OVERLAPS](../../reference/sql-structure/temporal-tables/application-time-periods.md#without-overlaps) clause.

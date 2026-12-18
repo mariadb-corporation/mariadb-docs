@@ -92,6 +92,9 @@ following:
    * `gtid_current_pos` (most processed events)
    * `log_slave_updates` is on
    * disk space is not low
+   * older MariaDB Server version (from MaxScale 26.10.1)
+   * server priority (only if [use\_priority](mariadb-monitor-settings.md#use_priority) is on)
+   * position in the `servers`-setting (earlier is better)
 2. If the new primary has unprocessed relay log items, cancel and try again
    later.
 3. Prepare the new primary:
@@ -146,10 +149,12 @@ following:
    * Run the commands in `demotion_sql_file`.
    * Flush the binary log ("flush logs") so that all events are on disk.
    * Wait a moment to check that gtid is stable.
-2. Wait for the new primary to catch up with the old primary.
-3. Promote new primary and redirect replicas as in failover steps 3 and 4. Also
+2. If user did not specify a new primary server, select one automatically. The
+   criteria are the same as for [failover](#failover), above.
+3. Wait for the new primary to catch up with the old primary.
+4. Promote new primary and redirect replicas as in failover steps 3 and 4. Also
    redirect the demoted old primary.
-4. Check that all replicas are replicating.
+5. Check that all replicas are replicating.
 
 Similar to failover, switchover is considered successful if the new primary was
 successfully promoted.
@@ -585,14 +590,14 @@ primary comes back online, the other servers have likely moved on with a
 diverging history and the old primary can no longer join the replication cluster.
 
 To reduce the chance of losing data, use
-[semisynchronous replication](../../../../server/ha-and-performance/standard-replication/semisynchronous-replication.md)
+[semisynchronous replication](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication)
 In semisynchronous mode, the primary waits for a replica to receive an event before
 returning an acknowledgement to the client. This does not yet guarantee a clean
 failover. If the primary fails after preparing a transaction but before receiving
 replica acknowledgement, it will still commit the prepared transaction as part of
 its crash recovery. If the replicas never saw this transaction, the
 old primary has diverged from the cluster. See
-[Configuring the Primary Wait Point](../../../../server/ha-and-performance/standard-replication/semisynchronous-replication.md#configuring-the-primary-wait-point)
+[Configuring the Primary Wait Point](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication#configuring-the-primary-wait-point)
 for more information. This situation is much less likely in MariaDB Server
 10.6.2 and later, as the improved crash recovery logic will delete such
 transactions.
@@ -602,7 +607,7 @@ default wait for all data to be replicated to the replicas when shutting down an
 instead simply closes all connections. Before shutting down the primary with the
 intention of having a replica promoted, run _switchover_ first to ensure that all
 data is replicated. For more information on server shutdown, see
-[Binary Log Dump Threads and the Shutdown Process](../../../../server/ha-and-performance/standard-replication/replication-threads.md).
+[Binary Log Dump Threads and the Shutdown Process](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-threads).
 
 Switchover requires that the cluster is "frozen" for the duration of the
 operation. This means that no data modifying statements such as INSERT or UPDATE

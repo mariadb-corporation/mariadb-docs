@@ -13,7 +13,7 @@ In a sharded cache, multi-key writes are only atomic when the keys live on the s
 
 - **A running three-node cluster** using `cache-cluster/docker-compose-3nodes.yml` from [Understand How Your Cache Is Distributed](../cache-centric-foundations/understand-cache-distribution.md). The per-node configs in `cache-cluster/docker-compose-3nodes.yml` pin discovery and communication ports and register a `BasicAddressResolver` so a host JVM thick client can reach each container through the loopback address. Peer class loading is enabled on every server.
 - **Transaction API familiarity** from [Use Transactions with the Cache API](../cache-centric-foundations/cache-transactions.md)
-- **Java 17 or later** for the client runtime
+- **Java 17, 21, or 25** for the client runtime
 - **Maven 3.6** or later
 - **Docker Compose 2.23** or later
 
@@ -1002,8 +1002,8 @@ You ran `txStart` against a three-node cluster, and the transaction committed ac
 ### What's Next
 
 - `setDistributedJoins(true)` for the case where colocation is not possible, covered in [When to Break Colocation](../data-locality/when-to-break-colocation.md).
-- Deadlock detection on `PESSIMISTIC` via the four-argument `txStart(c, i, timeout, txSize)` overload. See [Deadlock Detection](../../../gridgain8-development/transactions.md#deadlock-detection) in Performing Transactions.
-- `TransactionConfiguration`, which sets cluster-wide transaction defaults. [Performing Transactions](../../../gridgain8-development/transactions.md) shows how to set the default transaction timeout and the partition map exchange timeout.
+- Deadlock detection on `PESSIMISTIC` via the four-argument `txStart(c, i, timeout, txSize)` overload. See [Deadlock Detection](../../../gridgain8-development/accessing-data/transactions.md#deadlock-detection) in Performing Transactions.
+- `TransactionConfiguration`, which sets cluster-wide transaction defaults. [Performing Transactions](../../../gridgain8-development/accessing-data/transactions.md) shows how to set the default transaction timeout and the partition map exchange timeout.
 
 The next tutorial in this learning path, [Compute Where the Data Lives: The Round-Trip Problem](colocated-compute.md), moves from atomic writes to compute. When the data is too large to pull to the client, the answer is to ship the code to the data.
 

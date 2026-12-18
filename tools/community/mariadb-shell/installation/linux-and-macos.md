@@ -17,7 +17,7 @@ The `install.sh` script installs MariaDB Shell into your home directory from a G
 
 ## Requirements
 
-* Linux with glibc 2.34 or later, or macOS 15 or later (macOS 26 or later on Apple silicon). Linux distributions based on musl libc are not supported.
+* Linux with glibc 2.34 or later, or macOS 15 or later. Linux distributions based on musl libc are not supported.
 * An x86-64 or ARM64 CPU.
 * `curl`, `tar`, and `awk`.
 * `sha256sum` or `shasum`, to verify the download.
@@ -173,3 +173,5 @@ To also remove your history, settings, plugins, log file, and sandbox instances,
 | `this install needs jq or python3 to read the release listing` | Install `jq` or `python3`, which the script needs for `--pre-release`. |
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

@@ -16,13 +16,13 @@ MariaDB Vector was introduced in [MariaDB Community Server 11.7](https://app.git
 
 In MariaDB Enterprise Server, vector search was backported to the 11.4 release series and is available from [MariaDB Enterprise Server 11.4.5-3](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/enterprise-server/11.4/11.4.5-3) onwards. It is also included in [MariaDB Enterprise Server 11.8](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/enterprise-server/11.8/whats-new), which is generally available from 11.8.3-1 onwards.
 
-The initial implementation uses the modified HNSW[^1] algorithm for searching in the vector index (to solve the so-called Approximate Nearest Neighbor problem), and defaults to Euclidean distance. Concurrent reads/writes and all [transaction isolation levels](../../sql-statements/transactions/set-transaction.md#isolation-level) are supported.
+The initial implementation uses the modified HNSW[^1] algorithm for searching in the vector index (to solve the so-called Approximate Nearest Neighbor problem), and defaults to Euclidean distance. Concurrent reads/writes and all [transaction isolation levels](../../sql-statements/administrative-sql-statements/set-commands/set-transaction.md#isolation-level) are supported.
 
 MariaDB uses `int16` for indexes, which gives 15 bits to store the value, rather than 10 bits for float16.
 
 ## Creating
 
-Vectors can be defined using `VECTOR INDEX` for the index definition, and using the [VECTOR data type](../../data-types/numeric-data-types/vector.md) in the [CREATE TABLE](create-table-with-vectors.md) statement.
+Vectors can be defined using `VECTOR INDEX` for the index definition, and using the [VECTOR data type](vector.md) in the [CREATE TABLE](create-table-with-vectors.md) statement.
 
 ```sql
 CREATE TABLE v (
@@ -170,7 +170,7 @@ The `LIMIT` is a hard cap on how many rows the index returns *before* the thresh
 
 ## Monitoring the Vector Index
 
-From MariaDB 13.1, [INFORMATION\_SCHEMA.VECTOR\_INDEXES](../../system-tables/information-schema/information-schema-tables/information-schema-vector_indexes-table.md) reports the on-disk size of each vector index, how many nodes its graph holds, how many of them are currently cached, and how much memory that cache is using:
+From MariaDB 13.1, [INFORMATION\_SCHEMA.VECTOR\_INDEXES](information-schema-vector_indexes-table.md) reports the on-disk size of each vector index, how many nodes its graph holds, how many of them are currently cached, and how much memory that cache is using:
 
 ```sql
 SELECT TABLE_NAME, VECTOR_DIMENSIONS, INDEX_SIZE, TOTAL_NODES, CACHED_NODES, MEMORY_SIZE

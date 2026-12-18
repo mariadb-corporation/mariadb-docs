@@ -52,7 +52,7 @@ use of `passwd` was deprecated in MaxScale 2.3.0.
 * Default: None
 * Description: Specifies a user role to activate when the monitor connects to a server, providing privilege separation between monitoring and service operations.
 
-[Role](../../../server/security/user-account-management/roles/roles_overview.md)
+[Role](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/security/user-account-management/roles/roles_overview)
 the monitor should activate
 right after connecting to a server. If empty, no role is set. This setting may
 be useful if the same username is used for both monitors and services.

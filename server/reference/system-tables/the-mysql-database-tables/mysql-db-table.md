@@ -40,7 +40,7 @@ The `mysql.db` table contains the following fields:
 | Trigger\_priv            | enum('N','Y') | NO   |     | N       | Can execute [triggers](../../../server-usage/triggers-events/triggers/) associated with tables the user updates, execute the [CREATE TRIGGER](../../../server-usage/triggers-events/triggers/create-trigger.md) and [DROP TRIGGER](../../sql-statements/data-definition/drop/drop-trigger.md) statements.                                                                                                                                                                                                            |
 | Delete\_history\_priv    | enum('N','Y') | NO   |     | N       | Can delete rows created through [system versioning](../../sql-structure/temporal-tables/system-versioned-tables.md).                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-The [Acl\_database\_grants](../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#acl_database_grants) status variable indicates how many rows the `mysql.db` table contains.
+The [Acl\_database\_grants](../../../server-management/variables-and-modes/server-status-variables.md#acl_database_grants) status variable indicates how many rows the `mysql.db` table contains.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

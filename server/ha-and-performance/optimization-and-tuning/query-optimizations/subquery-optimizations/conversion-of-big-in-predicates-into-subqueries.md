@@ -24,12 +24,12 @@ which opens new opportunities for the query optimizer.
 
 The conversion happens if the following conditions are met:
 
-* the IN list has at least as many values as [in\_predicate\_conversion\_threshold](../../system-variables/server-system-variables.md#in_predicate_conversion_threshold) (1000 by default). For a list of rows, such as `(a, b) IN ((1, 2), (3, 4))`, each element of each row counts as a value, so 500 two-column rows reach the default threshold. See [Row Constructor Optimization](../row-constructor-optimization.md).
+* the IN list has at least as many values as [in\_predicate\_conversion\_threshold](../../../../server-management/variables-and-modes/server-system-variables.md#in_predicate_conversion_threshold) (1000 by default). For a list of rows, such as `(a, b) IN ((1, 2), (3, 4))`, each element of each row counts as a value, so 500 two-column rows reach the default threshold. See [Row Constructor Optimization](../row-constructor-optimization.md).
 * the \[NOT] IN condition is at the top level of the WHERE/ON clause.
 
 ## Controlling the Optimization
 
-* The optimization is on by default. The [in\_predicate\_conversion\_threshold](../../system-variables/server-system-variables.md#in_predicate_conversion_threshold) variable controls it. Set to `0` to disable the optimization.
+* The optimization is on by default. The [in\_predicate\_conversion\_threshold](../../../../server-management/variables-and-modes/server-system-variables.md#in_predicate_conversion_threshold) variable controls it. Set to `0` to disable the optimization.
 
 ## Benefits of the Optimization
 

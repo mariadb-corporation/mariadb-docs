@@ -1,6 +1,6 @@
 ---
 description: >-
-  Seqora is a desktop SQL client for Windows and macOS with a page for each
+  Seqora is a desktop SQL client for Windows, macOS and Linux with a page for each
   MariaDB index, view, sequence, and other schema object, a visual EXPLAIN, and
   schema design on an ER canvas.
 ---
@@ -11,7 +11,7 @@ description: >-
 Seqora is third-party software, not developed or maintained by MariaDB and not included with MariaDB Server. MariaDB doesn't test, validate, or support it. Refer to its own documentation and license terms.
 {% endhint %}
 
-[Seqora](https://seqora.dev) is a desktop SQL client for Windows and for macOS on Apple silicon. It connects to MariaDB directly or through an SSH tunnel. TLS can be disabled, preferred, required, or set to verify the server certificate.
+[Seqora](https://seqora.dev) is a desktop SQL client for Windows, macOS (Apple silicon and Intel), and Linux. It connects to MariaDB directly or through an SSH tunnel. TLS can be disabled, preferred, required, or set to verify the server certificate.
 
 ![Seqora index page for the MariaDB table shop.orders, with the key order, the first entries, the queries the index can answer, and the plan with and without the index](../../.gitbook/assets/seqora-mariadb-index-page.png)
 
@@ -50,7 +50,7 @@ Limitations on MariaDB:
 
 ## Supported Databases
 
-Besides MariaDB, Seqora connects to MySQL, PostgreSQL, and SQLite.
+Besides MariaDB, Seqora connects to MySQL, PostgreSQL, SQLite, and SQL Server.
 
 ## License
 

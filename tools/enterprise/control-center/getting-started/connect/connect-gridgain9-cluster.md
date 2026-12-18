@@ -25,8 +25,12 @@ To attach a GridGain 8 cluster, follow [this instruction](connect-gridgain-clust
 
 Cluster must have open ingress on REST and client ports (`10300` and `10800`, respectively, in the default configuration) for the Control Center backend to connect.
 
-{% hint style="info" %}
-While Control Center needs access to the GridGain nodes, these nodes also need to be able to reach Control Center to send metrics.
+{% hint style="warning" %}
+While Control Center needs access to the GridGain nodes, these nodes also need to reach Control Center to send metrics and events.
+
+Control Center writes its own address into the cluster configuration, including the `endpoint` of the `cc_webhook_sink` event sink. It takes this address from the `control.base-url` property in [`application.properties`](../../admin-guide/configuration.md). If the property is not set, the address defaults to `http://localhost:3000`, which nodes on other hosts cannot reach. Set `control.base-url` to a Control Center URL that every cluster node can reach.
+
+If you use a standalone [Cloud Connector](../../gg9/cloud-connector/connect-cloud-connector.md), set `connector.base-url` instead.
 {% endhint %}
 
 ## Enable Connection to Secured Clusters

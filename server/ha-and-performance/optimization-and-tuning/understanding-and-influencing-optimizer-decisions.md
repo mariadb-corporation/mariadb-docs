@@ -163,6 +163,20 @@ whether that variable is set before assuming a ColumnStore table caused it.
 In a `UNION`, pushdown can be *partial*: branches that an engine can run are
 pushed down, while the remaining branches are executed by the server.
 
+### Multi-table UPDATE and DELETE
+
+From MariaDB 13.2.1, an engine can also take over a whole multi-table `UPDATE`
+or `DELETE`, not only a `SELECT`. The engine runs the entire statement and
+reports back only how many rows matched and how many it changed. The server
+still finishes the statement itself: it writes the binary log entry and sends
+the result to the client.
+
+For such a statement, `EXPLAIN` reports `PUSHED UPDATE` or `PUSHED DELETE`
+instead of a normal plan, and the same limits apply as for a pushed-down
+`SELECT`: there is no server-side plan to inspect or change. The
+[FederatedX](../../server-usage/storage-engines/federatedx-storage-engine/about-federatedx.md#pushdown-of-multi-table-update-and-delete)
+storage engine is currently the engine that implements this.
+
 ## See also
 
 * [Query Optimizer](query-optimizer/README.md) — internals of how the optimizer works

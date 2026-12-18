@@ -10,7 +10,9 @@ Run the **MINE** procedure in `.claude/skills/jira/SKILL.md`.
 
 - Run the skill's **Setup** connection check first.
 - Query DOCS tickets assigned to the current user that aren't Done, newest first.
-- If `$ARGUMENTS` names a status (e.g. `inprogress`, `review`, `todo`), add it to the JQL.
-- Print a compact table: `key · status · summary`.
+- If `$ARGUMENTS` names a status (e.g. `confirmed`, `inprogress`, `review`, `todo`) or a type
+  (`bug`), add it to the JQL.
+- Print a compact table: `key · type · status · summary`, grouped in board order, with
+  `Confirmed` marked as ready to start.
 
 Filter: $ARGUMENTS

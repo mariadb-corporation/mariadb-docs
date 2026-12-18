@@ -150,7 +150,7 @@ ERROR 4134 (HY000): Duplicate ROW START column `rs`
 
 ### Inserting Data
 
-When data is inserted into a system-versioned table, it is given a _row\_start_ value of the current timestamp, and a _row\_end_ value of [FROM\_UNIXTIME](../../sql-functions/date-time-functions/from_unixtime.md) (`2147483647.999999`). The current timestamp can be adjusted by setting the [timestamp system variable](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#timestamp):
+When data is inserted into a system-versioned table, it is given a _row\_start_ value of the current timestamp, and a _row\_end_ value of [FROM\_UNIXTIME](../../sql-functions/date-time-functions/from_unixtime.md) (`2147483647.999999`). The current timestamp can be adjusted by setting the [timestamp system variable](../../../server-management/variables-and-modes/server-system-variables.md#timestamp):
 
 ```sql
 SELECT NOW();
@@ -180,6 +180,18 @@ SELECT a,row_start,row_end FROM t;
 +------+----------------------------+----------------------------+
 ```
 
+{% hint style="info" %}
+In current rows, `row_end` holds the maximum `TIMESTAMP` value. From MariaDB Community Server 11.5 and MariaDB Enterprise Server 11.4, on 64-bit platforms, that is `2106-02-07 06:28:15.999999` UTC. Before, and on 32-bit platforms, it is `2038-01-19 03:14:07.999999` UTC, as in the output above. Both are shown in the session time zone.
+
+Versioned tables created by an earlier version keep the old value until they're rebuilt. [CHECK TABLE](../../sql-statements/table-statements/check-table.md) reports that they need `ALTER TABLE`, and [mariadb-upgrade](../../../clients-and-utilities/deployment-tools/mariadb-upgrade.md) rebuilds them, which can take a long time on tables with many rows. To convert a table yourself, run `ALTER TABLE ... FORCE`. When moving data with [mariadb-dump](../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md), use `--dump-history` together with [--update-history](../../../clients-and-utilities/backup-restore-and-import-clients/mariadb-dump.md#update-history).
+{% endhint %}
+
+{% hint style="warning" %}
+Do not set the timestamp back for an `UPDATE` or `DELETE`. If the timestamp is earlier than the `row_start` of the current row, the statement is accepted without a warning, the current version is not kept, and the new version overlaps older versions.
+{% endhint %}
+
+To load history that already exists, with its original dates, see [Loading Existing History](loading-existing-history.md).
+
 ### Updating Data
 
 When an `UPDATE` statement modifies a row in a system-versioned table, the server writes a new history row capturing the previous state of the row.
@@ -202,6 +214,35 @@ This statement-level behavior applies to the default timestamp-based versioning.
 **Reasoning for the behavior:** Logging updates that do not change data values ensures a complete audit trail and maintains consistent server behavior. In MariaDB, an `UPDATE` statement executes its associated triggers regardless of whether the data values actually change. Recording a historical row for these statements ensures that system-versioned tables follow this standard query logic. Furthermore, capturing the exact timestamp of these updates provides vital context for auditing and troubleshooting. It proves that an application explicitly targeted and processed a specific record at that exact moment—valuable information that would be lost if the server silently ignored the event.
 
 See [MDEV-23446](https://jira.mariadb.org/browse/MDEV-23446) for related discussion.
+
+A history row is written only if the old version lasted longer than zero time, that is, if its `row_start` is earlier than the timestamp of the `UPDATE`. Several `UPDATE` statements on the same row at the same timestamp therefore keep only the last version, without a warning:
+
+```sql
+CREATE OR REPLACE TABLE t (a INT) WITH SYSTEM VERSIONING;
+SET @@timestamp = UNIX_TIMESTAMP('2020-01-01 00:00:00');
+INSERT INTO t VALUES (1);
+UPDATE t SET a = 2;
+UPDATE t SET a = 3;
+SET @@timestamp = DEFAULT;
+
+SELECT a, row_start, row_end FROM t FOR SYSTEM_TIME ALL;
++------+----------------------------+----------------------------+
+| a    | row_start                  | row_end                    |
++------+----------------------------+----------------------------+
+|    3 | 2020-01-01 00:00:00.000000 | 2106-02-07 06:28:15.999999 |
++------+----------------------------+----------------------------+
+```
+
+`DELETE` behaves differently: a row that is inserted and deleted at the same timestamp is kept as a history row whose `row_start` and `row_end` are equal, as in the example under [SELECT](#select). [Loading Existing History](loading-existing-history.md) refuses such a row (error 4112). When you replay changes at one-second resolution, give each version of a row its own timestamp, for example by setting `@@timestamp` with microseconds.
+
+History rows can't be changed. An `UPDATE` with `FOR SYSTEM_TIME ALL` (or any other `FOR SYSTEM_TIME` clause) on the table being updated fails with a misleading message:
+
+```sql
+UPDATE t FOR SYSTEM_TIME ALL SET a = 5;
+ERROR 1099 (HY000): Table 't' was locked with a READ lock and can't be updated
+```
+
+To remove history rows, use [DELETE HISTORY](#removing-old-history).
 
 ### Querying Historical Data
 
@@ -293,7 +334,7 @@ Empty set (0.001 sec)
 Before MariaDB 10.11:
 {% endhint %}
 
-If the `FOR SYSTEM_TIME` clause is not used, the table shows the _current_ data. This is usually the same as if you had specified `FOR SYSTEM_TIME AS OF CURRENT_TIMESTAMP`, unless you've adjusted the _row\_start_ value (only possible by setting the [secure\_timestamp](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_timestamp) variable):
+If the `FOR SYSTEM_TIME` clause is not used, the table shows the _current_ data. This is usually the same as if you had specified `FOR SYSTEM_TIME AS OF CURRENT_TIMESTAMP`, unless you've adjusted the _row\_start_ value (only possible by setting the [secure\_timestamp](../../../server-management/variables-and-modes/server-system-variables.md#secure_timestamp) variable):
 
 ```sql
 CREATE OR REPLACE TABLE t (a int) WITH SYSTEM VERSIONING;
@@ -362,7 +403,7 @@ Tables that use system-versioning implicitly add the `row_end` column to the Pri
 
 Specifically, these writes include a value on the `row_end` column containing the timestamp from when the write was initially made. The re-occurrence of the Primary Key with the old system-versioning columns raises an error due to the duplication.
 
-To mitigate this with MariaDB Replication, set the [secure\_timestamp](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_timestamp) system variable to `YES` on the replica. When set, the replica uses its own system clock when applying to the row log, meaning that the primary can retry as many times as needed without causing a conflict. The retries generate new historical rows with new values for the `row_start` and `row_end` columns.
+To mitigate this with MariaDB Replication, set the [secure\_timestamp](../../../server-management/variables-and-modes/server-system-variables.md#secure_timestamp) system variable to `YES` on the replica. When set, the replica uses its own system clock when applying to the row log, meaning that the primary can retry as many times as needed without causing a conflict. The retries generate new historical rows with new values for the `row_start` and `row_end` columns.
 
 ### Transaction-Precise History in InnoDB
 
@@ -571,6 +612,10 @@ ALTER TABLE t1 PARTITION BY SYSTEM_TIME INTERVAL 1 HOUR AUTO;
 
 If the rest of the partitioning specification is identical to `CREATE TABLE`, no repartitioning will be done (for details see [MDEV-27328](https://jira.mariadb.org/browse/MDEV-27328)).
 
+{% hint style="warning" %}
+`AUTO` creates partitions for the server clock only. Rows inserted with [system\_versioning\_insert\_history](#system_versioning_insert_history) go into the partitions that exist at that moment. Create the partitions for their dates first. See [Loading Existing History](loading-existing-history.md#partitioned-tables).
+{% endhint %}
+
 > Partitioning by SYSTEM\_TIME is not available for tables that use transaction-precise history. If partitioning is required, use the default timestamp-based system versioning instead.
 
 ### Removing Old History
@@ -612,9 +657,11 @@ Or to a specific transaction (with `BEFORE SYSTEM_TIME TRANSACTION xxx`).
 
 To protect the integrity of the history, this statement requires a special [DELETE HISTORY](../../sql-statements/account-management-sql-statements/grant.md#table-privileges) privilege.
 
-The [TRUNCATE TABLE](../../sql-statements/table-statements/truncate-table.md) statement drops all historical records from a system-versioned table.
+{% hint style="info" %}
+With InnoDB, `DELETE HISTORY` does not make the table file smaller. The space is freed when the table is rebuilt. On a system-versioned table, [OPTIMIZE TABLE](../../../ha-and-performance/optimization-and-tuning/optimizing-tables/optimize-table.md) does this only when [system\_versioning\_alter\_history](#system_versioning_alter_history) is set to `KEEP`. Otherwise it reports `Operation failed` in its result rows, while the statement itself succeeds.
+{% endhint %}
 
-Historic data is protected from `TRUNCATE` statements, as per the SQL standard, and an [Error 4137](../../error-codes/mariadb-error-codes-4100-to-4199/e4137.md) is instead raised:
+[TRUNCATE TABLE](../../sql-statements/table-statements/truncate-table.md) can't be used to remove history. Historic data is protected from `TRUNCATE` statements, as per the SQL standard, and [Error 4137](../../error-codes/mariadb-error-codes-4100-to-4199/e4137.md) is raised instead. Use `DELETE HISTORY` to remove history:
 
 ```sql
 TRUNCATE t;
@@ -657,9 +704,9 @@ A number of system variables are related to system-versioned tables:
 
 #### `system_versioning_asof`
 
-* Description: If set to a specific timestamp value, an implicit `FOR SYSTEM_TIME AS OF` clause will be applied to all queries. This is useful if one wants to do many queries for history at the specific point in time. Set it to `'DEFAULT'` to restore the default behavior. Has no effect on DML, so queries such as [INSERT .. SELECT](../../sql-statements/data-manipulation/inserting-loading-data/insert-select.md) and [REPLACE .. SELECT](../../sql-statements/data-manipulation/changing-deleting-data/replace.md) need to state AS OF explicitly.
+* Description: If set to a specific timestamp value, an implicit `FOR SYSTEM_TIME AS OF` clause will be applied to all queries. This is useful if one wants to do many queries for history at the specific point in time. Set it to `DEFAULT` to restore the default behavior. Applies to `SELECT` statements only. It has no effect on DML or on queries inside other statements, so statements such as [INSERT .. SELECT](../../sql-statements/data-manipulation/inserting-loading-data/insert-select.md), [REPLACE .. SELECT](../../sql-statements/data-manipulation/changing-deleting-data/replace.md), [CREATE TABLE .. SELECT](../../sql-statements/data-definition/create/create-table.md#create-table-...-select), and `SET @v = (SELECT ...)` read current data unless they state `FOR SYSTEM_TIME AS OF` explicitly.
 
-**Note**: You need to use quotes around the name `'DEFAULT'` when setting the session value, unquoted literal `DEFAULT` will restore the current global value instead.
+**Note**: Write `DEFAULT` without quotes. `SET system_versioning_asof = DEFAULT` turns the implicit `AS OF` off for the session, even when the global value is set to a timestamp. A quoted `'DEFAULT'` fails with error 1231.
 
 * Command line: None
 * Scope: Global, Session
@@ -669,7 +716,7 @@ A number of system variables are related to system-versioned tables:
 
 #### system\_versioning\_insert\_history
 
-* Description: Allows direct inserts into ROW\_START and ROW\_END columns if [secure\_timestamp](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_timestamp) allows changing [timestamp](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#timestamp).
+* Description: Allows direct inserts into ROW\_START and ROW\_END columns if [secure\_timestamp](../../../server-management/variables-and-modes/server-system-variables.md#secure_timestamp) allows changing [timestamp](../../../server-management/variables-and-modes/server-system-variables.md#timestamp). See [Loading Existing History](loading-existing-history.md).
 * Command line: `--system-versioning-insert-history[={0|1}]`
 * Scope: Global, Session
 * Dynamic: Yes
@@ -687,6 +734,7 @@ A number of system variables are related to system-versioned tables:
 
 * [Application-Time Periods](application-time-periods.md)
 * [Bitemporal Tables](bitemporal-tables.md)
+* [Loading Existing History](loading-existing-history.md)
 * [mysql.transaction\_registry Table](../../system-tables/the-mysql-database-tables/mysql-transaction_registry-table.md)
 * [MariaDB Temporal Tables](https://youtu.be/uBoUlTsU1Tk) (video)
 

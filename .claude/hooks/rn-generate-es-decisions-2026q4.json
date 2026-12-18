@@ -1,0 +1,98 @@
+{
+ "_about": "Editorial decisions for the Enterprise Server 2026 Q4 releases (DOCS-7287), as published on 2026-12-15. With these, rn-generate-es.py reproduces the published lists. Copy and edit for the next round.",
+ "notable": [
+  "MENT-2856",
+  "MENT-3228"
+ ],
+ "include": {
+  "MDEV-41253": "Related to install and upgrade",
+  "MDEV-40690": "Related to install and upgrade",
+  "MDEV-41433": null
+ },
+ "category": {
+  "MDEV-35318": "Can result in hang or crash",
+  "MDEV-36057": "Can result in hang or crash",
+  "MDEV-36080": "Can result in hang or crash"
+ },
+ "text": {
+  "MENT-3382": {
+   "*": "COLUMN_JSON() could crash the server, with a stack buffer overflow in decimal2string, on a dynamic column holding a DECIMAL(65,0) value"
+  },
+  "MENT-3236": {
+   "*": "In MariaDB Enterprise Audit, when a filter restricted `query_event` to DDL, the statements CREATE SERVER, ALTER SERVER, DROP SERVER, CREATE EVENT, ALTER EVENT, DROP EVENT, and CREATE FUNCTION were not logged; similarly, when a filter restricted `query_event` to DML, HANDLER OPEN, HANDLER READ, and HANDLER CLOSE were not logged; these statements are now logged under their respective filters"
+  },
+  "MENT-3391": {
+   "10.6.28-25": "When the server_audit plugin logged a query containing a NUL byte (ASCII 0), it wrote a raw 0 byte to the audit log, so tools that read the log as text could lose the rest of the line. NUL bytes are now logged as \\0.",
+   "11.4.14-11": "When the server_audit plugin logged a query containing a NUL byte (ASCII 0), it wrote a raw 0 byte to the audit log, so tools that read the log as text could lose the rest of the line. NUL bytes are now logged as \\0. Changing server_audit settings, such as reloading filters or SET GLOBAL server_audit_..., while queries were running could hang the server.",
+   "11.8.10-7": "When the server_audit plugin logged a query containing a NUL byte (ASCII 0), it wrote a raw 0 byte to the audit log, so tools that read the log as text could lose the rest of the line. NUL bytes are now logged as \\0. Changing server_audit settings, such as reloading filters or SET GLOBAL server_audit_..., while queries were running could hang the server.",
+   "12.3.4-2": "When the server_audit plugin logged a query containing a NUL byte (ASCII 0), it wrote a raw 0 byte to the audit log, so tools that read the log as text could lose the rest of the line. NUL bytes are now logged as \\0. Changing server_audit settings, such as reloading filters or SET GLOBAL server_audit_..., while queries were running could hang the server. With server_audit_log_format=JSON, a statement that hides a password, such as CREATE USER ... IDENTIFIED BY, could be logged as an invalid JSON record."
+  },
+  "MENT-2856": {
+   "*": "New `--system-users` startup option: lists the accounts that only system accounts can create, alter, rename, drop, grant to, or revoke from, whatever privileges another session holds"
+  },
+  "MENT-3228": {
+   "*": "New `--system-schemas` startup option, which requires `--system-users`: lists the schemas that only system accounts can write to or change objects in; other sessions get an access denied error for writes and DDL on them, while reads such as SELECT are allowed"
+  }
+ },
+ "features_confirmed": {
+  "MENT-3128": "JSON_KEY_VALUE registered in sql/item_create.cc (c89e16a9f, MDEV-30145)",
+  "MDEV-30145": "JSON_KEY_VALUE registered in sql/item_create.cc (c89e16a9f)",
+  "MENT-3129": "JSON_OBJECT_FILTER_KEYS, JSON_OBJECT_TO_ARRAY, JSON_ARRAY_INTERSECT in sql/item_create.cc (729f64ad4, MDEV-26182)",
+  "MDEV-26182": "JSON_OBJECT_FILTER_KEYS, JSON_OBJECT_TO_ARRAY, JSON_ARRAY_INTERSECT in sql/item_create.cc (729f64ad4)",
+  "MDEV-30847": "FLUSH HASHICORP_KEY_MANAGEMENT_CACHE and INFORMATION_SCHEMA.HASHICORP_KEY_MANAGEMENT_CACHE new in 11.8.10-7 (9679f84ec)",
+  "MENT-3133": "FLUSH HASHICORP_KEY_MANAGEMENT_CACHE and INFORMATION_SCHEMA.HASHICORP_KEY_MANAGEMENT_CACHE new in 11.8.10-7 (9679f84ec, MDEV-30847)",
+  "MENT-2425": "plugin/auth_tls_certificate new in 11.8.10-7 (ea33d7526)",
+  "MENT-3056": "plugin/auth_tls_certificate new in 11.8.10-7 (ea33d7526, MENT-2425)",
+  "MENT-2876": "semi-sync with --binlog-storage-engine in 12.3.4-2 (4bcf54afe and four Semi-sync commits, 9 Dec; no ticket key in their messages)"
+ },
+ "features_rejected": {
+  "MDEV-32188": "not in the source: TIMESTAMP_MAX_VALUE is still INT_MAX32 (commit only mentions it)",
+  "MDEV-40996": "a mysqltest option, not a server feature"
+ },
+ "merge_into": {},
+ "drop": {
+  "*": {
+   "MDEV-39441": "internal: dbug_print() helpers",
+   "MDEV-39572": "internal: typo fixes in COMMUNITY_CONTRIBUTIONS.md",
+   "MDEV-40377": "internal: source code links to the new docs",
+   "MDEV-41072": "internal: SBOM generation",
+   "MDEV-41163": "internal: Galera test failure",
+   "MENT-2611": "internal: Infer static-analysis finding",
+   "MDEV-40996": "a mysqltest option, not a server feature",
+   "MENT-2781": "internal: MENT ticket for MDEV-40377 (source code links to the new docs)"
+  },
+  "11.8.10-7": {
+   "MENT-2033": "Conflict Detection and Resolution is not in the 11.8 source; only mentioned in the MENT-2828 commit"
+  },
+  "11.4.14-11": {
+   "MENT-2033": "Conflict Detection and Resolution is not in the 11.4 source; only mentioned in the MENT-2828 error-codes commit (c20c17177)",
+   "MENT-102": "false match: commit c1ba9e08ccc is a 2022 copy of the EXTENDED_ALIASES sql_mode, already in 11.4.13-10; Jira MENT-102 is an unrelated Build & debug RHEL8 task"
+  },
+  "10.6.28-25": {
+   "MENT-3309": "Ralf, review: build-only (ES 10.6 on Debian 13)"
+  }
+ },
+ "changelog_only": {
+  "*": {
+   "MDEV-32401": "Ralf, review: editorial cut",
+   "MDEV-37198": "Ralf, review: editorial cut",
+   "MDEV-39245": "Ralf, review: editorial cut",
+   "MDEV-40174": "Ralf, review: editorial cut",
+   "MDEV-40281": "Ralf, review: editorial cut",
+   "MDEV-40854": "Ralf, review: editorial cut",
+   "MDEV-41154": "Ralf, review: editorial cut",
+   "MDEV-41385": "Ralf, review: editorial cut",
+   "MDEV-41407": "Ralf, review: editorial cut",
+   "MDEV-41691": "Ralf, review: editorial cut",
+   "MDEV-41800": "Ralf, review: editorial cut",
+   "MDEV-41870": "Ralf, review: editorial cut",
+   "MDEV-40608": "Ralf, review: packaging improvement, not notable"
+  },
+  "11.8.10-7": {
+   "MDEV-38111": "Ralf, review: its cause, the HashiCorp key cache, is new in 11.8.10-7"
+  },
+  "12.3.4-2": {
+   "MDEV-42314": "regression whose cause is new in 12.3.4-2"
+  }
+ }
+}

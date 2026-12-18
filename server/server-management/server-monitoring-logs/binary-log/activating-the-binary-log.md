@@ -28,7 +28,7 @@ mariadbd --log-bin=/var/log/mariadb/mariadb-logs
 The following applies:
 
 * If you specify a binary log basename with an extension (for example `.log`), the extension is silently ignored.
-* If you don't specify a path with the basename, the server logs into _`datadir` ._ (_`Datadir`_ is determined by the value of the [datadir](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir) system variable.)
+* If you don't specify a path with the basename, the server logs into _`datadir` ._ (_`Datadir`_ is determined by the value of the [datadir](../../variables-and-modes/server-system-variables.md#datadir) system variable.)
 * If you don't specify a basename, it is strongly recommended to use  [`--log-basename`](../../starting-and-stopping-mariadb/mariadbd-options.md#log-basename) or to ensure that [replication](../../../ha-and-performance/standard-replication/) doesn't stop if the hostname of the computer changes.
 
 ## Verifying Logging is On
@@ -148,7 +148,7 @@ mariadb-binlog c525d37c-b2ff-4543-b06f-87012d142d44-bin.000001 > binlog.sql
 
 {% include "../../../.gitbook/includes/innodb-based-binlog-from-12.3.md" %}
 
-For instructions how to secure binary log **files**, see [Securing MariaDB Logs](../../../security/securing-mariadb/securing-mariadb-logs.md).&#x20;
+For instructions how to secure binary log **files**, see [Securing MariaDB Logs](../securing-mariadb-logs.md).&#x20;
 
 ## Binary Log Format
 

@@ -103,7 +103,7 @@ sudo systemctl start mariadb-columnstore-cmapi
 sudo systemctl start mariadb
 ```
 
-8. Start Cluster: Run `mcsStart` on the master and wait 30 seconds. Verify cluster health using `mcsStatus`.
+8. Start Cluster: Run `mcsStart` (`mcs start` in 25.10.5 and later) on the master and wait 30 seconds. Verify cluster health using `mcsStatus` (`mcs status` in 25.10.5 and later).
 9. Clear Maintenance Mode: Remove the MaxScale maintenance blocks.
 
 {% code overflow="wrap" expandable="true" %}

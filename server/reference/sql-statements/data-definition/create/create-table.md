@@ -68,7 +68,7 @@ From MariaDB 13.2, `CREATE OR REPLACE TABLE` is atomic by default. The server re
 
 The server drops the existing table first, as in the `DROP TABLE IF EXISTS` and `CREATE TABLE` statements above, in these cases:
 
-* The [drop\_before\_create\_or\_replace](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#drop_before_create_or_replace) system variable is `ON`.
+* The [drop\_before\_create\_or\_replace](../../../../server-management/variables-and-modes/server-system-variables.md#drop_before_create_or_replace) system variable is `ON`.
 * The statement creates a `TEMPORARY` table.
 * The existing object is a view.
 * The existing table uses a storage engine for which renaming a table is expensive, such as [S3](../../../../server-usage/storage-engines/s3-storage-engine/README.md).
@@ -86,7 +86,7 @@ If the `IF NOT EXISTS` clause is used, then the table will only be created if a 
 
 ## CREATE TEMPORARY TABLE
 
-Use the `TEMPORARY` keyword to create a temporary table that is only available to the current session. Temporary tables are dropped when the session ends. Temporary table names are specific to the session. They will not conflict with other temporary tables from other sessions, even if they share the same name. They will shadow names of non-temporary tables or views, if they are identical. A temporary table can have the same name as a non-temporary table, which is located in the same database. In that case, their name will reference the temporary table when used in SQL statements. You must have the [CREATE TEMPORARY TABLES](../../account-management-sql-statements/grant.md#database-privileges) privilege on the database to create temporary tables. If no storage engine is specified, the [default\_tmp\_storage\_engine](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_tmp_storage_engine) setting will determine the engine.
+Use the `TEMPORARY` keyword to create a temporary table that is only available to the current session. Temporary tables are dropped when the session ends. Temporary table names are specific to the session. They will not conflict with other temporary tables from other sessions, even if they share the same name. They will shadow names of non-temporary tables or views, if they are identical. A temporary table can have the same name as a non-temporary table, which is located in the same database. In that case, their name will reference the temporary table when used in SQL statements. You must have the [CREATE TEMPORARY TABLES](../../account-management-sql-statements/grant.md#database-privileges) privilege on the database to create temporary tables. If no storage engine is specified, the [default\_tmp\_storage\_engine](../../../../server-management/variables-and-modes/server-system-variables.md#default_tmp_storage_engine) setting will determine the engine.
 
 {% tabs %}
 {% tab title="Current" %}
@@ -94,7 +94,7 @@ Use the `TEMPORARY` keyword to create a temporary table that is only available t
 From MariaDB 10.7:
 {% endhint %}
 
-[ROCKSDB](../../../../server-usage/storage-engines/myrocks/) temporary tables cannot be created by setting the [default\_tmp\_storage\_engine](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_tmp_storage_engine) system variable or using `CREATE TEMPORARY TABLE LIKE`. If you try, an error is returned. Explicitly creating a temporary table with `ENGINE=ROCKSDB` has never been permitted.
+[ROCKSDB](../../../../server-usage/storage-engines/myrocks/) temporary tables cannot be created by setting the [default\_tmp\_storage\_engine](../../../../server-management/variables-and-modes/server-system-variables.md#default_tmp_storage_engine) system variable or using `CREATE TEMPORARY TABLE LIKE`. If you try, an error is returned. Explicitly creating a temporary table with `ENGINE=ROCKSDB` has never been permitted.
 {% endtab %}
 
 {% tab title="< 10.7" %}
@@ -102,7 +102,7 @@ From MariaDB 10.7:
 Before MariaDB 10.7:
 {% endhint %}
 
-[ROCKSDB](../../../../server-usage/storage-engines/myrocks/) temporary tables cannot be created by setting the [default\_tmp\_storage\_engine](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_tmp_storage_engine) system variable, or using `CREATE TEMPORARY TABLE LIKE`. They can be specified, but fail silently, and a `MyISAM` table is created instead. Explicitly creating a temporary table with `ENGINE=ROCKSDB` has never been permitted.
+[ROCKSDB](../../../../server-usage/storage-engines/myrocks/) temporary tables cannot be created by setting the [default\_tmp\_storage\_engine](../../../../server-management/variables-and-modes/server-system-variables.md#default_tmp_storage_engine) system variable, or using `CREATE TEMPORARY TABLE LIKE`. They can be specified, but fail silently, and a `MyISAM` table is created instead. Explicitly creating a temporary table with `ENGINE=ROCKSDB` has never been permitted.
 {% endtab %}
 {% endtabs %}
 
@@ -258,7 +258,7 @@ CREATE TABLE t1 (a INT DEFAULT (1+1), b INT DEFAULT (a+1));
 CREATE TABLE t2 (a BIGINT PRIMARY KEY DEFAULT UUID_SHORT());
 ```
 
-The `DEFAULT` clause cannot contain any [stored functions](../../../../server-usage/stored-routines/stored-functions/) or [subqueries](../../data-manipulation/selecting-data/joins-subqueries/subqueries/), and a column used in the clause must already have been defined earlier in the statement.
+The `DEFAULT` clause cannot contain any [stored functions](../../../../server-usage/stored-routines/stored-functions/) or [subqueries](../../data-manipulation/selecting-data/subqueries/), and a column used in the clause must already have been defined earlier in the statement.
 
 It is possible to assign [BLOB](../../../data-types/string-data-types/blob.md) or [TEXT](../../../data-types/string-data-types/text.md) columns a `DEFAULT` value.
 
@@ -608,7 +608,7 @@ For each individual table you create (or alter), you can set some table options.
 <OPTION_NAME> = <option_value>, [<OPTION_NAME> = <option_value> ...]
 ```
 
-The equal sign is optional.
+The equal sign is optional for the options the server supports, except `TABLESPACE`, which doesn't accept it. [Engine-defined options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md), such as `PAGE_COMPRESSED`, need it.
 
 Some options are supported by the server and can be used for all tables, no matter what storage engine they use; other options can be specified for all storage engines, but have a meaning only for some engines. Also, engines can [extend CREATE TABLE with new options](../../../product-development/plugin-development/storage-engines-storage-engine-development/engine-defined-new-tablefieldindex-attributes.md).
 
@@ -617,7 +617,7 @@ If the `IGNORE_BAD_TABLE_OPTIONS` [SQL\_MODE](../../../../server-management/vari
 ```bnf
 table_option:    
     ENGINE [=] engine_name
-  | ADAPTIVE_HASH_INDEX [=] {DEFAULT | YES | NO}
+  | ADAPTIVE_HASH_INDEX = {DEFAULT | YES | NO}
   | AUTO_INCREMENT [=] number
   | AVG_ROW_LENGTH [=] number
   | [DEFAULT] CHARACTER SET [=] charset_name
@@ -627,9 +627,9 @@ table_option:
   | CONNECTION [=] 'connect_string'
   | DATA DIRECTORY [=] 'absolute path to directory'
   | DELAY_KEY_WRITE [=] {0 | 1}
-  | ENCRYPTED [=] {YES | NO}
-  | ENCRYPTION_KEY_ID [=] number
-  | IETF_QUOTES [=] {YES | NO}
+  | ENCRYPTED = {YES | NO}
+  | ENCRYPTION_KEY_ID = number
+  | IETF_QUOTES = {YES | NO}
   | INDEX DIRECTORY [=] 'absolute path to directory'
   | INSERT_METHOD [=] { NO | FIRST | LAST }
   | KEY_BLOCK_SIZE [=] number
@@ -637,8 +637,8 @@ table_option:
   | MIN_ROWS [=] number
   | PACK_KEYS [=] {0 | 1 | DEFAULT}
   | PAGE_CHECKSUM [=] {0 | 1}
-  | PAGE_COMPRESSED [=] {0 | 1}
-  | PAGE_COMPRESSION_LEVEL [=] {0 .. 9}
+  | PAGE_COMPRESSED = {0 | 1}
+  | PAGE_COMPRESSION_LEVEL = {0 .. 9}
   | PASSWORD [=] 'string'
   | ROW_FORMAT [=] {DEFAULT|DYNAMIC|FIXED|COMPRESSED|REDUNDANT|COMPACT|PAGE}
   | SEQUENCE [=] {0|1}
@@ -653,7 +653,7 @@ table_option:
 
 ### ENGINE
 
-`ENGINE` specifies a [storage engine](../../../../server-usage/storage-engines/) for the table. If this option is not used, the default storage engine is used instead. That is, the [default\_storage\_engine](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_storage_engine) session option value if it is set, or the value specified for the `--default-storage-engine` [mariadbd startup option](../../../../server-management/starting-and-stopping-mariadb/mariadbd-options.md), or the default storage engine, [InnoDB](../../../../server-usage/storage-engines/innodb/). If the specified storage engine is not installed and active, the default value will be used, unless the `NO_ENGINE_SUBSTITUTION` [SQL MODE](../../../../server-management/variables-and-modes/sql_mode.md) is set (default). This is only true for `CREATE TABLE`, not for `ALTER TABLE`. For a list of storage engines that are present in your server, issue a [SHOW ENGINES](../../administrative-sql-statements/show/show-engines.md).
+`ENGINE` specifies a [storage engine](../../../../server-usage/storage-engines/) for the table. If this option is not used, the default storage engine is used instead. That is, the [default\_storage\_engine](../../../../server-management/variables-and-modes/server-system-variables.md#default_storage_engine) session option value if it is set, or the value specified for the `--default-storage-engine` [mariadbd startup option](../../../../server-management/starting-and-stopping-mariadb/mariadbd-options.md), or the default storage engine, [InnoDB](../../../../server-usage/storage-engines/innodb/). If the specified storage engine is not installed and active, the default value will be used, unless the `NO_ENGINE_SUBSTITUTION` [SQL MODE](../../../../server-management/variables-and-modes/sql_mode.md) is set (default). This is only true for `CREATE TABLE`, not for `ALTER TABLE`. For a list of storage engines that are present in your server, issue a [SHOW ENGINES](../../administrative-sql-statements/show/show-engines.md).
 
 ### ADAPTIVE\_HASH\_INDEX
 
@@ -699,11 +699,13 @@ MyISAM uses `MAX_ROWS` and `AVG_ROW_LENGTH` to decide the maximum size of a tabl
 
 `CONNECTION` is used to specify a server name or a connection string for a [Spider](../../../../server-usage/storage-engines/spider/), [CONNECT](../../../../server-usage/storage-engines/connect/), [Federated or FederatedX table](../../../../server-usage/storage-engines/federatedx-storage-engine/about-federatedx.md).
 
+From MariaDB 12.3, `CONNECTION` is an engine-defined option of these storage engines, so the equal sign is required ([MDEV-37815](https://jira.mariadb.org/browse/MDEV-37815)). It can also be set for a partition. See [Options per Partition](../../../../server-usage/partitioning-tables/partitioning-overview.md#connection).
+
 ### DATA DIRECTORY/INDEX DIRECTORY
 
 `DATA DIRECTORY` and `INDEX DIRECTORY` are supported for MyISAM and Aria, and DATA DIRECTORY is also supported by InnoDB if the [innodb\_file\_per\_table](../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_file_per_table) server system variable is enabled, but only in CREATE TABLE, not in [ALTER TABLE](../alter/alter-table/). So, carefully choose a path for InnoDB tables at creation time, because it cannot be changed without dropping and re-creating the table. These options specify the paths for data files and index files, respectively. If these options are omitted, the database's directory will be used to store data files and index files. Note that these table options do not work for [partitioned](../../../../server-usage/partitioning-tables/) tables (use the partition options instead), or if the server has been invoked with the [--skip-symbolic-links startup option](../../../../server-management/starting-and-stopping-mariadb/mariadbd-options.md). To avoid the overwriting of old files with the same name that could be present in the directories, you can use [the --keep\_files\_on\_create option](../../../../server-management/starting-and-stopping-mariadb/mariadbd-options.md) (an error will be issued if files already exist). These options are ignored if the `NO_DIR_IN_CREATE` [SQL\_MODE](../../../../server-management/variables-and-modes/sql_mode.md) is enabled (useful for replicas). Also note that symbolic links cannot be used for InnoDB tables.
 
-`DATA DIRECTORY` works by creating symlinks from where the table would normally have been (inside the [datadir](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir)) to where the option specifies. For security reasons, to avoid bypassing the privilege system, the server does not permit symlinks inside the datadir. Therefore, `DATA DIRECTORY` cannot be used to specify a location inside the datadir. An attempt to do so will result in an error `1210 (HY000) Incorrect arguments to DATA DIRECTORY`.
+`DATA DIRECTORY` works by creating symlinks from where the table would normally have been (inside the [datadir](../../../../server-management/variables-and-modes/server-system-variables.md#datadir)) to where the option specifies. For security reasons, to avoid bypassing the privilege system, the server does not permit symlinks inside the datadir. Therefore, `DATA DIRECTORY` cannot be used to specify a location inside the datadir. An attempt to do so will result in an error `1210 (HY000) Incorrect arguments to DATA DIRECTORY`.
 
 ### DELAY\_KEY\_WRITE
 
@@ -753,13 +755,13 @@ With the [InnoDB](../../../../server-usage/storage-engines/innodb/) storage engi
 
 ### PAGE\_COMPRESSED
 
-`PAGE_COMPRESSED` is used to enable [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables.
+`PAGE_COMPRESSED` is used to enable [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables. To disable it on a table that has a [PAGE\_COMPRESSION\_LEVEL](create-table.md#page_compression_level), reset the level in the same statement. See [Disabling InnoDB Page Compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md#disabling-innodb-page-compression).
 
 ### PAGE\_COMPRESSION\_LEVEL
 
-`PAGE_COMPRESSION_LEVEL` is used to set the compression level for [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables. The table must also have the [PAGE\_COMPRESSED](create-table.md#page_compressed) table option set to `1`.
+`PAGE_COMPRESSION_LEVEL` is used to set the compression level for [InnoDB page compression](../../../../server-usage/storage-engines/innodb/innodb-page-compression.md) for [InnoDB](../../../../server-usage/storage-engines/innodb/) tables. The table must also have the [PAGE\_COMPRESSED](create-table.md#page_compressed) table option set to `1`; otherwise the statement fails with a "Wrong create options" error (`errno: 140`).
 
-Valid values for `PAGE_COMPRESSION_LEVEL` are 1 (the best speed) through 9 (the best compression), .
+Valid values for `PAGE_COMPRESSION_LEVEL` are 1 (the best speed) through 9 (the best compression). Use `DEFAULT` to remove an explicit level, which is required when you disable `PAGE_COMPRESSED` on a table that has one.
 
 ### PASSWORD
 
@@ -873,6 +875,8 @@ partition_definition:
         [MIN_ROWS [=] min_number_of_rows]
         [TABLESPACE [=] tablespace_name]
         [NODEGROUP [=] node_group_id]
+        [CONNECTION [=] 'connect_string']
+        [engine_defined_option = value ...]
         [(subpartition_definition [, subpartition_definition] ...)]
 
 
@@ -908,6 +912,8 @@ CREATE TABLE t1 (a INT, b CHAR(5), c DATETIME)
 Only [HASH](../../../../server-usage/partitioning-tables/partitioning-types/hash-partitioning-type.md) and [KEY](../../../../server-usage/partitioning-tables/partitioning-types/key-partitioning-type.md) can be used for subpartitions, and they can be `[LINEAR]`.
 
 It is possible to define up to 8192 partitions and subpartitions.
+
+A partition definition accepts only the options shown in the syntax: a few server options, and the engine-defined table options of the storage engine (from MariaDB 10.8). A subpartition definition accepts only the server options. Other table options apply to the whole table. See [Options per Partition](../../../../server-usage/partitioning-tables/partitioning-overview.md#options-per-partition).
 
 The number of defined partitions can be optionally specified as `PARTITION count`. This can be done to avoid specifying all partitions individually. But you can also declare each individual partition and, additionally, specify a `PARTITIONS count` clause; in the case, the number of `PARTITION`s must equal count.
 

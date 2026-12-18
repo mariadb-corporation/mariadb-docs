@@ -16,7 +16,7 @@ MariaDB supports two types of CTEs:
 
 ## Recursive CTE
 
-A recursive CTE will repeatedly execute subsets of the data until it obtains the complete result set. This makes it particularly useful for handling hierarchical or tree-structured data, such as organizational charts, category trees, or parent-child relationships. [max\_recursive\_iterations](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_recursive_iterations) avoids infinite loops. CTEs permit a query to reference itself. SQL is generally poor at recursive structures.
+A recursive CTE will repeatedly execute subsets of the data until it obtains the complete result set. This makes it particularly useful for handling hierarchical or tree-structured data, such as organizational charts, category trees, or parent-child relationships. [max\_recursive\_iterations](../../../../../server-management/variables-and-modes/server-system-variables.md#max_recursive_iterations) avoids infinite loops. CTEs permit a query to reference itself. SQL is generally poor at recursive structures.
 
 ```mermaid
 flowchart TD

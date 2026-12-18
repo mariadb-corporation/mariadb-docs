@@ -15,7 +15,7 @@ Cache API lookups need keys you already have. The Cache API can push a single-ca
 
 - **A running single-node cluster** from [Start a Local Cache Development Cluster](../../quick-start/start-local-cache-cluster.md)
 - **Cache API familiarity** from [Work with the Cache API](../../quick-start/work-with-cache-api.md)
-- **Java 17 or later** for the client runtime
+- **Java 17, 21, or 25** for the client runtime
 - **Maven 3.6** or later
 - **Docker Compose 2.23** or later
 
@@ -1181,8 +1181,8 @@ The deeper reframing is that the cache is a distributed database with two access
 ### What's Next
 
 - `setDistributedJoins(true)` for the case where colocation is not possible, covered in [When to Break Colocation](../data-locality/when-to-break-colocation.md).
-- Secondary indexes and composite (group) indexes. See [Defining Indexes](../../../gridgain8-development/sql/indexes.md).
-- DDL-based cache creation (`CREATE TABLE ... WITH "CACHE_NAME=..., VALUE_TYPE=..."`), the alternative path that creates caches from SQL instead of Java configuration. See [SQL and Key-Value Usage](../../../gridgain8-development/sql/sql-key-value-storage.md).
+- Secondary indexes and composite (group) indexes. See [Defining Indexes](../../../gridgain8-development/accessing-data/sql/indexes.md).
+- DDL-based cache creation (`CREATE TABLE ... WITH "CACHE_NAME=..., VALUE_TYPE=..."`), the alternative path that creates caches from SQL instead of Java configuration. See [SQL and Key-Value Usage](../../../gridgain8-development/accessing-data/sql/sql-key-value-storage.md).
 
 The next tutorial in this learning path, [Atomic Operations Across Keys: The Transaction Problem](cross-partition-transactions.md), shifts from queries to writes. Cross-partition transactions solve the problem of atomically updating two keys that live on different nodes, a case single-shard `txStart()` does not cover.
 

@@ -245,7 +245,7 @@ msm.get.released_versions()
 MSM stores the working directory in `config.json` in its plugin data directory, so it persists across sessions. It is independent of the current directory of the process.
 
 {% hint style="info" %}
-A function that runs on a working directory that isn't a project folder fails with `StopIteration: User-defined function threw an exception`. Change to the project folder with `msm.cd()`, or pass `schema_project_path`.
+A function that needs a project fails when the working directory isn't a project folder, with an error that names the path. Change to the project folder with `msm.cd()`, or pass `schema_project_path`.
 {% endhint %}
 
 ## Where MSM Stores Its Own Files
@@ -259,3 +259,5 @@ MSM keeps its own files in the plugin data directory, `plugin_data/msm_plugin/` 
 | `backups/` | Default location of the backups taken before an upgrade. |
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

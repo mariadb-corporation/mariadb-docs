@@ -113,7 +113,7 @@ authenticator_options=match_host=false
 * Dynamic: No
 * Default: `0`
 
-Controls database name matching for authentication when an incoming client logs in to a non-empty database. The setting functions similar to the MariaDB Server setting [lower\_case\_table\_names](../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lower_case_table_names) and should be set to the value used by the backends.
+Controls database name matching for authentication when an incoming client logs in to a non-empty database. The setting functions similar to the MariaDB Server setting [lower\_case\_table\_names](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#lower_case_table_names) and should be set to the value used by the backends.
 
 The setting accepts the values 0, 1 or 2:
 

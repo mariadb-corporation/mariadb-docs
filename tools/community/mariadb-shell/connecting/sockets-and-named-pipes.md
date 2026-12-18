@@ -17,17 +17,36 @@ A server on the same machine can be reached without the network stack. On Linux 
 
 ## Unix Socket Files
 
-To connect through a socket file, give its path in place of the host and port. In a URI, you have two ways to write the path:
+<!-- help: Connection Types > Unix-domain Socket Connections -->
 
-* Enclose it in parentheses. This is the more readable form.
-* Write the first `/` as is, and encode every further `/` as `%2F`.
+To connect to a local MariaDB server using a Unix-domain socket, the host must be set to 'localhost', no port number should be provided and the socket path should be provided.
+
+With a mariadb:// or mysql:// URI for localhost and no port, the socket path can be left out; the default socket file is then used.
+
+When using a connection dictionary, the socket path is set as the value for the socket option.
+
+When using a URI, the socket path must be URL encoded as follows:
+
+* user@/path%2Fto%2Fsocket.sock
+* user@./path%2Fto%2Fsocket.sock
+* user@../path%2Fto%2Fsocket.sock
+
+It is possible to skip the URL encoding by enclosing the socket path in parenthesis:
+
+* user@(/path/to/socket.sock)
+* user@(./path/to/socket.sock)
+* user@(../path/to/socket.sock)
+
+<!-- /help -->
+
+The parentheses are the more readable form. With a scheme and a schema:
 
 ```text
 mariadb://app@(/run/mysqld/mysqld.sock)/shop
 mariadb://app@/run%2Fmysqld%2Fmysqld.sock/shop
 ```
 
-Relative paths start with `./` or `../`, and are resolved against the current directory:
+Relative paths are resolved against the current directory:
 
 ```text
 app@(./data/mysqld.sock)
@@ -84,7 +103,22 @@ sudo mariadb-shell --no-password -u root -S /run/mysqld/mysqld.sock --sql
 
 MariaDB Server on Windows accepts named-pipe connections when it runs with the `named_pipe` system variable enabled. The pipe name is the value of the server's `socket` variable, which defaults to `MySQL`.
 
-To connect through a named pipe, set the host to `.` and leave out the port. MariaDB Shell then uses the default pipe name, `MySQL`. To give a different pipe name, use one of the following forms:
+<!-- help: Connection Types > Windows Named Pipe Connections -->
+
+To connect to MariaDB server using a named pipe the host must be set to '.', no port number should be provided.
+
+If the pipe name is not provided the default pipe name will be used: MySQL.
+
+When using a connection dictionary, the named pipe name is set as the value for the socket option.
+
+When using a URI, if the named pipe has invalid characters for a URL, they must be URL encoded. URL encoding can be skipped by enclosing the pipe name in parenthesis:
+
+* user@\\\\.\\named.pipe
+* user@(\\\\.\\named.pipe)
+
+<!-- /help -->
+
+To give a different pipe name, use one of the following forms:
 
 {% tabs %}
 {% tab title="URI" %}
@@ -117,6 +151,12 @@ Sandbox instances on Windows don't enable named pipes, so you connect to them ov
 
 ## Shared Memory
 
-MariaDB Shell doesn't support shared-memory connections on Windows. It never requests the shared-memory transport from Connector/C, so a local connection without a pipe uses TCP, even if the server has `shared_memory` enabled.
+<!-- help: Connection Types > Windows Shared Memory Connections -->
+
+MariaDB Shell doesn't make shared memory connections: a local connection without a socket or a named pipe uses TCP, even when the server has shared memory connections enabled.
+
+<!-- /help -->
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

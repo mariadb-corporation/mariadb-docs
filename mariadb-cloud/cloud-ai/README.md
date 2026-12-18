@@ -1,16 +1,24 @@
 ---
 description: >-
-  MariaDB Cloud AI services: AI Retrieval, a managed retrieval service for your
-  documents and databases, and the MariaDB Cloud MCP Server for AI-enabled
+  MariaDB Cloud AI services: the built-in AI Agents in the portal, AI Retrieval
+  for your documents and databases, and the MCP Server for AI-enabled
   development tools.
 icon: brain-circuit
 ---
 
 # AI Services
 
-<!-- DOCS-6592: renamed from "AI Agents & Copilot" at Egor Ustinov's request (2026-11-03). The AI Agents and AI Agents API User Guide pages are hidden. -->
+<!-- The AI Agents API User Guide page is hidden. -->
 
 This section covers the AI services of MariaDB Cloud and how to use them with your databases.
+
+## AI Agents
+
+MariaDB Cloud includes built-in AI agents, the Developer Agent and the DBA Agent, that you chat with in the portal. The chat panel also lets you ask questions of your knowledge bases.
+
+{% content-ref url="copilot-guide.md" %}
+[copilot-guide.md](copilot-guide.md)
+{% endcontent-ref %}
 
 ## AI Retrieval
 

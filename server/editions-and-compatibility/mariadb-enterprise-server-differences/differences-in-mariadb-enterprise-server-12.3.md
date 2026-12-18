@@ -18,7 +18,7 @@ In addition to this, there are Enterprise Features. The following are features t
 * [MariaDB Enterprise Audit](../../reference/plugins/mariadb-enterprise-audit/README.md)
   * [JSON-formatted audit log](../../reference/plugins/mariadb-enterprise-audit/mariadb-enterprise-audit-log-destinations-and-format.md#json-format), selected with the `server_audit_log_format` system variable
 * Index limit increased to 128 indexes
-* Option to make `SHUTDOWN` wait for all replicas by default, with the [`shutdown_wait_for_slaves`](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#shutdown_wait_for_slaves) system variable
+* Option to make `SHUTDOWN` wait for all replicas by default, with the [`shutdown_wait_for_slaves`](../../server-management/variables-and-modes/server-system-variables.md#shutdown_wait_for_slaves) system variable
 * [MariaDB Galera Cluster](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7)
   * XA Support
   * [Non-Blocking Operations (NBO) for DDLs](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/3VYeeVGUV4AMqrA3zwy7/galera-management/general-operations/performing-schema-upgrades-in-galera-cluster#non-blocking-operations-nbo)

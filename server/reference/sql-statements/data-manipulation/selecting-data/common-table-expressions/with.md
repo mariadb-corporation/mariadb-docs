@@ -32,7 +32,7 @@ You can use `table_reference` as any normal table in the external `SELECT` part.
 
 A single `WITH` clause can define several CTEs, separated by commas. Each CTE must have a unique name within the clause. A CTE can refer to any CTE defined before it in the same clause. Without the `RECURSIVE` keyword, a CTE can't refer to a CTE defined after it; with `RECURSIVE`, the CTEs of the clause can refer to one another in any order. The `RECURSIVE` keyword is written once, after `WITH`, and applies to the whole clause.
 
-Poorly-formed recursive CTEs can in theory cause infinite loops. The [max\_recursive\_iterations](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_recursive_iterations) system variable limits the number of recursions.
+Poorly-formed recursive CTEs can in theory cause infinite loops. The [max\_recursive\_iterations](../../../../../server-management/variables-and-modes/server-system-variables.md#max_recursive_iterations) system variable limits the number of recursions.
 
 #### CYCLE ... RESTRICT
 
@@ -122,7 +122,7 @@ SELECT * FROM t1;
 +-------+------+
 ```
 
-Given the above, the following query would theoretically result in an infinite loop due to the last record in t1 (note that [max\_recursive\_iterations](../../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_recursive_iterations) is set to 10 for the purposes of this example, to avoid the excessive number of cycles):
+Given the above, the following query would theoretically result in an infinite loop due to the last record in t1 (note that [max\_recursive\_iterations](../../../../../server-management/variables-and-modes/server-system-variables.md#max_recursive_iterations) is set to 10 for the purposes of this example, to avoid the excessive number of cycles):
 
 ```sql
 SET max_recursive_iterations=10;

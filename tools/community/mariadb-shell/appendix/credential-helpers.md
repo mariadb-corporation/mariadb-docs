@@ -28,7 +28,7 @@ The `login-path` helper needs no daemon and no external tool: MariaDB Shell read
 
 The file is AES-encrypted, but the key is stored in the file itself, so anyone who can read the file can recover the passwords. Its only protection is the file permissions. MariaDB Shell creates the file with mode `0600`. If you have an older file with looser permissions, tighten them with `chmod 600 ~/.mylogin.cnf`.
 
-MariaDB Shell doesn't apply the connection settings in `~/.mylogin.cnf` at startup, and has no `--login-path` option. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md#login-paths).
+MariaDB Shell also reads the connection settings in `~/.mylogin.cnf` at startup: the client groups, and the group that `--login-path` names. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md#login-paths).
 
 ## Password Characters
 
@@ -52,3 +52,5 @@ mariadb-secret-store-secret-service version; echo "exit=$?"
 For the messages that the helpers print and how to fix them, see [Troubleshooting](../connecting/credential-store.md#troubleshooting).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

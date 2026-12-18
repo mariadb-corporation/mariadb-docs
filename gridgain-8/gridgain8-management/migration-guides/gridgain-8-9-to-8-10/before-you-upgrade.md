@@ -24,12 +24,12 @@ You can upgrade to 8.10 from the following 8.9.x releases.
 </details>
 
 {% hint style="info" %}
-If your cluster runs a release that is not listed, contact MariaDB [support](https://mariadb.com/support/) before you upgrade. Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8/README.md) for the releases between your version and 8.9.39 first.
+If your cluster runs a release that is not listed, contact MariaDB [support](https://mariadb.com/support/) before you upgrade. Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8) for the releases between your version and 8.9.39 first.
 {% endhint %}
 
 ## Choose Your Upgrade Path
 
-- *Rolling upgrade.* You upgrade the nodes one at a time while the cluster stays available. It uses [Rolling Upgrades](../../upgrade/rolling-upgrades.md), an Enterprise and Ultimate feature, and requires `rollingUpdatesEnabled=true` on every 8.9 node.
+- *Rolling upgrade.* You upgrade the nodes one at a time while the cluster stays available. It uses [Rolling Upgrades](../../installation/upgrade/rolling-upgrades.md), an Enterprise and Ultimate feature, and requires `rollingUpdatesEnabled=true` on every 8.9 node.
 - *Offline upgrade.* You stop the cluster and start every node from the 8.10 distribution. It does not need `rollingUpdatesEnabled`.
 
 The right path depends on your 8.9 cluster:
@@ -97,6 +97,7 @@ A range such as *Mechanical to Code* means that the effort depends on what you u
 | Rolling Upgrades and snapshots on 8.9 | You use the rolling upgrade path | Config-only | [Upgrade Procedure](upgrade-procedure.md) |
 | Per-feature license checks | Always. Compare your license with your configuration | Config-only | [Per-Feature License Checks](security-and-licensing.md#per-feature-license-checks) |
 | Jetty 12 | You use a custom `jetty.xml` for the REST connector | Config-only | [Jetty 12 Is the Only REST Implementation](platform-and-modules.md#jetty-12-is-the-only-rest-implementation) |
+| Jackson 3 in the REST module (8.10.2 and later) | Your code loads Jackson 2 from the `ignite-rest-http` folder, or parses REST error messages | Config-only | [REST Responses Use Jackson 3](platform-and-modules.md#rest-responses-use-jackson-3) |
 | Lucene lines | You run `ignite-lucene-8`, or want to use Lucene 10 | Mechanical | [Lucene](platform-and-modules.md#lucene) |
 | `ignite-ssh` module removed | You start remote nodes with `startNodes()` | Contact Support | [SSH Module Removed](platform-and-modules.md#ssh-module-removed) |
 | SFTP host key verification | You send snapshots to an SFTP destination | Config-only | [SFTP Snapshot Transport Verifies the Host Key by Default](configuration-and-defaults.md#sftp-snapshot-transport-verifies-the-host-key-by-default) |

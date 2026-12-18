@@ -36,7 +36,7 @@ When you are ready to execute the migration, follow the step-by-step [Migration 
 
 Have the following in place before you plan the migration:
 
-- *A GridGain 8 license.* GridGain 8.10 Ultimate Edition does not ship with a license, and a node without one does not start. Obtain a license file or a MariaDB-issued JSON Web Token (JWT) license before the first start. See [Artifacts and Deployment](artifacts-and-modules.md#distribution) for how GridGain 8 finds the license, and [Licensing](../../licensing.md) for how to get and install it.
+- *A GridGain 8 license.* GridGain 8.10 Ultimate Edition does not ship with a license, and a node without one does not start. Obtain a license file or a MariaDB-issued JSON Web Token (JWT) license before the first start. See [Artifacts and Deployment](artifacts-and-modules.md#distribution) for how GridGain 8 finds the license, and [Licensing](../../licensing-and-support/licensing.md) for how to get and install it.
 - *Scheduled downtime.* The cutover stops the whole cluster, converts it, and restarts it on GridGain. Ignite 2 and GridGain 8 nodes cannot run together, so there is no rolling upgrade (see [Migration Constraints](#migration-constraints)).
 - *Backup storage.* Reserve space for a full backup of the persistence directory, taken before the first GridGain 8 start. It is your only rollback path once GridGain 8 writes.
 - *Java 17 or later.* Upgrade the JVM on every host first if needed. See [Distribution](artifacts-and-modules.md#distribution) for the supported versions.
@@ -108,7 +108,7 @@ These changes affect application and client code.
 | Build coordinates and dependencies | Always | Mechanical | [Build Coordinates](artifacts-and-modules.md#build-coordinates) |
 | Rebuild and update all clients | Always | Mechanical and Code | [Clients](apis-and-clients.md#clients) |
 | Java 17 and Spring 7 baseline | Always | Mechanical to Code | [Java](apis-and-clients.md#clients) |
-| Calcite SQL engine → H2 | You set `queryEngine=calcite` | Code and re-test queries | [SQL Changes](apis-and-clients.md#sql-changes) |
+| Calcite SQL engine → H2 | You set `queryEngine=calcite` | Code and re-test queries | [Migrating SQL From the Calcite Engine](sql-engine-calcite-to-h2.md) |
 | CDC → Data Center Replication or Kafka Connect | You run Change Data Capture | Redesign | [Features to Replace](features-to-replace.md) |
 | Snapshots → GridGain 8 snapshots | You script or automate Ignite 2 snapshots | Code | [Features to Replace](features-to-replace.md) |
 | Security plugins → GridGain 8 security | You use a custom `GridSecurityProcessor` or built-in authentication | Redesign | [Features to Replace](features-to-replace.md) |

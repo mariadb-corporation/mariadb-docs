@@ -102,7 +102,7 @@ bin/gridgain9 cluster config show > cluster-config.conf
 
 |Property|Default|Description|Acceptable Values|
 |---|---|---|---|
-|sourceClusterAddressAllowList|[]|Source cluster addresses that data center replications can connect to. If empty, any address is allowed except IP addresses in the link-local, any-local, and multicast ranges and the IP addresses of known cloud instance metadata services. Host names are not resolved. If not empty, only the listed addresses are allowed. For details, see [Restricting Source Cluster Addresses](../../gridgain9-management/data-center-replication/configuring-replication.md#restricting-source-cluster-addresses).|An array of `host` or `host:port` strings. An entry without a port matches any port|
+|sourceClusterAddressAllowList|[]|Source cluster addresses that data center replications can connect to. If empty, any address is allowed except IP addresses in the link-local, any-local, and multicast ranges and the IP addresses of known cloud instance metadata services. Host names are not resolved. If not empty, only the listed addresses are allowed. For details, see [Restricting Source Cluster Addresses](../../gridgain9-management/backup-and-replication/data-center-replication/configuring-replication.md#restricting-source-cluster-addresses).|An array of `host` or `host:port` strings. An entry without a port matches any port|
 
 ### Encryption Configuration
 
@@ -184,7 +184,7 @@ bin/gridgain9 cluster config show > cluster-config.conf
 |content|""|License content; a JSON string.|A JSON string with valid constraints|
 |signature|""|Signature for the license content.|A valid HEX string|
 
-When security is enabled, changing the `ignite.license` part of the cluster configuration requires the `MANAGE_LICENSE` privilege in addition to `WRITE_CLUSTER_CONFIG`. For details, see [User Permissions and Roles](../../security/user-permissions-and-roles.md#cluster-management).
+When security is enabled, changing the `ignite.license` part of the cluster configuration requires the `MANAGE_LICENSE` privilege in addition to `WRITE_CLUSTER_CONFIG`. For details, see [User Permissions and Roles](../../security/authentication-and-authorization/user-permissions-and-roles.md#cluster-management).
 
 {% hint style="info" %}
 If a cluster license expires, the nodes will stop and fail to restart with a `License is expired` validation error. To recover the cluster, set the `GG_LICENSE_OVERRIDE` environment variable on every node to the path of a valid license file, then start the nodes. Each node applies the override license and persists it to the cluster configuration. Unset the variable after a successful start.
@@ -215,6 +215,9 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
       "batchSizeBytes" : 8192,
       "idleSafeTimePropagationDurationMillis" : 1000,
       "leaseAgreementAcceptanceTimeLimitMillis" : 120000,
+      "leaseBalancingEnabled" : false,
+      "leaseBalancingThresholdPercent" : 20,
+      "leaseBalancingTimeoutMillis" : 60000,
       "leaseExpirationIntervalMillis" : 5000,
       "longOperationTimeoutMillis" : 10000,
       "maxConcurrentWaitingUserOperations" : 1000,
@@ -231,6 +234,9 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |batchSizeBytes|8192|Batch size (in bytes) to be written into physical storage. Used to limit the size of an atomic Write.|1 - Integer.MAX_VALUE|
 |idleSafeTimePropagationDurationMillis|1000|Interval between Partition Safe Time updates.|1 - inf|
 |leaseAgreementAcceptanceTimeLimitMillis|120000|The maximum duration of an election for a new partition leaseholder, in milliseconds.|5000 - inf|
+|leaseBalancingEnabled|false|Enables automatic [lease balancing](../../architecture/data-distribution/data-partitioning.md#balancing-leases). If `false`, leases are balanced only when you run the `distribution balance-leases` command.|`true`, `false`|
+|leaseBalancingThresholdPercent|20|How uneven the leases must be for automatic balancing to start: the number of leases that must be moved to balance them, as a percentage of the average number of leases per node. For example, one node with no leases is 100 percent.|0 - Integer.MAX_VALUE|
+|leaseBalancingTimeoutMillis|60000|How long, in milliseconds, the lease imbalance must last before automatic balancing starts. This keeps leases from moving while the topology is still changing, for example during a cluster start or a rolling restart.|0 - inf|
 |leaseExpirationIntervalMillis|5000|The duration of a single lease.|2000 - 120000|
 |longOperationTimeoutMillis|10000|Default timeout, in milliseconds, for user operations that wait for a system replication group (the Cluster Management Group or Meta Storage) to become available. If the group cannot reach a quorum within this time, the operation fails with [`IGN-REP-10`](../error-codes/README.md#replicator-exceptions) instead of waiting indefinitely. Set to 0 to fail the request immediately after confirming that no node is available in the group, or set higher to wait for group availability for longer.|0 - inf|
 |maxConcurrentWaitingUserOperations|1000|Maximum number of user operations that can wait simultaneously for a system replication group (the Cluster Management Group or Meta Storage) to become available. When this limit is reached, additional user operations fail immediately with [`IGN-REP-9`](../error-codes/README.md#replicator-exceptions) instead of queuing, which prevents memory exhaustion during a prolonged outage.|1 - Integer.MAX_VALUE|
@@ -323,7 +329,7 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |Authorization parameters||||
 |roles.displayName|system|Case-sensitive role name.|A valid role name|
 |roles.name|system|Case-insensitive role name.|A valid role name|
-|roles.privileges||A list of [privileges](../../security/user-permissions-and-roles.md) available to users with the role.||
+|roles.privileges||A list of [privileges](../../security/authentication-and-authorization/user-permissions-and-roles.md) available to users with the role.||
 |roles.privileges.action|""|The action the privilege relates to.|A valid action|
 |roles.privileges.name|""|A privilege name on privilege list .|A valid name|
 |roles.privileges.on|""|The name of the object the privilege applies to.|A valid object name or empty|
@@ -333,7 +339,7 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |jwt.keyTtl|1209600000|TTL for JWT security tokens.|A valid LONG value|
 |jwt.ttl|28800000|The frequency of private key updates used to issue JWT tokens.|A valid LONG value|
 
-For more information on configuring authentication, including an LDAP provider example, see [User Authentication](../../security/authentication.md).
+For more information on configuring authentication, including an LDAP provider example, see [User Authentication](../../security/authentication-and-authorization/authentication.md).
 
 ### Snapshots Configuration
 
@@ -403,7 +409,7 @@ For more information on configuring authentication, including an LDAP provider e
 |allowFollowerReads|false|Determines whether read-only SQL queries can read data from non-primary replicas. When `false`, these queries always read from primary replicas. Can be overridden for an individual statement or JDBC connection.|true, false|
 |createTable.minStaleRowsCount|500|Number of updates since the last query plan update required to automatically recreate query execution plan. Is overridden by `WITH min stale rows` [parameter](../sql/ddl.md#create-table).|0 - Long.MAX_VALUE|
 |createTable.staleRowsFraction|0.2|Fraction of the table that must change for query execution plan to be recreated automatically. Is overridden by `WITH stale rows fraction` [parameter](../sql/ddl.md#create-table)|0 - 1|
-|memoryQuotaBlockSize|512k|The size of individual memory blocks.|0 - inf|
+|memoryQuotaBlockSize|512k|The size of the blocks in which a query reserves memory from the node memory quota. Each query that uses memory on a node holds at least one block there, so the node memory quota divided by this value limits the number of parallel queries on the node. See [SQL Memory Management](../../tuning-and-troubleshooting/performance-tuning/sql-memory-management.md#memory-quota-block-size). A number with a dimension identifier:<br>- k - Kb<br>- m - Mb<br>- g - Gb<br>Percentages are not supported.|0 - inf|
 |offloadingEnabled|false|Determines if SQL memory offloading|true, false|
 |planner.estimatedNumberOfQueries|1024|The estimated number of unique queries that are planned to be executed in the cluster in a certain period of time. Used to optimize internal caches and processes. Optional.|0 - Integer.MAX_VALUE|
 |planner.maxPlanningTimeMillis|15000|Query planning timeout in milliseconds. Plan optimization process stops when the timeout is reached. `0` means no timeout.|0 - Long.MAX_VALUE|

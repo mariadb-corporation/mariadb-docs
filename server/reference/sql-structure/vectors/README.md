@@ -69,8 +69,8 @@ Explore vector functions. This section details SQL functions for manipulating an
 
 {% columns %}
 {% column %}
-{% content-ref url="../../data-types/numeric-data-types/vector.md" %}
-[vector.md](../../data-types/numeric-data-types/vector.md)
+{% content-ref url="vector.md" %}
+[vector.md](vector.md)
 {% endcontent-ref %}
 {% endcolumn %}
 

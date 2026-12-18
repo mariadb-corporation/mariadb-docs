@@ -21,6 +21,8 @@ MariaDB Exa is optimized for columnar storage, vectorized execution, and distrib
 
 This guide describes how to integrate MariaDB Exa for analytical workloads, data pipelines, and change data capture (CDC) scenarios. It also introduces common configuration patterns, performance considerations, and validation techniques used in production and benchmarking environments.
 
+For what MariaDB Exa does not support, see [Limitations](limitations.md).
+
 ## Why Exasol?
 
 Exasol offers:

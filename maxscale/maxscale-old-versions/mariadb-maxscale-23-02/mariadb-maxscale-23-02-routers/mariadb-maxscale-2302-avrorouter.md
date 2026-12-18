@@ -608,7 +608,7 @@ The avrorouter does not support the following data types, conversions or SQL sta
 
 * BIT
 * Fields CAST from integer types to string types
-* [CREATE TABLE ... AS SELECT statements](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/create-table)
+* [CREATE TABLE ... AS SELECT statements](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-table)
 
 The avrorouter does not do any crash recovery. This means that the avro files
 need to be removed or truncated to valid block lengths before starting the

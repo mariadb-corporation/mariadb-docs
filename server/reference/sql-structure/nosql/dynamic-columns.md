@@ -300,7 +300,7 @@ It is also possible to create or parse dynamic columns blobs on the client side.
 | Description                                   | Limit                                                                                                                                           |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Max number of columns                         | 65535                                                                                                                                           |
-| Maximum total length of packed dynamic column | [max\_allowed\_packet](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) (1G) |
+| Maximum total length of packed dynamic column | [max\_allowed\_packet](../../../server-management/variables-and-modes/server-system-variables.md#max_allowed_packet) (1G) |
 
 ## See Also
 

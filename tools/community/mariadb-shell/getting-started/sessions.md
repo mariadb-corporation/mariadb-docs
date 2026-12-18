@@ -113,30 +113,11 @@ MariaDB db3.example.com:3306 ssl  Py >
 
 Unlike `shell.connect()`, `shell.set_session()` does not close the previous global session. Sessions that you open yourself stay open until you call `close()` or the shell exits.
 
-## ClassicSession Methods
+## Using a ClassicSession
 
-A `ClassicSession` object, whether it is the global `session` or one you opened yourself, provides the following properties and methods. Each property also has a getter method, for example `uri` and `get_uri()`.
+A `ClassicSession` object, whether it is the global `session` or one you opened yourself, runs SQL with `run_sql()`, which returns a `ClassicResult`. Placeholders (`?`) in the statement are replaced by the values in its `args` list, which are escaped and quoted. Transactions are controlled with `start_transaction()`, `commit()` and `rollback()`, and `in_transaction()` tells whether one is open. `close()` closes the session, and `clone()` opens a new one to the same server with the same connection data.
 
-| Property | Description |
-| --- | --- |
-| `uri` | The connection URI of the session, without the password. |
-| `ssh_uri` | The URI of the SSH tunnel the session uses, or an empty string. |
-| `connection_id` | The connection ID that the server assigned to the session. |
-| `server_vendor` | The vendor of the connected server: `MariaDB` or `MySQL`. |
-
-| Method | Description |
-| --- | --- |
-| `run_sql(query[, args])` | Runs an SQL statement and returns a `ClassicResult`. Placeholders (`?`) in the statement are replaced by the values in the `args` list, which are escaped and quoted. |
-| `start_transaction()` | Starts a transaction. |
-| `commit()` | Commits the current transaction. |
-| `rollback()` | Rolls back the current transaction. |
-| `get_sql_mode()` | Returns the value of `sql_mode` for the session. |
-| `is_open()` | Returns `True` if the session is open. |
-| `close()` | Closes the session. |
-| `clone()` | Opens and returns a new session to the same server with the same connection data. |
-| `set_client_data(key, value)` | Stores a value in the session object under a key, for use by your own scripts and plugins. The value is not sent to the server. |
-| `get_client_data(key)` | Returns a value stored with `set_client_data()`. |
-| `help([member])` | Prints help for the class or one of its members. |
+For every property and method, see [`mysql.ClassicSession`](../api-reference/mysql/mysql-classic-session.md) in the API Reference, or run `\? ClassicSession` in the shell.
 
 For example, the following code inserts rows in a transaction and rolls back if any statement fails:
 
@@ -154,6 +135,8 @@ finally:
     s.close()
 ```
 
-`run_sql()` returns a `ClassicResult` object. Use `fetch_one()` and `fetch_all()` to read rows, `get_column_names()` and `get_columns()` for metadata, `get_affected_items_count()` and `get_auto_increment_value()` after data changes, `get_warnings()` for warnings, and `next_result()` to move to the next result set of a multi-result statement. For the complete list, run `\? ClassicResult`. For more about processing results in Python, see [SQL and Python Modes](../using-mariadb-shell/sql-and-python-modes.md).
+`run_sql()` returns a `ClassicResult` object. Use `fetch_one()` and `fetch_all()` to read rows, `get_column_names()` and `get_columns()` for metadata, `get_affected_items_count()` and `get_auto_increment_value()` after data changes, `get_warnings()` for warnings, and `next_result()` to move to the next result set of a multi-result statement. For the complete list, see [`mysql.ClassicResult`](../api-reference/mysql/mysql-classic-result.md). For more about processing results in Python, see [SQL and Python Modes](../using-mariadb-shell/sql-and-python-modes.md).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

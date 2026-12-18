@@ -110,7 +110,22 @@ It is possible to create stored aggregate functions as well. See [Stored Aggrega
 From MariaDB 10.8:
 {% endhint %}
 
-`OUT`, `INOUT` and its equivalent `IN OUT`, are only valid if called from `SET` and not `SELECT`. These quantifiers are especially useful for creating functions with more than one return value. This allows functions to be more complex and nested.
+Each parameter has a mode that determines how its value moves between the caller and the function:
+
+| Mode                | Description                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IN`                | The default. The caller passes a value in to the function.                                                                                                    |
+| `OUT`               | Inside the function, the parameter starts as `NULL`. When the function ends, the value it assigned to the parameter is copied back to the caller's variable.  |
+| `INOUT` or `IN OUT` | The caller passes a value in, and when the function ends, the value the function assigned to the parameter is copied back to the caller's variable.          |
+
+`OUT` and `INOUT` parameters are especially useful for creating functions with more than one return value. This allows functions to be more complex and nested.
+
+A function that has an `OUT` or `INOUT` parameter has two requirements when you call it:
+
+* The argument for each `OUT` or `INOUT` parameter must be a variable: a [user-defined variable](../../../sql-structure/sql-language-structure/user-defined-variables.md), or a local variable or parameter of the stored routine that makes the call. A literal or any other expression fails with error 1414 (`ER_SP_NOT_VAR_ARG`): `OUT or INOUT argument N for routine db_name.func_name is not a variable or NEW pseudo-variable in BEFORE trigger`. The message mentions triggers, but the rule applies to every call.
+* The function cannot be called from a `SELECT`, `INSERT`, `UPDATE`, or `DELETE` statement, including one inside a stored routine. Such a call fails with error 4186 (`ER_SF_OUT_INOUT_ARG_NOT_ALLOWED`). Call the function with `SET` instead, as in `SET @res= add_func3(@a, @b, @c);`.
+
+MariaDB checks the arguments first. A call such as `SELECT add_func3(1, 2, 3)`, which passes a literal for an `OUT` parameter, fails with error 1414 and not with error 4186. Switching to variables then gives error 4186, until you change the `SELECT` to a `SET`.
 
 ```sql
 DELIMITER $$
@@ -151,6 +166,23 @@ SELECT add_func4(1,2,3);
 +------------------+
 |                3 |
 +------------------+
+```
+
+In [Oracle mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), the mode goes after the parameter name, as in `c OUT INT`, and the default mode is still `IN`. The modes and the calling requirements above are the same:
+
+```sql
+SET sql_mode=ORACLE;
+
+DELIMITER $$
+CREATE OR REPLACE FUNCTION add_func(a IN INT, b IN INT, c OUT INT, d INOUT INT) RETURN INT
+AS
+BEGIN
+  c := 100;
+  d := d + 1;
+  RETURN a + b;
+END;
+$$
+DELIMITER ;
 ```
 {% endtab %}
 

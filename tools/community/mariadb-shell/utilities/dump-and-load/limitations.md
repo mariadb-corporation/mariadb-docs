@@ -20,7 +20,7 @@ This page lists what the dump and load utilities do not do on MariaDB, what you 
 | Feature | Impact | What to do |
 | --- | --- | --- |
 | Binary log dump and replay (`util.dump_binlogs()`, `util.load_binlogs()`) | No point-in-time recovery from MariaDB Shell. | Use `mariadb-backup`, or `mariadb-binlog` to replay binary logs after a restore. |
-| The dump options `ocimds` and `compatibility` | Tables cannot be converted while they are dumped, for example to InnoDB with primary keys for a Galera cluster. | Convert the tables on the target after loading. The load option `createInvisiblePKs` adds an invisible primary key to tables that have none. |
+| Conversion while dumping (MySQL Shell's `compatibility` option) | Tables cannot be converted while they are dumped, for example to InnoDB with primary keys for a Galera cluster. | Convert the tables on the target after loading. The load option `createInvisiblePKs` adds an invisible primary key to tables that have none. |
 
 ## Not Carried
 
@@ -63,6 +63,8 @@ Without the engine-independent statistics, the optimizer on the target can choos
 * **Views with MariaDB-only syntax.** For views that use syntax such as `FOR SYSTEM_TIME`, `WITH TIES`, a `VALUES` table constructor, `INTERSECT ALL`, or `CAST(... AS UUID)`, the dump cannot check whether they refer to tables that are not in the dump. Such views are dumped correctly, and the dump says that it could not check them.
 * **Untested engines.** Tables on the Spider, CONNECT, OQGRAPH, VP, and FEDERATED engines are handled as described in [What a Dump Carries](what-a-dump-carries.md), but have not been tested, because the server packages used for testing do not include these engines. Subpartitions of system-versioned tables are not tested either.
 * **The manifest records the source configuration.** `@.json` contains every global system variable of the source, including file paths, host names, cluster addresses, and `report_password` if the server was started with one. Store and share dumps with the same care as the server's configuration files. See [The Manifest](what-a-dump-carries.md#the-manifest).
-* **Object storage is not validated.** Amazon S3, OCI Object Storage, and Azure Blob Storage have not been tested against MariaDB. Local and network file systems are fully tested. See [Object Storage](object-storage.md).
+* **Object storage is not validated.** Amazon S3, OCI Object Storage, and Azure Blob Storage have not been tested against MariaDB. Local and network file systems are fully tested. See [Object Storage](object-storage/README.md).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

@@ -87,8 +87,8 @@ The `Row_log_event` structure that row-based logging writes to the binary log, a
 
 {% columns %}
 {% column %}
-{% content-ref url="../../../ha-and-performance/standard-replication/innodb-based-binary-log.md" %}
-[innodb-based-binary-log.md](../../../ha-and-performance/standard-replication/innodb-based-binary-log.md)
+{% content-ref url="innodb-based-binary-log.md" %}
+[innodb-based-binary-log.md](innodb-based-binary-log.md)
 {% endcontent-ref %}
 {% endcolumn %}
 
@@ -147,8 +147,8 @@ Overview of the relay log, a set of log files created by a replica server to sto
 
 {% columns %}
 {% column %}
-{% content-ref url="../../../ha-and-performance/standard-replication/selectively-skipping-replication-of-binlog-events.md" %}
-[selectively-skipping-replication-of-binlog-events.md](../../../ha-and-performance/standard-replication/selectively-skipping-replication-of-binlog-events.md)
+{% content-ref url="selectively-skipping-replication-of-binlog-events.md" %}
+[selectively-skipping-replication-of-binlog-events.md](selectively-skipping-replication-of-binlog-events.md)
 {% endcontent-ref %}
 {% endcolumn %}
 

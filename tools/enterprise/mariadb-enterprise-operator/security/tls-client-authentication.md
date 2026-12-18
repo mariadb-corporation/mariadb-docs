@@ -10,7 +10,7 @@ The operator can authenticate to `MariaDB` using a **TLS client certificate** in
 
 This is primarily intended for **strict FIPS 140-3 compliance** (`GODEBUG=fips140=only`), where password-based authentication plugins rely on cryptographic primitives (e.g. SHA-1) that are prohibited under strict enforcement. See the [TLS guide](tls.md) for how the operator provisions and mounts certificates.
 
-Please refer to the [MariaDB documentation](https://mariadb.com/docs/server/security/user-account-management/user-account-management-securing/securing-connections-for-client-and-server#requiring-tls) for more details about requiring TLS for user accounts.
+Please refer to the [MariaDB documentation](https://mariadb.com/docs/server/security/encryption/data-in-transit-encryption/securing-connections-for-client-and-server#requiring-tls-for-specific-user-accounts) for more details about requiring TLS for user accounts.
 
 ## Overview
 
@@ -146,7 +146,7 @@ MaxScale's configuration synchronization (`config_sync`) requires **MaxScale 25.
 
 ### Galera
 
-When a `MariaDB` uses [Galera](../topologies/galera.md) together with client certificate authentication:
+When a `MariaDB` uses [Galera](../topologies/high-availability/galera.md) together with client certificate authentication:
 
 - `spec.tls.galeraSSTEnabled` must be set to `true` explicitly, as it defaults to `false`. This makes the SST stream encrypted and present the client certificate. The validating webhook rejects the `MariaDB` otherwise.
 - The SST authenticates as `root` without a password (`wsrep_sst_auth="root:"`).
@@ -205,7 +205,7 @@ Under strict FIPS enforcement (`GODEBUG=fips140=only`), password-based authentic
 
 - **Immutable**: `spec.tls.clientAuth` cannot be changed after the `MariaDB` is created. To enable client certificate authentication on an existing password-based `MariaDB`, migrate its data to a new instance following the [migration guide](../migrations/migrate-to-tls-client-authentication.md).
 - **`ExternalMariaDB`**: client certificate authentication is not supported for `ExternalMariaDB` resources.
-- **[Multi-cluster](../topologies/multi-cluster.md)**: client certificate authentication is not supported with multi-cluster, as cross-cluster replication authenticates against the remote `ExternalMariaDB` with a password.
+- **[Multi-cluster](../topologies/high-availability/multi-cluster.md)**: client certificate authentication is not supported with multi-cluster, as cross-cluster replication authenticates against the remote `ExternalMariaDB` with a password.
 - **MaxScale version**: client certificate authentication requires MaxScale 25.10.4 or later, as noted above. Older versions are not supported.
 - **Galera SST**: `spec.tls.galeraSSTEnabled` must be set to `true` and the `mysqldump` SST is not supported, as described [above](#galera).
 

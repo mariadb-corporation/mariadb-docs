@@ -1,8 +1,8 @@
 ---
 description: >-
-  Tools for inspecting active MariaDB ColumnStore queries: SHOW PROCESSLIST for
-  the local User Module and the getActiveSQLStatements mcsadmin command for
-  cluster-wide query state.
+  Tools for inspecting active MariaDB ColumnStore queries and analyzing
+  individual queries: SHOW PROCESSLIST, calGetStats(), query traces, and
+  query statistics history.
 ---
 
 # Analyzing Queries
@@ -11,7 +11,7 @@ description: >-
 
 ### SHOW PROCESSLIST
 
-The MariaDB `SHOW PROCESSLIST` statement is used to see a list of active queries on that UM:
+The MariaDB `SHOW PROCESSLIST` statement lists the active queries on the node that you run it on. To see the queries on every node that accepts connections, run it on each of those nodes:
 
 ```sql
 MariaDB [test]> SHOW PROCESSLIST;
@@ -21,20 +21,6 @@ MariaDB [test]> SHOW PROCESSLIST;
 | 73 | root | localhost | ssb10 | Query | 0 | NULL | show processlist
 +----+------+-----------+-------+---------+------+-------+--------------+
 1 row in set (0.01 sec)
-```
-
-### getActiveSQLStatements
-
-_getActiveSQLStatements_ is a mcsadmin command that shows which SQL statements are currently being executed on the database:
-
-```sql
-mcsadmin> getActiveSQLStatements
-getactivesqlstatements Wed Oct 7 08:38:32 2015
-Get List of Active SQL Statements
-=================================
-Start Time    Time (hh:mm:ss) Session ID SQL Statement
----------------- ---------------- -------------------- ------------------------------------------------------------
-Oct 7 08:38:30    00:00:03       73 select c_name,sum(lo_revenue) from customer, lineorder where lo_custkey = c_custkey and c_custkey = 6 group by c_name
 ```
 
 ## Analysis of Individual Queries
@@ -357,6 +343,7 @@ Run your queries against the newly ordered table. You should observe:
 
 ## See Also
 
+* [Analyzing Queries in ColumnStore](optimization-and-tuning/analyzing-queries-in-columnstore.md)
 * [Query Statistics for MariaDB ColumnStore](columnstore-query-tuning/query-statistics-for-mariadb-enterprise-columnstore.md)
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

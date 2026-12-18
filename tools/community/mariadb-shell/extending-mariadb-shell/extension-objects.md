@@ -14,6 +14,8 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
+<!-- help-skipped: Extension Objects -->
+
 An extension object is a container for functions, properties, and nested objects that you define in Python and register as a global object. Once registered, it behaves like the built-in globals: it's available in Python mode without an import, `\?` documents it, the shell validates the arguments of its functions, and it can expose functions to [command line integration](../using-mariadb-shell/command-line-integration.md).
 
 This page describes the low-level API. When you write a [plugin](plugins.md), the `@plugin` and `@plugin_function` decorators call this API for you and build the member definitions from your docstrings, which is usually less work. Use the API directly when you want full control, or for a few helpers in your [startup script](../customizing/startup-scripts.md).
@@ -230,3 +232,5 @@ mariadb-shell root@localhost -- dbtools table-count sakila
 ```
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

@@ -23,7 +23,7 @@ MariaDB [test]> EXPLAIN SELECT * FROM tbl WHERE key_col1 BETWEEN 10 AND 11 AND k
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 | id | select_type | table | type  | possible_keys | key      | key_len | ref  | rows | Extra                 |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
-|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL |    2 | Using index condition |
+|  1 | SIMPLE      | tbl   | range | key_col1      | key_col1 | 5       | NULL | 2    | Using index condition |
 +----+-------------+-------+-------+---------------+----------+---------+------+------+-----------------------+
 ```
 
@@ -93,8 +93,8 @@ There are two server status variables:
 
 | Variable name                                                                                 | Meaning                                             |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| [Handler\_icp\_attempts](../system-variables/server-status-variables.md#handler_icp_attempts) | Number of times pushed index condition was checked. |
-| [Handler\_icp\_match](../system-variables/server-status-variables.md#handler_icp_match)       | Number of times the condition was matched.          |
+| [Handler\_icp\_attempts](../../../server-management/variables-and-modes/server-status-variables.md#handler_icp_attempts) | Number of times pushed index condition was checked. |
+| [Handler\_icp\_match](../../../server-management/variables-and-modes/server-status-variables.md#handler_icp_match)       | Number of times the condition was matched.          |
 
 That way, the value `Handler_icp_attempts - Handler_icp_match` shows the number records that the server did not have to read because of Index Condition Pushdown.
 

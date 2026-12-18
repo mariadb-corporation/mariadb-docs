@@ -56,12 +56,65 @@ The thin client provides the Table, Key-Value, SQL, Compute, Transactions, Catal
 
 {% tab title="Gradle" %}
 ```groovy
-implementation 'org.gridgain:ignite-client:9.1'
+implementation 'org.gridgain:ignite-client:9.1.28'
 ```
 {% endtab %}
 {% endtabs %}
 
-All GridGain modules share the `org.gridgain` group ID and the `9.1` version. Always declare the version that matches your cluster.
+All GridGain modules share the `org.gridgain` group ID and the same version number. Always declare the version that matches your cluster.
+
+## Managing Versions With the GridGain BOM
+
+Starting with GridGain 9.1.30, each release publishes a bill of materials (BOM), `org.gridgain:gridgain9-bom`. The BOM sets every GridGain 9 module to the version of that release. Import the BOM once, then declare GridGain dependencies without a version. All GridGain modules in your build, including the ones added as transitive dependencies, stay on the same version.
+
+The BOM does not set versions of third-party libraries, so it does not interfere with your own dependency management. It does not cover the examples, the annotation processors, or the Migration Tools modules. Declare Migration Tools dependencies with an explicit version.
+
+{% tabs %}
+{% tab title="Maven" %}
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.gridgain</groupId>
+            <artifactId>gridgain9-bom</artifactId>
+            <version>9.1.30</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>org.gridgain</groupId>
+        <artifactId>ignite-client</artifactId>
+    </dependency>
+</dependencies>
+```
+{% endtab %}
+
+{% tab title="Gradle" %}
+```groovy
+dependencies {
+    implementation platform('org.gridgain:gridgain9-bom:9.1.30')
+    implementation 'org.gridgain:ignite-client'
+}
+```
+{% endtab %}
+
+{% tab title="Gradle (Kotlin)" %}
+```kotlin
+dependencies {
+    implementation(platform("org.gridgain:gridgain9-bom:9.1.30"))
+    implementation("org.gridgain:ignite-client")
+}
+```
+{% endtab %}
+{% endtabs %}
+
+{% hint style="warning" %}
+Do not import the BOM into a build that also depends on GridGain 8 artifacts. Some of them, such as `ignite-core`, share the group ID and artifact ID with GridGain 9 modules, and the BOM would set them to the GridGain 9 version.
+{% endhint %}
 
 ## Required Modules
 
@@ -71,7 +124,7 @@ The following table lists the GridGain modules an application developer adds as 
 | --- | --- | --- |
 | `ignite-client` | Table API, Key-Value API, SQL API, Compute, Transactions, Catalog, Data Streamer, Continuous Queries — any thin-client application. | [Java Client](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/java) |
 | `ignite-jdbc` | The JDBC driver to connect over SQL. | [JDBC Driver](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/jdbc-driver) |
-| `gridgain-jdbc-cache-store` | An external JDBC cache store. | [Cache](caches.md) |
+| `gridgain-jdbc-cache-store` | An external JDBC cache store. | [Cache](caches-and-memory/caches.md) |
 | `gridgain-map-structure` | Distributed map data structures (the `org.gridgain.structure` API), in addition to `ignite-client`. | [Distributed Map](data-structures/distributed-maps.md) |
 | `gridgain-hibernate` | Hibernate ORM integration. | [Hibernate](../integrations/hibernate.md) |
 | `spring-data-ignite` | Spring Data integration. | [Spring Data](../integrations/spring-data.md) |
@@ -85,7 +138,7 @@ The `gridgain-hibernate`, `spring-data-ignite`, and `spring-boot-starter-ignite-
 
 - [Use Java API](../gridgain9-get-started/java-api.md) — an end-to-end example using the modules above.
 - [Java Client](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/java) — full client configuration reference.
-- [Table API](table-api.md) — work with data once the client is connected.
+- [Table API](accessing-data/table-api.md) — work with data once the client is connected.
 
 ## See Also
 

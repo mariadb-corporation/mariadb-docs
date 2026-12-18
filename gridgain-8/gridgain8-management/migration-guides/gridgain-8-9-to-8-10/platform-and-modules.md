@@ -9,7 +9,7 @@ GridGain 8.10 requires Java 17, removes several modules, upgrades key dependenci
 
 ## Java 17 or Later
 
-GridGain 8.10 requires Java 17 or later and supports Java 17, 21, and 25. GridGain 8.9.x supported Java 8, 11, 17, and (starting with 8.9.10) 21. The requirement applies to servers, thick clients, applications that embed a node, the Java thin client, and the JDBC thin driver.
+GridGain 8.10 requires Java 17 or later and supports Java 17, 21, and 25. GridGain 8.9.x supported Java 8, 11, 17, 21 (starting with 8.9.10), and 25 (starting with 8.9.40). The requirement applies to servers, thick clients, applications that embed a node, the Java thin client, and the JDBC thin driver.
 
 - `ignite.sh`, `ignite.bat`, `control.sh`, and `control.bat` refuse to start on a JVM older than 17.
 - The .NET client in thick mode starts a JVM and fails if `JAVA_HOME` points at an older JDK. The .NET thin client, the C++ client, and the ODBC driver do not use a JVM.
@@ -26,8 +26,8 @@ The following modules are removed in GridGain 8.10. Take the action in the *What
 | `ignite-hibernate-4.2`, `ignite-hibernate-5.1`, `ignite-hibernate-5.3`, `ignite-hibernate-core` | `ignite-hibernate-7.4`. See [Hibernate 7 Required](#hibernate-7-required). |
 | `ignite-spring-6` | `ignite-spring` on Spring 7. See [Spring 7 Required](#spring-7-required). |
 | `ignite-lucene-8` | `ignite-lucene-9`, or the Lucene 10 line in `libs/optional`. See [Lucene](#lucene). |
-| `ignite-aop` and the Gridify API in `ignite-core` | The [compute API](../../../gridgain8-development/distributed-computing/distributed-computing.md). See [Gridify API Removed](#gridify-api-removed). |
-| `ignite-cloud` (`TcpDiscoveryCloudIpFinder`) | Another [IP finder](../../clustering/discovery-in-the-cloud.md). |
+| `ignite-aop` and the Gridify API in `ignite-core` | The [compute API](../../../gridgain8-development/distributed-computing-and-services/distributed-computing/distributed-computing.md). See [Gridify API Removed](#gridify-api-removed). |
+| `ignite-cloud` (`TcpDiscoveryCloudIpFinder`) | Another [IP finder](../../cluster-configuration/clustering/discovery-in-the-cloud.md). |
 | `ignite-ssh` | Contact MariaDB [support](https://mariadb.com/support/) if you use `IgniteCluster.startNodes()`. See [SSH Module Removed](#ssh-module-removed). |
 | `ignite-aws` (S3 checkpoint SPI, S3, ELB, and ALB IP finders, S3 IP finder encryption) | The Apache Ignite `ignite-aws-ext` extension. See [AWS Module Removed](#aws-module-removed). |
 | `ignite-mesos` | None. Mesos deployments stay on 8.9.x. |
@@ -39,7 +39,7 @@ The following modules are not removed in 8.10 and still ship in `libs/optional`:
 
 ### Gridify API Removed
 
-The Gridify API is removed from `ignite-core`, together with the `ignite-aop` module. This covers the `org.apache.ignite.compute.gridify` package, including `@Gridify`, `@GridifySetToSet`, and `@GridifySetToValue`. Replace Gridify usage with the [compute API](../../../gridgain8-development/distributed-computing/distributed-computing.md).
+The Gridify API is removed from `ignite-core`, together with the `ignite-aop` module. This covers the `org.apache.ignite.compute.gridify` package, including `@Gridify`, `@GridifySetToSet`, and `@GridifySetToValue`. Replace Gridify usage with the [compute API](../../../gridgain8-development/distributed-computing-and-services/distributed-computing/distributed-computing.md).
 
 ### SSH Module Removed
 
@@ -153,6 +153,17 @@ A configuration that does not set `ConnectorConfiguration.setJettyPath(...)` nee
 The `DOCTYPE` declaration needs no change.
 
 For HTTPS and mutual TLS, use `org.eclipse.jetty.util.ssl.SslContextFactory$Server` with `SslConnectionFactory` and `HttpConnectionFactory`. `SecureRequestCustomizer` checks the SNI host name by default. Set `sniHostCheck` to `false` on it if the certificate name does not match the bind address. The client certificate chain is available to the REST handler through the SSL session data, not through the Jetty 9 `X509_ATTRIBUTE`.
+
+### REST Responses Use Jackson 3
+
+This section applies if your code loads Jackson 2 from the `ignite-rest-http` folder, or parses REST error messages.
+
+Starting with GridGain 8.10.2, the `ignite-rest-http` module serializes REST responses with Jackson 3 (3.3.0, package `tools.jackson`). The `libs/optional/ignite-rest-http` folder ships the Jackson 3 `tools.jackson.core:jackson-core` and `jackson-databind` libraries instead of the Jackson 2 `com.fasterxml.jackson.core` ones. `jackson-annotations` stays on Jackson 2. If your code used the Jackson 2 libraries from that folder, add them to your classpath.
+
+The JSON format of REST responses does not change, with these exceptions:
+
+- `java.time` values, such as `Instant`, and `Optional` values are serialized, for example as `"1970-01-01T00:00:00Z"`. Earlier, a response that contained such a value failed.
+- When a response cannot be serialized, the `error` text comes from Jackson 3 and includes an `at [No location information]` line before the reference chain.
 
 ### Cassandra Store Uses the DataStax Driver 4
 

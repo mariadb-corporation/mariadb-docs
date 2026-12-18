@@ -76,6 +76,16 @@ Dump and load tuning (all optional):
 | `STAGED_FINALIZE_VARIANCE_PCT` | `50`          | Row-count variance threshold above which finalize warns.                              |
 | `STAGED_CONFIRM_OFFLINE`       | —             | Set to bypass the interactive offline-acknowledgment prompt for non-interactive runs. |
 
+## Assessment Findings
+
+These variables tune how the assessment runs and whether a non-interactive run stops on its result. None of them changes what is detected. See [Assessment Findings](assessment-findings.md) for what the assessment reports.
+
+| Variable                              | Default | Purpose                                                                                                                                                                                                                                                         |
+| ------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MIGRATOR_BLOCK_ON_LOAD_FAILURES`     | `0`     | Set to `1` to make a non-interactive run stop when the source has findings that must be addressed. By default, a non-interactive run continues and writes the report to the log. Interactive runs always prompt, so this has no effect on them.                 |
+| `MIGRATOR_SKIP_CHECK_VIOLATION_PROBE` | `0`     | Set to `1` to skip counting the rows that violate each `CHECK ... NOT ENFORCED` constraint. The count takes one full table scan per constraint. Without it, every unenforced constraint is reported as unverified, instead of as a load failure or a sign-off item. |
+| `MIGRATOR_MAX_CHECK_PROBE`            | `50`    | Maximum number of `CHECK ... NOT ENFORCED` constraints to probe for violating rows. Constraints beyond this limit are reported as unverified. Raise it for a source with many unenforced constraints, at the cost of more full table scans.                       |
+
 ## Run-Control Variables
 
 These apply across modes:

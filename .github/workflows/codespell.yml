@@ -55,6 +55,12 @@ jobs:
             # rewrites a quotation and the next generation run reverts it, the
             # same reasoning as the changelogs above. See DOCS-6618, MDBF-1241.
             server/reference/plugins/api-plugin/**
+            # The MyISAM full-text stopwords page lists the server's built-in
+            # stopwords verbatim, from ft_precompiled_stopwords in
+            # storage/myisam/ft_static.c. Entries like "cant", "noone" and
+            # "thats" are data, not typos, and "correcting" them would make the
+            # list wrong. Same reasoning as the quotations above. See DOCS-7069.
+            server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/full-text-indexes/full-text-index-stopwords.md
 
       - name: Scan for for common misspellings in text files
         if: steps.changes.outputs.any_changed == 'true'

@@ -90,7 +90,7 @@ If you want to be able to see the original query that was logged, you can enable
 This mode can be enabled by setting the [binlog\_format](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_format) system variable to `ROW`.
 
 {% hint style="warning" %}
-When the primary server (master) writes a transaction to the binary log that exceeds the  [`max_allowed_packet`](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) size, replication breaks, issuing an error like this:
+When the primary server (master) writes a transaction to the binary log that exceeds the  [`max_allowed_packet`](../../variables-and-modes/server-system-variables.md#max_allowed_packet) size, replication breaks, issuing an error like this:
 
 `Last_IO_Error: Got fatal error 1236 from master when reading data from binary log: 'log event entry exceeded max_allowed_packet; Increase max_allowed_packet on master; the first event 'mariadb-bin.109824' at 4, the last event read from 'mariadb-bin.109825' at 15113554, the last byte read from 'mariadb-bin.109825' at 15113573.'`
 
@@ -105,7 +105,7 @@ When that happens, the only way to recover is by manually extracting the transac
 This functionality is available from MariaDB 12.3.
 {% endhint %}
 
-The maximum value of the  [`max_allowed_packet`](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#max_allowed_packet) system variable is 1GB. It can be set to smaller values, but not values bigger than that. For row-based replication, this means that a `ROW`-format replication event bigger than the configured variable value cannot be written to the primary server's binary log. As a consequence, replication breaks. (See the warning above.)
+The maximum value of the  [`max_allowed_packet`](../../variables-and-modes/server-system-variables.md#max_allowed_packet) system variable is 1GB. It can be set to smaller values, but not values bigger than that. For row-based replication, this means that a `ROW`-format replication event bigger than the configured variable value cannot be written to the primary server's binary log. As a consequence, replication breaks. (See the warning above.)
 
 To overcome this limitation (and breakage), a variable named [`binlog_row_event_fragment_threshold`](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_event_fragment_threshold) can be configured. A valid value for this variable would be equal to or smaller than a connecting replica's configured `slave_max_allowed_packet` value.
 

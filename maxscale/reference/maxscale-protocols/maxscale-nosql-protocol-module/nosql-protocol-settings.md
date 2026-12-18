@@ -165,10 +165,26 @@ NOTE: This value does **not** specify from which host it is allowed to connect t
 * Type: count
 * Mandatory: No
 * Range: `[35, 2048]`
-* \*Default: `35`
+* Default: `128`
 * Description: Sets the length of the `id` column for automatically created tables.
 
 Specifies the length of the id column in tables that are automatically created.
+**From MaxScale 26.10.1,** the default is 128; in earlier versions it is 35.
+
+The id of a document is stored in the `id` column in its JSON form, so the
+column must be long enough for the longest id that is used. An `ObjectId`
+needs 35 characters and a UUID, that is, a binary of 16 bytes, needs 51. If
+the id of a document does not fit in the column, inserting the document
+fails or, if the server is not in strict SQL mode, the id is truncated.
+
+A changed value only affects tables that are created after the change;
+existing tables are not altered. A table that was created with a smaller
+length can be widened with a statement like
+
+```
+ALTER TABLE name MODIFY COLUMN id VARCHAR(128)
+    GENERATED ALWAYS AS (JSON_COMPACT(JSON_EXTRACT(doc, '$._id'))) VIRTUAL;
+```
 
 ## `internal_cache`
 

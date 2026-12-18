@@ -415,7 +415,7 @@ maxctrl alter service MyService retain_last_statements 5
 * Default: None
 * Description: Role to activate after connecting to a server.
 
-[Role](../../../../../server/security/user-account-management/roles/roles_overview.md) the service should activate right after connecting to a server. If empty, no role is set. This setting may be useful if the same username is used for both monitors and services. As monitors and services require different privileges, these privileges can be granted to the monitor and the service roles separately instead of granting them all to the same user.
+[Role](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/security/user-account-management/roles/roles_overview) the service should activate right after connecting to a server. If empty, no role is set. This setting may be useful if the same username is used for both monitors and services. As monitors and services require different privileges, these privileges can be granted to the monitor and the service roles separately instead of granting them all to the same user.
 
 For services, this setting only affects user account fetching from MariaDB Servers. It does not affect router specific connections such as replication by the [Binlogrouter](../../../../reference/maxscale-routers/maxscale-binlogrouter.md) or replication management by the [Diff router](../../../../reference/maxscale-routers/maxscale-diff.md).
 

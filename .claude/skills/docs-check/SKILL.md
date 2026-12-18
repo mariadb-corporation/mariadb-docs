@@ -71,6 +71,14 @@ on the file set, from the repo root:
   the author never opened, and reproduce it with
   `git ls-files -z -- '*.md' '*.html' | .claude/hooks/includecheck.sh --stdin0`. There is no
   acknowledgment path and should not be one: a dead include is always a bug.
+- It fails a **relative link that leaves its own space** (`crossspacecheck.py`, DOCS-7156), such
+  as `../../../../server/...` from a MaxScale page. Rewrite it as a space link,
+  `{alias}/<published path>`; the message names the alias, and the published path can differ
+  from the file path, so take it from the live URL. History-aware (main still has MaxScale ones
+  that need the upstream fix too), no acknowledgment path, gated by `crossspacecheck-pr.yml`.
+  The same script fails a **space link whose path ends in `.md`** (DOCS-7195), such as
+  `{server}/x/page.md` or its expanded `app.gitbook.com` form: GitBook doesn't resolve it to the
+  page. Drop the `.md`, and for a `README.md` link to its folder.
 - It also fails a **Mermaid flowchart with edge labels** (`A -->|Yes| B`, `A -- No --> B`) that
   lacks the dark-mode contrast fix: an `%%{init}%%` directive setting `edgeLabelBackground` as
   the block's first line and `linkStyle default color:…` as its last, at >= 4.5:1. Without it,
@@ -152,6 +160,13 @@ on the file set, from the repo root:
   `DOC_LINT_ALLOW_ORPHAN='<path>'` remains a local one-off. For triage,
   `.claude/hooks/navcheck.py check [path ...]` lists every current orphan, not just the new ones,
   and `navcheck.py stale` audits the register. Added in DOCS-6567.
+- It also fails a page **newly published at a URL that doesn't match its file path**
+  (`urlcheck.py`, DOCS-7069): GitBook builds the URL from `SUMMARY.md` nesting, group headings,
+  and the lowercased file name, not from the folder. The message gives the path that would match;
+  moving the file there changes nothing for readers, so recommend that over changing
+  `SUMMARY.md`, which changes the URL. History-aware like the orphan check, gated in CI by
+  `urlcheck-pr.yml`. GridGain paths are not checked for now. A page synced from another repo is
+  acknowledged with a `url-path:` entry in `.claude/hooks/doc-lint-allow.yml`.
 - It also flags a **gutted page** — any file that lost more than 40% of its lines *net*
   (deletions minus additions; min 20 lines lost, pre-image ≥ 30 lines) against `DOC_LINT_BASE`
   (default `HEAD`). Gated in CI by `shrinkcheck-pr.yml` since DOCS-6586; needs python3, and
