@@ -518,6 +518,7 @@
           * [apt-upgrade Fails, But the Database is Running](server-management/install-and-upgrade-mariadb/installing-mariadb/troubleshooting-installation-issues/installation-issues-on-debian-and-ubuntu/apt-upgrade-fails-but-the-database-is-running.md)
           * [Differences in MariaDB in Debian (and Ubuntu)](server-management/install-and-upgrade-mariadb/installing-mariadb/troubleshooting-installation-issues/installation-issues-on-debian-and-ubuntu/differences-in-mariadb-in-debian-and-ubuntu.md)
       * [Installing MariaDB on IBM Cloud](server-management/install-and-upgrade-mariadb/installing-mariadb/installing-mariadb-on-ibm-cloud.md)
+      * [Deploying MariaDB on Railway](server-management/install-and-upgrade-mariadb/installing-mariadb/deploying-mariadb-on-railway.md)
     * [Compiling MariaDB From Source](server-management/install-and-upgrade-mariadb/compiling-mariadb-from-source/README.md)
       * [Compiling MariaDB From Source: The Master Guide](server-management/install-and-upgrade-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md)
       * [Building MariaDB on Windows](server-management/install-and-upgrade-mariadb/compiling-mariadb-from-source/building_mariadb_on_windows.md)
