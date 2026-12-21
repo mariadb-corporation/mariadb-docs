@@ -146,7 +146,7 @@ If the `OR REPLACE` clause is used and the package exists, its specification is 
 From MariaDB 10.8:
 {% endhint %}
 
-The function parameter quantifiers for `IN`, `OUT`, `INOUT`, and `IN OUT` are supported anywhere.
+The function parameter quantifiers for `IN`, `OUT`, `INOUT`, and `IN OUT` are supported in both functions and procedures.
 {% endtab %}
 
 {% tab title="< 10.8" %}

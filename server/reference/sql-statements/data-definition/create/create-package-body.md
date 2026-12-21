@@ -62,10 +62,10 @@ package_implementation_routine_definition:
     FUNCTION func_name [ ( func_param [, func_param]... ) ]
       RETURNS type
       [ package_routine_characteristic... ]
-      statement ;
+      [ statement ] ;
   | PROCEDURE proc_name [ ( proc_param [, proc_param]... ) ]
       [ package_routine_characteristic... ]
-      statement ;
+      [ statement ] ;
 
 func_param:
     [ IN | OUT | INOUT ] param_name type
