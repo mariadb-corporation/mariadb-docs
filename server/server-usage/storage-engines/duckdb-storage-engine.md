@@ -7,7 +7,7 @@ description: >-
 # DuckDB Storage Engine
 
 {% hint style="info" %}
-The DuckDB storage engine is **stable** from version 2.0.1, released in December 2026. It is a separate plugin, built outside the server and packaged with [MariaDB Foundry](https://github.com/MariaDB/foundry), for MariaDB 11.4.14, 11.8.10, 12.3.4, 13.1.2, 13.2.1, and later releases of those series.
+The DuckDB storage engine is **stable** from version 2.0.1, released in December 2026; the current release is 2.0.1-2. It is a separate plugin, built outside the server. Packages are published for MariaDB 11.4.14, 11.8.10, 12.3.4, and 13.2.1.
 
 Earlier gamma versions of the engine were built into the server packages of MariaDB 11.4.13, 11.8.9, 12.3.3, 13.0.2, and 13.1.1.
 {% endhint %}
@@ -27,19 +27,21 @@ The engine draws on Alibaba's [AliSQL](https://github.com/alibaba/AliSQL) DuckDB
 
 ## Availability and Requirements
 
-The plugin is built only for 64-bit Linux on `x86_64` and `aarch64`. There is no Windows, macOS, or 32-bit build.
+The plugin builds only on 64-bit Linux, on `x86_64` and `aarch64`. There is no Windows, macOS, or 32-bit build. The published packages are for `x86_64` only; on `aarch64`, [build the plugin from source](#building-from-source).
 
 The plugin is bound to the server version it was built against, so the plugin package requires the server package of exactly the same version.
 
 ## Installing
 
-The engine is not part of the `mariadb-server` package. Install the plugin package that matches your server version exactly.
+The engine is not part of the `mariadb-server` package, and its packages are not in the MariaDB package repositories. Download the package that matches your server version exactly from the [duckdb-engine releases page](https://github.com/drrtuy/duckdb-engine/releases/latest). Each release has a DEB package for Ubuntu 24.04, an RPM package for RHEL 10 and compatible distributions, and a `.tar.gz` archive, each with a `.sha256` checksum file.
 
 {% tabs %}
 {% tab title="DEB Packages" %}
+For example, for MariaDB 11.8.10:
+
 ```sh
-sudo apt update
-sudo apt install mariadb-plugin-duckdb
+sha256sum -c mariadb-plugin-duckdb-11.8.10-2.0.1-2+maria.ubu2404_amd64.deb.sha256
+sudo apt install ./mariadb-plugin-duckdb-11.8.10-2.0.1-2+maria.ubu2404_amd64.deb
 sudo systemctl restart mariadb
 ```
 
@@ -47,8 +49,11 @@ The package installs `/etc/mysql/mariadb.conf.d/duckdb.cnf`, which loads the plu
 {% endtab %}
 
 {% tab title="RPM Packages" %}
+For example, for MariaDB 11.8.10:
+
 ```sh
-sudo dnf install MariaDB-duckdb-engine
+sha256sum -c MariaDB-plugin-duckdb-11.8.10_2.0.1-2.el10.x86_64.rpm.sha256
+sudo dnf install ./MariaDB-plugin-duckdb-11.8.10_2.0.1-2.el10.x86_64.rpm
 sudo systemctl restart mariadb
 ```
 
@@ -56,10 +61,10 @@ The package installs `/etc/my.cnf.d/duckdb.cnf`, which loads the plugin at start
 {% endtab %}
 {% endtabs %}
 
-The `duckdb.cnf` file loads the plugin with `plugin-load-add=ha_duckdb.so` and also sets `duckdb-allow-run-in-duckdb=ON`.
+The `duckdb.cnf` file loads the storage engine and its SQL functions with `plugin-load-add` lines, and sets `duckdb-allow-run-in-duckdb=OFF`.
 
 {% hint style="warning" %}
-The shipped configuration enables [`run_in_duckdb()`](#running-duckdb-sql-directly), which gives any account with the `SUPER` privilege unrestricted access to DuckDB, local files, and the network. Remove the `duckdb-allow-run-in-duckdb=ON` line unless you need the function. The [purpose-built functions](#loading-and-exporting-files) cover loading and exporting files without it.
+The shipped configuration keeps [`run_in_duckdb()`](#running-duckdb-sql-directly) disabled. Enabling it gives any account with the `SUPER` privilege unrestricted access to DuckDB, local files, and the network. The [purpose-built functions](#loading-and-exporting-files) cover loading and exporting files without it.
 {% endhint %}
 
 ### Verifying the Installation
@@ -249,7 +254,7 @@ The file is read and written inside the server process, as the operating system 
 * Local paths must be absolute, must not contain a `..` component, and must pass [`secure_file_priv`](../../server-management/variables-and-modes/server-system-variables.md#secure_file_priv). Because `secure_file_priv` is empty by default, set it on any server that enables `duckdb_allow_file_io`.
 * A load path can be a glob pattern in the file name, such as `/data/*.parquet`.
 * Exports never overwrite an existing file or directory.
-* If the plugin is built with DuckDB's `httpfs` extension, loads can also read `https://`, `http://`, and `s3://` URLs that start with an entry of `duckdb_remote_url_prefixes`. The list is empty by default, which disables remote reads. Write each entry with a trailing slash, such as `https://example.com/data/`. HTTP redirects are not checked against the list.
+* If the plugin is built with DuckDB's `httpfs` extension, as the published packages are, loads can also read `https://`, `http://`, and `s3://` URLs that start with an entry of `duckdb_remote_url_prefixes`. The list is empty by default, which disables remote reads. Write each entry with a trailing slash, such as `https://example.com/data/`. HTTP redirects are not checked against the list.
 * All functions except `duckdb_setting()`, `duckdb_file_size()`, and `duckdb_loaded_extensions()` are refused inside an open transaction, because they run on their own DuckDB connection.
 * Rows loaded by these functions are not written to the binary log, and statements that call them are unsafe for statement-based logging.
 
@@ -266,7 +271,7 @@ SELECT run_in_duckdb('SELECT * FROM pragma_database_size()');
 {% hint style="danger" %}
 `run_in_duckdb()` runs arbitrary DuckDB SQL in process, as the server's operating system user, against the single shared DuckDB instance. DuckDB applies no access control of its own, so a caller can read and write any DuckDB table regardless of MariaDB grants, read and write local files, reach the network, attach other databases, and change global DuckDB settings. Neither the `FILE` privilege nor `secure_file_priv` applies to this I/O.
 
-The function is gated by two coarse checks: `duckdb_allow_run_in_duckdb` must be `ON`, and the caller must hold the `SUPER` privilege. The variable defaults to `OFF`, but the `duckdb.cnf` file shipped with the plugin package sets it to `ON`. Treat the function as a host-level capability, turn it off unless it is needed, and do not enable it on shared or multitenant servers.
+The function is gated by two coarse checks: `duckdb_allow_run_in_duckdb` must be `ON`, and the caller must hold the `SUPER` privilege. The variable defaults to `OFF`, and the `duckdb.cnf` file shipped with the plugin package leaves it `OFF`. Treat the function as a host-level capability, turn it off unless it is needed, and do not enable it on shared or multitenant servers.
 {% endhint %}
 
 With the variable `OFF`, a call fails with `ER_OPTION_PREVENTS_STATEMENT`. With it `ON`, a caller without `SUPER` gets an access denied error.
@@ -352,7 +357,7 @@ The plugin adds the following variables. Scope `Global` variables are set for th
 | `duckdb_appender_allocator_flush_threshold` | Global | Bytes | `67108864` (64 MB) | Batch memory at which the appender allocator is flushed. |
 | `duckdb_scheduler_process_partial` | Global | Boolean | `ON` | Process tasks partially before rescheduling them. |
 | `duckdb_use_direct_io` | Global, read only | Boolean | `OFF` | Use direct I/O for DuckDB data files. |
-| `duckdb_allow_run_in_duckdb` | Global | Boolean | `OFF` | Allow `run_in_duckdb()`, which also requires `SUPER`. The packaged `duckdb.cnf` sets it to `ON`. |
+| `duckdb_allow_run_in_duckdb` | Global | Boolean | `OFF` | Allow `run_in_duckdb()`, which also requires `SUPER`. The packaged `duckdb.cnf` sets it to `OFF`. |
 | `duckdb_allow_file_io` | Global | Boolean | `OFF` | Allow the `duckdb_load_*`, `duckdb_export_*`, and `duckdb_export_database()` functions to access files. They also require the `FILE` privilege. |
 | `duckdb_remote_url_prefixes` | Global | String | empty | Comma-separated `https://`, `http://`, or `s3://` URL prefixes the `duckdb_load_*` functions may read from. Empty disables remote reads. |
 | `duckdb_log_options` | Global | Set | empty | What to write to the error log: `DUCKDB_QUERY`, `DUCKDB_QUERY_RESULT`, `DUCKDB_QUACK`. |
@@ -434,7 +439,7 @@ Query pushdown limitations:
 
 Function semantics are otherwise aligned by compatibility overrides registered in DuckDB at startup, covering byte oriented `LENGTH()` and `OCTET_LENGTH()`, `ASCII()`, `ORD()`, `HEX()`, `OCT()`, `BIN()`, `LOCATE()`, `MID()`, `ADDTIME()`, `SUBTIME()`, `LTRIM()`, `RTRIM()`, the `REGEXP_*` functions, `WEEK()` and `YEARWEEK()` modes, `TO_DAYS()`, `DAYOFWEEK()`, and `WEEKDAY()`.
 
-A maintained compatibility matrix is published in the engine repository, at [`docs/mariadb-duckdb-incompatibilities.md`](https://github.com/drrtuy/duckdb-engine/blob/v2.0.1/docs/mariadb-duckdb-incompatibilities.md).
+A maintained compatibility matrix is published in the engine repository, at [`docs/mariadb-duckdb-incompatibilities.md`](https://github.com/drrtuy/duckdb-engine/blob/v2.0.1-2/docs/mariadb-duckdb-incompatibilities.md).
 
 ## Building From Source
 
@@ -449,7 +454,7 @@ cmake -DRPM=1 -P /path/to/foundry/run.cmake /path/to/foundry/duckdb
 To build from the engine repository, use its helper script:
 
 ```sh
-git clone --recurse-submodules -b v2.0.1 https://github.com/drrtuy/duckdb-engine.git
+git clone --recurse-submodules -b v2.0.1-2 https://github.com/drrtuy/duckdb-engine.git
 cd duckdb-engine
 
 # Install build dependencies (requires root)
@@ -469,7 +474,7 @@ When `build.sh` installs the plugin into the server, it deletes and re-creates t
 ## See Also
 
 * [DuckDB documentation](https://duckdb.org/docs/) — the embedded engine's own reference, including its collation limitations, concurrency model, and storage layout.
-* [duckdb-engine](https://github.com/drrtuy/duckdb-engine) — engine source, `README.md`, and design notes, including the [security model](https://github.com/drrtuy/duckdb-engine/blob/v2.0.1/docs/security-model.md), the [Quack integration](https://github.com/drrtuy/duckdb-engine/blob/v2.0.1/Quack.MD), and dataset tutorials.
+* [duckdb-engine](https://github.com/drrtuy/duckdb-engine) — engine source, `README.md`, and design notes, including the [security model](https://github.com/drrtuy/duckdb-engine/blob/v2.0.1-2/docs/security-model.md), the [Quack integration](https://github.com/drrtuy/duckdb-engine/blob/v2.0.1-2/Quack.MD), and dataset tutorials.
 * [MDEV-39234](https://jira.mariadb.org/browse/MDEV-39234) — feature ticket for the engine.
 * [DuckDB Storage Engine for MariaDB: When the Sea Lion Learns to Quack](https://mariadb.org/duckdb-storage-engine-for-mariadb-when-the-sea-lion-learns-to-quack/) — Roman Nozdrin.
 * [MariaDB DuckDB: A New Playground for Analytics](https://mariadb.org/mariadb-duckdb-a-new-playground-for-analytics-a-first-look-at-the-new-storage-engine/) — Frédéric Descamps.
