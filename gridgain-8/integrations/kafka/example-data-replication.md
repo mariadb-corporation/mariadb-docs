@@ -263,7 +263,7 @@ Now you can ensure that no data were replicated either by querying the `city` ta
 
 ## Step 3: Start Kafka and GridGain Source and Sink Connectors
 
-Start the Kafka cluster:
+Start the Kafka cluster. Run the `zookeeper-server-start` command only if your Kafka cluster runs in ZooKeeper mode. In KRaft mode (available from Kafka 3.3, and the only mode in Kafka 4.0 and later), skip it. See [Running Kafka Connect Ecosystem](quick-start.md#running-kafka-connect-ecosystem).
 
 {% tabs %}
 {% tab title="Unix" %}

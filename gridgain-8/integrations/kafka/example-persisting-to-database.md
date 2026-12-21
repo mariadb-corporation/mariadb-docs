@@ -126,7 +126,9 @@ In DBeaver connect to MySQL as administrator and:
 
 In this example we will start only one Kafka broker.
 
-1. Start Zookeeper:
+If your Kafka cluster runs in KRaft mode (available from Kafka 3.3, and the only mode in Kafka 4.0 and later), skip the ZooKeeper step. See [Running Kafka Connect Ecosystem](quick-start.md#running-kafka-connect-ecosystem).
+
+1. If your Kafka cluster runs in ZooKeeper mode, start ZooKeeper:
 
    ```bash
    $KAFKA_HOME/bin/zookeeper-server-start.sh $KAFKA_HOME/config/zookeeper.properties
