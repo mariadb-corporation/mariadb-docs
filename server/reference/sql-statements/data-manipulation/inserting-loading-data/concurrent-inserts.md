@@ -9,7 +9,7 @@ description: >-
 
 The [MyISAM](../../../../server-usage/storage-engines/myisam-storage-engine/) storage engine supports concurrent inserts. This feature allows [SELECT](../selecting-data/select.md) statements to be executed during [INSERT](insert.md) operations, reducing contention.
 
-Whether concurrent inserts can be used or not depends on the value of the [concurrent\_insert](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#concurrent_insert) server system variable:
+Whether concurrent inserts can be used or not depends on the value of the [concurrent\_insert](../../../../server-management/variables-and-modes/server-system-variables.md#concurrent_insert) server system variable:
 
 * `NEVER` (0) disables concurrent inserts.
 * `AUTO` (1) allows concurrent inserts only when the target table has no free blocks (no data in the middle of the table has been deleted after the last [OPTIMIZE TABLE](../../../../ha-and-performance/optimization-and-tuning/optimizing-tables/optimize-table.md)). This is the default.
@@ -21,13 +21,13 @@ Concurrent inserts are not used by replicas with the row-based [replication](../
 
 If an [INSERT](insert.md) statement contains the [HIGH\_PRIORITY](../changing-deleting-data/high_priority-and-low_priority.md) clause, concurrent inserts cannot be used. [INSERT ... DELAYED](insert-delayed.md) is usually unneeded if concurrent inserts are enabled.
 
-[LOAD DATA INFILE](load-data-into-tables-or-index/load-data-infile.md) uses concurrent inserts if the `CONCURRENT` keyword is specified and [concurrent\_insert](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#concurrent_insert) is not `NEVER`. This makes the statement slower (even if no other sessions access the table) but reduces contention.
+[LOAD DATA INFILE](load-data-into-tables-or-index/load-data-infile.md) uses concurrent inserts if the `CONCURRENT` keyword is specified and [concurrent\_insert](../../../../server-management/variables-and-modes/server-system-variables.md#concurrent_insert) is not `NEVER`. This makes the statement slower (even if no other sessions access the table) but reduces contention.
 
 [LOCK TABLES](../../transactions/lock-tables.md) allows non-conflicting concurrent inserts if a `READ LOCAL` lock is used. Concurrent inserts are not allowed if the `LOCAL` keyword is omitted.
 
 ## Notes
 
-The decision to enable concurrent insert for a table is done when the table is opened. If you change the value of [concurrent\_insert](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#concurrent_insert), it will only affect newly opened tables. If you want it to work for also for tables in use or cached, you should do [FLUSH TABLES](../../administrative-sql-statements/flush-commands/flush.md) after setting the variable.
+The decision to enable concurrent insert for a table is done when the table is opened. If you change the value of [concurrent\_insert](../../../../server-management/variables-and-modes/server-system-variables.md#concurrent_insert), it will only affect newly opened tables. If you want it to work for also for tables in use or cached, you should do [FLUSH TABLES](../../administrative-sql-statements/flush-commands/flush.md) after setting the variable.
 
 ## See Also
 

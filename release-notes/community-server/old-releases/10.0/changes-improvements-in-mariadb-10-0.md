@@ -48,7 +48,7 @@ Features that are in a release.
 * Support for [atomic writes on FusionIO DirectFS](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/install-and-upgrade-mariadb/configuring-mariadb/mariadb-performance-advanced-configurations/atomic-write-support) ([MDEV-4338](https://jira.mariadb.org/browse/MDEV-4338))
 * [DELETE ... RETURNING](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-manipulation/changing-deleting-data/delete) ([MDEV-3814](https://jira.mariadb.org/browse/MDEV-3814))
 * IF (NOT) EXISTS clauses for [ALTER TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/alter/alter-table) ([MDEV-318](https://jira.mariadb.org/browse/MDEV-318))
-* [CREATE OR REPLACE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-usage/tables/create-table#create-or-replace) ([MDEV-5491](https://jira.mariadb.org/browse/MDEV-5491))
+* [CREATE OR REPLACE TABLE](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-statements/data-definition/create/create-table#create-or-replace) ([MDEV-5491](https://jira.mariadb.org/browse/MDEV-5491))
   * [slave-ddl-exec-mode](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables) variable to specify how `CREATE TABLE` and `DROP TABLE` is replicated.
 * [Dynamic columns](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-structure/nosql/dynamic-columns) now support names ([MDEV-377](https://jira.mariadb.org/browse/MDEV-377))
 * multiple use locks ([GET\_LOCK](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-functions/secondary-functions/miscellaneous-functions/get_lock)) in one connection ([MDEV-3917](https://jira.mariadb.org/browse/MDEV-3917))
@@ -103,7 +103,7 @@ For a complete list of security vulnerabilities (CVEs) fixed across all versions
 
 ## Comparison with MySQL
 
-See [System Variable Differences Between MariaDB 10.0 and MySQL 5.6](../../about/compatibility-and-differences/system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-and-mysql-unmaintained-series/system-variable-differences-between-mariadb-100-and-mysql-56.md)
+See [System Variable Differences Between MariaDB 10.0 and MySQL 5.6](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/editions-and-compatibility/comparisons-with-other-databases/system-variable-differences-between-mariadb-and-mysql/system-variable-differences-between-mariadb-and-mysql-unmaintained-series/system-variable-differences-between-mariadb-100-and-mysql-56)
 
 ## List of All [MariaDB 10.0](changes-improvements-in-mariadb-10-0.md) Releases
 

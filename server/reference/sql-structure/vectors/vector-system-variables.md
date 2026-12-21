@@ -12,9 +12,9 @@ description: >-
 
 This page documents system variables related to [Vectors](./).
 
-See [Server System Variables](../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md) for instructions on setting them.
+See [Server System Variables](../../../server-management/variables-and-modes/server-system-variables.md) for instructions on setting them.
 
-Also see the [Full list of MariaDB options, system and status variables](../../full-list-of-mariadb-options-system-and-status-variables.md).
+Also see the [Full list of MariaDB options, system and status variables](../../../server-management/variables-and-modes/full-list-of-mariadb-options-system-and-status-variables.md).
 
 #### `mhnsw_default_distance`
 
@@ -39,7 +39,7 @@ Also see the [Full list of MariaDB options, system and status variables](../../f
 * Dynamic: Yes
 * Data Type: `int unsigned`
 * Default Value: `6`
-* Range: `3` to `200`
+* Range: `3` to `127` (`3` to `200` before MariaDB 11.8.10, 12.3.4, and 13.1.2)
 * Introduced: MariaDB 11.7.1
 
 #### `mhnsw_ef_search`

@@ -216,8 +216,8 @@ Consider a case where we fuse two similar vector models (Vector\_A, Vector\_B) t
 | Product             | Ranks       | Total RRF (k=30)     | Total RRF (k=60)     |
 | ------------------- | ----------- | -------------------- | -------------------- |
 | Compostable Pods    | 1, 1        | 1/31 + 1/31 = 0.0645 | 1/61 + 1/61 = 0.0328 |
-| Recyclable Capsules | 2, 2        | 1/32 + 1/32 = 0.0625 | 1/62 + 1/62 = 0.0322 |
-| Score Difference    | <p><br></p> | 0.0020               | 0.0006               |
+| Recyclable Capsules | 2, 2        | 1/32 + 1/32 = 0.0625 | 1/62 + 1/62 = 0.0323 |
+| Score Difference    | <p><br></p> | 0.0020               | 0.0005               |
 
 With k=30, the score separation between the #1 and #2 results is more than three times larger, showing higher confidence in the top result, which is desirable when you trust both systems.
 
@@ -246,36 +246,21 @@ And your raw ranked lists might be:
 
 You iterate through k values, applying the RRF formula to the raw lists to generate a final ranking for each k.
 
-* Final Ranked List (k=10):
+* Final ranked lists (k=10 and k=60):
 
-| Rank | ID | Title                  |
-| ---- | -- | ---------------------- |
-| 1    | B  | 'Green Smoothie'       |
-| 2    | D  | 'Bacon and Eggs'       |
-| 3    | A  | 'Oatmeal with Berries' |
-| 4    | C  | 'Avocado Toast'        |
-| 5    | E  | 'Cinnamon Roll'        |
-
-* Final Ranked List (k=60):
-
-| Rank | ID | Title                  |
-| ---- | -- | ---------------------- |
-| 1    | A  | 'Oatmeal with Berries' |
-| 2    | B  | 'Green Smoothie'       |
-| 3    | C  | 'Avocado Toast'        |
-| 4    | D  | 'Bacon and Eggs'       |
-| 5    | E  | 'Cinnamon Roll'        |
+| Rank | ID | Title                  | RRF score (k=10)  | RRF score (k=60)  |
+| ---- | -- | ---------------------- | ----------------- | ----------------- |
+| 1    | A  | 'Oatmeal with Berries' | 1/12 + 1/13 = 0.1603 | 1/62 + 1/63 = 0.0320 |
+| 2    | B  | 'Green Smoothie'       | 1/11 = 0.0909     | 1/61 = 0.0164     |
+| 2    | D  | 'Bacon and Eggs'       | 1/11 = 0.0909     | 1/61 = 0.0164     |
+| 4    | C  | 'Avocado Toast'        | 1/12 = 0.0833     | 1/62 = 0.0161     |
+| 5    | E  | 'Cinnamon Roll'        | 1/13 = 0.0769     | 1/63 = 0.0159     |
 
 3. **Analyze and Select**
 
-You use your metric to "grade" each list against the Ground Truth and choose the k with the highest score. The k=60 list is clearly better as it placed the two "Highly Relevant" documents (A and B) at the top.
+You use your metric to "grade" each list against the Ground Truth and choose the k with the highest score. In this small example, both k values produce the same order, so they get the same score: `A` appears in both raw lists, so RRF ranks it first whatever the value of k. With longer lists from real systems, the rankings for different k values diverge, and the metric tells you which k works best for your data.
 
-| k Value | Performance Score (NDCG) |
-| ------- | ------------------------ |
-| 10      | 0.85                     |
-| 60      | 0.92                     |
-
-In this experiment, k=60 is the winner. A key advantage of RRF is that its performance is "not critically sensitive to the choice of k, making it a robust and reliable method" for improving search relevance.
+A key advantage of RRF is that its performance is "not critically sensitive to the choice of k, making it a robust and reliable method" for improving search relevance.
 
 #### Further Reading
 

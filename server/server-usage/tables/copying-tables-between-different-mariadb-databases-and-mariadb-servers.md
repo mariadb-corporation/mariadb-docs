@@ -19,7 +19,7 @@ FLUSH TABLES db_name.table_name FOR EXPORT
 UNLOCK TABLES;
 ```
 
-The table files can be found in [datadir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir)/databasename (you can execute`SELECT @@datadir` to find the correct directory).\
+The table files can be found in [datadir](../../server-management/variables-and-modes/server-system-variables.md#datadir)/databasename (you can execute`SELECT @@datadir` to find the correct directory).\
 When copying the files, you should copy all files with the same
 table\_name + various extensions. For example, for an Aria table of
 name foo, you will have files foo.frm, foo.MAI, foo.MAD and possibly
@@ -111,7 +111,7 @@ InnoDB's file-per-table tablespaces are transportable, which means that you can 
 
 ## Importing Tables
 
-Tables that use most storage engines are immediately usable when their files are copied to the new [datadir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#datadir).
+Tables that use most storage engines are immediately usable when their files are copied to the new [datadir](../../server-management/variables-and-modes/server-system-variables.md#datadir).
 
 However, this is not true for tables that use [InnoDB](../storage-engines/innodb/). InnoDB tables have to be imported with [ALTER TABLE ... IMPORT TABLESPACE](../../reference/sql-statements/data-definition/alter/alter-table/#import-tablespace). See [Copying Transportable Tablespaces](../storage-engines/innodb/innodb-tablespaces/innodb-file-per-table-tablespaces.md#copying-transportable-tablespaces) for more information.
 

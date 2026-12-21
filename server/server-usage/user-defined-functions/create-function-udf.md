@@ -48,7 +48,7 @@ return value, and can be one of [string](../../reference/data-types/string-data-
 
 `shared_library_name` is the basename of the shared object file that contains
 the code that implements the function. The file must be located in the plugin
-directory. This directory is given by the value of the [plugin\_dir](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#plugin_dir) system variable. Note that
+directory. This directory is given by the value of the [plugin\_dir](../../server-management/variables-and-modes/server-system-variables.md#plugin_dir) system variable. Note that
 before MariaDB/MySQL 5.1, the shared object could be located in any directory
 that was searched by your system's dynamic linker.
 

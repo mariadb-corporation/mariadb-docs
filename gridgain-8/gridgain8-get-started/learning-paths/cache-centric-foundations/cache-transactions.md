@@ -19,7 +19,7 @@ The rest of the tutorial runs the scenario through failure modes and contention,
 
 - **A running single-node cluster** from [Start a Local Cache Development Cluster](../../quick-start/start-local-cache-cluster.md)
 - **Cache API familiarity** from [Work with the Cache API](../../quick-start/work-with-cache-api.md)
-- **Java 17 or later for the client runtime.** The Maven project in Step 2 compiles to Java 17 bytecode, the same version the server JVM runs. Step 6 ships a class to the server, and the server rejects bytecode newer than its own JVM.
+- **Java 17, 21, or 25 for the client runtime.** The Maven project in Step 2 compiles to Java 17 bytecode, the same version the server JVM runs. Step 6 ships a class to the server, and the server rejects bytecode newer than its own JVM.
 - **Maven 3.6** or later
 - **Docker Compose 2.23** or later
 
@@ -1598,8 +1598,8 @@ This tutorial closed the Foundations path. You have seen the cache in three mode
 
 ### What's Next
 
-- Deadlock detection, transaction timeouts, and the `txStart(concurrency, isolation, timeoutMs, txSize)` overload. See [Deadlock Detection](../../../gridgain8-development/transactions.md#deadlock-detection) and [Long Running Transactions Termination](../../../gridgain8-development/transactions.md#long-running-transactions-termination) in Performing Transactions.
-- Write-through with `CacheStore`, the path that commits the cache and a database together as a single transaction for multi-key atomicity spanning both layers. See [External Storage](../../../gridgain8-development/persistence/external-storage.md) and [Implementing Custom Cache Store](../../../gridgain8-development/persistence/custom-cache-store.md).
+- Deadlock detection, transaction timeouts, and the `txStart(concurrency, isolation, timeoutMs, txSize)` overload. See [Deadlock Detection](../../../gridgain8-development/accessing-data/transactions.md#deadlock-detection) and [Long Running Transactions Termination](../../../gridgain8-development/accessing-data/transactions.md#long-running-transactions-termination) in Performing Transactions.
+- Write-through with `CacheStore`, the path that commits the cache and a database together as a single transaction for multi-key atomicity spanning both layers. See [External Storage](../../../gridgain8-development/caches-and-memory/persistence/external-storage.md) and [Implementing Custom Cache Store](../../../gridgain8-development/caches-and-memory/persistence/custom-cache-store.md).
 
 ### Related
 

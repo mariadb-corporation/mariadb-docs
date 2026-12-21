@@ -17,7 +17,7 @@ A downgrade from 8.10 to 8.9 is not supported. To recover 8.9, see the [Recovery
 
 Confirm all of the following before you start:
 
-- The cluster runs GridGain 8.9.39 or an earlier version listed in [Supported Starting Versions](before-you-upgrade.md#supported-starting-versions). Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8/README.md) for the releases between your version and 8.9.39 first.
+- The cluster runs GridGain 8.9.39 or an earlier version listed in [Supported Starting Versions](before-you-upgrade.md#supported-starting-versions). Behavior can differ in places between releases. See the [release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/gridgain-8) for the releases between your version and 8.9.39 first.
 - Java 17 or later is installed on every server host. You can keep running the 8.9 nodes on their current Java version until you restart them. Each node switches to Java 17 when you restart it from the 8.10 distribution, so set `JAVA_HOME` for the 8.10 scripts before you start the node.
 - A valid GridGain license is installed, and it enables every feature that your configuration uses. See [Per-Feature License Checks](security-and-licensing.md#per-feature-license-checks).
 - You chose an [upgrade path](before-you-upgrade.md#choose-your-upgrade-path) and scheduled a downtime window if the path needs one.
@@ -50,7 +50,7 @@ None of the following requires downtime, except where noted.
    - `control-center-agent` is in `libs/optional`. If you use it, move it into `libs`, and use Control Center 2026.2.
    - These steps describe a ZIP installation. For other deployments:
      - Docker: `ignite-opencensus` is no longer enabled by default. If your configuration uses `OpenCensusTracingSpi` or `OpenCensusMetricExporterSpi`, add it to `OPTION_LIBS`, or the node fails at startup with `ClassNotFoundException`. See [Enabling Modules](../../installation/installing-using-docker.md#enabling-modules).
-     - Kubernetes: with the [GridGain Operator](../../installation/operator/overview.md), set `option_libs`, and check its value if you rely on a module that is no longer on the classpath by default. See [option_libs](../../installation/operator/operator-configuration.md#option_libs). For a manual deployment, see [Creating Pod Configuration](../../installation/kubernetes/generic-configuration.md#creating-pod-configuration).
+     - Kubernetes: see [Creating Pod Configuration](../../installation/kubernetes/generic-configuration.md#creating-pod-configuration).
      - Maven or an embedded node: there is no `libs/optional` folder to move. See [Using Maven](../../../gridgain8-development/project-setup.md#using-maven) and [Enabling Modules](../../../gridgain8-development/project-setup.md#enabling-modules).
 
    See [Removed Modules and Integrations](platform-and-modules.md#removed-modules-and-integrations) and [Distribution and Packaging Changes](platform-and-modules.md#distribution-and-packaging-changes).
@@ -78,7 +78,7 @@ If you have a staging cluster, rehearse the whole procedure there first.
 
 ## Upgrade With Rolling Upgrades
 
-Use this path to upgrade the nodes one at a time, without stopping the cluster for the upgrade itself. It needs [Rolling Upgrades](../../upgrade/rolling-upgrades.md). The steps are the same for both editions, except for the backup. Ultimate Edition takes a snapshot. Enterprise Edition copies the persistence folders, which needs a short stop of the whole cluster. If you cannot use Rolling Upgrades, or you prefer to stop the cluster, see [Upgrade Without Rolling Upgrades](#upgrade-without-rolling-upgrades).
+Use this path to upgrade the nodes one at a time, without stopping the cluster for the upgrade itself. It needs [Rolling Upgrades](../../installation/upgrade/rolling-upgrades.md). The steps are the same for both editions, except for the backup. Ultimate Edition takes a snapshot. Enterprise Edition copies the persistence folders, which needs a short stop of the whole cluster. If you cannot use Rolling Upgrades, or you prefer to stop the cluster, see [Upgrade Without Rolling Upgrades](#upgrade-without-rolling-upgrades).
 
 The procedure has three parts:
 
@@ -99,7 +99,7 @@ Every 8.9 node, on both editions, must have `rollingUpdatesEnabled=true` in its 
 </bean>
 ```
 
-`GridGainConfiguration` is an element of `IgniteConfiguration.pluginConfigurations`. Enabling Rolling Upgrades adds a small amount of data to every network message. See [Performance Considerations](../../upgrade/rolling-upgrades.md#performance-considerations).
+`GridGainConfiguration` is an element of `IgniteConfiguration.pluginConfigurations`. Enabling Rolling Upgrades adds a small amount of data to every network message. See [Performance Considerations](../../installation/upgrade/rolling-upgrades.md#performance-considerations).
 
 #### Ultimate Edition: Add a Snapshot Configuration
 
@@ -239,7 +239,7 @@ The new node writes a warning to its log that the build versions differ, but tha
 {% endhint %}
 
 {% hint style="warning" %}
-Do not leave the cluster with mixed versions for long. See [Rolling Upgrades](../../upgrade/rolling-upgrades.md) for the performance considerations.
+Do not leave the cluster with mixed versions for long. See [Rolling Upgrades](../../installation/upgrade/rolling-upgrades.md) for the performance considerations.
 {% endhint %}
 
 ### Step 6: Finish the Rolling Upgrade
@@ -336,7 +336,7 @@ The backup that you can restore depends on your edition:
 
 ### Before Finish
 
-While the rolling upgrade is still in progress, you can revert it (see [Reverting Rolling Upgrades](../../upgrade/rolling-upgrades.md#reverting-rolling-upgrades)). Revert each node that you already upgraded. Stop the node and start it again from the 8.9 distribution with the same configuration, work directory, consistent ID, and Java version. The node rebalances from the 8.10 nodes, and tables, columns, and indexes that you created through 8.10 nodes stay visible.
+While the rolling upgrade is still in progress, you can revert it (see [Reverting Rolling Upgrades](../../installation/upgrade/rolling-upgrades.md#reverting-rolling-upgrades)). Revert each node that you already upgraded. Stop the node and start it again from the 8.9 distribution with the same configuration, work directory, consistent ID, and Java version. The node rebalances from the 8.10 nodes, and tables, columns, and indexes that you created through 8.10 nodes stay visible.
 
 After all nodes are back on 8.9, the status still shows the target version 8.10 and lists all nodes as not updated. Run `control.sh --rolling-upgrade finish --yes` to leave the rolling upgrade mode. The initial version stays 8.9.x.
 

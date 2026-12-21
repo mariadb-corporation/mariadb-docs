@@ -19,13 +19,15 @@ There are three types of links in the MariaDB docs: [external](about-links.md#ex
 See [About Spaces](about-links.md#about-spaces) for information on what Spaces are.
 
 {% hint style="info" %}
-Both relative and space **links require the `.md` extension** when linking to a page.
+**Relative links require the `.md` extension** when linking to a page.
 
 For instance, to create a link pointing to the [About MariaDB](about-mariadb.md) page from this page, you write:
 
 ```
 [About MariaDB](../about/about-mariadb.md)
 ```
+
+**Space links never take the `.md` extension.** They use the page's published path, so a space link ending in `.md` isn't resolved to the page. See [Space Links](about-links.md#space-links).
 {% endhint %}
 
 ## About Spaces
@@ -55,7 +57,7 @@ Technically, you can use external links for links to docs content, you just put 
 Relative links are links to a page in the same space, relative to the page you are editing. For example a relative link to the [Joining the Community](../community/joining-the-community.md) page, from this page, looks like this in Markdown:
 
 ```
-[Joining the Community](../../community/joining-the-community.md)
+[Joining the Community](../community/joining-the-community.md)
 ```
 
 One big limitation of relative links is that they cannot cross [_**Space**_](about-links.md#about-spaces) boundaries.
@@ -88,7 +90,7 @@ Space link prefixes are hard to memorize. To make it easier for contributors, a 
 
 {% code overflow="wrap" %}
 ```
-{server}/mariadb-quickstart-guides/installing-mariadb-server-guide.md
+{server}/mariadb-quickstart-guides/installing-mariadb-server-guide
 ```
 {% endcode %}
 
@@ -96,9 +98,11 @@ On commit, this will be expanded to this:
 
 {% code overflow="wrap" %}
 ```
-https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/mariadb-quickstart-guides/installing-mariadb-server-guide.md
+https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/mariadb-quickstart-guides/installing-mariadb-server-guide
 ```
 {% endcode %}
+
+As with any space link, the path after the alias is the page's published path, without the `.md` extension. The expansion doesn't remove a `.md`, and CI fails a space link that ends in one.
 
 These space link aliases are available:
 

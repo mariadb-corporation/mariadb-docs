@@ -40,7 +40,7 @@ Source repositories for the MariaDB Connectors are:
 See also:
 
 * [Using git](../../../reference/product-development/server-development/tools/using-git-with-mariadb/using-git.md) page for instructions on how to use git to check out the source code and switch between the various branches.
-* [Compiling MariaDB from source](../../../server-management/install-and-upgrade-mariadb/installing-mariadb/compiling-mariadb-from-source/)
+* [Compiling MariaDB from source](../../../server-management/install-and-upgrade-mariadb/compiling-mariadb-from-source/)
 
 {% hint style="danger" %}
 The rest of this page contains information on checking out the MariaDB source from Launchpad. As the current source is now on GitHub, the information is mainly of historical interest and not useful for current development.
@@ -106,7 +106,7 @@ bzr log | less
 ```
 
 1. If you are going to be hacking on the MariaDB source code. See the [Contributing Code](https://app.gitbook.com/s/WCInJQ9cmGjq1lsTG91E/community/contributing-participating/contributing-code) page for help.
-2. If you just want to compile MariaDB at this point, see the [Compiling MariaDB](../../../server-management/install-and-upgrade-mariadb/installing-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md) page.
+2. If you just want to compile MariaDB at this point, see the [Compiling MariaDB](../../../server-management/install-and-upgrade-mariadb/compiling-mariadb-from-source/compiling-mariadb-from-source-the-master-guide.md) page.
 
 ## Source Tree Tarball
 

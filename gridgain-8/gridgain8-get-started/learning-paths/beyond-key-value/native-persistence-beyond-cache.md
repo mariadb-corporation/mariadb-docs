@@ -21,7 +21,7 @@ This is the only tutorial in the path that changes the cluster image. Persistenc
 
 - **Completion of [Cache-Aside Under Load](../cache-centric-foundations/cache-aside-under-load.md).** That tutorial established the cache-as-accelerator architecture this tutorial inverts.
 - **Docker Compose 2.23** or later.
-- **Java 17** or later for the client runtime.
+- **Java 17, 21, or 25** for the client runtime.
 - **Maven 3.6** or later.
 - **No other GridGain 8 cluster running on ports 47500, 47100, or 10800.** This tutorial uses the same port assignment as the rest of the path. Stop any cluster on those ports before starting the one this tutorial creates.
 
@@ -870,7 +870,7 @@ sequenceDiagram
 
 Single-node persistence proves the durability story cleanly. Multi-node persistence introduces a second concern. The baseline expects every node it activated with. If a baseline node is missing on restart, the cluster does not auto-activate. The operator either waits for the missing node to rejoin, removes it from the baseline manually, or enables auto-adjust mode (`cluster().baselineAutoAdjustEnabled(AutoAdjustMode.SCALE_UP, true)` for scale-up only; the single-argument `baselineAutoAdjustEnabled(boolean)` is deprecated) so the cluster reshapes the baseline as nodes join and leave.
 
-Multi-node persistence deserves its own guide. Until that guide ships, the official docs cover the failure modes in detail at [Baseline Topology](../../../architecture/baseline-topology.md).
+Multi-node persistence deserves its own guide. Until that guide ships, the official docs cover the failure modes in detail at [Baseline Topology](../../../architecture/cluster/baseline-topology.md).
 
 ## Summary
 

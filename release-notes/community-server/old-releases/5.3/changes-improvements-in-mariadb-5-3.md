@@ -34,7 +34,7 @@ You can download [the latest binaries of MariaDB 5.3 here](https://archive.maria
 
 ## Feature Comparison Matrix
 
-We have created an [Optimizer Feature Comparison Matrix](../../about/compatibility-and-differences/optimizer-feature-comparison-matrix.md) showing the new optimizer features in [MariaDB 5.5](../5.5/changes-improvements-in-mariadb-5-5.md) and 5.3 compared to MySQL 5.5 and 5.6.
+We have created an [Optimizer Feature Comparison Matrix](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/editions-and-compatibility/comparisons-with-other-databases/optimizer-feature-comparison-matrix) showing the new optimizer features in [MariaDB 5.5](../5.5/changes-improvements-in-mariadb-5-5.md) and 5.3 compared to MySQL 5.5 and 5.6.
 
 ## Query optimizer
 
@@ -133,7 +133,7 @@ The [Subquery Optimizations Map](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/
 
 ## Miscellaneous
 
-* [GIS precise operations](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-structure/geometry/gis-features-in-533)
+* [GIS precise operations](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-structure/geometry/gis-features)
 * New status variables: `Rows_tmp_read`, `Handler_tmp_write`, and `Handler_tmp_update` which count what happens with internal temporary tables. `Rows_read`, `Handler_write` and `Handler_update` no longer count operations on internal temporary tables.
 * New status variable `Handler_read_rnd_deleted`, which is number of deleted rows found and skipped while scanning a table. Before this was part of `Handler_read_rnd_next`.
 * New variable 'in\_transaction' that is 1 if you are in a transaction, 0 otherwise.

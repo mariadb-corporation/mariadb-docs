@@ -47,11 +47,12 @@ Release packages are built for the following platforms:
 | Operating system | Architectures | Minimum version |
 | --- | --- | --- |
 | Linux | x86-64, ARM64 | glibc 2.34 (for example, RHEL 9, Ubuntu 22.04, Debian 12, or later) |
-| macOS | x86-64 | macOS 15 |
-| macOS | ARM64 (Apple silicon) | macOS 26 |
+| macOS | x86-64, ARM64 (Apple silicon) | macOS 15 |
 | Windows | x86-64, ARM64 | Windows 10 version 1803 or later for the installation script |
 
 Linux distributions that use musl libc, such as Alpine Linux, are not supported. 32-bit systems are not supported.
+
+On macOS, MariaDB Shell supports the two latest macOS releases, and each package is tested on both. When a new macOS is released, the minimum version moves up to the release before it.
 
 Each package bundles its own Python runtime, so you don't need to install Python separately. See [Installation](installation/).
 
@@ -70,3 +71,5 @@ mariadb-shell --version
 MariaDB Shell versions use the format `YY.M.patch`: the last two digits of the year, the month, and a patch number. For example, version 26.9.5 is the fifth patch release of the September 2026 line. Release tags add a `v` prefix, for example `v26.9.5`.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

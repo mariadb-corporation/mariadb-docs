@@ -167,7 +167,7 @@ SHOW GLOBAL STATUS
 ### Audit Logging Buffer Writes
 
 {% hint style="info" %}
-Buffer writes are available from MariaDB Enterprise Server 11.8.
+Buffer writes are available from MariaDB Enterprise Server 11.8.3-1 and 11.4.9-6.
 {% endhint %}
 
 Audit log buffering is controlled by these variables:

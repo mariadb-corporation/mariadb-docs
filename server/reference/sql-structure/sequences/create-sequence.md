@@ -84,7 +84,7 @@ The `AS` option is not available.
 
 #### INCREMENT
 
-Increment to use for values. May be negative. Setting an increment of `0` causes the sequence to use the value of the [auto\_increment\_increment](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md) system variable at the time of creation, which is always a positive number. (see [MDEV-16035](https://jira.mariadb.org/browse/MDEV-16035)). Default `1`.
+Increment to use for values. May be negative. Setting an increment of `0` causes the sequence to use the value of the [auto\_increment\_increment](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md) system variable (and [auto\_increment\_offset](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#auto_increment_offset)) that is current whenever the sequence reserves new values, which is always a positive number. (see [MDEV-16035](https://jira.mariadb.org/browse/MDEV-16035)). Default `1`.
 
 #### MINVALUE
 
@@ -96,7 +96,7 @@ Maximum value for sequence. From [MariaDB 11.5](https://app.gitbook.com/s/aEnK0Z
 
 #### START
 
-First value the sequence will generate. Default `MINVALUE` if `INCREMENT` > `0`, and `MAX_VALUE` if `INCREMENT`< `0`.
+First value the sequence will generate. Default `MINVALUE` if `INCREMENT` > `0`, and `MAXVALUE` if `INCREMENT` < `0`.
 
 #### CACHE / NOCACHE
 
@@ -185,7 +185,7 @@ NUMERIC_PRECISION_RADIX: 2
           MINIMUM_VALUE: -127
           MAXIMUM_VALUE: 126
               INCREMENT: 10
-           CYCLE_OPTION: 0
+           CYCLE_OPTION: NO
 ```
 
 ### Cache
@@ -232,7 +232,7 @@ You can use sequences instead of `AUTO_INCREMENT` to generate values for a table
 CREATE SEQUENCE s1;
 CREATE TABLE t1 (a INT PRIMARY KEY DEFAULT nextval(s1), b INT);
 INSERT INTO t1 (b) VALUES(1);
-SELINT * FROM t1;
+SELECT * FROM t1;
 +---+------+
 | a | b    |
 +---+------+

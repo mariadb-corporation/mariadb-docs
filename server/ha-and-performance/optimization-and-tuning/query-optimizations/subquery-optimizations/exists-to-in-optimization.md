@@ -62,7 +62,7 @@ TODO: rephrase this:
 
 ## Control
 
-The optimization is controlled by the `exists_to_in` flag in [optimizer\_switch](../../system-variables/server-system-variables.md#optimizer_switch). The optimization is ON by default.
+The optimization is controlled by the `exists_to_in` flag in [optimizer\_switch](../../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch). The optimization is ON by default.
 
 ## Limitations
 

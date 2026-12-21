@@ -81,13 +81,13 @@ Assuming a single-byte character-set:
 | -------------------------------------------------- | ------------------- |
 | [DATE](date-and-time-data-types/date.md)           | 3 bytes             |
 | [TIME](date-and-time-data-types/time.md)           | 3 bytes             |
-| [DATETIME](date-and-time-data-types/datetime.md)   | 8 bytes             |
+| [DATETIME](date-and-time-data-types/datetime.md)   | 5 bytes             |
 | [TIMESTAMP](date-and-time-data-types/timestamp.md) | 4 bytes             |
 | [YEAR](date-and-time-data-types/year-data-type.md) | 1 byte              |
 
 ### Microseconds
 
-MariaDB defaults to the MySQL format (by means of the [mysql56\_temporal\_format](../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#mysql56_temporal_format) variable). Microseconds have the following additional storage requirements:
+MariaDB defaults to the MySQL format (by means of the [mysql56\_temporal\_format](../../server-management/variables-and-modes/server-system-variables.md#mysql56_temporal_format) variable). Microseconds have the following additional storage requirements:
 
 | Precision | Storage Requirement |
 | --------- | ------------------- |

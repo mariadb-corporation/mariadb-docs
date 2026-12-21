@@ -22,7 +22,7 @@ CREATE TABLE t1(
    PERIOD FOR date_period(date_1, date_2));
 ```
 
-This creates a table with a `time_period` period and populates the table with some basic temporal values.
+This creates a table with a `date_period` period.
 
 Examples are available in the MariaDB Server source code, at `mysql-test/suite/period/r/create.result`.
 
@@ -114,7 +114,7 @@ SELECT * FROM t1 ORDER BY name;
 Here:
 
 * `a` is unchanged, as the range falls entirely out of the specified portion to be deleted.
-* `b`, with values ranging from 1999 to 2018, is split into two rows, 1999 to 2000 and 2018-01 to 2018-12 (i.e. one extra row has been inserted).
+* `b`, with values ranging from 1999 to 2018, is split into two rows, 1999 to 2001 and 2018-01 to 2018-12 (i.e. one extra row has been inserted).
 * `c`, with values ranging from 1999 to 2017, where only the upper value falls within the portion to be deleted, has been shrunk to 1999 to 2001.
 * `d`, with values ranging from 2017 to 2019, where only the lower value falls within the portion to be deleted, has been shrunk to 2018 to 2019.
 
@@ -175,14 +175,13 @@ SELECT * FROM t1 ORDER BY name;
 
 * `a` is unchanged, as the range falls entirely out of the specified portion to be updated.
 * For `b`, with years ranging from 1999 to 2018, two extra rows are inserted, with ranges 1999-01 to 2000-01 and 2018-01 to 2018-12. The original row's period has been shrunk to years 2000 and 2018, and the `name` field has got "\_original" appended.
-* `c`, with values ranging from 1999 to 2017, where only the upper value falls within the portion to be updated, has been shrunk to 1999 to 2001.
-* `d`, with values ranging from 2017 to 2019, where only the lower value falls within the portion to be updated, has been shrunk to 2018 to 2019.
+* `c`, with values ranging from 1999 to 2017, where only the upper value falls within the portion to be updated, has been split: the `c` row now covers 1999 to 2000, and a new `c_original` row covers 2000 to 2017.
+* `d`, with values ranging from 2017 to 2019, where only the lower value falls within the portion to be updated, has been split: the `d` row now covers 2018 to 2019, and a new `d_original` row covers 2017 to 2018.
 * Original rows affected by the update have "\_original" appended to the name.
 
 The `UPDATE FOR PORTION` statement has the following limitations:
 
-* The operation cannot modify the two temporal columns used by the time period.
-* The operation cannot reference period values in the `SET` expression.
+* The operation cannot modify the two temporal columns used by the time period. (The `SET` expression can read them.)
 * `FROM...TO` expressions must be constant.
 
 ### WITHOUT OVERLAPS
@@ -260,7 +259,7 @@ Create Table: CREATE TABLE `t2` (
   `d1` datetime NOT NULL,
   `d2` datetime NOT NULL,
   PERIOD FOR `p` (`d1`, `d2`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 Due to this constraint, trying to add a time period where `NULL` data already exist fails:
@@ -276,6 +275,38 @@ INSERT INTO t2(id) VALUES(1);
 
 ALTER TABLE t2 ADD PERIOD FOR p(d1,d2);
 ERROR 1265 (01000): Data truncated for column 'd1' at row 1
+```
+
+The same constraint also requires that, in every row, the first column is less than the second. The constraint is named after the period, so an error names the period, and not a constraint you created. It does not appear in `SHOW CREATE TABLE`.
+
+Adding a period fails with `ERROR 4025` if an existing row has a start value that is not less than its end value. Here, the row's start and end are equal:
+
+```sql
+CREATE OR REPLACE TABLE bookings (
+  id INT,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL
+);
+
+INSERT INTO bookings VALUES (1, '2026-01-10', '2026-01-10');
+
+ALTER TABLE bookings ADD PERIOD FOR booking_period(start_date, end_date);
+ERROR 4025 (23000): CONSTRAINT `booking_period` failed for `test`.`bookings`
+```
+
+This happens, for example, when you add two new date columns to a populated table, and both get the same default value in every row. To fix it, update the data so that the start is less than the end in every row, and then add the period again:
+
+```sql
+UPDATE bookings SET end_date = start_date + INTERVAL 1 DAY;
+
+ALTER TABLE bookings ADD PERIOD FOR booking_period(start_date, end_date);
+```
+
+After the period exists, an `INSERT` or `UPDATE` that breaks the rule fails with the same error:
+
+```sql
+INSERT INTO bookings VALUES (2, '2026-02-10', '2026-02-01');
+ERROR 4025 (23000): CONSTRAINT `booking_period` failed for `test`.`bookings`
 ```
 
 ### See Also

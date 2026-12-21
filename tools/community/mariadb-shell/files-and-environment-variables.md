@@ -56,8 +56,8 @@ This location is controlled by the `sandboxDir` configuration option. Its defaul
 
 | File | Description |
 | --- | --- |
-| `/etc/my.cnf`, `/etc/mysql/my.cnf`, `~/.my.cnf` | Option files, read in this order. The shell reads the `[mariadb-shell]`, `[mysqlsh]`, and `[client]` groups. To list the files that a build reads, run `mariadb-shell --help`. See [Option Files and Login Paths](connecting/option-files-and-login-paths.md). |
-| `~/.mylogin.cnf` | The login file, where the `login-path` credential store helper keeps passwords. On Windows, the file is `%AppData%\MySQL\.mylogin.cnf`. See [Credential Store](connecting/credential-store.md). |
+| `/etc/my.cnf`, `/etc/mysql/my.cnf`, `~/.my.cnf` | Option files, read in this order. The shell reads the `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]` groups. To list the files that a build reads, run `mariadb-shell --help`. See [Option Files and Login Paths](connecting/option-files-and-login-paths.md). |
+| `~/.mylogin.cnf` | The login file, where the `login-path` credential store helper keeps passwords, and whose login paths the shell reads at startup after the option files. On Windows, the file is `%AppData%\MySQL\.mylogin.cnf`. See [Credential Store](connecting/credential-store.md) and [Option Files and Login Paths](connecting/option-files-and-login-paths.md#login-paths). |
 | `/etc/mysql/mariadb-shell/mariadb-shellrc.py` | A system-wide startup script, run before the user's own. Windows ignores system-wide startup scripts. |
 
 ## Installation Directories
@@ -85,6 +85,8 @@ MariaDB Shell reads the following environment variables. Each variable is also a
 | `MARIADB_SHELL_CREDENTIAL_STORE_SAVE_PASSWORDS` | When to save passwords: `always`, `prompt`, or `never`. Equivalent to `--save-passwords`. |
 | `MARIADB_SHELL_CREDENTIAL_STORE_KEYCHAIN` | On macOS, the keychain that the `keychain` helper uses. When it is not set, the helper uses the default keychain. |
 | `MARIADB_SHELL_MMAP` | Whether the shell memory-maps local files that it reads, such as dump files: `on` (default), `off`, or `required`. |
+| `MARIADB_SHELL_PLUGINS_PATH` | The directories to load user plugins from, separated by `:` (`;` on Windows). When it is set, the shell searches these directories instead of the `plugins` directory of the user configuration directory; an empty value loads no user plugins. `--disable-plugins` skips them. See [Plugins](extending-mariadb-shell/plugins.md). |
+| `MARIADB_SHELL_DISABLE_BUILTIN_PLUGINS` | Set to `1`, `true`, or `on` to skip the built-in plugins, like `--disable-builtin-plugins`. `0`, `false`, `off`, or an empty value leaves them enabled; any other value is an error. |
 
 The shell also reads these variables:
 
@@ -97,3 +99,5 @@ The shell also reads these variables:
 The installation scripts read their own `MARIADB_SHELL_TAG`, `MARIADB_SHELL_PREFIX`, `MARIADB_SHELL_BINDIR`, and related variables, which the shell itself ignores. See [Linux and macOS](installation/linux-and-macos.md#installation-options) and [Windows](installation/windows.md#installation-options).
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

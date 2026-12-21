@@ -15,7 +15,7 @@ This tutorial extends the [`sql-on-cache/`](from-keyvalue-to-sql.md) project. Th
 
 - **Completion of [From Key-Value to SQL: The JOIN Problem](from-keyvalue-to-sql.md).** You have the `sql-on-cache/` Maven project on disk with `Customer`, `Invoice`, and `InvoiceKey` model classes and the `ConfigureCaches` and `SeedFromChinook` programs.
 - **A running three-node cluster** using `cache-cluster/docker-compose-3nodes.yml` from [Understand How Your Cache Is Distributed](../cache-centric-foundations/understand-cache-distribution.md). The per-node configs in that compose pin discovery and communication ports and register a `BasicAddressResolver` so a host JVM thick client can reach each container through the loopback address. Peer class loading is enabled on every server.
-- **Java 17 or later** for the client runtime. The Maven project compiles to Java 17 bytecode, the same version the GridGain 8 server JVM runs.
+- **Java 17, 21, or 25** for the client runtime. The Maven project compiles to Java 17 bytecode, the same version the GridGain 8 server JVM runs.
 - **Maven 3.6** or later.
 - **Docker Compose 2.23** or later.
 
@@ -750,9 +750,9 @@ The deeper reframing is this. The cluster is not just storage. It is a Java runt
 
 Other surfaces this tutorial deferred:
 
-- **`ComputeTask` and `ComputeTaskAdapter`**, the task-based form of compute that supports failover and multi-stage workflows. The closure pattern you used (`IgniteCallable`) is sufficient for stateless one-shot work. Tasks are the right shape for jobs that need retry and partial-failure semantics. See [MapReduce API](../../../gridgain8-development/distributed-computing/map-reduce.md).
-- **Failover and retry semantics for compute**, including how jobs are rerouted when a node fails and how to fail over a job that throws an exception. See [Fault Tolerance](../../../gridgain8-development/distributed-computing/fault-tolerance.md) and the [job failure handling](../../../gridgain8-development/distributed-computing/map-reduce.md#handling-job-failures) in the MapReduce API.
-- **Load balancing SPIs** that pick which node receives a given closure when broadcast targeting is too coarse and affinity targeting does not fit. See [Load Balancing](../../../gridgain8-development/distributed-computing/load-balancing.md).
+- **`ComputeTask` and `ComputeTaskAdapter`**, the task-based form of compute that supports failover and multi-stage workflows. The closure pattern you used (`IgniteCallable`) is sufficient for stateless one-shot work. Tasks are the right shape for jobs that need retry and partial-failure semantics. See [MapReduce API](../../../gridgain8-development/distributed-computing-and-services/distributed-computing/map-reduce.md).
+- **Failover and retry semantics for compute**, including how jobs are rerouted when a node fails and how to fail over a job that throws an exception. See [Fault Tolerance](../../../gridgain8-development/distributed-computing-and-services/distributed-computing/fault-tolerance.md) and the [job failure handling](../../../gridgain8-development/distributed-computing-and-services/distributed-computing/map-reduce.md#handling-job-failures) in the MapReduce API.
+- **Load balancing SPIs** that pick which node receives a given closure when broadcast targeting is too coarse and affinity targeting does not fit. See [Load Balancing](../../../gridgain8-development/distributed-computing-and-services/distributed-computing/load-balancing.md).
 
 The next tutorial in this learning path, [Beyond Cache: The Persistence Problem](native-persistence-beyond-cache.md), takes a different angle. After running queries and shipping compute, the question that has not been asked yet is what happens to the cache when the cluster restarts. Native persistence answers that.
 

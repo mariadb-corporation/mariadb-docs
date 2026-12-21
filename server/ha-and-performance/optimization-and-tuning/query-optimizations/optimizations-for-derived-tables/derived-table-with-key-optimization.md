@@ -32,8 +32,8 @@ The EXPLAIN output for it will show:
 +----+-------------+------------+------+-------------------+-----------+---------+--------------------+------+---------------------------------+
 | id | select_type | table      | type | possible_keys     | key       | key_len | ref                | rows | Extra                           |
 +----+-------------+------------+------+-------------------+-----------+---------+--------------------+------+---------------------------------+
-|  1 | PRIMARY     | Country    | ref  | PRIMARY,continent | continent | 17      | const              |   60 | Using index condition           |
-|  1 | PRIMARY     | <derived2> | ref  | key0              | key0      | 3       | world.Country.Code |   17 |                                 |
+|  1 | PRIMARY     | Country    | ref  | PRIMARY,continent | continent | 17      | const              | 60   | Using index condition           |
+|  1 | PRIMARY     | <derived2> | ref  | key0              | key0      | 3       | world.Country.Code | 17   |                                 |
 |  2 | DERIVED     | City       | ALL  | NULL              | NULL      | NULL    | NULL               | 4079 | Using temporary; Using filesort |
 +----+-------------+------------+------+-------------------+-----------+---------+--------------------+------+---------------------------------+
 ```

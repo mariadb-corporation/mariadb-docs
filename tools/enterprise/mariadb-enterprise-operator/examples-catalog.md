@@ -38,8 +38,8 @@ It is recommended to complement the examples with the [API reference](api-refere
 
 If you are looking for production-grade examples, you can check the following manifests:
 
-* `mariadb_replication_production.yaml` and `maxscale_replication_production.yaml` for [asynchronous replication](topologies/replication.md)
-* `mariadb_galera_production.yaml` and `maxscale_galera_production.yaml` for [Galera](topologies/galera.md)
+* `mariadb_replication_production.yaml` and `maxscale_replication_production.yaml` for [asynchronous replication](topologies/high-availability/replication.md)
+* `mariadb_galera_production.yaml` and `maxscale_galera_production.yaml` for [Galera](topologies/high-availability/galera.md)
 
 For [TLS client certificate authentication](security/tls-client-authentication.md), you can check the following manifests:
 
@@ -53,6 +53,8 @@ For restoring and backing up large datasets, check the following manifests, whic
 
 * `physicalbackup_pvc_large.yaml` and `physicalbackup_volumesnapshot_large.yaml`: [physical backups](backup-and-restore/physical_backup.md) to a PVC and to a `VolumeSnapshot`, with long timeouts.
 * `mariadb_galera_from_physicalbackup_large.yaml` and `mariadb_galera_from_volumesnapshot_large.yaml`: Galera clusters bootstrapped from a physical backup and from a `VolumeSnapshot`.
+
+For taking [physical backups](backup-and-restore/physical_backup.md) to Azure Blob Storage authenticated with an Azure managed identity (AKS Workload Identity), check `physicalbackup_abs_managed_identity.yaml`.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 

@@ -78,7 +78,7 @@ unsupported
 
 ## Keep WALs Separately
 
-Consider using separate drives for data files and [Write-Ahead-Logging (WAL)](../../architecture/storage/native-persistence.md#write-ahead-log-wal). GridGain actively writes to both the data and WAL files. Also, other features (such as [Point-in-Time-Recovery](../../gridgain8-management/snapshots/point-in-time-recovery.md)) may also write to the WAL files, requiring even more resources. Thus, by having separate physical disk devices for each, you can double the overall write throughput.
+Consider using separate drives for data files and [Write-Ahead-Logging (WAL)](../../architecture/storage/native-persistence.md#write-ahead-log-wal). GridGain actively writes to both the data and WAL files. Also, other features (such as [Point-in-Time-Recovery](../../gridgain8-management/backup-and-replication/snapshots/point-in-time-recovery.md)) may also write to the WAL files, requiring even more resources. Thus, by having separate physical disk devices for each, you can double the overall write throughput.
 
 The example below shows how to configure separate paths for the data storage, WAL, and WAL archive:
 
@@ -341,7 +341,7 @@ When throttling is enabled, the ratio is configurable and also applies to the th
 
 The size of the checkpointing buffer, explained in the previous section, is one of the checkpointing process triggers.
 
-The default buffer size is calculated as a function of the [data region](../../gridgain8-development/memory-configuration/data-regions.md) size:
+The default buffer size is calculated as a function of the [data region](../../gridgain8-development/caches-and-memory/memory-configuration/data-regions.md) size:
 
 | Data Region Size | Default Checkpointing Buffer Size |
 |---|---|
@@ -435,18 +435,22 @@ disk, bypassing the file buffer cache.
 The Direct I/O module in GridGain is used to speed up the checkpointing process, which writes dirty pages from RAM to disk. Consider using the Direct I/O plugin for write-intensive workloads.
 
 {% hint style="info" %}
-**Direct I/O and WALs**
+**Direct I/O and WAL files**
 
-Note that Direct I/O cannot be enabled specifically for WAL files. However, enabling the Direct I/O module provides
-a slight benefit regarding the WAL files as well: the WAL data will not be stored in the OS buffer cache for too long;
-it will be flushed (depending on the WAL mode) at the next page cache scan and removed from the page cache.
+Direct I/O applies only to partition files, which hold cache data and indexes. WAL files always go through the OS page cache, regardless of the selected WAL mode.
 {% endhint %}
 
-You can enable Direct I/O, move the `{gridgain_dir}/libs/optional/ignite-direct-io` folder to the upper level `libs/optional/ignite-direct-io` folder in your GridGain distribution or as a Maven dependency as described [here](../../gridgain8-development/project-setup.md#enabling-modules).
+To enable Direct I/O, move the `libs/optional/ignite-direct-io` folder to the `libs` folder of your GridGain installation, or add the `ignite-direct-io` Maven dependency, as described in [Enabling Modules](../../gridgain8-development/project-setup.md#enabling-modules).
 
-You can use the `IGNITE_DIRECT_IO_ENABLED` system property to enable or disable the plugin at runtime.
+To disable Direct I/O without removing the module, set the `IGNITE_DIRECT_IO_ENABLED` system property to `false`. The node reads the property at startup.
 
 Get more details from the [Ignite Direct I/O Wiki section](https://cwiki.apache.org/confluence/display/IGNITE/Ignite+Persistent+Store+-+under+the+hood#IgnitePersistentStore-underthehood-DirectI/O).
+
+### Supported Platforms
+
+The Direct I/O module supports Linux on x86_64 with glibc. Other architectures, such as ARM64 (aarch64) and ppc64le, are not supported. Images based on musl, such as Alpine Linux, are not supported either.
+
+On operating systems other than Linux, the module does not enable Direct I/O, and the node reads and writes partition files through the OS page cache.
 
 ## Purchase Production-Level SSDs
 

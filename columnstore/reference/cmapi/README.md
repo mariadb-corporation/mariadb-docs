@@ -94,19 +94,19 @@ Bash aliases are available starting with Enterprise ColumnStore 5.5.2.
 
 These aliases are available if your `bash` shell is configured to source the `columnstoreAlias` shell script.
 
-These aliases execute `curl` and `jq`, so both programs must be installed on the system.
+In ColumnStore 25.10.5 and later, these aliases run the `mcs` command-line tool, as the table below shows.
 
-These aliases automatically retrieve the IP address for the primary node using the [mcsGetConfig](../../architecture/columnstore-system-paths-and-logs.md#mcsgetconfig) command. The aliases automatically retrieve the API key by reading `/etc/columnstore/cmapi_server.conf`.
+In earlier releases, these aliases execute `curl` and `jq`, so both programs must be installed on the system. They automatically retrieve the IP address for the primary node using the [mcsGetConfig](../../architecture/columnstore-system-paths-and-logs.md#mcsgetconfig) command, and they automatically retrieve the API key by reading `/etc/columnstore/cmapi_server.conf`.
 
 Available aliases:
 
-| Alias        | Endpoint                | Action                                   |
-| ------------ | ----------------------- | ---------------------------------------- |
-| mcsReadOnly  | [mode-set](mode-set.md) | Sets all ColumnStore nodes to read-only  |
-| mcsReadWrite | [mode-set](mode-set.md) | Sets all ColumnStore nodes to read/write |
-| mcsShutdown  | [shutdown](shutdown.md) | Shuts down ColumnStore on all nodes      |
-| mcsStart     | [start](start.md)       | Starts ColumnStore on all nodes          |
-| mcsStatus    | [status](status.md)     | Checks the status of ColumnStore         |
+| Alias        | Endpoint                | `mcs` command (25.10.5 and later) | Action                                   |
+| ------------ | ----------------------- | --------------------------------- | ---------------------------------------- |
+| mcsReadOnly  | [mode-set](mode-set.md) | `mcs set mode --mode readonly`    | Sets all ColumnStore nodes to read-only  |
+| mcsReadWrite | [mode-set](mode-set.md) | `mcs set mode --mode readwrite`   | Sets all ColumnStore nodes to read/write |
+| mcsShutdown  | [shutdown](shutdown.md) | `mcs stop`                        | Shuts down ColumnStore on all nodes      |
+| mcsStart     | [start](start.md)       | `mcs start`                       | Starts ColumnStore on all nodes          |
+| mcsStatus    | [status](status.md)     | `mcs status`                      | Checks the status of ColumnStore         |
 
 ## CMAPI Service Management
 

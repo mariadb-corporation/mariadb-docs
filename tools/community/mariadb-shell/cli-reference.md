@@ -78,7 +78,6 @@ Several options have more than one name:
 | `-?`, `--help` | Show the option list and exit. |
 | `-V`, `--version` | Show the version of MariaDB Shell, its platform, and the version of MariaDB Connector/C it was built with, and exit. |
 | `--` | Start [command line integration](using-mariadb-shell/command-line-integration.md). The arguments that follow are `<object> <method> [arguments]`. In the shell, `\? cmdline` describes the argument syntax. |
-| `--execution-context=<id>` | Set a custom execution context, an identifier that is reported with option values. Intended for tools that run the shell. |
 
 ## Execution and Batch Options
 
@@ -99,7 +98,7 @@ Several options have more than one name:
 | `--sql` | Start in SQL mode. |
 | `--sqlc` | Start in SQL mode with a classic session. In MariaDB Shell, all sessions are classic sessions, so this is the same as `--sql`. |
 | `--py`, `--python` | Start in Python mode. |
-| `--mc`, `--mysql` | Create a classic session from the connection data. All sessions are classic sessions, so the option has no further effect. |
+| `--mc`, `--mysql` | Create a classic session from the connection data, as a `mysql://` URI does: the connection gets MySQL Shell's TLS behavior instead of the `mariadb` client's. See [Encrypted Connections](connecting/encrypted-connections.md). |
 
 Without a mode option, the shell starts in the mode set by the `defaultMode` [configuration option](customizing/configuration-options.md), which is SQL unless you change it. See [SQL and Python Modes](using-mariadb-shell/sql-and-python-modes.md).
 
@@ -117,12 +116,15 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--no-password` | Connect with an empty password and don't prompt. |
 | `-D`, `--schema=<name>`, `--database=<name>` | Default schema of the session. |
 | `--connect-timeout=<ms>` | Connection timeout in milliseconds. |
-| `-C`, `--compress[=<value>]` | Compress the client/server protocol. The values are `REQUIRED`, `PREFERRED`, `DISABLED`, and the Booleans `true`, `false`, `1`, and `0`, which mean `REQUIRED` and `DISABLED`. Without a value, the option means `REQUIRED`. The default is `DISABLED`. See [Compressed Connections](connecting/compressed-connections.md). |
+| `-C`, `--compress[=<value>]` | Compress the client/server protocol. The values are `REQUIRED`, `PREFERRED`, `DISABLED`, and the Booleans `true`, `false`, `1`, and `0`, which mean `REQUIRED` and `DISABLED`. Without a value, the option means `REQUIRED`, which fails the connection if the server doesn't support compression. The default is `DISABLED`. See [Compressed Connections](connecting/compressed-connections.md). |
+| `--compression-level=<int>`, `--zstd-compression-level=<int>` | zstd compression level, from 1 to 20, for servers that support zstd (MySQL 8.0.18 and later). Turns compression on unless `--compress=DISABLED` is given. See [Algorithm and Level](connecting/compressed-connections.md#algorithm-and-level). |
 | `--local-infile[=<bool>]` | Allow `LOAD DATA LOCAL INFILE` statements in the session. |
+| `--init-command=<statement>` | SQL statement to run after connecting, and again after a reconnection, as with the `mariadb` and `mysql` clients. If it fails, so does the connection. Also a connection option, `init-command`. |
 | `--auth-method=<plugin>` | Client authentication plugin to start with, such as `client_ed25519` or `caching_sha2_password`. The server can still switch the connection to another plugin. |
+| `--enable-cleartext-plugin` | Allow `mysql_clear_password`, which sends the password unencrypted, on a `mysql://` connection. See [Plugins That Send the Password Unencrypted](connecting/connection-uris-and-options.md#plugins-that-send-the-password-unencrypted). |
 | `--mysql-plugin-dir[=<path>]` | Directory with the client authentication plugins. |
-| `--get-server-public-key` | Request the server's RSA public key for password exchange with `caching_sha2_password` or `sha256_password` over an unencrypted connection. |
-| `--server-public-key-path=<file>` | File with a local copy of the server's RSA public key, for the same purpose. |
+| `--server-public-key-path=<file>` | File with a local copy of the server's RSA public key, for password exchange with `caching_sha2_password` or `sha256_password` over an unencrypted connection. Without it, the shell asks the server for the key. If the file can't be read, the connection fails. See [Encrypted Connections](connecting/encrypted-connections.md). |
+| `--get-server-public-key` | Accepted for compatibility with MySQL Shell: the shell always asks the server for its RSA public key when `--server-public-key-path` doesn't give it. |
 
 ## SSL/TLS Options
 
@@ -135,9 +137,11 @@ Without a mode option, the shell starts in the mode set by the `defaultMode` [co
 | `--ssl-key=<file>` | Private key of the client certificate in PEM format. |
 | `--ssl-crl=<file>` | File with certificate revocation lists in PEM format. |
 | `--ssl-crlpath=<dir>` | Directory with certificate revocation list files in PEM format. |
-| `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. |
-| `--tls-version=<version>` | TLS version to use: `TLSv1.2` or `TLSv1.3`. |
-| `--tls-ciphersuites=<list>` | Accepted, but has no effect: Connector/C has no setting for TLS 1.3 cipher suites. Use `--ssl-cipher`. |
+| `--ssl-fp=<fingerprint>` | Fingerprint of the server certificate, in hexadecimal. Requires TLS, and is checked instead of the certificate authority and the host name. |
+| `--ssl-fplist=<file>` | File with accepted server certificate fingerprints, one per line. Requires TLS, as `--ssl-fp` does. |
+| `--ssl-cipher=<list>` | Permitted ciphers. With OpenSSL, the list also selects the TLS 1.3 cipher suites. Can't be combined with `--tls-ciphersuites`. |
+| `--tls-version=<version>` | TLS versions to allow: `TLSv1.2`, `TLSv1.3`, or both, separated by a comma. |
+| `--tls-ciphersuites=<list>` | TLS 1.3 cipher suites to allow, separated by colons. Requires OpenSSL. |
 
 See [Encrypted Connections](connecting/encrypted-connections.md).
 
@@ -193,8 +197,8 @@ See [Logging and Debugging](logging-and-debugging.md).
 
 | Option | Description |
 | --- | --- |
-| `--disable-plugins` | Don't load user plugins, the plugins in the `plugins` directory of the configuration directory. |
-| `--disable-builtin-plugins` | Don't load the plugins that ship with MariaDB Shell. They provide the `sandbox` and `plugins` global objects, `util.change_password()`, and the `util.debug` collectors. |
+| `--disable-plugins` | Don't load user plugins: the plugins in the `plugins` directory of the configuration directory and in the directories that `MARIADB_SHELL_PLUGINS_PATH` lists. |
+| `--disable-builtin-plugins` | Don't load the plugins that ship with MariaDB Shell. They provide the `sandbox` and `plugins` global objects, `util.change_password()`, and the `util.debug` collectors. The `MARIADB_SHELL_DISABLE_BUILTIN_PLUGINS` environment variable does the same. |
 
 See [Plugins](extending-mariadb-shell/plugins.md).
 
@@ -209,7 +213,7 @@ See [Credential Store](connecting/credential-store.md).
 
 ## Option Files
 
-MariaDB Shell reads default options from the standard MariaDB option files before it processes the command line. On Linux and macOS, it reads `/etc/my.cnf`, `/etc/mysql/my.cnf`, and `~/.my.cnf`, in that order. Within each file, it reads the groups `[mariadb-shell]`, `[mysqlsh]`, and `[client]`. The `[mysqlsh]` group is read so that option files written for earlier versions keep working. Options on the command line take precedence over options from files.
+MariaDB Shell reads default options from the standard MariaDB option files before it processes the command line. On Linux and macOS, it reads `/etc/my.cnf`, `/etc/mysql/my.cnf`, and `~/.my.cnf`, in that order. Within each file, it reads the groups `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]`. The `[mysqlsh]` group is read so that option files written for earlier versions keep working. Options on the command line take precedence over options from files. The shell also accepts the `mariadb` client's names for some of its options, such as `default-auth` and `skip-ssl`; see [Option Files and Login Paths](connecting/option-files-and-login-paths.md#what-an-option-file-can-contain).
 
 ```ini
 [mariadb-shell]
@@ -223,10 +227,12 @@ The following options control which files are read. Each must be the first optio
 | Option | Description |
 | --- | --- |
 | `--print-defaults` | Print the arguments that the shell would receive from the option files, and exit. Passwords are masked. |
-| `--no-defaults` | Don't read any option file. |
+| `--no-defaults` | Don't read any option file, except the login file `~/.mylogin.cnf`. |
 | `--defaults-file=<file>` | Read only this option file. |
 | `--defaults-extra-file=<file>` | Read this file after the global option files. |
 | `--defaults-group-suffix=<suffix>` | Also read the groups whose names end with this suffix, such as `[mariadb-shell_prod]` and `[client_prod]` for `_prod`. |
+| `--login-path=<name>` | Also read the group `[<name>]` from the login file `~/.mylogin.cnf`. |
+| `--no-login-paths` | Don't read the login file. |
 
 See [Option Files and Login Paths](connecting/option-files-and-login-paths.md).
 
@@ -240,3 +246,5 @@ See [Option Files and Login Paths](connecting/option-files-and-login-paths.md).
 * [Configuration Options](customizing/configuration-options.md) describes the options that you set with `shell.options` and persist in the configuration file.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

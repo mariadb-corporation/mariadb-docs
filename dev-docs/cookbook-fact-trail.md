@@ -175,6 +175,24 @@ Rules for the table:
                           writes server/DOCS-1234/runs/verify-<date>.md
 ```
 
+## Sweep reports (`fact-check`)
+
+`/fact-check <section>` checks **many pages no ticket points at** (the corpus-wide fact-check,
+DOCS-7190) and writes a **sweep variant** of the report to the same tree,
+`<space>/<DOCS key or path slug>/report.md`, with its working files under
+`runs/fc-<YYYY-MM-DD>/`. It lists **findings**, not every verified claim, because a section has
+thousands of claims:
+
+- Header: DOCS ticket, Section (path, page and group counts), Source (`product @ SHA` for every
+  product used), Generated, Status `checked`, and a one-line Result tally.
+- **Confirmed errors** and **Omissions** tables: page, doc text, problem, source evidence
+  (`<product> <file>:<line> @ <SHA>`, mandatory as above), and the lenses that found it.
+- **Rejected flags** (page, flag, why) and **Pages checked** (claims checked, confirmed count).
+
+Verdicts come from an Opus double-check of three Sonnet checking passes: `CONFIRMED`,
+`OMISSION`, `REJECTED`. The writer fixes confirmed errors in normal PRs under the section
+ticket; the sweep report is not re-audited by `verify-claims`.
+
 ## Re-verification (`verify-claims`)
 
 A later session re-checks a report without the original context: for each row it confirms (a) the

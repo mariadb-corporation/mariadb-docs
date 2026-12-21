@@ -68,9 +68,20 @@ The values of the credential keys `UID`, `USER`, `USERNAME`, `PWD`,
 `PASSWORD` and `PASSWD` are shown as `*****` where MaxScale displays the
 setting, for instance in the output of `maxctrl show service`.
 
+**From MaxScale 26.10.1,** the password in the connection string may be
+either a plain text password or an [encrypted password](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#encrypting-passwords).
+An encrypted password is created using `maxpasswd` and is given as the
+value of `PWD`, `PASSWORD` or `PASSWD`, whichever the connection string
+uses.
+```
+odbc_connection_string=DRIVER={Apache Ignite};ADDRESS=127.0.0.1:10800;USER=ignite;PASSWORD=61DD955512C39A4A8BC4BB1E5F116705
+```
+MaxScale decrypts the password before the connection string is given to
+the ODBC driver. Only the password can be encrypted.
+
 ### `odbc_login_timeout`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: 30s
@@ -85,7 +96,7 @@ change.
 
 ### `odbc_query_timeout`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: 30s
@@ -100,7 +111,7 @@ change.
 
 ### `appearance`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: No
 * Values: `read_only`, `read_write`
@@ -116,7 +127,7 @@ what kind of queries can be run through the router.
 
 ### `kill_connection_timeout`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: No
 * Default: 10s
@@ -125,6 +136,53 @@ what kind of queries can be run through the router.
 The duration that an unused kill connection is kept alive after the
 last KILL command before it is automatically closed; a value of 0
 closes it immediately after each use.
+
+### `poll_interval`
+
+{% hint style="info" %}
+This setting is available from MaxScale 26.10.1.
+{% endhint %}
+
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
+* Mandatory: No
+* Dynamic: Yes
+* Default: 1s
+* Description: Sets how often GridGain is polled for whether it can be reached.
+
+How often _GridGainRouter_ polls GridGain. A poll finds out whether
+GridGain can be reached, see
+[Availability of GridGain](#availability-of-gridgain).
+The minimum is 100ms.
+
+The interval affects how soon it is noticed that GridGain cannot be reached,
+and that it can be reached again.
+
+### `statement_failure_errors`
+
+{% hint style="info" %}
+This setting is available from MaxScale 26.10.1.
+{% endhint %}
+
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `none`, `full`
+* Default: `none`
+* Description: Sets whether the error of a statement that GridGain rejected is reported in the statement failures.
+
+Specifies whether the errors that GridGain returned are reported in the
+[statement failures](#statement-failures).
+
+* `none`: The error is not reported, only its SQLSTATE.
+* `full`: The error is reported as GridGain returned it.
+
+The error is not reported by default, as it may contain values of the
+statement. In particular, when GridGain cannot parse a statement, the error
+contains the whole statement.
+
+The errors are stored as GridGain returned them and the setting is
+applied when they are reported. Thus, a change of the setting also affects
+the errors of the statements that have already been collected.
 
 ## Schemas
 
@@ -144,13 +202,17 @@ connection to GridGain. GridGain may silently fall back to the schema
 schema in use is the requested one. If it is not, the session is refused
 with the error 1927 (`Could not verify the current schema`).
 
-The schema is fixed for the lifetime of the session. A `USE` statement
-(`COM_INIT_DB`) that names the schema the client connected with is
-accepted and does nothing. A `USE` statement that names another schema
-fails with the error 1235
+The schema is fixed when the connection to GridGain is made. A `USE`
+statement (`COM_INIT_DB`) that names the schema in use is accepted and
+does nothing. A `USE` statement that names another schema fails with the
+error 1235
 
 > Changing the database is not supported by the router of this service;
 > reconnect with the desired database instead.
+
+The schema can also be changed by changing the user, as a new connection
+to GridGain is then made, see
+[Changing the User and Resetting the Connection](#changing-the-user-and-resetting-the-connection).
 
 ## Queries
 
@@ -197,6 +259,91 @@ _GridGainRouter_ communicates with GridGain using ODBC, so an ODBC driver
 for GridGain is needed. The router has been verified using the Apache Ignite
 ODBC driver.
 
+## Loss of the Connection
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+If the connection to GridGain is lost, for instance because GridGain is
+restarted, the session is closed. The client first gets the error of the
+statement that failed. If the connection is lost while a large result set
+is being sent, the client may instead only notice that the connection is
+closed. That is, the session behaves as a connection to a MariaDB server
+that goes away.
+
+A `COM_PING` is sent to GridGain as the statement `SELECT 1`. If that
+fails, the session is closed without a response, as a server that cannot
+be reached does not answer a ping either.
+
+If _GridGainRouter_ is used via [SmartRouter](maxscale-smartrouter.md) and
+GridGain is not the primary, a lost connection to GridGain does not close
+the session of SmartRouter. It continues using its other targets, and
+reconnects to GridGain the next time a query is to be sent to it. If it is
+known by then that GridGain cannot be reached, see
+[Availability of GridGain](#availability-of-gridgain), the query is handled
+according to
+[on\_unavailable\_target](maxscale-smartrouter.md#on_unavailable_target).
+If it is not yet known, SmartRouter attempts to connect to GridGain. The
+query is then answered with the error of the failed attempt, also if
+`on_unavailable_target` is `master`, and the session remains usable. If
+GridGain is the primary, the session is closed.
+
+## Availability of GridGain
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+_GridGainRouter_ polls GridGain at the interval specified with
+[poll\_interval](#poll_interval), using a connection of its own that is
+made with [odbc\_connection\_string](#odbc_connection_string).
+The poll consists of the statement `SELECT 1`.
+
+When a poll shows that GridGain cannot be reached, a warning is logged and
+the service is marked as being down. When a later poll succeeds, a notice
+is logged and the service is marked as running again. The current state is
+shown in the [Router Diagnostics](#router-diagnostics).
+
+The state of the service matters when the service is a target of
+[SmartRouter](maxscale-smartrouter.md). SmartRouter does not connect to a
+service that is down, so its sessions do not have to wait for a connection
+attempt to GridGain to fail. Once the service is running again, SmartRouter
+connects to GridGain the next time a query is to be sent to it. That applies
+also to sessions that were created while GridGain could not be reached.
+
+If GridGain accepts connections but does not respond, for instance because
+it is hung, that is not necessarily noticed, in which case the service
+remains marked as running.
+
+## Changing the User and Resetting the Connection
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+When a client changes the user (`COM_CHANGE_USER`) or resets the
+connection (`COM_RESET_CONNECTION`), _GridGainRouter_ makes a new
+connection to GridGain and uses it instead of the current one. The client
+thus gets a new GridGain session, with nothing left of the state of the
+previous one.
+
+When the user is changed, the default database specified with the change
+is used as the schema of the new connection, see [Schemas](#schemas). If
+none is specified, the change fails with the error 1046
+
+> A database must be specified with the router of this service.
+
+If the connection cannot be made, the client gets an error. In both
+cases the session continues as it was.
+
+When the connection is reset, the schema is kept. If the new connection
+cannot be made, the session is closed.
+
+If _GridGainRouter_ is used via [SmartRouter](maxscale-smartrouter.md), a
+change of user must succeed on all targets of SmartRouter, see
+[Changing the User](maxscale-smartrouter.md#changing-the-user).
+
 ## Examples
 
 ### Stand-Alone
@@ -238,13 +385,81 @@ queries will be sent to GridGain.
 mariadb --port=4008 --database=PUBLIC
 ```
 
+## Router Diagnostics
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+The `router_diagnostics` output of _GridGainRouter_, for instance in the
+output of `maxctrl show service`, has the following fields.
+
+* `backend`: Whether GridGain can be reached, see
+  [Availability of GridGain](#availability-of-gridgain).
+  * `state`: `starting` before the first poll has completed, `reachable` if
+    the last poll showed that GridGain can be reached and `unreachable` if it
+    showed that it cannot.
+  * `last_success`: The time of the last poll that showed that GridGain can
+    be reached, or `null`.
+  * `last_failure`: The time of the last poll that showed that GridGain
+    cannot be reached, or `null`.
+  * `last_error`: The error of that poll, or `null`.
+* `untranspiled_statements`: The statements that could not be transpiled,
+  but that the backend executed as they were. As the router does not
+  transpile the statements in a way that can fail, the count is always 0
+  and there are never any statements.
+* `statement_failures`: The statements that GridGain could not handle, see
+  [Statement Failures](#statement-failures).
+
+### Statement Failures
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+The field `statement_failures` contains the statements of the clients that
+GridGain could not handle. As the applications are assumed to send
+statements that are valid in MariaDB, each of them points at a difference
+between MariaDB and GridGain.
+
+A statement is stored in its canonical form, that is, with its values
+replaced by `?`. Thus statements that differ only in their values are
+counted as one, and the values are not stored with the statement. The
+error that GridGain returned may contain values and is by default not
+reported, see [statement\_failure\_errors](#statement_failure_errors).
+
+A failed statement is not collected if the reason does not depend on
+GridGain, that is, if the connection was lost, the statement was killed by
+SmartRouter, a transaction was rolled back due to a conflict, or a
+constraint was violated. A statement that timed out in GridGain, or that a
+client killed with `KILL QUERY`, is collected, as GridGain reports those
+with the general SQLSTATE `HY000`.
+
+* `transpilation_failures`: Always 0.
+* `backend_failures`: The number of statements that GridGain rejected.
+* `not_stored`: The number of failures of statements that were not stored,
+  see below.
+* `statements`: The statements, the one that has failed most often first.
+  * `statement`: The statement in canonical form. A statement longer than
+    4096 bytes is truncated, which is shown by a trailing `...`.
+  * `origin`: Always `backend`.
+  * `count`: How many times the statement has failed.
+  * `sqlstate`: The SQLSTATE returned by GridGain at the first failure.
+  * `error`: The error returned by GridGain at the first failure, or `null`
+    unless [statement\_failure\_errors](#statement_failure_errors) is
+    `full`.
+  * `transpilation_error`: Always `null`.
+  * `last_seen`: The time of the last failure.
+
+At most 100 different statements are stored. The failures of further
+statements are counted, but the statements are not stored. The collected
+statements are cleared with `maxctrl clear statistics <service>`, which also
+makes room for new ones. They are also lost when MaxScale is restarted.
+
 ## Limitations
 
-* The schema cannot be changed after the connection has been made, see
+* The schema cannot be changed with a `USE` statement, see
   [Schemas](#schemas).
-* Changing the user of a session using `COM_CHANGE_USER` is not supported.
-  The session is closed with an error message and the client must reconnect
-  as the desired user.
 * A `KILL` statement with a MaxScale connection id does not kill a running
   query on GridGain, see [Killing a Query](#killing-a-query).
 

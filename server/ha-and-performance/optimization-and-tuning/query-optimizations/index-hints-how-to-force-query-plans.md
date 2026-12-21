@@ -252,7 +252,7 @@ Without `SQL_BUFFER_RESULT`, the above query would not use a temporary table for
 
 ## Optimizer Switch
 
-There is an [optimizer switch](../system-variables/server-system-variables.md#optimizer_switch) which allows you to specify which algorithms will be considered when optimizing a query.
+There is an [optimizer switch](../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch) which allows you to specify which algorithms will be considered when optimizing a query.
 
 See the [optimizer](./) section for more information about the different algorithms which are used.
 

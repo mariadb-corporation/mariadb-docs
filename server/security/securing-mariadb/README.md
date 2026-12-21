@@ -52,8 +52,8 @@ Secure MariaDB Server with SELinux. This section guides you through configuring 
 
 {% columns %}
 {% column %}
-{% content-ref url="securing-mariadb-logs.md" %}
-[securing-mariadb-logs.md](securing-mariadb-logs.md)
+{% content-ref url="../../server-management/server-monitoring-logs/securing-mariadb-logs.md" %}
+[securing-mariadb-logs.md](../../server-management/server-monitoring-logs/securing-mariadb-logs.md)
 {% endcontent-ref %}
 
 
@@ -61,6 +61,18 @@ Secure MariaDB Server with SELinux. This section guides you through configuring 
 
 {% column %}
 Learn how to harden MariaDB log files by implementing at-rest encryption, TLS for transit, strict OS permissions, and automated rotation to ensure data integrity and regulatory compliance.
+{% endcolumn %}
+{% endcolumns %}
+
+{% columns %}
+{% column %}
+{% content-ref url="mariadb-enterprise-server-stig.md" %}
+[mariadb-enterprise-server-stig.md](mariadb-enterprise-server-stig.md)
+{% endcontent-ref %}
+{% endcolumn %}
+
+{% column %}
+The DISA Security Technical Implementation Guide (STIG) for MariaDB Enterprise Server: which versions it covers, where to download it, and how to use it.
 {% endcolumn %}
 {% endcolumns %}
 

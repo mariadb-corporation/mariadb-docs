@@ -14,7 +14,7 @@ It covers the SQL engine change, the per-language client differences, and the ch
 
 These changes apply to every deployment that runs SQL queries.
 
-- *Engine:* GridGain 8 uses H2 exclusively. Remove Calcite configuration and the `queryEngine` connection property, and re-test every query, because optimization and type coercion differ.
+- *Engine:* GridGain 8 uses H2 exclusively. Remove Calcite configuration and the `queryEngine` connection property, and re-test every query, because optimization and type coercion differ. See [Migrating SQL From the Calcite Engine](sql-engine-calcite-to-h2.md).
 - *Memory quotas:* GridGain 8 enables [SQL memory quotas](../../../tuning-and-troubleshooting/performance-tuning/sql-memory-management.md) by default (Ignite 2 has none). Large queries that worked in Ignite 2 may fail with quota errors. Set `sqlGlobalMemoryQuota=0` to restore unlimited behavior, or tune to your needs.
 - *Syntax:* `CREATE`/`ALTER`/`DROP USER` work in GridGain 8 the same as in Ignite 2, through Ignite 2's built-in authentication. If you use GridGain enterprise security instead, manage users through its authenticator configuration instead of these SQL commands.
 
@@ -26,7 +26,7 @@ These Ignite 2 clients connect to a GridGain 8.10 server without a rebuild:
 
 | Client | Works against GridGain 8.10 | Notes |
 |---|---|---|
-| Apache Ignite Java thin client (2.16.0, 2.17.0, 2.18.0) | Yes | Cache operations, SQL, and cluster state work. Features that exist only in Apache Ignite (transaction-aware queries, all-affinity-mappings, cache storages, DC-aware routing, data-replication operations, forced cluster deactivation, the SQL query initiator ID) are not offered, and the client falls back. Service awareness (2.16.0 and later) works when partition awareness is enabled, which is the default. The GridGain 8 client has it disabled by default, so after you move to it, call `setAffinityAwarenessEnabled(true)`. |
+| Apache Ignite Java thin client (2.16.0, 2.17.0, 2.18.0) | Yes | Cache operations, SQL, and cluster state work. Features that exist only in Apache Ignite (transaction-aware queries, all-affinity-mappings, cache storages, DC-aware routing, data-replication operations, forced cluster deactivation, the SQL query initiator ID) are not offered, and the client falls back. Service awareness (2.16.0 and later) works when partition awareness is enabled, which is the default. The GridGain 8 Java thin client enables it by default starting with 8.10.2. In 8.10.0 and 8.10.1, it is disabled by default, so after you move to that client, call `setAffinityAwarenessEnabled(true)`. |
 | Apache Ignite JDBC thin driver (2.16.0, 2.17.0, 2.18.0) | Yes, with limits | Queries and DML work with `queryEngine=h2`. `queryEngine=calcite` is rejected, and the `local` and transaction properties are ignored. See JDBC below. |
 | Apache Ignite ODBC driver (2.18.0) | Yes | The unmodified Ignite 2.18 driver connects through `unixODBC` with its default settings and runs queries. Any query engine other than `h2` is rejected with `Unsupported SQL query engine`. |
 | Apache Ignite C++ thin client (2.18.0) | Yes | Cache operations, SQL, transactions, compute, continuous queries, and partition awareness work. |

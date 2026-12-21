@@ -14,7 +14,7 @@ description: >-
 {% endcolumn %}
 
 {% column %}
-Complete DATE type reference: YYYY-MM-DD format, YYMMDD input literals, date range 1000-01-01 to 9999-12-31, and zero-date SQL_MODE handling.
+Complete DATE type reference: YYYY-MM-DD format, YYMMDD input literals, date range 0001-01-01 to 9999-12-31, and zero-date SQL_MODE handling.
 {% endcolumn %}
 {% endcolumns %}
 

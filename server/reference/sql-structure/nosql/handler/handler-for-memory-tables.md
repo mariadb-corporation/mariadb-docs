@@ -23,15 +23,15 @@ The limitations for `HANDLER READ` with `MEMORY|HEAP` tables are:
 
 * You must use all key parts when searching for a row.
 * You can't do a key scan of all values. You can only find all rows with the same key value.
-* `READ NEXT` gives an [error 1031](../../../error-codes/mariadb-error-codes-1000-to-1099/e1031.md) if the tables changed since last read.
+* `READ NEXT` gives an [error 1020](../../../error-codes/mariadb-error-codes-1000-to-1099/e1020.md) if the table changed since last read.
 
 ## Limitations for BTREE keys
 
-* `READ NEXT` gives an error 1031 if the tables changed since last read.
+* `READ NEXT` gives an error 1020 if the table changed since last read.
 
 ## Limitations for table scans
 
-* `READ NEXT` gives an error 1031 if the table was truncated since last `READ` call.
+* [TRUNCATE TABLE](../../../sql-statements/table-statements/truncate-table.md) closes open handlers, so `READ NEXT` after a truncate gives [error 1109](../../../error-codes/mariadb-error-codes-1100-to-1199/e1109.md) (unknown table in `HANDLER`).
 
 ## See also
 

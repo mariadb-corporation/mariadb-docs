@@ -13,7 +13,7 @@ MaxCtrl is a command line administrative client for MaxScale which uses the MaxS
 
 By default, the MaxScale REST API listens on port 8989 on the local host. The default credentials for the REST API are `admin:mariadb`. The users used by the REST API are the same that are used by the MaxAdmin network interface. This means that any users created for the MaxAdmin network interface should work with the MaxScale REST API and MaxCtrl.
 
-For more information about the MaxScale REST API, refer to the [REST API documentation](maxscale-rest-api/maxscale-rest-api.md). and the [Configuration guide](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md).
+For more information about the MaxScale REST API, refer to the [REST API documentation](maxscale-rest-api/maxscale-rest-api.md). and the [Configuration guide](../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md).
 
 ## Limitations
 
@@ -32,6 +32,22 @@ p = my-password
 Note that all access rights to the file must be removed from everybody else but the owner. MaxCtrl refuses to use the file unless the rights have been removed.
 
 Another file from which to read the defaults can be specified with the `-c` flag.
+
+## Bash Completion
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+MaxCtrl supports completion in bash: pressing TAB after `maxctrl` completes commands, the names of servers, services and other objects, and the parameters of the `alter` commands, the same way as in the interactive mode.
+
+The MaxCtrl package installs the completion script as `/usr/share/bash-completion/completions/maxctrl`. If the `bash-completion` package is installed, bash loads the script automatically. Otherwise, it can be loaded by adding the following line to `~/.bashrc`:
+
+```
+source /usr/share/bash-completion/completions/maxctrl
+```
+
+The names of objects and parameters are fetched from MaxScale using the same host, credentials and `.maxctrl.cnf` file as a normal maxctrl command. If MaxScale cannot be reached within one second, only commands are completed. MaxCtrl never asks for a password while completing.
 
 ## Commands
 

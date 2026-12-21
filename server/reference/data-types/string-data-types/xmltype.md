@@ -26,13 +26,13 @@ XMLTYPE
 * Ensure compatibility with Oracle databases
 * Support future XML validation and processing capabilities
 
-In its initial implementation, `XMLTYPE` provides basic XML storage capabilities only, without validation or specialized XML-specific functionality. When using string functions, the data type is effectively converted to strings and is maintained in temporary tables.
+`XMLTYPE` provides basic XML storage capabilities, without schema validation or specialized XML-specific functionality. From MariaDB 12.3.2, values are checked for well-formedness when they are stored. When using string functions, the data type is effectively converted to strings and is maintained in temporary tables.
 
 ## Characteristics
 
 * Maximum storage capacity: 4GB (same as `LONGBLOB`)
 * Compatibility: Designed to be compatible with Oracle’s `XMLTYPE`
-* Validation: XML validation or schema enforcement is not supported
+* Validation: From MariaDB 12.3.2, a value must be well-formed XML. Storing a value such as `'one'` fails with `ERROR 1525 (HY000): Incorrect XMLTYPE value: 'one'`. XML schema validation is not supported.
 * Length restriction: Length cannot be specified.
 
 **Example (invalid usage):**
@@ -45,10 +45,7 @@ CREATE TABLE t1 (a XMLTYPE(6));
 
 ## Related Functions
 
-With MariaDB 12.3, the following functions return the `XMLTYPE` data type:
-
-* `UPDATEXML`&#x20;
-* `CAST`&#x20;
+[CAST](../../sql-functions/string-functions/cast.md) with `AS XMLTYPE` returns the `XMLTYPE` data type. In MariaDB 12.3.1, `UPDATEXML` also returned `XMLTYPE`; from MariaDB 12.3.2, it returns `LONGTEXT`.
 
 ## **Examples**
 
@@ -106,7 +103,7 @@ t1	CREATE TABLE `t1` (
 
 ```
 CREATE TABLE t1(id INT, x xmltype);
-INSERT INTO t1 VALUES (1, 'one'), (2, 'two'), (3, 'three');
+INSERT INTO t1 VALUES (1, '<one/>'), (2, '<two/>'), (3, '<three/>');
 SELECT * FROM t1;
 ```
 
@@ -114,9 +111,9 @@ SELECT * FROM t1;
 
 ```
 id	x
-1	 one
-2	 two
-3	 three
+1	<one/>
+2	<two/>
+3	<three/>
 ```
 
 ### Restrictions and Error Cases

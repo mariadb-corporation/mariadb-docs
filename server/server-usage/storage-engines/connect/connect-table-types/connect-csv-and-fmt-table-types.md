@@ -98,7 +98,7 @@ not be recognized as such but are regarded as string fields.
 
 ### Restrictions on CSV Tables
 
-* If [secure\_file\_priv](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#secure_file_priv) is set to the path of some directory, then CSV tables can only be created with files in that directory.
+* If [secure\_file\_priv](../../../../server-management/variables-and-modes/server-system-variables.md#secure_file_priv) is set to the path of some directory, then CSV tables can only be created with files in that directory.
 
 ## FMT Type
 

@@ -148,43 +148,59 @@ The problem is this error stack is created using [Error.captureStackTrace](https
 
 **Timezone consideration**
 
-If Client and Server share the same timezone, default behavior (`timezone`='local') is the solution.
+The connector writes and reads `Date` values in the timezone of Node.js. The server uses the timezone of the session to convert `TIMESTAMP` values, and for functions such as `NOW()`. When these two timezones differ, dates are offset.
 
-The problem resides when client and server don't share the same timezone.
+The `timezone` option sets the timezone of the session. It doesn't change how the connector converts `Date` values. Possible values are:
 
-The `timezone` option can have the following value:
+* 'local' (default): the session timezone isn't changed. Use it when Node.js and the server share the same timezone.
+* 'auto': the connector retrieves the server timezone and, if it differs from the timezone of Node.js, sets the session timezone to the one of Node.js.
+* IANA timezone or offset, for example 'America/New\_York' or '+06:00': the connector sets the session timezone to this value. It must be the timezone of Node.js, not the one of the server.
 
-* 'local' (default): connector doesn't do any conversion. If the database has a different timezone, there will be offset issues.
-* 'auto': connector retrieves server timezone, and if client timezone differs from server, connector will set session timezone to client timezone
-* IANA timezone / offset, example 'America/New\_York' or '+06:00'. Connector will set session timezone to indicated timezone. It is expected that this timezone corresponds to client tz.
-
-Using 'auto' or setting specific timezone solves timezone correction. Please be careful for fixed timezone: Etc./GMT+12 = GMT-12:00 = -12:00 = offset -12. Etc./GMT have opposite sign!!
-
-(Before 3.1, the connector was converting date to server timezone, but these were not correcting all timezone issues)
+(Before 3.1, the connector converted dates to the server timezone, which didn't solve all timezone issues.)
 
 **IANA timezone / offset**
 
-When using IANA timezone, the connector will set the connection timezone to the timezone. This can throw an error on connection if timezone is unknown by the server (see [mariadb timezone documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones), timezone tables might be not initialized) If you are sure the server is using that timezone, this step can be skipped with the option `skipSetTimezone`.
+The server must know the IANA timezone, whether it is set explicitly or by 'auto'. If its timezone tables aren't loaded, the connection fails with the error `ER_WRONG_IANA_TIMEZONE` (see [mariadb timezone documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones)).
 
-If the timezone corresponds to JavaScript default timezone, then no conversion will be done.
+An offset doesn't need these tables, but doesn't follow daylight saving time. The sign of `Etc/GMT` timezones is inverted: 'Etc/GMT+12' is the offset '-12:00'.
 
 **Timezone setting recommendation**
 
-The best is to have the same timezone on client and database, then keep the 'local' default value.
-
-If different, then either client or server has to convert the date. In general, it is best to use client conversion to avoid putting any unneeded stress on the database. Timezone has to be set to the IANA timezone corresponding to server timezone and disabled `skipSetTimezone` option since you are sure that the server has the corresponding timezone.
-
-Example: The client uses 'America/New\_York' by default, and server 'America/Los\_Angeles'. Execute 'SELECT @@system\_time\_zone' on the server. That will give the server default timezone. The server can return a POSIX timezone like 'PDT' (Pacific Daylight Time). IANA timezone correspondence must be found (see [IANA timezone List](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)) and configure client-side. This will ensure DST (automatic daylight saving time change will be handled).
+* If Node.js and the server share the same timezone, keep the default value 'local'.
+* If they differ, use 'auto', so that the session uses the timezone of Node.js:
 
 ```js
 const conn = await mariadb.createConnection({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PWD,
-    timezone: 'America/Los_Angeles',
-    skipSetTimezone: true
+    timezone: 'auto'
 });
 ```
+
+* To exchange dates in UTC whatever these timezones are, use the `utcDates` option described in the next section.
+
+[`connection.changeUser()`](connector-nodejs-promise-api.md#connection.changeuser-options-promise) resets the session timezone to the default one of the server, even when the `timezone` or `utcDates` option is set. Set it again after this call, for example with `SET time_zone='+00:00'` for `utcDates`.
+
+**UTC dates**
+
+Since 3.5.6, the `utcDates` option exchanges `Date` values in UTC, whatever the timezones of Node.js and of the server are. The server doesn't have to be configured in UTC: when connecting, the connector sets the timezone of its own session to UTC (`SET time_zone='+00:00'`), and the global timezone of the server is unchanged. The `timezone` option must therefore be left unset or be UTC:
+
+```js
+const conn = await mariadb.createConnection({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PWD,
+    utcDates: true
+});
+await conn.query('SELECT ? AS d', [new Date('2024-02-29T23:30:15Z')]); // sent as '2024-02-29 23:30:15'
+```
+
+With this option:
+
+* `TIMESTAMP` values are correct whatever the server timezone is, because the server converts them to the session timezone.
+* `DATETIME` and `DATE` values are stored without a timezone and are read as UTC. If existing values were written in another timezone, such as the local time of the server, they are read as the wrong instant. Don't enable this option on such data without converting it first.
+* `NOW()`, `CURRENT_TIMESTAMP`, `CURRENT_DATE` and `CURRENT_TIME` return the UTC date and time, not the local ones of the server. `CURRENT_DATE` can therefore be the previous or the next day compared to the local date, and conditions such as `WHERE day = CURRENT_DATE` use the UTC day. `DATETIME`, `DATE` and `TIME` columns filled by these functions contain UTC values.
 
 **Security consideration**
 
@@ -587,7 +603,7 @@ console.log(rows); //[ { 'NOW()': '2018-07-02 19:06:38' } ]
 
 **Placeholder**
 
-To prevent SQL Injection attacks, queries permit the use of question marks as placeholders. The Connection escapes values according to their type. Values can be of native JavaScript types, Buffers, Readables, objects with `toSQLString` methods, or objects that can be stringified (that is, `JSON.stringify`).
+To prevent SQL Injection attacks, queries permit the use of question marks as placeholders. The Connection escapes values according to their type. Values can be of native JavaScript types, Buffers, `Uint8Array` (since 3.5.6), Readables, objects with `toSQLString` methods, or objects that can be stringified (that is, `JSON.stringify`).
 
 When streaming, objects that implement Readable are streamed automatically. But there are two server system variables that may interfere:
 
@@ -602,7 +618,7 @@ const res = await connection.query("INSERT INTO someTable VALUES (?, ?, ?)", [
   Buffer.from("c327a97374", "hex"),
   "mariadb",
 ]);
-//will send INSERT INTO someTable VALUES (1, _BINARY '.\'.st', 'mariadb')
+//will send INSERT INTO someTable VALUES (1, _BINARY '.''.st', 'mariadb')
 ```
 
 In the case of streaming,
@@ -767,6 +783,41 @@ _boolean, default: false_
 
 Whether you want the Connector to retrieve date values as strings, rather than `Date` objects.
 
+**`utcDates`**
+
+_boolean, default: false_
+
+_Since version 3.5.6_
+
+Exchanges `Date` values as UTC date and time, rather than as date and time of the Node.js timezone. `dateStrings` takes precedence over this option when reading values.
+
+When set at the query level, the session timezone isn't changed. The server uses the session timezone for `TIMESTAMP` values and for functions such as `NOW()`, so use this option with them only when the session is in UTC.
+
+```javascript
+// Node.js timezone is America/New_York
+const sql = "SELECT CAST('2024-02-29 12:00:00' AS DATETIME) AS d";
+const res = await connection.query(sql);
+// res : [{ d: 2024-02-29T17:00:00.000Z }]
+const res2 = await connection.query({ utcDates: true, sql });
+// res2 : [{ d: 2024-02-29T12:00:00.000Z }]
+```
+
+**`setAsString`**
+
+_boolean, default: false_
+
+_Since version 3.5.6_
+
+Returns [SET](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/data-types/string-data-types/set-data-type) columns as the string the server sends, rather than as an array of strings.
+
+```javascript
+// column 'v' is defined as SET('a', 'b', 'c')
+const res = await connection.query('SELECT v FROM setTable');
+// res : [{ v: ['a', 'b'] }]
+const res2 = await connection.query({ setAsString: true, sql: 'SELECT v FROM setTable' });
+// res2 : [{ v: 'a,b' }]
+```
+
 **`bigIntAsNumber`**
 
 _boolean, default: false_
@@ -789,6 +840,8 @@ const res2 = await shareConn.query({sql: 'select * from bigIntTable', bigIntAsNu
 _boolean, default: false_
 
 Whether the query should return decimal as Number. If enabled, this might return approximate values.
+
+Since 3.5.6, explicitly setting `false` returns decimals as String even when `supportBigNumbers` is set.
 
 **`typeCast`**
 
@@ -815,8 +868,8 @@ connection.query({ typeCast: tinyToBoolean, sql: '...' });
 
 * `collation`: Object indicates the column collation. It has the properties: `index`, `name`, `encoding`, and `maxlen`. For instance, `33, "UTF8_GENERAL_CI", "utf8", 3`
 * `columnLength`: Shows the column's maximum length if there's a limit and `0` if there is no limit, (such as with a `BLOB` column).
-* `type`: Shows the column type as a String value. For more information on the relevant values, see [`field-type.js`](../mariadb-connector-python/constants.md#field_type.json)
-* `columnType`: Shows the column type as an integer value. For more information on the relevant values, see [`field-type.js`](../mariadb-connector-python/constants.md#field_type.json)
+* `type`: Shows the column type as a String value. For more information on the relevant values, see [`field-type.js`](../mariadb-connector-python/api/constants.md#field_type.json)
+* `columnType`: Shows the column type as an integer value. For more information on the relevant values, see [`field-type.js`](../mariadb-connector-python/api/constants.md#field_type.json)
 * `scale`: Provides the decimal part length.
 * `flags`: Shows the byte-encoded flags. For more information, see `field-detail.js`.
 * `db()`: Name of the database schema. You can also retrieve this using `schema()`.
@@ -1351,6 +1404,8 @@ return res;
 
 Closes the connection without waiting for any currently executing queries. These queries are interrupted. MariaDB logs the event as an unexpected socket close.
 
+When a query is running, the connector opens a short-lived connection to kill it on the server. This connection targets the configured `host`. If that host name resolves to several servers, set the [`useIpForKillQuery`](node-js-connection-options.md#other-options) option (since 3.5.6) to target the server running the query.
+
 ```javascript
 try {
     // long query > 20s
@@ -1384,10 +1439,10 @@ escape per type:
 * Date: String representation using `YYYY-MM-DD HH:mm:ss.SSS` format
 * Buffer: \_binary''
 * object with toSqlString function: String an escaped result of toSqlString
-* Array: list of escaped values. ex: `[true, "o'o"]` => `('true', 'o\'o')`
+* Array: list of escaped values. ex: `[true, "o'o"]` => `true,'o''o'`
 * geoJson: MariaDB transformation to corresponding geotype. ex: `{ type: 'Point', coordinates: [20, 10] }` => `"ST_PointFromText('POINT(20 10)')"`
 * JSON: Stringification of JSON, or if `permitSetMultiParamEntries` is enabled, key escaped as identifier + value
-* String: escaped value, (\u0000, ', ", \b, \n, \r, \t, \u001A, and \ characters are escaped with '')
+* String: escaped value: `'` is doubled, and the `\u0000`, `"`, `\b`, `\n`, `\r`, `\t`, `\u001A`, and `\` characters are escaped with `\`
 
 Escape is done for [sql\_mode](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/sql_mode) value without NO\_BACKSLASH\_ESCAPES that disable \ escaping (default);\
 Escaping API are meant to prevent [SQL injection](https://en.wikipedia.org/wiki/SQL_injection). However, privilege the use of [`connection.query(sql [, values]) → Promise`](connector-nodejs-promise-api.md#connection.query-sql-values-greater-than-promise) and avoid building the command manually.
@@ -1398,7 +1453,7 @@ const myTable = 'table:a'
 const cmd = 'SELECT * FROM ' + conn.escapeId(myTable) + ' where myCol = ' + conn.escape(myColVar);
 //or using template literals
 const cmd2 = `SELECT * FROM ${conn.escapeId(myTable)} where myCol = ${conn.escape(myColVar)}`;
-// cmd = cmd2 = "SELECT * FROM `table:a` where myCol = 'let\\'s go'"
+// cmd = cmd2 = "SELECT * FROM `table:a` where myCol = 'let''go'"
 ```
 
 #### `connection.escapeId(value) → String`
@@ -1413,7 +1468,7 @@ const myColVar = "let'go";
 const myTable = "table:a"
 const cmd = 'SELECT * FROM ' + conn.escapeId(myTable) + ' where myCol = ' + conn.escape(myColVar);
 // cmd value will be:
-// "SELECT * FROM `table:a` where myCol = 'let\\'s go'"
+// "SELECT * FROM `table:a` where myCol = 'let''go'"
 
 // using template literals:
 const res = await con.query(`SELECT * FROM ${con.escapeId(myTable)} where myCol = ?`, [myColVar]); 
@@ -1865,7 +1920,7 @@ This is an alias for [`connection.escape(value) → String`](connector-nodejs-pr
 ```javascript
 const userId = "user's-id";
 const query = `SELECT * FROM users WHERE id = ${pool.escape(userId)}`;
-// query = "SELECT * FROM users WHERE id = 'user\\'s-id'"
+// query = "SELECT * FROM users WHERE id = 'user''s-id'"
 ```
 
 #### `pool.escapeId(value) → String`

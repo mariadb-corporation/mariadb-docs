@@ -12,6 +12,8 @@ Run the **RESOLVE** procedure in `.claude/skills/jira/SKILL.md` for `$ARGUMENTS`
 - Resolve the key from the argument, or infer it from the current branch's `DOCS-XXXX` prefix.
 - Stop if the ticket is already in Review/Closed (idempotent).
 - Find the PR link (`gh pr view` or the `DOCS-XXXX` commit on `origin/main`); ask if none found.
+  If the work is only direct commits on `origin/main` (no PR), say so and ask before handing off;
+  the comment then lists the commits under `**Docs commits (pushed to main, no PR):**`.
 - Post **one combined Markdown comment**: the `**Docs PR:**` link pinned at the top, then the
   **fact-check report** (found by key under `reports_dir`, grouped by space:
   `<space>/DOCS-XXXX/report.md`) below a `---` divider if it exists. Keeping the link at the top of

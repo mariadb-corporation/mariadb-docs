@@ -89,7 +89,7 @@ Default is **`READ WRITE`** (`transaction_read_only` defaults to `OFF`; confirme
 - **`mariadb-transactions`** — `START TRANSACTION`/`COMMIT`/`ROLLBACK`/`SAVEPOINT`, autocommit, and implicit commit
 - **`mariadb-lock-tables`** — explicit table locks and named user-level locks
 - Canonical references on `mariadb.com/docs` (consult only for edge cases not covered here):
-  - <https://mariadb.com/docs/server/reference/sql-statements/transactions/set-transaction>
+  - <https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/set-commands/set-transaction>
   - <https://mariadb.com/docs/server/reference/sql-statements/transactions/transactions-repeatable-read>
   - <https://mariadb.com/docs/server/reference/sql-statements/transactions/transactions-read-committed>
   - <https://mariadb.com/docs/server/reference/sql-statements/transactions/transactions-serializable>

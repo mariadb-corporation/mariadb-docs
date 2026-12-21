@@ -117,7 +117,7 @@ Options marked read-only can only be set with the command line option shown.
 | `logSql.ignorePattern` | string | `*SELECT*:SHOW*` | Colon-separated glob patterns of statements that `logSql=on` doesn't log. |
 | `logSql.ignorePatternUnsafe` | string | `*IDENTIFIED*:*PASSWORD*` | Colon-separated glob patterns of statements that only `logSql=unfiltered` logs. |
 | `mysqlPluginDir` | string | `lib/mariadb/plugins` in the installation directory | The directory of client-side authentication plugins. Command line: `--mysql-plugin-dir`. |
-| `oci.configFile` | string | `~/.oci/config` | The Oracle Cloud Infrastructure configuration file, used to access OCI Object Storage. See [Object Storage](../utilities/dump-and-load/object-storage.md). |
+| `oci.configFile` | string | `~/.oci/config` | The Oracle Cloud Infrastructure configuration file, used to access OCI Object Storage. See [Object Storage](../utilities/dump-and-load/object-storage/oci-object-storage.md). |
 | `oci.profile` | string | `DEFAULT` | The profile in `oci.configFile` to use. |
 | `pager` | string | empty | The command that pages output in interactive mode, such as `less -S`. Empty means no pager. See [Pager](../using-mariadb-shell/pager.md). Command line: `--pager`. Environment variable: `PAGER`. |
 | `passwordsFromStdin` | bool | `false` | Reads passwords from standard input instead of the terminal, for scripted use. Command line: `--passwords-from-stdin`. |
@@ -132,3 +132,5 @@ Options marked read-only can only be set with the command line option shown.
 | `verbose` | integer | `0` | Prints diagnostic messages to the console: `0` for none, `1` for errors, warnings, and information, and `2` to `4` for increasing levels of debug detail. Command line: `--verbose`. |
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

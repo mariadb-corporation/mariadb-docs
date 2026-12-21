@@ -132,7 +132,7 @@ The Kafka topic where the replicated events will be sent. This is a mandatory pa
 
 ### `enable_idempotence`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: `false`
@@ -148,7 +148,7 @@ When set to true, the producer will ensure that messages are successfully produc
 
 ### `timeout`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `10s`
@@ -181,11 +181,11 @@ Once the replication has started and a GTID position has been recorded, this par
 * Default: `1234`
 * Description: Specifies the server ID used when connecting to the primary for replication.
 
-The [server\_id](../../../server/ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#server_id) used when replicating from the primary in direct replication mode. The default value is 1234. This parameter was added in MaxScale 2.5.7.
+The [server\_id](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#server_id) used when replicating from the primary in direct replication mode. The default value is 1234. This parameter was added in MaxScale 2.5.7.
 
 ### `match`
 
-* Type: [regex](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#regular-expressions)
+* Type: [regex](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#regular-expressions)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `""`
@@ -214,7 +214,7 @@ exclude=db1[.](accounts|users)
 
 ### `exclude`
 
-* Type: [regex](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#regular-expressions)
+* Type: [regex](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#regular-expressions)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `""`
@@ -228,7 +228,7 @@ The pattern matching works the same way for both of the `exclude` and `match` pa
 
 ### `cooperative_replication`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: `false`
@@ -244,7 +244,7 @@ This means that multiple MaxScale instances can replicate from the same set of s
 
 ### `send_schema`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: Yes
 * Default: true
@@ -256,7 +256,7 @@ If this information in these schema change events is not needed or the code that
 
 ### `read_gtid_from_kafka`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: `true`
@@ -266,7 +266,7 @@ On startup, the latest GTID is by default read from the Kafka cluster. This make
 
 ### `lower_case_table_names`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: `false`
@@ -274,13 +274,13 @@ On startup, the latest GTID is by default read from the Kafka cluster. This make
 
 If enabled, all events will have their database and table names converted to their lowercase form. The conversion only works for names in the ASCII character set.
 
-Enable this parameter when the MariaDB server runs with [lower\_case\_table\_names](../../../server/ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#lower_case_table_names) set to `1`. The server then writes lowercase table names into row events but keeps the original case in DDL statements, so without this parameter KafkaCDC can't match the row events to the table definitions.
+Enable this parameter when the MariaDB server runs with [lower\_case\_table\_names](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#lower_case_table_names) set to `1`. The server then writes lowercase table names into row events but keeps the original case in DDL statements, so without this parameter KafkaCDC can't match the row events to the table definitions.
 
 This parameter was added in MaxScale 23.02.19, 24.02.10, 25.01.7, and 25.10.3.
 
 ### `kafka_ssl`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: `false`
@@ -350,7 +350,7 @@ If `kafka_sasl_password` is provided, `kafka_sasl_user` must also be provided.
 
 ### `kafka_sasl_mechanism`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: No
 * Values: `PLAIN`, `SCRAM-SHA-256`, `SCRAM-SHA-512`

@@ -34,7 +34,7 @@ MySQL [world]> EXPLAIN SELECT * FROM City WHERE City.Country IN (SELECT Country.
 | id | select_type        | table   | type            | possible_keys      | key     | key_len | ref  | rows | Extra       |
 +----+--------------------+---------+-----------------+--------------------+---------+---------+------+------+-------------+
 |  1 | PRIMARY            | City    | ALL             | NULL               | NULL    | NULL    | NULL | 4079 | Using where |
-|  2 | DEPENDENT SUBQUERY | Country | unique_subquery | PRIMARY,Population | PRIMARY | 3       | func |    1 | Using where |
+|  2 | DEPENDENT SUBQUERY | Country | unique_subquery | PRIMARY,Population | PRIMARY | 3       | func | 1    | Using where |
 +----+--------------------+---------+-----------------+--------------------+---------+---------+------+------+-------------+
 2 rows in set (0.00 sec)
 ```
@@ -48,8 +48,8 @@ MariaDB [world]> EXPLAIN SELECT * FROM City WHERE City.Country IN (SELECT Countr
 +----+-------------+---------+-------+--------------------+------------+---------+--------------------+------+-----------------------+
 | id | select_type | table   | type  | possible_keys      | key        | key_len | ref                | rows | Extra                 |
 +----+-------------+---------+-------+--------------------+------------+---------+--------------------+------+-----------------------+
-|  1 | PRIMARY     | Country | range | PRIMARY,Population | Population | 4       | NULL               |   37 | Using index condition |
-|  1 | PRIMARY     | City    | ref   | Country            | Country    | 3       | world.Country.Code |   18 |                       |
+|  1 | PRIMARY     | Country | range | PRIMARY,Population | Population | 4       | NULL               | 37   | Using index condition |
+|  1 | PRIMARY     | City    | ref   | Country            | Country    | 3       | world.Country.Code | 18   |                       |
 +----+-------------+---------+-------+--------------------+------------+---------+--------------------+------+-----------------------+
 2 rows in set (0.00 sec)
 ```

@@ -22,11 +22,11 @@ pin a GridGain node to a single host. This provides two benefits:
 [Configure and tune](memory-and-jvm-tuning.md) memory appropriately.
 - It might seem counter to the bullet point above but it's not enough just to put data in RAM and expect an
 order of magnitude performance improvements. Be ready to adjust your data model and existing applications if any.
-Use the [affinity colocation](../../architecture/data-modeling/affinity-colocation.md) concept during the data
+Use the [affinity colocation](../../architecture/data-distribution/affinity-colocation.md) concept during the data
 modeling phase for proper data distribution. For instance, if your data is properly colocated, you can run SQL queries with JOINs at massive scale and expect significant performance benefits.
 - If Native persistence is used, then follow these [persistence optimization techniques](persistence-tuning.md).
 - If you are going to run SQL with GridGain, then get to know [SQL-related optimizations](sql-tuning.md).
-- Adjust [data rebalancing settings](../../architecture/rebalancing/data-rebalancing.md) to ensure that rebalancing completes faster when your cluster topology changes.
+- Adjust [data rebalancing settings](../../architecture/replication-and-consistency/data-rebalancing.md) to ensure that rebalancing completes faster when your cluster topology changes.
 
 ## Recommended High Performance Settings
 
@@ -50,7 +50,7 @@ By default, GridGain uses the generic `TLS` protocol, which on Java 17 enables T
 
 ### Enabling One Way SSL
 
-By default, all connections are secured by a two-way SSL. You can switch to one-way SSL to speed up connections by having the server not verify the client certificate. To do so, set the `needClientAuth` property of the `SslContextFactory` on the server nodes to `false` (see [SSL/TLS](../../security/ssl-tls.md)).
+By default, all connections are secured by a two-way SSL. You can switch to one-way SSL to speed up connections by having the server not verify the client certificate. To do so, set the `needClientAuth` property of the `SslContextFactory` on the server nodes to `false` (see [SSL/TLS](../../security/encryption-and-transport/ssl-tls.md)).
 
 ### Limiting Number of Active Compute Tasks
 
@@ -92,9 +92,20 @@ The `{{ ... }}` values are placeholders for your own paths and addresses. Java 1
 Snapshot operations require a significant amount of resources and may cause slowdown is service. You can configure extra snapshot options to offset possible issues by reducing (or increasing) parallelism, or by introducing throttling:
 
 - Set the level of parallelism for snapshot operations with `SnapshotConfiguration.snapshotOperationParallelism` (the default is 2).
+- Set the level of parallelism for snapshot check and restore operations with `SnapshotConfiguration.restoreOperationParallelism` (the default is 4).
 - Configure the snapshot progress throttling interval in milliseconds with `SnapshotConfiguration.snapshotProgressThrottlingInterval` (the default is 1000).
 
-Set both properties on the `SnapshotConfiguration` of the `GridGainConfiguration` plugin configuration.
+Set these properties on the `SnapshotConfiguration` of the `GridGainConfiguration` plugin configuration.
+
+#### Snapshot Check and Restore Performance
+
+The parallelism level of a check or restore operation is the number of threads that each server node uses to read its part of the snapshot. To change it for a single operation, use the `-parallelism` argument of the [snapshot utility](../../gridgain8-management/backup-and-replication/snapshots/snapshots-management-tool.md) `check` and `restore` commands.
+
+When you tune these operations, consider the following:
+
+- Raise the parallelism level while monitoring the throughput of the disk or network storage that holds the snapshot. When the storage is at maximum read speed, more threads do not make the operation faster.
+- An operation finishes when the slowest node finishes. Nodes that hold more data than others, for example because of affinity colocation, determine the total time. [Monitor data distribution across nodes](../../reference/monitoring/jmx-metrics.md#monitoring-the-amount-of-data) to be aware of possible outliers.
+- The `restore` command checks the snapshot before it restores it, so it reads the data twice. If the snapshot was already checked and has not changed since, add `-nocheck` to skip the check.
 
 ### Write Ahead Log Options
 
@@ -127,8 +138,8 @@ If your environment is more complex, consider optimization of the ulimit file va
 
 files_ulimit =
 
-[partitions_in_partitioned_caches * (backups + 1) * partitioned_caches](../../gridgain8-development/configuring-caches/configuring-backups.md) / nodes +
-[partitions_in_replicated_caches * replicated_caches](../../gridgain8-development/configuring-caches/configuration-overview.md) +
+[partitions_in_partitioned_caches * (backups + 1) * partitioned_caches](../../gridgain8-development/caches-and-memory/configuring-caches/configuring-backups.md) / nodes +
+[partitions_in_replicated_caches * replicated_caches](../../gridgain8-development/caches-and-memory/configuring-caches/configuration-overview.md) +
 [num_of_clients](../../gridgain8-get-started/concepts.md#clustering-servers-and-clients) +
 [num_of_servers](../../gridgain8-get-started/concepts.md#clustering-servers-and-clients)
 

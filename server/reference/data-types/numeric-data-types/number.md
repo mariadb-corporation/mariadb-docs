@@ -1,7 +1,7 @@
 ---
 description: >-
-  Oracle-compatible synonym for DECIMAL. This type is used for fixed-point
-  arithmetic.
+  Oracle-compatible numeric type. NUMBER(M[,D]) is a synonym for DECIMAL;
+  NUMBER without a length is a DOUBLE.
 ---
 
 # NUMBER
@@ -10,7 +10,7 @@ description: >-
 NUMBER[(M[,D])] [SIGNED | UNSIGNED | ZEROFILL]
 ```
 
-In [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle), `NUMBER` is a synonym for [DECIMAL](decimal.md).
+In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `NUMBER(M[,D])` is a synonym for [DECIMAL](decimal.md). `NUMBER` without a length is a [DOUBLE](double.md).
 
 ## EXAMPLES
 

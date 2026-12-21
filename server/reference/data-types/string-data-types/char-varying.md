@@ -26,7 +26,7 @@ SHOW CREATE TABLE char_varying_example\G
        Table: char_varying_example
 Create Table: CREATE TABLE `char_varying_example` (
   `example` varchar(32) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

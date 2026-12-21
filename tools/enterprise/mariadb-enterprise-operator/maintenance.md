@@ -11,7 +11,7 @@ The MariaDB Enterprise Kubernetes Operator provides a maintenance mode that allo
 
 Maintenance mode is designed to work with any MariaDB topology and is particularly useful for:
 
-- **Cluster switchover**: Preventing writes to the primary cluster before switching to a replica cluster in a [multi-cluster](topologies/multi-cluster.md) setup. You can ensure that no writes are lost during the switchover process, allowing the replicas to catch up to the primary.
+- **Cluster switchover**: Preventing writes to the primary cluster before switching to a replica cluster in a [multi-cluster](topologies/high-availability/multi-cluster.md) setup. You can ensure that no writes are lost during the switchover process, allowing the replicas to catch up to the primary.
 - **Debugging**: Isolating the database from application traffic while investigating issues.
 
 {% hint style="warning" %}

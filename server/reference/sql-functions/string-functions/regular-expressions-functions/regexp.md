@@ -30,7 +30,7 @@ The pattern need not be a literal string. For example, it can be specified as a 
 
 `REGEXP` is not case sensitive, except when used with a binary string, a string with a binary collation such as `utf8mb4_bin`, or a string with certain case-sensitive collations such as `latin1_general_cs`. Some case-sensitive collations, including the UCA-based `_as_cs` collations such as `utf8mb4_uca1400_as_cs`, still match case-insensitively. To force a case-sensitive match, use [BINARY](../binary-operator.md) or start the pattern with `(?-i)`.
 
-The [default\_regex\_flags](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_regex_flags) variable addresses the remaining compatibilities between PCRE and the old regex library.
+The [default\_regex\_flags](../../../../server-management/variables-and-modes/server-system-variables.md#default_regex_flags) variable addresses the remaining compatibilities between PCRE and the old regex library.
 
 ## Examples
 
@@ -71,11 +71,11 @@ SELECT 'a' REGEXP '^[a-d]';
 +---------------------+
 ```
 
-In the `'new*\n*line'` example, doubling the backslashes makes the pattern match literal asterisks, but the statement still returns `0`, because `.` does not match a newline character unless the `DOTALL` flag is set with [default\_regex\_flags](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_regex_flags).
+In the `'new*\n*line'` example, doubling the backslashes makes the pattern match literal asterisks, but the statement still returns `0`, because `.` does not match a newline character unless the `DOTALL` flag is set with [default\_regex\_flags](../../../../server-management/variables-and-modes/server-system-variables.md#default_regex_flags).
 
 ### default\_regex\_flags examples
 
-MariaDB uses the [default\_regex\_flags](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#default_regex_flags) variable to address the remaining compatibilities between PCRE and the old regex library.
+MariaDB uses the [default\_regex\_flags](../../../../server-management/variables-and-modes/server-system-variables.md#default_regex_flags) variable to address the remaining compatibilities between PCRE and the old regex library.
 
 The default behavior (multiline match is off)
 

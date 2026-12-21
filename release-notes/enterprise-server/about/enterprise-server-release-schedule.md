@@ -16,7 +16,6 @@ The frequency of minor and maintenance releases is variable. Minor or maintenanc
 
 Upcoming minor or maintenance releases are scheduled for:
 
-* 2026-12-14
 * 2027-03-15
 * 2027-06-14
 * 2027-09-13

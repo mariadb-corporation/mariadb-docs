@@ -11,7 +11,7 @@ description: >-
 
 Before upgrading to MariaDB MaxScale, it is critical to review the changes. This guide outlines new features, altered parameters, and deprecated functionality to ensure a smooth transition.
 
-For more information about what has changed, please refer to the [ChangeLog and release notes](../../../../release-notes/maxscale/) of the releases you are upgrading from and upgrading to.
+For more information about what has changed, please refer to the [ChangeLog and release notes](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/aEnK0ZXmUbJzqQrTjFyb/maxscale) of the releases you are upgrading from and upgrading to.
 
 Before starting the upgrade, any existing configuration files should be backed up.
 
@@ -32,6 +32,40 @@ For example, when upgrading from 23.08.9 to 25.10.3 and you have configured
 * Upgrade MaxScale from 23.08.14 to 25.10.3
 
 ## Upgrading MariaDB MaxScale from 25.10 to 26.10
+
+### License Key Required
+
+MaxScale 26.10 requires a license key to start. Earlier versions, except MaxScale Trial, did not
+require one. A production license key from an Enterprise Platform subscription and a trial
+license key both work.
+
+1. Before you upgrade, get a license key from the
+   [MariaDB License Portal](https://customers.mariadb.com/license/).
+2. Stop MaxScale:
+
+   ```bash
+   sudo systemctl stop maxscale
+   ```
+3. Upgrade the MaxScale packages to 26.10.
+4. Add the key to the `[maxscale]` section of the configuration file:
+
+   ```ini
+   [maxscale]
+   license_key=<key>
+   ```
+5. Start MaxScale:
+
+   ```bash
+   sudo systemctl start maxscale
+   ```
+
+Stop MaxScale before you upgrade the packages. The 26.10 package restarts MaxScale if it is
+running, and MaxScale 26.10 does not start without a license key. Do not add `license_key` while
+you still run 25.10. MaxScale 25.10 and earlier, except MaxScale Trial, report it as an unknown
+parameter.
+
+To store the key in a file, or to troubleshoot it, see
+[Install a MaxScale License Key](../installation-and-configuration/maxscale-license-key.md).
 
 ### Log Timestamp Format
 
@@ -57,7 +91,7 @@ the path must be defined in `script`.
 
 ### TLS for Servers and Listeners
 
-The [ssl](../installation-and-configuration/maxscale-configuration-guide.md#ssl)
+The [ssl](../installation-and-configuration/maxscale-configuration-guide/tls-ssl-encryption.md#ssl)
 setting of servers and listeners is now an enumeration with the values
 `disable`, `allow` and `require`, and the new default is `allow`. With `allow`,
 MaxScale encrypts a connection to a server if the server supports TLS, and a
@@ -75,18 +109,18 @@ now a string instead of a boolean.
 ### MariaDB Monitor
 
 The default of
-[replication_master_ssl](../../../reference/maxscale-monitors/mariadb-monitor.md#replication_master_ssl)
+[replication_master_ssl](../../../reference/maxscale-monitors/mariadb-monitor/mariadb-monitor-settings.md#replication_master_ssl)
 changed from `false` to `auto`, which preserves the existing `MASTER_SSL`
 setting of a replica. In the REST API, the `replication_master_ssl` field of
 the monitor parameters is now a string instead of a boolean.
 
 If
-[cooperative_monitoring_locks](../../../reference/maxscale-monitors/mariadb-monitor.md#cooperative_monitoring_locks)
+[cooperative_monitoring_locks](../../../reference/maxscale-monitors/mariadb-monitor/mariadb-monitor-settings.md#cooperative_monitoring_locks)
 is used together with
-[passive=true](../installation-and-configuration/maxscale-configuration-guide.md#passive),
+[passive=true](../installation-and-configuration/maxscale-configuration-guide/global-settings.md#passive),
 the monitor no longer acquires any locks, and it releases any locks it holds.
 If all MaxScales are passive, no MaxScale holds the locks and, with the default
-[master_conditions](../../../reference/maxscale-monitors/mariadb-monitor.md#master_conditions),
+[master_conditions](../../../reference/maxscale-monitors/mariadb-monitor/mariadb-monitor-settings.md#master_conditions),
 no server is designated primary, so at least one MaxScale must be active.
 
 ### Removed Features
@@ -95,7 +129,7 @@ no server is designated primary, so at least one MaxScale must be active.
   [kafkacdc](../../../reference/maxscale-routers/maxscale-kafkacdc.md) router
   instead.
 * Memcached is no longer supported as storage for the
-  [cache](../../../reference/maxscale-filters/maxscale-cache.md).
+  [cache](../../../reference/maxscale-filters/maxscale-cache/README.md).
 
 ## Upgrading MariaDB MaxScale from 25.01 to 25.10
 
@@ -113,7 +147,7 @@ In MaxScale 25.10, only one monitor backend timeout remains: [backend\_timeout](
 
 ### Core Files
 
-MaxScale 25.10 no longer writes a core file when it crashes, because the default of [core\_file](../installation-and-configuration/maxscale-configuration-guide.md#core_file) changed from `true` to `false`. MaxScale still logs the stack trace of all threads when it crashes, which is usually enough to find the cause.
+MaxScale 25.10 no longer writes a core file when it crashes, because the default of [core\_file](../installation-and-configuration/maxscale-configuration-guide/global-settings.md#core_file) changed from `true` to `false`. MaxScale still logs the stack trace of all threads when it crashes, which is usually enough to find the cause.
 
 To keep writing core files, as MaxScale 25.01 does by default, set `core_file` in the `[maxscale]` section of the configuration file:
 
@@ -196,7 +230,7 @@ To downgrade from MaxScale 24.02 to an older MaxScale major release:
 
 ## Upgrading MariaDB MaxScale from 23.02 to 23.08
 
-MariaDB Monitor switchover requires an additional grant. See [Cluster Manipulation Grants](../../../reference/maxscale-monitors/mariadb-monitor.md#cluster-manipulation-grants) for more information.
+MariaDB Monitor switchover requires an additional grant. See [Cluster Manipulation Grants](../../../reference/maxscale-monitors/mariadb-monitor/README.md#cluster-manipulation-grants) for more information.
 
 ## Upgrading MariaDB MaxScale from 22.08 to 23.02
 

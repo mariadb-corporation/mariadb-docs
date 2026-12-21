@@ -8,12 +8,14 @@ description: A list of all MariaDB MaxScale releases
 
 | Version                     | Release Date | Release Status |
 | --------------------------- | ------------ | -------------- |
+| [26.10.1](26.10/26.10.1.md) | 2026-12-14   | Stable (GA)    |
 | [26.10.0](26.10/26.10.0.md) | 2026-11-03   | Stable (GA)    |
 
 ## MaxScale 25.10
 
 | Version                     | Release Date | Release Status |
 | --------------------------- | ------------ | -------------- |
+| [25.10.5](25.10/25.10.5.md) | 2026-12-14   | Stable (GA)    |
 | [25.10.4](25.10/25.10.4.md) | 2026-09-17   | Stable (GA)    |
 | [25.10.3](25.10/25.10.3.md) | 2026-06-15   | Stable (GA)    |
 | [25.10.2](25.10/25.10.2.md) | 2026-03-18   | Stable (GA)    |
@@ -24,6 +26,7 @@ description: A list of all MariaDB MaxScale releases
 
 | Version                     | Release Date | Release Status |
 | --------------------------- | ------------ | -------------- |
+| [25.01.9](25.01/25.01.9.md) | 2026-12-14   | Stable (GA)    |
 | [25.01.8](25.01/25.01.8.md) | 2026-09-17   | Stable (GA)    |
 | [25.01.7](25.01/25.01.7.md) | 2026-06-15   | Stable (GA)    |
 | [25.01.6](25.01/25.01.6.md) | 2026-03-16   | Stable (GA)    |
@@ -37,6 +40,7 @@ description: A list of all MariaDB MaxScale releases
 
 | Version                       | Release Date | Release Status |
 | ----------------------------- | ------------ | -------------- |
+| [24.02.12](24.02/24.02.12.md) | 2026-12-14   | Stable (GA)    |
 | [24.02.11](24.02/24.02.11.md) | 2026-09-17   | Stable (GA)    |
 | [24.02.10](24.02/24.02.10.md) | 2026-06-15   | Stable (GA)    |
 | [24.02.9](24.02/24.02.9.md)   | 2026-03-16   | Stable (GA)    |
@@ -54,6 +58,7 @@ description: A list of all MariaDB MaxScale releases
 
 | Version                       | Release Date | Release Status |
 | ----------------------------- | ------------ | -------------- |
+| [23.08.16](23.08/23.08.16.md) | 2026-12-14   | Stable (GA)    |
 | [23.08.15](23.08/23.08.15.md) | 2026-09-17   | Stable (GA)    |
 | [23.08.14](23.08/23.08.14.md) | 2026-06-15   | Stable (GA)    |
 | [23.08.13](23.08/23.08.13.md) | 2026-03-16   | Stable (GA)    |
@@ -75,6 +80,7 @@ description: A list of all MariaDB MaxScale releases
 
 | Version                       | Release Date | Release Status |
 | ----------------------------- | ------------ | -------------- |
+| [23.02.20](23.02/23.02.20.md) | 2026-12-14   | Stable (GA)    |
 | [23.02.19](23.02/23.02.19.md) | 2026-09-17   | Stable (GA)    |
 | [23.02.18](23.02/23.02.18.md) | 2026-06-15   | Stable (GA)    |
 | [23.02.17](23.02/23.02.17.md) | 2026-03-16   | Stable (GA)    |

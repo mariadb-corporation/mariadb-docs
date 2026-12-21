@@ -76,7 +76,7 @@ EXPLAIN  SELECT  term
 +----+-------------+------------+------+---------------+------+---------+------+------+-------------+
 | id | select_type | table      | type | possible_keys | key  | key_len | ref  | rows | Extra       |
 +----+-------------+------------+------+---------------+------+---------+------+------+-------------+
-|  1 | SIMPLE      | Presidents | ALL  | NULL          | NULL | NULL    | NULL |   44 | Using where |
+|  1 | SIMPLE      | Presidents | ALL  | NULL          | NULL | NULL    | NULL | 44   | Using where |
 +----+-------------+------------+------+---------------+------+---------+------+------+-------------+
 
 # Or, using the other form of display:  EXPLAIN ... \G

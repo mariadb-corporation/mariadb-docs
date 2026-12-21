@@ -21,6 +21,8 @@ If archiving is started from a primary that still has all its history intact, a 
 
 File compression preserves disk space and makes archiving faster. All binlogs except the very last one, which is the one being logged to, can be compressed. The overhead of reading from a compressed binlog is small, and is typically only needed when a replica goes down, reconnects and is far enough behind the current GTID that an older file needs to be opened.
 
+Purge and archive stop at the oldest binlog that is in use. Besides the files replicas are reading, that is the binlog [Exasol CDC](maxscale-exasol-cdc.md) is reading and, while a [cdc-sync](maxscale-exasol-cdc.md#copying-tables) job runs, the binlog that contains the position of its copy.
+
 There is no automated way as of yet for the binlogrouter to use archived files, but should the need arise files can be copied from the archive to the binlog directory. See ['Modifying binlog files manually'](maxscale-binlogrouter.md#modifying-binlog-files-manually).
 
 The related configuration options, which are explained in more detail in the configuration section are:
@@ -195,7 +197,7 @@ The server ID that MaxScale uses when connecting to the primary and when serving
 
 ### `net_timeout`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: No
 * Default: `10s`
@@ -205,7 +207,7 @@ Network connection and read timeout for the connection to the primary.
 
 ### `select_master`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: `false`
@@ -223,7 +225,7 @@ The GTID the replication will start from, will be based on the latest replicated
 
 ### `expiration_mode`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Dynamic: No
 * Values: `purge`, `archive`
 * Default: `purge`
@@ -233,7 +235,7 @@ Choose whether expired logs should be purged or archived.
 
 ### `expire_log_duration`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: No
 * Default: `0s`
@@ -243,7 +245,7 @@ Duration after which a binary log file expires, i.e. becomes eligible for purge 
 
 A value of `0s` turns off purging.
 
-[expire\_log\_days](../../../server/ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#expire_logs_days).
+[expire\_log\_days](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#expire_logs_days).
 
 The duration is measured from the last modification of the log file. Files are purged in the order they were created. The automatic purge works in a similar manner to `PURGE BINARY LOGS TO <filename>` in that it will stop the purge if an eligible file is in active use, i.e. being read by a replica.
 
@@ -259,7 +261,7 @@ The minimum number of log files the automatic purge keeps. At least one file is 
 
 ### `compression_algorithm`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: No
 * Values: `none`, `zstandard`
@@ -278,7 +280,7 @@ The minimum number of log files that are not compressed. At least one file is no
 
 ### `ddl_only`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: No
 * Default: false
@@ -296,7 +298,7 @@ This mode can be used to keep a record of all the schema changes that occur on a
 * Default: `""`
 * Description: Specifies the encryption key ID used to encrypt binary logs, requiring a configured key manager.
 
-Encryption key ID used to encrypt the binary logs. If configured, an [Encryption Key Manager](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md) must also be configured and it must contain the key with the given ID. If the encryption key manager supports versioning, new binary logs will be encrypted using the latest encryption key. Old binlogs will remain encrypted with older key versions and remain readable as long as the key versions used to encrypt them are available.
+Encryption key ID used to encrypt the binary logs. If configured, an [Encryption Key Manager](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md) must also be configured and it must contain the key with the given ID. If the encryption key manager supports versioning, new binary logs will be encrypted using the latest encryption key. Old binlogs will remain encrypted with older key versions and remain readable as long as the key versions used to encrypt them are available.
 
 Once binary log encryption has been enabled, the encryption key ID cannot be changed and the key must remain available to MaxScale in order for replication to work. If an encryption key is not available or the key manager fails to retrieve it, the replication from the currently selected primary server will stop. If the replication is restarted manually, the encryption key retrieval is attempted again.
 
@@ -304,7 +306,7 @@ Re-encryption of binlogs using another encryption key is not possible. However, 
 
 ### `encryption_cipher`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: No
 * Values: `AES_CBC`, `AES_CTR`, `AES_GCM`
@@ -324,13 +326,13 @@ Possible values are:
 
 ### `rpl_semi_sync_slave_enabled`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Default: false
 * Dynamic: Yes
 * Description: Enables semi-synchronous replication from a MariaDB server by sending acknowledgements for received events.
 
-Enable [semi-synchronous](../../../server/ha-and-performance/standard-replication/semisynchronous-replication.md) replication when replicating from a MariaDB server. If enabled, the binlogrouter will send acknowledgment for each received event. Note that the [rpl\_semi\_sync\_master\_enabled](../../../server/ha-and-performance/standard-replication/semisynchronous-replication.md#rpl_semi_sync_master_enabled) parameter must be enabled in the MariaDB server where the replication is done from for the semi-synchronous replication to take place.
+Enable [semi-synchronous](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication) replication when replicating from a MariaDB server. If enabled, the binlogrouter will send acknowledgment for each received event. Note that the [rpl\_semi\_sync\_master\_enabled](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication#rpl_semi_sync_master_enabled) parameter must be enabled in the MariaDB server where the replication is done from for the semi-synchronous replication to take place.
 
 ## ODBC replication to Exasol
 
@@ -367,7 +369,7 @@ Binlogrouter does not read any of the data that a version prior to 2.5 has saved
 * Binlogrouter uses [inotify](https://man7.org/linux/man-pages/man7/inotify.7.html) which has three kernel limits. While Binlogrouter uses a modest number of inotify instances, the limit `max_user_instances` applies to the total number of instances for the user and has a low default value on many systems. A double or triple of the default value should suffice. The other two limits, `max_queued_events` and `max_user_watches` are usually high enough, but it is sensible to double (triple) them if `max_user_instances` was doubled (tripled).
 * Note that binlogrouter only supports GTID based replication.
 * Make sure that the configured data directory for the new binlogrouter is different from the old one, or move old data away. See [datadir](maxscale-binlogrouter.md#datadir).
-* If the primary contains binlogs from the blank state, and there is a large amount of data, consider purging old binlogs. See [Using and Maintaining the Binary Log](../../../server/server-management/server-monitoring-logs/binary-log/using-and-maintaining-the-binary-log.md)
+* If the primary contains binlogs from the blank state, and there is a large amount of data, consider purging old binlogs. See [Using and Maintaining the Binary Log](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/server-management/server-monitoring-logs/binary-log/using-and-maintaining-the-binary-log)
 
 ### Deployment
 

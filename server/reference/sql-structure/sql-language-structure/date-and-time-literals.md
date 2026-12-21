@@ -47,13 +47,13 @@ All the following `DATE` literals are valid, and they all represent the same val
 
 ## `DATETIME` literals
 
-A `DATETIME` string is a string in one of the following formats: `'YYYY-MM-DD HH:MM:SS'` or `'YY-MM-DD HH:MM:SS'`. Note that any punctuation character can be used as delimiter for the date part and for the time part. All delimiters must consist of 1 character. Different delimiters can be used in the same string. The hours, minutes and seconds parts can consist of one character. For this reason, delimiters are mandatory for `DATETIME` literals.
+A `DATETIME` string is a string in one of the following formats: `'YYYY-MM-DD HH:MM:SS'` or `'YY-MM-DD HH:MM:SS'`. Note that any punctuation character can be used as delimiter for the date part and for the time part. All delimiters must consist of 1 character. Different delimiters can be used in the same string. When delimiters are used, the hours, minutes and seconds parts can consist of one character. Without delimiters, a `DATETIME` string must use the `'YYYYMMDDHHMMSS'` or `'YYMMDDHHMMSS'` format, with 2 digits for each part.
 
 The delimiter between the date part and the time part can be a `T` or any sequence of space characters (including tabs, new lines and carriage returns).
 
 A `DATETIME` literal can also be a number, in one of the following formats: `YYYYMMDDHHMMSS`, `YYMMDDHHMMSS`, `YYYYMMDD` or `YYMMDD`. In this case, all the time subparts must consist of 2 digits.
 
-All the following `DATE` literals are valid, and they all represent the same value:
+All the following `DATETIME` literals are valid, and they all represent the same value:
 
 ```
 '1994-01-01T12:30:03'
@@ -64,7 +64,7 @@ All the following `DATE` literals are valid, and they all represent the same val
 
 ## `TIME` literals
 
-A `TIME` string is a string in one of the following formats: `'D HH:MM:SS'`, `'HH:MM:SS`, `'D HH:MM'`, `'HH:MM'`, `'D HH'`, or `'SS'`. `D` is a value from `0` to `34` which represents days. `:` is the only allowed delimiter for `TIME` literals. Delimiters are mandatory, with an exception: the `'HHMMSS'` format is allowed. When delimiters are used, each part of the literal can consist of one character.
+A `TIME` string is a string in one of the following formats: `'D HH:MM:SS'`, `'HH:MM:SS'`, `'D HH:MM'`, `'HH:MM'`, `'D HH'`, or `'SS'`. `D` is a value from `0` to `34` which represents days. `:` is the only allowed delimiter for `TIME` literals. Delimiters are mandatory, with an exception: the `'HHMMSS'` format is allowed. When delimiters are used, each part of the literal can consist of one character.
 
 A `TIME` literal can also be a number in one of the following formats: `HHMMSS`, `MMSS`, or `SS`.
 
@@ -97,11 +97,13 @@ See [Microseconds in MariaDB](../../sql-functions/date-time-functions/microsecon
 
 ## Date and time literals and the `SQL_MODE`
 
-Unless the [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md) `NO_ZERO_DATE` flag is set, some special values are allowed: the `'0000-00-00'` `DATE`, the `'00:00:00'` `TIME`, and the `0000-00-00 00:00:00` `DATETIME`.
+A zero date is a value where every part is `0`, including the time part: `'0000-00-00'` for a `DATE` and `'0000-00-00 00:00:00'` for a `DATETIME`. Unless the [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md) `NO_ZERO_DATE` flag is set, zero dates are allowed, as is the `'00:00:00'` `TIME`. With `NO_ZERO_DATE` set, a zero-date literal such as `DATE'0000-00-00'` produces error 1525.
 
-If the `ALLOW_INVALID_DATES` flag is set, the invalid dates (for example, 30th February) are allowed. If not, if the `NO_ZERO_DATE` is set, an error is produced; otherwise, a zero-date is returned.
+If the `ALLOW_INVALID_DATES` flag is set, invalid dates (for example, 30th February) are allowed. If not, an invalid date literal such as `DATE'2010-02-30'` produces error 1525, whether or not `NO_ZERO_DATE` is set.
 
-Unless the `NO_ZERO_IN_DATE` flag is set, each subpart of a date or time value (years, hours...) can be set to `0`.
+A zero-in-date value is a date where the month or day is `0`, whatever the year, and that is not a zero date. For example, `'2010-00-01'`, `'0000-00-01'`, and `'0000-00-00 00:00:01'` are zero-in-date values, but `'0000-01-01'` is not. Unless the `NO_ZERO_IN_DATE` flag is set, zero-in-date values are allowed.
+
+See [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md#no_zero_date) for how `NO_ZERO_DATE` and `NO_ZERO_IN_DATE` apply to columns, functions, and `CAST()`.
 
 ## See also
 

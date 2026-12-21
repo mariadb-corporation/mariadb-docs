@@ -65,7 +65,7 @@ The following options control how the shell obtains the password:
 | `--no-password` | Connect with an empty password and don't prompt. |
 | `--passwords-from-stdin` | Read passwords from standard input instead of the terminal, for example in scripts. |
 
-The shell also reads connection options from the `[mariadb-shell]`, `[mysqlsh]`, and `[client]` groups of your option files. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md).
+The shell also reads connection options from the `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]` groups of your option files. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md).
 
 For all connection methods, including sockets, TLS, and SSH tunnels, see [Connecting to a Server](../connecting/). For working with the session once it is open, see [Sessions](sessions.md).
 
@@ -138,3 +138,5 @@ The `mariadb-shell --help` command lists the command-line options. On Linux and 
 To exit, use `\quit`, its shortcut `\q`, or `\exit`. On Linux and macOS, you can also press Ctrl+D on an empty line. The shell closes its sessions and prints `Bye!`.
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

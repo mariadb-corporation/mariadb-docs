@@ -188,6 +188,19 @@ For a complete list of security vulnerabilities (CVEs) fixed across all versions
 
 | CVE ID (with cve.org link)                                                      | CVSS base score (v3.1) | Community Server 11.8 Release |
 | ------------------------------------------------------------------------------- | ---------------------- | ----------------------------- |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802)             | 6.5                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101796](https://www.cve.org/CVERecord?id=CVE-2026-101796)             | 7.5                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101794](https://www.cve.org/CVERecord?id=CVE-2026-101794)             | 6.5                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101775](https://www.cve.org/CVERecord?id=CVE-2026-101775)             | 7.4                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101747](https://www.cve.org/CVERecord?id=CVE-2026-101747)             | 6.5                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101725](https://www.cve.org/CVERecord?id=CVE-2026-101725)             | 6.5                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101679](https://www.cve.org/CVERecord?id=CVE-2026-101679)             | 7.5                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101619](https://www.cve.org/CVERecord?id=CVE-2026-101619)             | 4.9                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101618](https://www.cve.org/CVERecord?id=CVE-2026-101618)             | 4.9                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101617](https://www.cve.org/CVERecord?id=CVE-2026-101617)             | 4.9                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101615](https://www.cve.org/CVERecord?id=CVE-2026-101615)             | 4.4                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101614](https://www.cve.org/CVERecord?id=CVE-2026-101614)             | 4.9                    | [MariaDB 11.8.10](11.8.10.md) |
+| [CVE-2026-101608](https://www.cve.org/CVERecord?id=CVE-2026-101608)             | 6.5                    | [MariaDB 11.8.10](11.8.10.md) |
 | [CVE-2026-107823](https://www.cve.org/CVERecord?id=CVE-2026-107823)             | 7.2                    | [MariaDB 11.8.9](11.8.9.md)   |
 | [CVE-2026-107822](https://www.cve.org/CVERecord?id=CVE-2026-107822)             | 6.4                    | [MariaDB 11.8.9](11.8.9.md)   |
 | [CVE-2026-107821](https://www.cve.org/CVERecord?id=CVE-2026-107821)             | 8.0                    | [MariaDB 11.8.9](11.8.9.md)   |
@@ -225,7 +238,7 @@ For a complete list of security vulnerabilities (CVEs) fixed across all versions
 | [CVE-2026-3494](https://www.cve.org/CVERecord?id=CVE-2026-3494)                 | 4.3                    | [MariaDB 11.8.6](11.8.6.md)   |
 | [CVE-2026-34303](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-34303) | 6.5                    | [MariaDB 11.8.6](11.8.6.md)   |
 | [CVE-2026-35549](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-35549) | 6.5                    | [MariaDB 11.8.6](11.8.6.md)   |
-| [CVE-2026-32710](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-32710) | 8.6                    | [MariaDB 11.8.5](11.8.5.md)   |
+| [CVE-2026-32710](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-32710) | 8.6                    | [MariaDB 11.8.6](11.8.6.md)   |
 | [CVE-2026-21968](https://www.cve.org/CVERecord?id=CVE-2026-21968)               | 6.5                    | [MariaDB 11.8.4](11.8.4.md)   |
 | [CVE-2025-13699](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-13699) | 7.0                    | [MariaDB 11.8.4](11.8.4.md)   |
 
@@ -233,6 +246,7 @@ For a complete list of security vulnerabilities (CVEs) fixed across all versions
 
 | Date        | Release        | Status      | Release Notes              | Changelog                                 |
 | ----------- | -------------- | ----------- | -------------------------- | ----------------------------------------- |
+| 16 Nov 2026 | MariaDB 11.8.10 | Stable (GA) | [Release Notes](11.8.10.md) | [Changelog](../changelogs/11.8/11.8.10.md) |
 | 24 Aug 2026 | MariaDB 11.8.9 | Stable (GA) | [Release Notes](11.8.9.md) | [Changelog](../changelogs/11.8/11.8.9.md) |
 | 27 May 2026 | MariaDB 11.8.8 | Stable (GA) | [Release Notes](11.8.8.md) | [Changelog](../changelogs/11.8/11.8.8.md) |
 | 18 May 2026 | MariaDB 11.8.7 | Stable (GA) | [Release Notes](11.8.7.md) | [Changelog](../changelogs/11.8/11.8.7.md) |

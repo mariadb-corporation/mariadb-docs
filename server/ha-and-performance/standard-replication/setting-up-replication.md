@@ -65,7 +65,7 @@ server_id=1
 ```
 
 {% hint style="warning" %}
-Replication from MySQL 8.0 to MariaDB [requires more configuration](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/mariadb-vs-mysql-compatibility).
+Replication from MySQL 8.0 to MariaDB [requires more configuration](../../editions-and-compatibility/comparisons-with-other-databases/mariadb-vs-mysql-compatibility.md).
 {% endhint %}
 {% endstep %}
 
@@ -74,8 +74,8 @@ Replication from MySQL 8.0 to MariaDB [requires more configuration](https://app.
 
 There are a number of options that may impact or break replication. Check the following settings to avoid problems.
 
-* [skip-networking](../optimization-and-tuning/system-variables/server-system-variables.md#skip_networking). If `skip-networking=1`, the server will limit connections to localhost only, and prevent all remote replicas from connecting.
-* [bind-address](../optimization-and-tuning/system-variables/server-system-variables.md#bind_address). Similarly, if the address the server listens for TCP/IP connections is `127.0.0.1` (localhost), remote replica connections will fail.
+* [skip-networking](../../server-management/variables-and-modes/server-system-variables.md#skip_networking). If `skip-networking=1`, the server will limit connections to localhost only, and prevent all remote replicas from connecting.
+* [bind-address](../../server-management/variables-and-modes/server-system-variables.md#bind_address). Similarly, if the address the server listens for TCP/IP connections is `127.0.0.1` (localhost), remote replica connections will fail.
 {% endstep %}
 
 {% step %}
@@ -165,7 +165,7 @@ Slave_SQL_Running: Yes
 * Replication from MySQL 5.6 with GTID, binlog\_rows\_query\_log\_events and ignorable events works. In this case MariaDB will remove the MySQL GTIDs and other unneeded events and instead adds its own GTIDs.
 
 {% hint style="warning" %}
-[Replication from MySQL 8 to MariaDB](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/mariadb-vs-mysql-compatibility) requires [MariaDB 11.4.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.4/11.4.5) or newer.
+[Replication from MySQL 8 to MariaDB](../../editions-and-compatibility/comparisons-with-other-databases/mariadb-vs-mysql-compatibility.md) requires [MariaDB 11.4.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.4/11.4.5) or newer.
 {% endhint %}
 {% endstep %}
 {% endstepper %}

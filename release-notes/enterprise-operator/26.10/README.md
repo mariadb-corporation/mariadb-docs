@@ -20,11 +20,11 @@ If you are updating from a previous version, **please follow the** [**UPDATE GUI
 
 ### Two-node semi-synchronous replication with an arbitrator (Public Preview)
 
-Two-node replication clusters can now add an operator-managed arbitrator. The arbitrator is a lightweight MariaDB instance that holds no data and serves no traffic, and it gives MaxScale the third vote needed for a majority. This protects the cluster against split-brain while keeping automatic failover available when one data node is down, without the cost of a third database node. Requires MaxScale 26.10. [Learn more](https://mariadb.com/docs/tools/enterprise/mariadb-enterprise-operator/topologies/replication#two-node-clusters)
+Two-node replication clusters can now add an operator-managed arbitrator. The arbitrator is a lightweight MariaDB instance that holds no data and serves no traffic, and it gives MaxScale the third vote needed for a majority. This protects the cluster against split-brain while keeping automatic failover available when one data node is down, without the cost of a third database node. Requires MaxScale 26.10. [Learn more](https://mariadb.com/docs/tools/enterprise/mariadb-enterprise-operator/topologies/high-availability/replication#two-node-clusters)
 
 ### Semi-sync stall detection for replication primaries
 
-When semi-synchronous replication is configured never to fall back to asynchronous mode, losing the replica can leave the primary unable to complete writes while still reporting healthy. A new opt-in setting lets the operator detect this condition, restart the affected server, and surface it through events, conditions and metrics. [Learn more](https://mariadb.com/docs/tools/enterprise/mariadb-enterprise-operator/topologies/replication#asynchronous-vs-semi-synchronous-replication)
+When semi-synchronous replication is configured never to fall back to asynchronous mode, losing the replica can leave the primary unable to complete writes while still reporting healthy. A new opt-in setting lets the operator detect this condition, restart the affected server, and surface it through events, conditions and metrics. [Learn more](https://mariadb.com/docs/tools/enterprise/mariadb-enterprise-operator/topologies/high-availability/replication#asynchronous-vs-semi-synchronous-replication)
 
 ### Certificate-based authentication for FIPS deployments
 

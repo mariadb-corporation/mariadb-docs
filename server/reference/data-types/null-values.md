@@ -28,7 +28,7 @@ CREATE TABLE customer (
 
 ## Syntax
 
-The case of `NULL` is not relevant. (uppercase) is an alias for `NULL`.
+The case of `NULL` is not relevant. `\N` (uppercase) is an alias for `NULL`.
 
 The [IS](../sql-structure/operators/comparison-operators/is.md) operator accepts `UNKNOWN` as an alias for `NULL`, which is meant for [boolean contexts](../sql-structure/sql-language-structure/sql-language-structure-boolean-literals.md).
 
@@ -166,9 +166,11 @@ SELECT * FROM t2;
 +----+--------+
 ```
 
-Similarly, if a `NULL` value is assigned to a `TIMESTAMP` field, the current date and time is assigned instead.
+Similarly, if [explicit\_defaults\_for\_timestamp](../../server-management/variables-and-modes/server-system-variables.md#explicit_defaults_for_timestamp) is `OFF`, a `TIMESTAMP` field that is assigned `NULL` or no value gets the current date and time instead. `OFF` is the default in MariaDB 10.6. From MariaDB 10.10, the default is `ON`, and the field stores `NULL`.
 
 ```sql
+SET SESSION explicit_defaults_for_timestamp=OFF;
+
 CREATE TABLE t3 (x INT, ts TIMESTAMP);
 
 INSERT INTO t3(x) VALUES (1),(2);
@@ -262,13 +264,13 @@ SELECT * FROM nulltest;
 
 ## Oracle Compatibility
 
-In [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle), `NULL` can be used as a statement:
+In [Oracle mode](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `NULL` can be used as a statement:
 
 ```sql
 IF a=10 THEN NULL; ELSE NULL; END IF
 ```
 
-In [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle), [CONCAT](../sql-functions/string-functions/concat.md) and the [Logical OR operator ||](../sql-structure/operators/logical-operators/or.md) ignore [null](null-values.md).
+In [Oracle mode](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), [CONCAT](../sql-functions/string-functions/concat.md) and the [Logical OR operator ||](../sql-structure/operators/logical-operators/or.md) ignore [null](null-values.md).
 
 When setting [sql\_mode=EMPTY\_STRING\_IS\_NULL](../../server-management/variables-and-modes/sql_mode.md), empty strings and `NULL` values are the same thing.
 
@@ -290,7 +292,7 @@ INSERT INTO t1 VALUES (''); -- inserts NULL
 * [IFNULL function](../sql-functions/control-flow-functions/ifnull.md)
 * [NULLIF function](../sql-functions/control-flow-functions/nullif.md)
 * [CONNECT data types](../../server-usage/storage-engines/connect/connect-data-types.md#null-handling)
-* [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle)
+* [Oracle mode](../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

@@ -35,7 +35,7 @@ Auto-generated from the canonical `server/reference/sql-functions/aggregate-func
 
 <!-- BEGIN GENERATED -->
 <!-- Extracted from server/reference/sql-functions/aggregate-functions -->
-<!-- 16 functions, 1 pages skipped on extraction failure -->
+<!-- 18 functions, 2 pages skipped on extraction failure -->
 
 ### AVG
 `AVG([DISTINCT] expr)`  
@@ -60,6 +60,14 @@ Returns a count of the number of non-NULL values of expr in the rows retrieved b
 ### GROUP_CONCAT
 `GROUP_CONCAT(expr)`  
 This function returns a string result with the concatenated non-NULL values from a group.
+
+### JSON_ARRAYAGG
+`JSON_ARRAYAGG(column_or_expression)`  
+`JSON_ARRAYAGG` returns a JSON array containing an element for each value in a given set of JSON or SQL values.
+
+### JSON_OBJECTAGG
+`JSON_OBJECTAGG(key, value)`  
+`JSON_OBJECTAGG` returns a JSON object containing key-value pairs.
 
 ### MAX
 `MAX([DISTINCT] expr)`  

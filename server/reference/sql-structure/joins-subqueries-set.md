@@ -11,7 +11,7 @@ SQL (Structured Query Language) is a highly potent language used in the realm of
 
 ### Multiple Joins
 
-Joins are fundamental to SQL, as they enable us to combine rows from two or more tables based on related columns. Several types of joins exist, including `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, and `FULL JOIN`.
+Joins are fundamental to SQL, as they enable us to combine rows from two or more tables based on related columns. Several types of joins exist, including `INNER JOIN`, `CROSS JOIN`, `LEFT JOIN`, and `RIGHT JOIN`. MariaDB does not support `FULL [OUTER] JOIN`.
 
 In real-world scenarios, finding database schemas with multiple tables linked through relationships is common. In such cases, we often need to write SQL queries with multiple joins to fetch the required data.
 
@@ -63,7 +63,7 @@ Remember, practice is the key to mastering these advanced SQL concepts, like any
 ### See Also
 
 * [Joining Tables with JOIN Clauses Guide](../../mariadb-quickstart-guides/mariadb-join-guide.md)
-* [More Advanced Joins](../sql-statements/data-manipulation/selecting-data/joins-subqueries/joins/more-advanced-joins.md)
+* [More Advanced Joins](../../mariadb-quickstart-guides/more-advanced-joins.md)
 * [JOIN Syntax](../sql-statements/data-manipulation/selecting-data/joins/join-syntax.md)
 * [Comma vs JOIN](../sql-statements/data-manipulation/selecting-data/joins/comma-vs-join.md)
 

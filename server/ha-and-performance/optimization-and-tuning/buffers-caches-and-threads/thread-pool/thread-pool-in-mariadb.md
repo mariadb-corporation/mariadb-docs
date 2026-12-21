@@ -189,7 +189,7 @@ When running sysbench, a good rule of thumb could be to give 1/4 of all CPUs to 
 
 ## Notes
 
-The [thread\_cache\_size](../../system-variables/server-system-variables.md#thread_cache_size) system variable is not used when the thread pool is used and the [Threads\_cached](../../system-variables/server-status-variables.md#threads_cached) status variable will have a value of 0.
+The [thread\_cache\_size](../../../../server-management/variables-and-modes/server-system-variables.md#thread_cache_size) system variable is not used when the thread pool is used and the [Threads\_cached](../../../../server-management/variables-and-modes/server-status-variables.md#threads_cached) status variable will have a value of 0.
 
 ## See Also
 

@@ -10,7 +10,7 @@ description: >-
 
 ```bnf
 HANDLER tbl_name OPEN [ [AS] alias]
-HANDLER tbl_name READ index_name { = | >= | <= | < } (value1,value2,...)
+HANDLER tbl_name READ index_name { = | >= | <= | > | < } (value1,value2,...)
     [ WHERE where_condition ] [LIMIT ... ]
 HANDLER tbl_name READ index_name { FIRST | NEXT | PREV | LAST }
     [ WHERE where_condition ] [LIMIT ... ]
@@ -34,7 +34,7 @@ The table object is only closed when `HANDLER ... CLOSE` is called by the sessio
 A key lookup is started with:
 
 ```sql
-HANDLER tbl_name READ index_name { = | >= | <= | < }  (value,value) [LIMIT...]
+HANDLER tbl_name READ index_name { = | >= | <= | > | < }  (value,value) [LIMIT...]
 ```
 
 The values stands for the value of each of the key columns. For most key types, except for `HASH` keys in `MEMORY` storage engine, you can use a prefix subset of its columns.
@@ -106,9 +106,11 @@ You may also find rows committed since the scan originally started.
 
 ## Error Codes
 
-* [Error 1031](../../../error-codes/mariadb-error-codes-1000-to-1099/e1031.md) (`ER_ILLEGAL_HA`) Table storage engine for 't1' doesn't have this option
+* [Error 1031](../../../error-codes/mariadb-error-codes-1000-to-1099/e1031.md) (`ER_ILLEGAL_HA`) Storage engine ... of the table ... doesn't have this option
   * If you get this for `HANDLER OPEN` it means the storage engine doesn't support `HANDLER` calls.
-  * If you get this for `HANDLER READ` , it means you are trying to use an incomplete `HASH` key.
+  * If you get this for `HANDLER READ`, it means you are trying to scan a `HASH` key with `FIRST`, `NEXT`, `PREV`, or `LAST`.
+* [Error 4143](../../../error-codes/mariadb-error-codes-4100-to-4199/e4143.md) (`ER_KEY_DOESNT_SUPPORT`) HASH index \`h\` does not support this operation
+  * This means you are trying to use an incomplete `HASH` key, or a range operator on a `HASH` key.
 * [Error 1020](../../../error-codes/mariadb-error-codes-1000-to-1099/e1020.md) (`ER_CHECKREAD`) Record has changed since last read in table '...'
   * This means that the table changed between two reads, and the handler can't handle this case for the given scan.
 

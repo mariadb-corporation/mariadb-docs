@@ -25,7 +25,7 @@ For a quick overview of what you can ask an agent, see [Basic Usage](../basic-us
 | [SQL Script Creation and Execution](sql-script-creation-and-execution.md) | Writes schema create scripts, runs them on a server, and verifies the result. | `dev`, `sql` | The MCP server, to run scripts |
 | [Sandbox Instances](sandbox-instances.md) | Deploys local MariaDB Server instances for development and testing. | `dev`, `sql` | The MCP server |
 | [Versioned Schemas with Schema Management](versioned-schemas-with-schema-management.md) | Keeps a schema in a versioned project, and creates or upgrades it on any server. | `dev` | The MCP server |
-| REST Endpoints with MariaDB REST Service | Defines REST endpoints for schema objects with SQL statements. | `dev` | The MCP server and a server connection |
+| [REST Endpoints with MariaDB REST Service](rest-endpoints-with-mariadb-rest-service.md) | Defines REST endpoints for schema objects with SQL statements. | `dev` | The MCP server and a server connection |
 | [Migrating from MySQL](migrating-from-mysql.md) | Assesses MySQL compatibility and migrates a MySQL database to MariaDB. | `dev`; compatibility guidance also in `sql` | The migration tooling, on Linux and macOS |
 | [SQL Language Server](sql-language-server.md) | Checks SQL files against the MariaDB parser while the agent edits them. | `dev`, `sql` | MariaDB Shell 26.10.3 or later, and Claude Code, OpenCode, or Hermes Agent |
 
@@ -41,6 +41,10 @@ For a quick overview of what you can ask an agent, see [Basic Usage](../basic-us
 [versioned-schemas-with-schema-management.md](versioned-schemas-with-schema-management.md)
 {% endcontent-ref %}
 
+{% content-ref url="rest-endpoints-with-mariadb-rest-service.md" %}
+[rest-endpoints-with-mariadb-rest-service.md](rest-endpoints-with-mariadb-rest-service.md)
+{% endcontent-ref %}
+
 {% content-ref url="migrating-from-mysql.md" %}
 [migrating-from-mysql.md](migrating-from-mysql.md)
 {% endcontent-ref %}
@@ -54,3 +58,5 @@ For step-by-step tutorials with example prompts, see the [MariaDB AI Plugins Dev
 {% endhint %}
 
 <sub>_This page is licensed: GPLv2_</sub>
+
+{% @marketo/form formId="4316" %}

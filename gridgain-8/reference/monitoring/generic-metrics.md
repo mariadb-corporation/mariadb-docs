@@ -896,26 +896,39 @@ Keep in mind the following when you read these metrics:
 
 ### Sender Metrics
 
+The sender hub keeps two registers for each cache: one for the data that the sender hub receives from the data nodes, and one for each remote data center that the sender hub sends the data to.
+
+Register name: `dr.sender.<cacheName>`
+
+|Attribute|Type|Description|Scope|
+|---|---|---|---|
+|BatchesReceived|long|Number of batches received by the sender hub from the data nodes.|Node|
+|EntriesReceived|long|Number of entries received by the sender hub from the data nodes.|Node|
+|BytesReceived|long|Size in bytes of the batches received by the sender hub from the data nodes.|Node|
+|EntriesFiltered|long|Number of entries received from the data nodes but not stored, for example because the target data center ID equals the source data center ID.|Node|
+|BytesFiltered|long|Size in bytes of the entries received from the data nodes but not stored.|Node|
+|BatchesRejected|long|Number of batches the sender hub rejected because of backpressure or errors.|Node|
+|BatchesRejectedFst|long|Number of rejected full state transfer (FST) batches. A subset of BatchesRejected.|Node|
+
 Register name: `dr.sender.dc<ID>.<cacheName>`
 
 |Attribute|Type|Description|Scope|
 |---|---|---|---|
-|BytesReceived|long|Total size of batches in bytes received by the sender from data nodes.|Node|
-|EntriesReceived|long|Total number of entries were received by the sender from data nodes.|Node|
-|BatchesReceived|int|Total number of batches received by the sender from data nodes.|Node|
-|BatchesSent|int|Number of sent batches.|Node|
-|BatchesSentFst|int|Number of full state transfer (FST) batches sent to the receiver hubs. A subset of BatchesSent.|Node|
-|EntriesSent|long|Number of sent entries.|Node|
-|BytesSent|long|Number of sent bytes.|Node|
-|BatchesAcked|int|Number of acknowledged batches.|Node|
-|BatchesAckedFst|int|Number of acknowledged full state transfer (FST) batches. A subset of BatchesAcked.|Node|
-|EntriesAcked|long|Number of acknowledged sent entries.|Node|
-|BytesAcked|long|Number of acknowledged bytes.|Node|
-|BatchesFailed|int|Number of sent batches that caused an error.|Node|
-|BatchesFailedFst|int|Number of failed full state transfer (FST) batches. A subset of BatchesFailed.|Node|
-|EntriesError|long|Number of sent entries that caused an error.|Node|
-|BytesError|long|Number of sent bytes that caused an error.|Node|
-|AverageBatchAckTime|double|Total time in milliseconds between sending batches for the first time and receiving acknowledgment.|Node|
+|BatchesSent|long|Number of batches sent to the receiver hubs, including FST batches.|Node|
+|BatchesSentFst|long|Number of full state transfer (FST) batches sent to the receiver hubs. A subset of BatchesSent.|Node|
+|EntriesSent|long|Number of entries sent to the receiver hubs.|Node|
+|BytesSent|long|Number of bytes sent to the receiver hubs.|Node|
+|BatchesAcked|long|Number of sent batches acknowledged by the receiver hubs, including FST batches.|Node|
+|BatchesAckedFst|long|Number of acknowledged full state transfer (FST) batches. A subset of BatchesAcked.|Node|
+|EntriesAcked|long|Number of sent entries acknowledged by the receiver hubs.|Node|
+|BytesAcked|long|Number of sent bytes acknowledged by the receiver hubs.|Node|
+|BatchesFailed|long|Number of batches that failed: the receiver hub returned a failed acknowledgment, or the batch was re-sent after a disconnect. Includes FST batches.|Node|
+|BatchesFailedFst|long|Number of failed full state transfer (FST) batches. A subset of BatchesFailed.|Node|
+|EntriesFailed|long|Number of entries in failed batches.|Node|
+|BytesFailed|long|Number of bytes in failed batches.|Node|
+|AckSndTime|long|Total time in milliseconds between sending batches for the first time and receiving their acknowledgments. Used to calculate AverageBatchAckTime.|Node|
+|AverageBatchAckTime|double|Average time in milliseconds between sending a batch for the first time and receiving its acknowledgment.|Node|
+|OldestUnacknowledgedBatchAge|long|Age in milliseconds of the oldest batch sent to the receiver hubs and not acknowledged yet, counted from the first send and kept across reconnects. `0` if there are none. A growing value means the sender storage cannot be cleaned up. Available in 8.9.40 and later 8.9 releases.|Node|
 
 ### Cache Metrics
 

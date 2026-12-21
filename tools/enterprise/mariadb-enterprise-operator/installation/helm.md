@@ -121,6 +121,8 @@ helm install mariadb-enterprise-operator \
   mariadb-enterprise-operator/mariadb-enterprise-operator
 ```
 
+In single namespace mode, the chart doesn't install the `webhook` and `cert-controller` components, and the default [agent authentication method](../topologies/data-plane.md#agent-auth-methods) is basic authentication.
+
 ## FIPS mode
 
 To run the operator in [FIPS 140-3 mode](../security/fips.md), set `fips.enabled`. The chart injects `GODEBUG=fips140=on` into the operator:
@@ -311,6 +313,7 @@ helm uninstall mariadb-enterprise-operator-crds
 | pdb.enabled | bool | `false` | Enable PodDisruptionBudget for the controller. |
 | pdb.maxUnavailable | int | `1` | Maximum number of unavailable Pods. You may also give a percentage, like `50%` |
 | podAnnotations | object | `{}` | Annotations to add to controller Pod |
+| podLabels | object | `{}` | Labels to add to controller Pod |
 | podSecurityContext | object | `{}` | Security context to add to controller Pod |
 | pprof.enabled | bool | `false` | Enable the pprof HTTP server. |
 | pprof.port | int | `6060` | The port where the pprof HTTP server listens. |

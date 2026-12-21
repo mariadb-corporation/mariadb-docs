@@ -32,7 +32,7 @@ For more details on replication formats, see [binary log formats](../../../serve
 
 The replicas have an [I/O thread](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-i-o-thread) that receives the binary log events and writes them to the [relay log](../../../server-monitoring-logs/binary-log/relay-log.md). These events are then read by the [SQL thread](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-sql-thread). This thread can apply the changes directly to the local databases. If [parallel replication](mariadb-replication-overview-for-sql-server-users.md#parallel-replication-and-group-commit) is enabled, the SQL thread hands the events to the worker thread, that apply them to the databases. The latter method is recommended for performance reasons.
 
-When a replica cannot apply an event to the local data, the SQL thread stops. This happens, for example, if the event is a row deletion but that row doesn't exist on the replica. There can be several reasons for this, for example non-deterministic statements, or a user deleted the row in the replica. To reduce the risk, it is recommended to set [read\_only](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#read_only) to 1 in the replicas.
+When a replica cannot apply an event to the local data, the SQL thread stops. This happens, for example, if the event is a row deletion but that row doesn't exist on the replica. There can be several reasons for this, for example non-deterministic statements, or a user deleted the row in the replica. To reduce the risk, it is recommended to set [read\_only](../../../variables-and-modes/server-system-variables.md#read_only) to 1 in the replicas.
 
 [SHOW SLAVE STATUS](../../../../reference/sql-statements/administrative-sql-statements/show/show-replica-status.md) has columns named `Slave_SQL_State` and `Slave_IO_State` that show, respectively, if the SQL thread and the IO thread are running. If they are not, the column `Last_IO_Errno` and `Last_IO_Error` (for the IO thread) or `Last_SQL_Errno` and `Last_SQL_Error` (for the SQL thread) show what the problem is.
 
@@ -114,7 +114,7 @@ As a general rule, we want the primary and the replicas to contain exactly the s
 
 To reduce the possible causes of conflicts, the following best practices are recommended:
 
-* Users must not change data in the replica directly. Set [read\_only](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-system-variables.md#read_only) to 1. Note that this won't prevent root from making changes.
+* Users must not change data in the replica directly. Set [read\_only](../../../variables-and-modes/server-system-variables.md#read_only) to 1. Note that this won't prevent root from making changes.
 * Use the same table definitions in the primary and in the replica.
 * Use `ROW` binary log format on the primary.
 

@@ -13,7 +13,7 @@ SmartRouter is the query router of the SmartQuery framework. Based on the type o
 
 For workloads where both transactional and analytical queries are needed, SmartRouter unites the Transactional (OLTP) and Analytical (OLAP) workloads into a single entry point in MaxScale. This allows a MaxScale client to freely mix transactional and analytical queries using the same connection. This is known as Hybrid Transactional and Analytical Processing, HTAP.
 
-The transactional cluster is typically a primary-replica MariaDB deployment fronted by [ReadWriteSplit](maxscale-readwritesplit.md). The analytical cluster can be MariaDB ColumnStore or an Exasol analytics engine — the configuration examples below use ColumnStore, but SmartRouter treats each configured target the same way and routes each query to whichever one answers it fastest.
+The transactional cluster is typically a primary-replica MariaDB deployment fronted by [ReadWriteSplit](maxscale-readwritesplit/README.md). The analytical cluster can be MariaDB ColumnStore or an Exasol analytics engine — the configuration examples below use ColumnStore, but SmartRouter treats each configured target the same way and routes each query to whichever one answers it fastest.
 
 {% hint style="info" %}
 To use Exasol as the analytical cluster, configure it through the [Exasolrouter](maxscale-exasolrouter.md), which is available from MaxScale 25.10.1.
@@ -23,7 +23,7 @@ To use Exasol as the analytical cluster, configure it through the [Exasolrouter]
 
 SmartRouter is configured as a service that either routes to other MaxScale routers or plain servers. Although one can configure SmartRouter to use a plain server directly, we refer to the configured "servers" as clusters.
 
-For details about the standard service parameters, refer to the [Configuration Guide](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md).
+For details about the standard service parameters, refer to the [Configuration Guide](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md).
 
 ### `master`
 
@@ -32,7 +32,7 @@ For details about the standard service parameters, refer to the [Configuration G
 * Dynamic: No
 * Description: Identifies the primary target cluster to which all write operations are directed.
 
-One of the clusters must be designated as the **`master`**. All writes go to the primary cluster, which for all practical purposes should be a primary-replica ReadWriteSplit. This document does not go into details about setting up primary-replica clusters, but suffice to say, that when setting up the ColumnStore servers they should be configured to be replicas of a MariaDB server running an InnoDB engine. The ReadWriteSplit [documentation](maxscale-readwritesplit.md) has more on primary-replica setup.
+One of the clusters must be designated as the **`master`**. All writes go to the primary cluster, which for all practical purposes should be a primary-replica ReadWriteSplit. This document does not go into details about setting up primary-replica clusters, but suffice to say, that when setting up the ColumnStore servers they should be configured to be replicas of a MariaDB server running an InnoDB engine. The ReadWriteSplit [documentation](maxscale-readwritesplit/README.md) has more on primary-replica setup.
 
 #### Example
 
@@ -95,7 +95,7 @@ A complete configuration example can be found at the end of this document.
 This setting is available from MaxScale 26.10.
 {% endhint %}
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
 * Values: `none`, `local`
@@ -115,7 +115,7 @@ does not see the write.
     made by other sessions are not waited for.
 
 The values are the same as the corresponding values of
-[readwritesplit](maxscale-readwritesplit.md#causal_reads). The other values of
+[readwritesplit](maxscale-readwritesplit/readwritesplit-settings.md#causal_reads). The other values of
 that parameter are not supported by SmartRouter.
 
 A change of the value affects only the sessions that are created after the
@@ -127,7 +127,7 @@ change. For details, see [Causal reads](#causal-reads).
 This setting is available from MaxScale 26.10.
 {% endhint %}
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: 10s
@@ -144,7 +144,7 @@ rejected.
 This setting is available from MaxScale 26.10.
 {% endhint %}
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
 * Values: `master`, `stale`, `error`
@@ -174,9 +174,48 @@ This feature is only available in MaxScale 26.10.0 and later.
 {% endtab %}
 {% endtabs %}
 
+### `on_unavailable_target`
+
+{% hint style="info" %}
+This setting is available from MaxScale 26.10.1.
+{% endhint %}
+
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
+* Mandatory: No
+* Dynamic: Yes
+* Values: `error`, `master`
+* Default: `error`
+* Description: Determines whether a query whose cluster is unavailable returns an error or is routed to the master.
+
+What to do with a query when the cluster it should be routed to cannot be
+used, for instance because it is down. This applies both to a query that
+SmartRouter has measured to be fastest on that cluster, and to a query that
+a [routing hint](#routing-hints) routes to it.
+
+* `error`
+  * The query is not run anywhere and the client receives an error (1105,
+    with a message stating that the target is unavailable). The session
+    remains usable.
+* `master`
+  * The query is routed to the master. This can be much more expensive than
+    running the query on the cluster it was intended for. A query that is
+    best handled by an analytical cluster may take minutes or hours on the
+    master, and also burden it. A hinted query that uses SQL that only the
+    intended cluster understands fails with an error from the master.
+
+The default is `error`, as SmartRouter cannot know whether the master can
+run the query at a reasonable cost. If all clusters are MariaDB clusters,
+`master` is the appropriate value.
+
+The measurements are not affected, so once the cluster can be used again,
+the queries are routed to it as before.
+
+A query that SmartRouter has not seen before is not affected by the setting.
+It is run on the clusters that can be used.
+
 ### `eviction_schedule`
 
-* Type: stringlist of [durations](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: stringlist of [durations](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: `2m,5m,10m,20m`
@@ -223,7 +262,7 @@ example by replication, that cluster may not yet have the write. With
 SmartRouter learns the GTID of each write that a session makes from the
 master, using the same session tracking of `last_gtid` as readwritesplit. The
 requirements for the master servers are the same as for the `causal_reads`
-parameter of [readwritesplit](maxscale-readwritesplit.md#causal_reads).
+parameter of [readwritesplit](maxscale-readwritesplit/readwritesplit-settings.md#causal_reads).
 
 Before a read is sent to a cluster other than the master, the GTID of the
 latest write of the session is compared with the GTID position of the
@@ -293,11 +332,92 @@ SmartRouter supports routing hints. Only `route to master` and
 `route to server` hints are supported. In order for hints to be used, you must
 use either the `hintfilter` or the `namedserverfilter`.
 
+If the cluster that a `route to server` hint names cannot be used, the query
+is handled according to [on\_unavailable\_target](#on_unavailable_target).
+
 {% tabs %}
 {% tab title="< 26.10" %}
 This feature is only available in MaxScale 26.10.0 and later.
 {% endtab %}
 {% endtabs %}
+
+## Seeing where a statement was routed
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+A client can ask SmartRouter where the previous statement of the session
+was routed.
+
+```sql
+SELECT @@maxscale_last_route;
+```
+
+SmartRouter answers the statement itself; it is not sent to any cluster.
+The value is the route of the response to the previous statement: the
+name of each service the response passed through, followed by the name
+of the server it came from, separated by `/`. The names are the ones the
+services and the server have in the MaxScale configuration.
+
+```
++-----------------------+
+| @@maxscale_last_route |
++-----------------------+
+| RWS-Column/server3    |
++-----------------------+
+```
+
+* If a query was sent to all clusters to be measured, the value is the
+  route of the response that was returned to the client.
+* A statement that is sent to all clusters, such as `SET` or `USE`,
+  reports the route of the master, as that is the response returned to
+  the client.
+* A statement that fails on a server reports the route it was sent on.
+* The value is `NULL` if no statement has been run, or if SmartRouter
+  did not send the previous statement anywhere but returned an error
+  itself. See
+  [causal\_reads\_on\_timeout](#causal_reads_on_timeout) and
+  [on\_unavailable\_target](#on_unavailable_target).
+* `SELECT @@maxscale_last_route` does not change the value, so repeating
+  it returns the same result.
+* A statement that has no response, such as closing a prepared statement,
+  does not change the value.
+* If a target does not report a server, as is the case with a service
+  using the [Exasolrouter](maxscale-exasolrouter.md) or the
+  [GridGainrouter](maxscale-gridgainrouter.md), the value ends with the
+  name of that service.
+
+The statement must be written exactly as above, with whitespace between
+`SELECT` and the variable. It is not case-sensitive, and surrounding
+whitespace and a terminating semicolon are allowed. Anything else, such as
+an alias, a comment or other columns, causes the statement to be routed
+like any other, and it then fails with an unknown system variable error.
+For the same reason, the statement cannot be used as a prepared statement.
+
+The value ends where the response originated. If a service below
+SmartRouter generates the response itself, for instance an error, the
+value ends with the name of that service and has no server name.
+
+If the name of a service or a server contains a `/`, the levels of the
+value cannot be told apart.
+
+The value is updated only by statements that reach SmartRouter and whose
+response passes through it. A statement that is answered before it
+reaches SmartRouter, for instance from the cache of a
+[Cache](../maxscale-filters/maxscale-cache/README.md) filter of the
+SmartRouter service, does not change the value, and
+`SELECT @@maxscale_last_route` then reports an earlier statement.
+
+## Changing the User
+
+{% hint style="info" %}
+This functionality is available from MaxScale 26.10.1.
+{% endhint %}
+
+When a client changes the user (`COM_CHANGE_USER`), the change is made on
+all targets of the session. If it fails on any of them, the session is
+closed, as its targets would otherwise no longer have the same user.
 
 ## Limitations
 

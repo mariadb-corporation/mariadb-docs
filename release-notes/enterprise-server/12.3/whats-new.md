@@ -161,6 +161,7 @@ The available hints cover:
 ## Binary Logging and Replication
 
 * **InnoDB-based binary log**: binary log events can now be written to InnoDB-managed, page-structured files (`.ibb`) that are integrated with InnoDB's redo log and crash recovery, removing the costly two-phase commit between the binary log and InnoDB. It is selected at startup with the read-only [binlog\_storage\_engine](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#binlog_storage_engine) option and is only available for engines that support it. Related settings are [binlog\_directory](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#binlog_directory) and [innodb\_binlog\_state\_interval](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#innodb_binlog_state_interval)
+* **Semisynchronous replication with the InnoDB-based binary log**: from MariaDB Enterprise Server 12.3.4-2, semisynchronous replication works when the primary uses the InnoDB-based binary log. Only the `AFTER_COMMIT` wait point is available, and semisynchronous replicas must also run Enterprise Server 12.3.4-2 or later; replication to Community Server 12.3 works only asynchronously. See [Using Semisynchronous Replication with the InnoDB-Based Binary Log](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/semisynchronous-replication#using-semisynchronous-replication-with-the-innodb-based-binary-log) ([MENT-2876](https://jira.mariadb.org/browse/MENT-2876))
 * **Fragmented row events**: row events larger than `max_packet_size` are split rather than failing, controlled by [binlog\_row\_event\_fragment\_threshold](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#binlog_row_event_fragment_threshold)
 * **Predictable temporary tables in replication**: [create\_tmp\_table\_binlog\_formats](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/ha-and-performance/standard-replication/replication-and-binary-log-system-variables#create_tmp_table_binlog_formats) makes the binary logging of temporary table creation and use explicit rather than format-dependent
 * **Configurable replication TLS defaults**: the `MASTER_SSL_*` settings used by `CHANGE MASTER` can be given server defaults, so each replica does not have to repeat them
@@ -247,7 +248,7 @@ MariaDB Enterprise Server 12.3 is not a rebuild of Community Server 12.3. The di
 | Videx storage engine                               | Not shipped            | Available                   |
 | Sphinx, OQGraph, Mroonga storage engines           | Not shipped            | Available                   |
 
-For the full list of differences, see [MariaDB Enterprise Server Differences](../about/mariadb-enterprise-server-differences/).
+For the full list of differences, see [MariaDB Enterprise Server Differences](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/editions-and-compatibility/mariadb-enterprise-server-differences).
 
 ## New System and Status Variables
 
@@ -279,6 +280,26 @@ The following deprecated system variables have been removed:
 * [big\_tables](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#big_tables)
 * [large\_page\_size](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#large_page_size)
 * [storage\_engine](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#storage_engine)
+
+## Security Vulnerabilities (CVE) Fixed in MariaDB Enterprise Server 12.3
+
+For a complete list of security vulnerabilities (CVE) fixed across all versions of MariaDB Enterprise Server, see the [Security Vulnerabilities Fixed in MariaDB Enterprise Server](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/security/cve/enterprise-server) page.
+
+| CVE ID (with cve.org link)                                        | CVSS base score (v3.1) | Enterprise Server 12.3 Release |
+| ----------------------------------------------------------------- | ---------------------- | ------------------------------ |
+| [CVE-2026-101608](https://www.cve.org/CVERecord?id=CVE-2026-101608) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101614](https://www.cve.org/CVERecord?id=CVE-2026-101614) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101615](https://www.cve.org/CVERecord?id=CVE-2026-101615) | 4.4                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101617](https://www.cve.org/CVERecord?id=CVE-2026-101617) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101618](https://www.cve.org/CVERecord?id=CVE-2026-101618) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101619](https://www.cve.org/CVERecord?id=CVE-2026-101619) | 4.9                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101679](https://www.cve.org/CVERecord?id=CVE-2026-101679) | 7.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101725](https://www.cve.org/CVERecord?id=CVE-2026-101725) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101747](https://www.cve.org/CVERecord?id=CVE-2026-101747) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101775](https://www.cve.org/CVERecord?id=CVE-2026-101775) | 7.4                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101794](https://www.cve.org/CVERecord?id=CVE-2026-101794) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101796](https://www.cve.org/CVERecord?id=CVE-2026-101796) | 7.5                    | [12.3.4-2](12.3.4-2.md)        |
+| [CVE-2026-101802](https://www.cve.org/CVERecord?id=CVE-2026-101802) | 6.5                    | [12.3.4-2](12.3.4-2.md)        |
 
 ## Available Versions
 

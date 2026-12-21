@@ -106,6 +106,16 @@ spec:
   sourceNamespace: openshift-marketplace
 ```
 
+## MaxScale license
+
+MaxScale Enterprise 26.10 and later requires a license key. With an OLM installation, the operator looks for a default license in a `Secret` named `enterprise-license-key`, with a `license` key, in the namespace where the operator is installed (`openshift-operators` for an [installation in all namespaces](#installation-in-all-namespaces)):
+
+```sh
+oc create secret generic enterprise-license-key --from-literal=license=<key> -n openshift-operators
+```
+
+Alternatively, set `spec.licenseSecretKeyRef` on each `MaxScale` resource. Refer to the [MaxScale documentation](../topologies/maxscale.md#licensing) for further details.
+
 ## Release channels
 
 We maintain support across a variety of OpenShift channels to ensure compatibility with different release schedules and stability requirements. Below, you will find an overview of the specific OpenShift channels we support.
@@ -138,16 +148,22 @@ Updates are fully managed by OLM and controlled by the `installPlanApproval` fie
 
 ## Uninstalling
 
-The first step for uninstalling the operator is to delete the `Subscription` object. This will not remove the operator, but it will stop OLM from managing the operator:
+First, look up the name of the `ClusterServiceVersion` (CSV) object that OLM created for the installed operator version. It has the form `mariadb-enterprise-operator.v<version>`, for example `mariadb-enterprise-operator.v26.10.0`. Run the commands in the namespace of the `Subscription`, or add `-n <namespace>`:
+
+```sh
+oc get subscription mariadb-enterprise-operator -o jsonpath='{.status.installedCSV}'
+```
+
+Then delete the `Subscription` object. This doesn't remove the operator, but it stops OLM from managing it:
 
 ```sh
 oc delete subscription mariadb-enterprise-operator
 ```
 
-After that, you can uninstall the `ClusterServiceVersion` (CSV) object that was created by OLM. This will remove the operator from the cluster:
+Finally, delete the CSV, using the name from the first step. This removes the operator from the cluster:
 
 ```sh
-oc delete clusterserviceversion mariadb-enterprise-operator.v1.0.0
+oc delete clusterserviceversion mariadb-enterprise-operator.v<version>
 ```
 
 ## OpenShift console

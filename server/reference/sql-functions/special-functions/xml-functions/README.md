@@ -24,7 +24,7 @@ SELECT ExtractValue('<a><b>x</b><b>y</b></a>', '/a/b[2]') AS extracted,
 +-----------+-----------------+
 ```
 
-The [Feature\_xml](../../../../ha-and-performance/optimization-and-tuning/system-variables/server-status-variables.md#feature_xml) status variable counts how often these functions have been used.
+The [Feature\_xml](../../../../server-management/variables-and-modes/server-status-variables.md#feature_xml) status variable counts how often these functions have been used.
 
 ## Other XML Features
 

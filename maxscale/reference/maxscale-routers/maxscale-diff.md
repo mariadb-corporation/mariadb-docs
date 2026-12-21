@@ -23,14 +23,42 @@ Diff collects latency information separately for each _canonical statement_, whi
 
 Before starting to register histogram data, Diff will collect [samples](maxscale-diff.md#samples) from _main_ that will be used for defining the edges and the number of bins of the histogram.
 
+Samples are collected per canonical statement and when Diff is stopped, there will be _no_
+results for a canonical statement unless more requests matching it have been received than
+specified by [samples](maxscale-diff.md#samples).
+
+Due to inherent network jitter and fluctuating server loads, execution times can vary
+significantly even between identical requests. Consequently, the result of Diff is only
+meaningful in a statistical sense. To account for intermittent anomalies and environmental
+noise, each request should be executed across a large enough sample size to ensure the
+results represent a true performance trend rather than a momentary spike.
+
 ### Discrepancies
 
 The responses from _main_ and _other_ are considered to be different
 
-* if the checksum of the response from _main_ and \*other differ, or
-* if the response time of \_other\* is outside the boundaries of the histogram edges calculated from the samples from _main_.
+* if the checksum of the response from _main_ and _other_ differ, or
+* if the response time of _other_ is outside the boundaries of the histogram edges calculated from the samples from _main_.
 
 A difference in the response time of individual queries is not a meaningful criteria, as there for varying reasons (e.g. network traffic) can be a significant amount of variance in the results. It would only always cause a large number of false positives.
+
+### Prepared Statements
+
+{% hint style="info" %}This functionality is available from MaxScale 25.10.3.{% endhint %}
+
+Diff collects information about prepared statements the same way it
+collects information about literal statements. In the logged data,
+the SQL of prepared statements is prepended with a tag denoting the
+binary protocol packet they are related to.
+
+```json
+     "sql": "PREPARE: SELECT ?",
+     ...
+     "sql": "EXECUTE: SELECT 42",
+```
+
+The former relates to a `COM_STMT_PREPARE` packet and the latter to
+a `COM_STMT_EXECUTE` packet.
 
 ### EXPLAIN
 
@@ -92,9 +120,17 @@ port=3306
 protocol=mariadbbackend
 ```
 
-Note that this server must **not** be added to the service that uses the original server. That is, in this example, `MariaDB_112` must not be added to the service `MyService`.
+Note that this server must **not** be added to the service that uses the original server.
+That is, in this example, `MariaDB_112` must not be added to the service `MyService`.
 
-The new server can be added to the monitor used for monitoring the servers of the service, but that is not necessary. However, unless it is added, `maxctrl list servers` will show the server as being down.
+Like this, without being monitored, `maxctrl list servers` will show the server as being
+_Down_. That does not matter as the server will only be used directly by Diff. The server
+should **not** be added to the monitor of the servers of the service, as that could,
+in case of a failover, even lead to it being chosen as the new primary.
+
+The server should **not** be added to a _dedicated_ monitor either, as that will cause
+it to be regarded as a _primary_, which will interfere with the routing of the actual
+service.
 
 With these steps Diff is ready to be used.
 
@@ -373,7 +409,7 @@ Instead of an `explain` object, there may be an `explained_by` array, containing
 
 ## Mode
 
-Diff can run in a read-only or read-write mode and the mode is deduced from the replication relationship between _main_ and\_other\_.
+Diff can run in a read-only or read-write mode and the mode is deduced from the replication relationship between _main_ and _other_.
 
 If _other_ replicates from _main_, it is assumed that _main_ is the primary. In this case Diff will, when started, stop the replication from _main_ to _other_. When the comparison ends Diff will, depending on the value of [reset\_replication](maxscale-diff.md#reset_replication) either reset the replication from _main_ to _other_ or leave the situation as it is.
 
@@ -390,7 +426,7 @@ If the replication relationship between _main_ and _other_ is anything else, Dif
 * Dynamic: No
 * Description: Specifies the primary server from which query results are returned to the client.
 
-The main target from which results are returned to the client. Must be a server and must be one of the servers listed in [targets](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#targets).
+The main target from which results are returned to the client. Must be a server and must be one of the servers listed in [targets](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/service-settings.md#targets).
 
 If the connection to the main target cannot be created or is lost mid-session, the client connection will be closed.
 
@@ -405,7 +441,7 @@ Specifies the service Diff will modify.
 
 ### `explain`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
 * Values: `none`, `other`, \`both'
@@ -426,7 +462,7 @@ Specifies how many times at most a particular canonical statement is EXPLAINed d
 
 ### `explain_period`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: Yes
 * Default: 15m
@@ -446,7 +482,7 @@ Specifies the maximum number of requests _other_ may be lagging behind _main_ be
 
 ### `on_error`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
 * Values: `close`, `ignore`
@@ -469,7 +505,7 @@ Specifies the percentile of samples that will be considered when calculating the
 
 ### `qps_window`
 
-* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#durations)
+* Type: [duration](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#durations)
 * Mandatory: No
 * Dynamic: No
 * Default: 15m
@@ -479,24 +515,24 @@ Specifies the size of the sliding window during which QPS is calculated and stor
 
 ### `report`
 
-* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#enumerations)
+* Type: [enum](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#enumerations)
 * Mandatory: No
 * Dynamic: Yes
 * Values: `always`, `on_discrepancy`, `never`
 * Default: `on_discrepancy`
 * Description: Defines when results from main and other executions are logged: always, on discrepancy, or never.
 
-Specifies when the results of executing a statement on _other_ and _main_ should be logged; _always_, when there is a significant difference or\_never\_.
+Specifies when the results of executing a statement on _other_ and _main_ should be logged; _always_, when there is a significant difference or _never_.
 
 ### `reset_replication`
 
-* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#booleans)
+* Type: [boolean](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/README.md#booleans)
 * Mandatory: No
 * Dynamic: Yes
-* Default: `true`
+* Default: `true` (MaxScale < 25.10.3), `false` (MaxScale >= 25.10.3).
 * Description: Controls whether replication on other is reset and restarted after a read-write Diff session completes.
 
-If Diff has started in read-write mode and the value of`reset_replication` is `true`, when the comparison ends it will execute the following on _other_:
+If Diff has started in read-write mode and the value of `reset_replication` is `true`, when the comparison ends it will execute the following on _other_:
 
 ```
 RESET SLAVE
@@ -505,7 +541,7 @@ START SLAVE
 
 If Diff has started in read-only mode, the value of `reset_replication` will be ignored.
 
-Note that since Diff writes updates directly to both _main_ and\_other\_ there is no guarantee that it will be possible to simply start the replication. Especially not if `gtid_strict_mode` is on.
+Note that since Diff writes updates directly to both _main_ and _other_ there is no guarantee that it will be possible to simply start the replication. Especially not if `gtid_strict_mode` is on.
 
 ### `retain_faster_statements`
 
@@ -530,9 +566,9 @@ Specifies the number of faster statements that are retained in memory. The state
 * Type: count
 * Mandatory: No
 * Dynamic: Yes
-* Min: 100
-* Default: 1000
-* Description: Defines the number of samples collected to determine histrogram bin edges and counts.
+* Min: 100 (MaxScale < 25.10.3), 10 (MaxScale >= 25.10.3)
+* Default: 1000 (MaxScale < 25.10.3), 100 (MaxScale >= 25.10.3)
+* Description: Defines the number of samples collected to determine histogram bin edges and counts.
 
 Specifies the number of samples that will be collected in order to define the edges and number of bins of the histograms.
 
@@ -540,7 +576,7 @@ Specifies the number of samples that will be collected in order to define the ed
 
 Diff is not capable of adapting to any changes made in the cluster configuration. For instance, if Diff starts up in read-only mode and _main_ is subsequently made _primary_, Diff will not sever the replication from _main_ to _other_. The result will be that _other_ receives the same writes twice; once via the replication from the server it is replicating from and once when Diff executes the same writes.
 
-Diff is not compatible with [configuration synchronization](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide.md#configuration-synchronization). If _configuration synchronization_ is enabled, an attempt to create a Diff router will fail.
+Diff is not compatible with [configuration synchronization](../../maxscale-management/deployment/installation-and-configuration/maxscale-configuration-guide/runtime-configuration-changes.md#configuration-synchronization). If _configuration synchronization_ is enabled, an attempt to create a Diff router will fail.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

@@ -2,16 +2,16 @@
 description: >-
   Performance-related ColumnStore.xml settings for MariaDB ColumnStore,
   including NumBlocksPct cache size and TotalUmMemory limits, edited via
-  getConfig and setConfig on the PM1 node.
+  mcsGetConfig and mcsSetConfig on the PM1 node.
 ---
 
 # Performance Related Configuration Settings
 
 A number of system configuration variables exist to allow fine tuning of the system to suit the physical hardware and query characteristics. In general the default values will work relatively well for many cases.
 
-The configuration parameters are maintained in the `/etc/Columnstore.xml` file. In a multiple server deployment these should only be edited on the PM1 server as this will be automatically replicated to other servers by the system. A system restart will be required for the configuration change to take affect.
+The configuration parameters are maintained in the `/etc/columnstore/Columnstore.xml` file. In a multiple server deployment these should only be edited on the PM1 server as this will be automatically replicated to other servers by the system. A system restart will be required for the configuration change to take affect.
 
-Convenience utility programs _getConfig_ and _setConfig_ are available to safely update the ColumnStore.xml without needing to be comfortable with editing XML files. The -h argument will display usage information.
+Convenience utility programs `mcsGetConfig` and `mcsSetConfig` are available to safely update `Columnstore.xml` without needing to be comfortable with editing XML files. The -h argument will display usage information.
 
 ## Memory Management
 
@@ -20,15 +20,15 @@ Convenience utility programs _getConfig_ and _setConfig_ are available to safely
 {% tabs %}
 {% tab title="Current" %}
 {% hint style="info" %}
-From MariaDB 23.10:
+From ColumnStore 23.10.4:
 {% endhint %}
 
-The `NumBlocksPct` configuration parameter specifies the percentage of physical memory to utilize for disk block caching. The default value is 25, to ensure enough physical memory.
+The `NumBlocksPct` configuration parameter specifies the percentage of physical memory to utilize for disk block caching. The default value is 20, to ensure enough physical memory.
 {% endtab %}
 
-{% tab title="< 23.10" %}
+{% tab title="< 23.10.4" %}
 {% hint style="info" %}
-Before MariaDB 23.10:
+Before ColumnStore 23.10.4:
 {% endhint %}
 
 The `NumBlocksPct` configuration parameter specifies the percentage of physical memory to utilize for disk block caching. The default value is 50, to ensure enough physical memory.
@@ -40,24 +40,28 @@ The `NumBlocksPct` configuration parameter specifies the percentage of physical 
 {% tabs %}
 {% tab title="Current" %}
 {% hint style="info" %}
-From MariaDB 23.10:
+From ColumnStore 23.10.4:
 {% endhint %}
 
-The `TotalUmMemory` configuration parameter specifies the percentage of physical memory to utilize for joins, intermediate results and set operations. This specifies an upper limit for small table results in joins rather than a pre-allocation of memory. The default value is 50.
+The `TotalUmMemory` configuration parameter specifies the percentage of physical memory to utilize for joins, intermediate results and set operations. This specifies an upper limit for small table results in joins rather than a pre-allocation of memory. The default value is 65%.
 {% endtab %}
 
-{% tab title="< 23.10" %}
+{% tab title="< 23.10.4" %}
 {% hint style="info" %}
-Before MariaDB 23.10:
+Before ColumnStore 23.10.4:
 {% endhint %}
 
-The `TotalUmMemory` configuration parameter specifies the percentage of physical memory to utilize for joins, intermediate results and set operations. This specifies an upper limit for small table results in joins rather than a pre-allocation of memory. The default value is 25.
+The `TotalUmMemory` configuration parameter specifies the percentage of physical memory to utilize for joins, intermediate results and set operations. This specifies an upper limit for small table results in joins rather than a pre-allocation of memory. The default value is 25%.
 {% endtab %}
 {% endtabs %}
 
+{% hint style="info" %}
+Upgrading ColumnStore keeps your existing `Columnstore.xml`, so a system upgraded from a release before 23.10.4 keeps its old values (`NumBlocksPct` 50 and `TotalUmMemory` 25%) until you change them.
+{% endhint %}
+
 ### Memory Requirements
 
-In a single server or combined deployment, the sum of `NumBlocksPct` and `TotalUmMemory` should typically not exceed 75% of physical memory. With very large memory servers this could be raised but the key point is to leave enough memory for other processes including `mariadbd`.
+In a single server or combined deployment, `NumBlocksPct` and `TotalUmMemory` together can claim a large share of physical memory. With the current defaults (20 and 65%), they sum to 85%, and with the earlier defaults (50 and 25%) they sum to 75%. The key point is to leave enough memory for other processes including `mariadbd`.
 
 {% hint style="info" %}
 From version 1.2.2, these can be set to static numeric limits instead of percentages by entering a number with 'M' or 'G' at the end to signify MiB or GiB.
@@ -67,15 +71,15 @@ From version 1.2.2, these can be set to static numeric limits instead of percent
 
 When a MariaDB server runs both ColumnStore and InnoDB engines, the traditional rule of dedicating 75-80% of total RAM to the `innodb_buffer_pool_size` is outdated and can trigger the Linux Out-Of-Memory (OOM) killer.
 
-By default, ColumnStore utilizes 75% of the system's available RAM (50% for `NumBlocksPct` and 25% for `TotalUmMemory`). You must ensure that the combined memory allocated to ColumnStore and InnoDB does not exceed your system's total memory, leaving adequate room for the operating system and other overhead.
+By default, ColumnStore can use up to 85% of the system's available RAM on a new installation (20% for `NumBlocksPct` and 65% for `TotalUmMemory`, from ColumnStore 23.10.4). A system upgraded from an earlier release keeps its old values of 75% (50% and 25%). Check the values your system actually uses with `mcsGetConfig`. You must ensure that the combined memory allocated to ColumnStore and InnoDB does not exceed your system's total memory, leaving adequate room for the operating system and other overhead.
 
-**Example Sizing (256GB RAM Server):**
+**Example Sizing (256GB RAM Server with the current defaults):**
 
 * **Total RAM:** 256GB
-* **ColumnStore Allocation:** \~192GB (75% default)
-* **Remaining RAM:** 64GB
+* **ColumnStore Allocation:** \~218GB (85%: 20% + 65%)
+* **Remaining RAM:** \~38GB
 
-In this scenario, you should set `innodb_buffer_pool_size` to **32GB**, leaving the remaining **32GB** for the OS and other system overhead.
+The remaining \~38GB has to cover `innodb_buffer_pool_size`, the operating system, and other overhead. If that is not enough, lower `NumBlocksPct` or `TotalUmMemory` with `mcsSetConfig` before you size the InnoDB buffer pool.
 
 **Validation:** To prevent OOM issues, you must validate that the total memory allocation is less than the memory available to the machine. Verify that the sum of the following configurations is strictly less than your total server memory (checked via `free -g`):
 

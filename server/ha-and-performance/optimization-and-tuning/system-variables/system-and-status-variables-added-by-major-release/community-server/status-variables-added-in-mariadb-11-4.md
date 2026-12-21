@@ -1,6 +1,6 @@
 # Status Variables Added in MariaDB 11.4
 
-This is a list of [status variables](../../server-status-variables.md) that were added in the [MariaDB 11.4](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.4/what-is-mariadb-114) series.
+This is a list of [status variables](../../../../../server-management/variables-and-modes/server-status-variables.md) that were added in the [MariaDB 11.4](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/11.4/what-is-mariadb-114) series.
 
 | Variable                                                                                                                         | Added                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |

@@ -1,7 +1,7 @@
 ---
 description: >-
   Managing MariaDB ColumnStore involves setup, configuration, and tools like
-  mcsadmin and cpimport for efficient analytics.
+  the mcs command-line tool and cpimport for efficient analytics.
 icon: gear
 ---
 

@@ -1,10 +1,10 @@
 # Status Variables Added in MariaDB 11.5
 
-This is a list of [status variables](../../server-status-variables.md) that were added in the [MariaDB 11.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/what-is-mariadb-115) series.
+This is a list of [status variables](../../../../../server-management/variables-and-modes/server-status-variables.md) that were added in the [MariaDB 11.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/what-is-mariadb-115) series.
 
 | Variable                                                                                                      | Added                                                                                                      |
 | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [max\_tmp\_space\_used](../../server-status-variables.md#max_tmp_space_used)                                  | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
+| [max\_tmp\_space\_used](../../../../../server-management/variables-and-modes/server-status-variables.md#max_tmp_space_used)                                  | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
 | [Innodb\_async\_reads\_pending](../../innodb-status-variables.md#innodb_async_reads_pending)                  | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
 | [Innodb\_async\_reads\_queue\_size](../../innodb-status-variables.md#innodb_async_reads_queue_size)           | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
 | [Innodb\_async\_reads\_tasks\_running](../../innodb-status-variables.md#innodb_async_reads_tasks_running)     | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
@@ -17,7 +17,7 @@ This is a list of [status variables](../../server-status-variables.md) that were
 | [Innodb\_async\_writes\_total\_enqueues](../../innodb-status-variables.md#innodb_async_writes_total_enqueues) | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
 | [Innodb\_async\_writes\_total\_count](../../innodb-status-variables.md#innodb_async_writes_total_count)       | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
 | [Innodb\_async\_writes\_wait\_slot\_sec](../../innodb-status-variables.md#innodb_async_writes_wait_slot_sec)  | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
-| [tmp\_space\_used](../../server-status-variables.md#tmp_space_used)                                           | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
+| [tmp\_space\_used](../../../../../server-management/variables-and-modes/server-status-variables.md#tmp_space_used)                                           | [MariaDB 11.5.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/11.5.0) |
 
 ## See Also
 

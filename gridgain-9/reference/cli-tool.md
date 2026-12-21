@@ -495,7 +495,7 @@ Cluster was initialized successfully.
 Renames an already-initialized cluster. The cluster keeps its identity (cluster ID, metastorage state, data); only the human-readable name is updated.
 
 {% hint style="info" %}
-This command requires the `RENAME_CLUSTER` privilege. See [User Permissions and Roles](../security/user-permissions-and-roles.md).
+This command requires the `RENAME_CLUSTER` privilege. See [User Permissions and Roles](../security/authentication-and-authorization/user-permissions-and-roles.md).
 {% endhint %}
 
 **Syntax**
@@ -1445,6 +1445,8 @@ node unit list --status=DEPLOYED myunit
 
 Inspects the structure of a deployed unit, allowing you to view the contents and file structure of a specific deployment unit version.
 
+When security is enabled, the user needs the `READ_UNIT` privilege. For details, see [User Permissions and Roles](../security/authentication-and-authorization/user-permissions-and-roles.md#code-deployment).
+
 **Syntax**
 
 ```
@@ -1610,7 +1612,7 @@ recovery partitions states --local --zones=default
 
 ### recovery cluster reset
 
-Initiates recovery of the CMG and/or Metastorage group. This command can be used to recover from a permanent loss of the majority of the corresponding group(s). See the [disaster recovery](../gridgain9-management/disaster-recovery/system-groups-recovery.md) documentation for details.
+Initiates recovery of the CMG and/or Metastorage group. This command can be used to recover from a permanent loss of the majority of the corresponding group(s). See the [disaster recovery](../gridgain9-management/backup-and-replication/disaster-recovery/system-groups-recovery.md) documentation for details.
 
 **Syntax**
 
@@ -1941,7 +1943,7 @@ role privilege grant --to=<roleName> --action=<action> [--on=<object>] [--url=<c
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `‑‑to` | Option | Yes | To role name (comma-separated). |
-| `‑‑action` | Option | Yes | Action (comma-separated). |
+| `‑‑action` | Option | Yes | Action (comma-separated). The CLI does not accept the following actions: `CHANGE_JOB_PRIORITY`, `CHECK_PITR`, `CREATE_SCHEMA`, `DROP_SCHEMA`, `EXECUTE_SQL`, `GET_JOB_STATE`, `GET_SQL_QUERY_STATE`, `GET_TRANSACTION_STATE`, `KILL_QUERY`, `KILL_TRANSACTION`, `MANAGE_CDC`, `MANAGE_DCR`, `RESET_DISTRIBUTION_STATE`, `RESET_PARTITIONS`, `RESTART_PARTITIONS`, `RESTORE_PITR`, `REVOKE_TOKEN`, `ROLLING_UPGRADE`. Grant or revoke them with SQL (`GRANT PRIVILEGES`, `REVOKE PRIVILEGES`) or the REST API. |
 | `‑‑on` | Option | No | Object. If target object name has no dot(`STATICDATA`), its interpreted as a **schema** name. If it has one dot (`STATICDATA.Customer`), its interpreted as `"SCHEMA"."TABLE"`. Wildcards are not supported, only canonical SQL identifiers are accepted. Use **double quotes** for mixed-case or non-standard identifiers (`"StaticData"."Customer"`). |
 | `‑‑url` | Option | No | URL of cluster endpoint. |
 | `‑‑profile` | Option | No | Local CLI profile name. |
@@ -1976,7 +1978,7 @@ role privilege revoke --from=<roleName> --action=<action> [--on=<object>] [--url
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `‑‑from` | Option | Yes | From role (comma-separated). |
-| `‑‑action` | Option | Yes | Action (comma-separated). |
+| `‑‑action` | Option | Yes | Action (comma-separated). The CLI does not accept the following actions: `CHANGE_JOB_PRIORITY`, `CHECK_PITR`, `CREATE_SCHEMA`, `DROP_SCHEMA`, `EXECUTE_SQL`, `GET_JOB_STATE`, `GET_SQL_QUERY_STATE`, `GET_TRANSACTION_STATE`, `KILL_QUERY`, `KILL_TRANSACTION`, `MANAGE_CDC`, `MANAGE_DCR`, `RESET_DISTRIBUTION_STATE`, `RESET_PARTITIONS`, `RESTART_PARTITIONS`, `RESTORE_PITR`, `REVOKE_TOKEN`, `ROLLING_UPGRADE`. Grant or revoke them with SQL (`GRANT PRIVILEGES`, `REVOKE PRIVILEGES`) or the REST API. |
 | `‑‑on` | Option | No | Object. If target object name has no dot(`STATICDATA`), its interpreted as a **schema** name. If it has one dot (`STATICDATA.Customer`), its interpreted as `"SCHEMA"."TABLE"`. Wildcards are not supported, only canonical SQL identifiers are accepted. Use **double quotes** for mixed-case or non-standard identifiers (`"StaticData"."Customer"`). |
 | `‑‑url` | Option | No | URL of cluster endpoint. |
 | `‑‑profile` | Option | No | Local CLI profile name. |
@@ -2643,7 +2645,7 @@ These commands help you manage the license on a running cluster.
 
 Updates license.
 
-When security is enabled, the user needs the `MANAGE_LICENSE` privilege. For details, see [User Permissions and Roles](../security/user-permissions-and-roles.md#cluster-management).
+When security is enabled, the user needs the `MANAGE_LICENSE` privilege. For details, see [User Permissions and Roles](../security/authentication-and-authorization/user-permissions-and-roles.md#cluster-management).
 
 **Syntax**
 
@@ -2712,7 +2714,7 @@ These commands help you manage rolling updates for cluster upgrades.
 
 ### upgrade start
 
-Starts rolling upgrade process.
+Starts rolling upgrade process. After the upgrade starts, you cannot cancel it.
 
 **Syntax**
 
@@ -2775,32 +2777,7 @@ This command produces no output on success.
 
 ### upgrade cancel
 
-Cancels rolling upgrade process.
-
-**Syntax**
-
-```
-upgrade cancel [--plain] [--url=<clusterUrl>] [--profile=<profileName>] [--verbose]
-```
-
-**Parameters**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `‑‑plain` | Flag | No | Display output with plain formatting. |
-| `‑‑url` | Option | No | URL of cluster endpoint. |
-| `‑‑profile` | Option | No | Local CLI profile name. |
-| `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
-
-**Example**
-
-```bash
-upgrade cancel
-```
-
-{% hint style="info" %}
-This command produces no output on success.
-{% endhint %}
+Not supported. Cancelling a rolling upgrade is disabled in GridGain 9.1.16 and later. Use [`upgrade commit`](#upgrade-commit) to complete the upgrade.
 
 ---
 

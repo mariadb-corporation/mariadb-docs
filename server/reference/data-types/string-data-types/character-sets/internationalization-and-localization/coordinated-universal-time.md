@@ -9,7 +9,7 @@ description: >-
 
 UTC stands for Coordinated Universal Time. It is the world standard for regulating time.
 
-MariaDB stores values internally in UTC, converting them to the required time zone as required.
+MariaDB stores [TIMESTAMP](../../../date-and-time-data-types/timestamp.md) values internally in UTC, converting them to and from the session time zone. `DATETIME`, `DATE`, and `TIME` values are stored as given, without time zone conversion.
 
 In general terms it is equivalent to Greenwich Mean Time (GMT), but UTC is used in technical contexts, as it is precisely defined at the subsecond level.
 

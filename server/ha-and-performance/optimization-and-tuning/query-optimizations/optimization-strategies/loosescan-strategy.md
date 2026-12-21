@@ -30,8 +30,8 @@ MariaDB [world]> EXPLAIN SELECT * FROM Country WHERE Country.code IN
 +----+-------------+-----------+--------+---------------+--------------+---------+------------------------------+------+-------------------------------------+
 | id | select_type | table     | type   | possible_keys | key          | key_len | ref                          | rows | Extra                               |
 +----+-------------+-----------+--------+---------------+--------------+---------+------------------------------+------+-------------------------------------+
-|  1 | PRIMARY     | Satellite | index  | country_code  | country_code | 9       | NULL                         |  932 | Using where; Using index; LooseScan |
-|  1 | PRIMARY     | Country   | eq_ref | PRIMARY       | PRIMARY      | 3       | world.Satellite.country_code |    1 | Using index condition               |
+|  1 | PRIMARY     | Satellite | index  | country_code  | country_code | 9       | NULL                         | 932  | Using where; Using index; LooseScan |
+|  1 | PRIMARY     | Country   | eq_ref | PRIMARY       | PRIMARY      | 3       | world.Satellite.country_code | 1    | Using index condition               |
 +----+-------------+-----------+--------+---------------+--------------+---------+------------------------------+------+-------------------------------------+
 ```
 
@@ -51,7 +51,7 @@ expr IN (SELECT tbl.keypart2 FROM tbl WHERE tbl.keypart1=const AND ...)
 ```
 
 * LooseScan can handle correlated subqueries
-* LooseScan can be switched off by setting the `loosescan=off` flag in the [optimizer\_switch](../../system-variables/server-system-variables.md#optimizer_switch) variable.
+* LooseScan can be switched off by setting the `loosescan=off` flag in the [optimizer\_switch](../../../../server-management/variables-and-modes/server-system-variables.md#optimizer_switch) variable.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

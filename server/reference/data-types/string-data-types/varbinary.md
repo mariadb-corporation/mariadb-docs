@@ -33,7 +33,7 @@ If you attempt to insert a value other than an empty string, MariaDB returns an 
 
 ### Oracle Mode
 
-In [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle), `RAW` is a synonym for `VARBINARY`.
+In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), `RAW` is a synonym for `VARBINARY`.
 
 ## Examples
 
@@ -41,6 +41,8 @@ Inserting too many characters, first with strict mode off, then with it on:
 
 ```sql
 CREATE TABLE varbins (a VARBINARY(10));
+
+SET sql_mode='';
 
 INSERT INTO varbins VALUES('12345678901');
 Query OK, 1 row affected, 1 warning (0.04 sec)
@@ -150,7 +152,7 @@ ERROR 1406 (22001): Data too long for column 'example' at row 1
 
 * [VARCHAR](varchar.md)
 * [Data Type Storage Requirements](../data-type-storage-requirements.md)
-* [Oracle mode](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/about/compatibility-and-differences/sql_modeoracle)
+* [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md)
 
 <sub>_This page is licensed: GPLv2, originally from_</sub> [<sub>_fill\_help\_tables.sql_</sub>](https://github.com/MariaDB/server/blob/main/scripts/fill_help_tables.sql)
 

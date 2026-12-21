@@ -15,7 +15,7 @@ EXPLAIN PARTITIONS SELECT * FROM orders WHERE id < 15000000;
 +------+-------------+--------+------------+-------+---------------+---------+---------+------+------+-------------+
 | id   | select_type | table  | partitions | type  | possible_keys | key     | key_len | ref  | rows | Extra       |
 +------+-------------+--------+------------+-------+---------------+---------+---------+------+------+-------------+
-|    1 | SIMPLE      | orders | p0,p1      | range | PRIMARY       | PRIMARY | 4       | NULL |    2 | Using where |
+|    1 | SIMPLE      | orders | p0,p1      | range | PRIMARY       | PRIMARY | 4       | NULL | 2    | Using where |
 +------+-------------+--------+------------+-------+---------------+---------+---------+------+------+-------------+
 ```
 
