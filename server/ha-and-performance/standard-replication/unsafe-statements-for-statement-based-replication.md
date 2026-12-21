@@ -74,7 +74,7 @@ The following statements are regarded as unsafe:
 
 In some cases, an unsafe statement returns an error instead of a warning or a switch to row-based logging:
 
-* When the binary log is enabled, the binary logging format is `STATEMENT` and [log\_bin\_trust\_function\_creators](replication-and-binary-log-system-variables.md#log_bin_trust_function_creators) is `OFF`, a [stored function](../../server-usage/stored-routines/stored-functions/) that is not declared `DETERMINISTIC` and is declared `CONTAINS SQL` or `MODIFIES SQL DATA` returns an error. MariaDB relies on the declared characteristics and does not check them against the function body. See [Binary Logging of Stored Routines](../../server-usage/stored-routines/binary-logging-of-stored-routines.md).
+* When the binary log is enabled, the binary logging format is `STATEMENT` and [log\_bin\_trust\_function\_creators](replication-and-binary-log-system-variables.md#log_bin_trust_function_creators) is `OFF`, a [stored function](../../server-usage/stored-routines/stored-functions/) that is not declared `DETERMINISTIC` and is declared `CONTAINS SQL` (the default when no data-access clause is given) or `MODIFIES SQL DATA` returns an error. MariaDB relies on the declared characteristics and does not check them against the function body. See [Binary Logging of Stored Routines](../../server-usage/stored-routines/binary-logging-of-stored-routines.md).
 * If a statement is unsafe, the binary logging format is `MIXED`, and a table in the statement uses a storage engine limited to statement-based logging, the statement returns an error, because it can be logged in neither format. The `EXAMPLE` storage engine, which exists for testing, is limited to statement-based logging.
 
 ## Safe Statements
