@@ -165,7 +165,7 @@ on the file set, from the repo root:
   and the lowercased file name, not from the folder. The message gives the path that would match;
   moving the file there changes nothing for readers, so recommend that over changing
   `SUMMARY.md`, which changes the URL. History-aware like the orphan check, gated in CI by
-  `urlcheck-pr.yml`. GridGain paths are not checked for now. A page synced from another repo is
+  `urlcheck-pr.yml`. A page synced from another repo is
   acknowledged with a `url-path:` entry in `.claude/hooks/doc-lint-allow.yml`.
 - It also flags a **gutted page** — any file that lost more than 40% of its lines *net*
   (deletions minus additions; min 20 lines lost, pre-image ≥ 30 lines) against `DOC_LINT_BASE`

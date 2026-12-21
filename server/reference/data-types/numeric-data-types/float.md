@@ -9,7 +9,8 @@ description: >-
 ## Syntax
 
 ```bnf
-FLOAT[(M,D)] [SIGNED | UNSIGNED | ZEROFILL]
+FLOAT[(M,D)] [SIGNED | UNSIGNED [ZEROFILL] | ZEROFILL [UNSIGNED]]
+FLOAT(p) [SIGNED | UNSIGNED [ZEROFILL] | ZEROFILL [UNSIGNED]]
 ```
 
 ## Description
@@ -23,6 +24,10 @@ A small (single-precision) floating-point number (see [DOUBLE](double.md) for a 
 These are the theoretical limits, based on the IEEE standard. The actual range might be slightly smaller depending on your hardware or operating system.
 
 M is the total number of digits and D is the number of digits following the decimal point. If M and D are omitted, values are stored to the limits allowed by the hardware. A single-precision floating-point number is accurate to approximately 7 decimal places.
+
+With `FLOAT(p)`, `p` is the precision in bits. A value of 24 or less gives a `FLOAT` column, a value from 25 to 53 gives a [DOUBLE](double.md) column, and a larger value is an error.
+
+If a column is set to `ZEROFILL`, values are padded with leading zeros to the column's display width, and the column is also `UNSIGNED`.
 
 `UNSIGNED`, if specified, disallows negative values.
 

@@ -15,7 +15,7 @@ description: >-
 {% endcolumn %}
 
 {% column %}
-Assign a value to a user-defined or local variable with the := operator, which, unlike =, can be used in any context.
+Assign a value to a user-defined or local variable with the := operator, which, unlike =, can assign user-defined variables in any context.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -27,7 +27,7 @@ Assign a value to a user-defined or local variable with the := operator, which, 
 {% endcolumn %}
 
 {% column %}
-Assign a value with the = operator, which doubles as a comparison operator and is valid for assignment only in SET statements and the SET clause of UPDATE.
+Assign a value with the = operator, which doubles as a comparison operator and is valid for assignment only in SET statements and the SET clauses of UPDATE and INSERT.
 {% endcolumn %}
 {% endcolumns %}
 

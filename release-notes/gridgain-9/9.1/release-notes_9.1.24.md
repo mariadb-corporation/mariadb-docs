@@ -50,7 +50,7 @@ IList<IClusterNode> nodes = await client.Cluster.GetNodesAsync();
 IClusterNode? local = context.Ignite.Cluster.LocalNode;
 ```
 
-See [Cluster API](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/dotnet#cluster-api) for more information.
+See [Cluster API](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-9/clients/dotnet#cluster-api) for more information.
 
 ### CLI Command to Balance Leaseholders
 

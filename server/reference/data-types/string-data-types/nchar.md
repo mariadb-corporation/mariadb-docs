@@ -8,7 +8,7 @@ description: >-
 
 ## Overview
 
-See [NATIONAL VARCHAR](national-char.md).
+See [NATIONAL CHAR](national-char.md).
 
 ## EXAMPLES
 
@@ -27,7 +27,7 @@ SHOW CREATE TABLE nchar_example\G
        Table: nchar_example
 Create Table: CREATE TABLE `nchar_example` (
   `example` char(32) CHARACTER SET utf8mb3 DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

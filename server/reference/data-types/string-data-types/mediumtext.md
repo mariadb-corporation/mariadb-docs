@@ -40,7 +40,11 @@ CREATE TABLE mediumtext_example (
 ) DEFAULT CHARSET=latin1; -- One byte per char makes the examples clearer
 ```
 
+The examples use a `latin1` connection. [RPAD()](../../sql-functions/string-functions/rpad.md) builds its result in the connection character set, and with a multi-byte character set such as `utf8mb4` the result would exceed [max\_allowed\_packet](../../../server-management/variables-and-modes/server-system-variables.md#max_allowed_packet), so the inserts below would fail with error 1301 instead.
+
 ```sql
+SET NAMES latin1;
+
 INSERT INTO mediumtext_example VALUES
    ('Normal foo', 'foo'),
    ('Trailing spaces foo', 'foo      '),

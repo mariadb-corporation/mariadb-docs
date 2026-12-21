@@ -28,7 +28,7 @@ CREATE TABLE customer (
 
 ## Syntax
 
-The case of `NULL` is not relevant. (uppercase) is an alias for `NULL`.
+The case of `NULL` is not relevant. `\N` (uppercase) is an alias for `NULL`.
 
 The [IS](../sql-structure/operators/comparison-operators/is.md) operator accepts `UNKNOWN` as an alias for `NULL`, which is meant for [boolean contexts](../sql-structure/sql-language-structure/sql-language-structure-boolean-literals.md).
 
@@ -166,9 +166,11 @@ SELECT * FROM t2;
 +----+--------+
 ```
 
-Similarly, if a `NULL` value is assigned to a `TIMESTAMP` field, the current date and time is assigned instead.
+Similarly, if [explicit\_defaults\_for\_timestamp](../../server-management/variables-and-modes/server-system-variables.md#explicit_defaults_for_timestamp) is `OFF`, a `TIMESTAMP` field that is assigned `NULL` or no value gets the current date and time instead. `OFF` is the default in MariaDB 10.6. From MariaDB 10.10, the default is `ON`, and the field stores `NULL`.
 
 ```sql
+SET SESSION explicit_defaults_for_timestamp=OFF;
+
 CREATE TABLE t3 (x INT, ts TIMESTAMP);
 
 INSERT INTO t3(x) VALUES (1),(2);

@@ -62,7 +62,7 @@ SELECT HEX(a), a FROM t1 ORDER BY a;
 +----------+-----------------+
 ```
 
-Casting from `INET4` to [INET6](inet6.md) is permitted, allowing direct inserts.
+From MariaDB 11.3, casting from `INET4` to [INET6](inet6.md) is permitted, allowing direct inserts.
 
 {% tabs %}
 {% tab title="Current" %}

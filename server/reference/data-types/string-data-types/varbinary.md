@@ -42,6 +42,8 @@ Inserting too many characters, first with strict mode off, then with it on:
 ```sql
 CREATE TABLE varbins (a VARBINARY(10));
 
+SET sql_mode='';
+
 INSERT INTO varbins VALUES('12345678901');
 Query OK, 1 row affected, 1 warning (0.04 sec)
 

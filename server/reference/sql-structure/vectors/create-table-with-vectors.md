@@ -43,7 +43,7 @@ Note that there can be only one vector index in the table, and the indexed vecto
 
 There are two options that can be used to configure the vector index:
 
-* `M` — Larger values mean slower `SELECT` and `INSERT` statements, larger index size and higher memory consumption, but more accurate results. The valid range is from `3` to `200`.
+* `M` — Larger values mean slower `SELECT` and `INSERT` statements, larger index size and higher memory consumption, but more accurate results. The valid range is from `3` to `127` (from `3` to `200` before MariaDB 11.8.10, 12.3.4, and 13.1.2).
 * `DISTANCE` — Distance function to build the vector index for. Searches using a different distance function will not be able to use a vector index. Valid values are `cosine` and `euclidean` (the default).
 
 ```sql

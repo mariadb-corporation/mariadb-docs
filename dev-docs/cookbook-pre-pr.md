@@ -229,9 +229,7 @@ fine, at a URL the repo doesn't show. A page nested under a space's home page pu
 for readers, while changing the `SUMMARY.md` entry instead changes the URL and needs a redirect.
 `.claude/hooks/urlcheck.py` has the derivation rules, proved against the GitBook API for every
 synced page. Like the orphan gate it is history-aware (take the count of pre-existing mismatches
-fresh with `urlcheck.py check`), needs no worktree, and is gated in CI by `urlcheck-pr.yml`. The
-GridGain docs are not checked for now: their spaces, their release notes and clients, and
-Control Center, until the GridGain docs team decides how to file them. A page synced from another repo that can only be fixed there
+fresh with `urlcheck.py check`), needs no worktree, and is gated in CI by `urlcheck-pr.yml`. A page synced from another repo that can only be fixed there
 gets a `url-path:` entry in the register; `DOC_LINT_ALLOW_URL_PATH` is the local one-off.
 
 Finally, it flags a **gutted page**: any file in the set that lost more than **40%** of its lines

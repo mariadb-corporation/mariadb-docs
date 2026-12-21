@@ -24,7 +24,7 @@ Both short and long IPv6 notation are permitted, according to RFC-5952.
 
 The IPv4-compatible notation is considered as deprecated. It is supported for compatibility with the [INET6\_ATON](../../sql-functions/secondary-functions/miscellaneous-functions/inet6_aton.md) function, which also understands this format. It's recommended to use the mapped format to store IPv4 addresses in `INET6`.
 
-When an IPv4 mapped (or compatible) value is stored in `INET6`, it still occupies 16 bytes:
+When an IPv4 mapped (or compatible) value is stored in `INET6`, it still occupies 16 bytes.
 
 ### Retrieval
 
@@ -46,7 +46,7 @@ Besides creating one's own [stored function](../../../server-usage/stored-routin
 An `INET6` expression can be compared to:
 
 * another `INET6` expression
-* a character string expression with a text (short or long) address representation:
+* a character string expression with a text (short or long) address representation
 * a 16-byte binary string expression.
 
 {% hint style="warning" %}
@@ -70,7 +70,7 @@ Mixing `INET6` with other data types for [LEAST](../../sql-structure/operators/c
 * [HEX()](../../sql-functions/string-functions/hex.md) with an INET6 argument returns a hexadecimal representation of the underlying 16-byte binary string
 * Arithmetic operators (+,-,\*,/,MOD,DIV) are not supported for INET6.
 * The [INET6\_ATON](../../sql-functions/secondary-functions/miscellaneous-functions/inet6_aton.md) function now understands INET6 values as an argument
-* The prototypes of the [IS\_IPV4\_COMPAT](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_compat.md) and I [S\_IPV4\_MAPPED](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_mapped.md) functions have changed from `a BINARY(16)` to `a INET6`,
+* The prototypes of the [IS\_IPV4\_COMPAT](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_compat.md) and [IS\_IPV4\_MAPPED](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_mapped.md) functions have changed from `a BINARY(16)` to `a INET6`,
 
 When the argument for the aforementioned two functions is not `INET6`, automatic implicit `CAST` to `INET6` is applied. As a consequence, both functions understand arguments in both text representation and binary(16) representation.
 
@@ -168,17 +168,17 @@ Comparison with another `INET6` expression:
 
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6);
-    CREATE OR REPLACE TABLE t2 (a INET6);
+CREATE OR REPLACE TABLE t2 (a INET6);
 
-    INSERT INTO t1 VALUES ('2001:db8::ff00:42:8328'),('2001:db8::ff00:42:8329');
-    INSERT INTO t2 VALUES ('2001:db8::ff00:42:832a'),('2001:db8::ff00:42:8329');
+INSERT INTO t1 VALUES ('2001:db8::ff00:42:8328'),('2001:db8::ff00:42:8329');
+INSERT INTO t2 VALUES ('2001:db8::ff00:42:832a'),('2001:db8::ff00:42:8329');
 
-    SELECT t1.* FROM t1,t2 WHERE t1.a=t2.a;
-    +------------------------+
-    | a                      |
-    +------------------------+
-    | 2001:db8::ff00:42:8329 |
-    +------------------------+
+SELECT t1.* FROM t1,t2 WHERE t1.a=t2.a;
++------------------------+
+| a                      |
++------------------------+
+| 2001:db8::ff00:42:8329 |
++------------------------+
 ```
 
 With a character string expression with a text (short or long) address representation:
@@ -186,14 +186,14 @@ With a character string expression with a text (short or long) address represent
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6);
 
-    INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
+INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
 
-    SELECT * FROM t1 WHERE a='2001:db8::ff00:42:8329';
-    +------------------------+
-    | a                      |
-    +------------------------+
-    | 2001:db8::ff00:42:8329 |
-    +------------------------+
+SELECT * FROM t1 WHERE a='2001:db8::ff00:42:8329';
++------------------------+
+| a                      |
++------------------------+
+| 2001:db8::ff00:42:8329 |
++------------------------+
 ```
 
 With a 16-byte binary string expression:
@@ -201,14 +201,14 @@ With a 16-byte binary string expression:
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6);
 
-    INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
+INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
 
-    SELECT * FROM t1 WHERE a=X'20010DB8000000000000FF0000428329';
-    +------------------------+
-    | a                      |
-    +------------------------+
-    | 2001:db8::ff00:42:8329 |
-    +------------------------+
+SELECT * FROM t1 WHERE a=X'20010DB8000000000000FF0000428329';
++------------------------+
+| a                      |
++------------------------+
+| 2001:db8::ff00:42:8329 |
++------------------------+
 ```
 
 With an expression of another data type:
@@ -225,22 +225,22 @@ Mixed with another `INET6` expression, returning an `INET6` data type:
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6, b INET6);
 
-    INSERT INTO t1 VALUES (NULL,'2001:db8::ff00:42:8329');
+INSERT INTO t1 VALUES (NULL,'2001:db8::ff00:42:8329');
 
-    SELECT a FROM t1 UNION SELECT b FROM t1;
-    +------------------------+
-    | a                      |
-    +------------------------+
-    | NULL                   |
-    | 2001:db8::ff00:42:8329 |
-    +------------------------+
+SELECT a FROM t1 UNION SELECT b FROM t1;
++------------------------+
+| a                      |
++------------------------+
+| NULL                   |
+| 2001:db8::ff00:42:8329 |
++------------------------+
 
-    SELECT COALESCE(a, b) FROM t1;
-    +------------------------+
-    | COALESCE(a, b)         |
-    +------------------------+
-    | 2001:db8::ff00:42:8329 |
-    +------------------------+
+SELECT COALESCE(a, b) FROM t1;
++------------------------+
+| COALESCE(a, b)         |
++------------------------+
+| 2001:db8::ff00:42:8329 |
++------------------------+
 ```
 
 Mixed with a character string in text (short or long) address representation:
@@ -248,25 +248,25 @@ Mixed with a character string in text (short or long) address representation:
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6, b VARCHAR(64));
 
-    INSERT INTO t1 VALUES (NULL,'2001:db8::ff00:42:8328');
+INSERT INTO t1 VALUES (NULL,'2001:db8::ff00:42:8328');
 
-    INSERT INTO t1 VALUES (NULL,'2001:db8::ff00:42:832a garbage');
+INSERT INTO t1 VALUES (NULL,'2001:db8::ff00:42:832a garbage');
 
-    SELECT COALESCE(a,b) FROM t1;
-    +------------------------+
-    | COALESCE(a,b)          |
-    +------------------------+
-    | 2001:db8::ff00:42:8328 |
-    | NULL                   |
-    +------------------------+
-    2 rows in set, 1 warning (0.001 sec)
+SELECT COALESCE(a,b) FROM t1;
++------------------------+
+| COALESCE(a,b)          |
++------------------------+
+| 2001:db8::ff00:42:8328 |
+| NULL                   |
++------------------------+
+2 rows in set, 1 warning (0.001 sec)
 
-    SHOW WARNINGS;
-    +---------+------+---------------------------------------------------------+
-    | Level   | Code | Message                                                 |
-    +---------+------+---------------------------------------------------------+
-    | Warning | 1292 | Incorrect inet6 value: '2001:db8::ff00:42:832a garbage' |
-    +---------+------+---------------------------------------------------------+
+SHOW WARNINGS;
++---------+------+---------------------------------------------------------+
+| Level   | Code | Message                                                 |
++---------+------+---------------------------------------------------------+
+| Warning | 1292 | Incorrect inet6 value: '2001:db8::ff00:42:832a garbage' |
++---------+------+---------------------------------------------------------+
 ```
 
 Mixed with a 16-byte binary string:
@@ -274,25 +274,25 @@ Mixed with a 16-byte binary string:
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6, b VARBINARY(16));
 
-    INSERT INTO t1 VALUES (NULL,CONCAT(0xFFFF,REPEAT(0x0000,6),0xFFFF));
+INSERT INTO t1 VALUES (NULL,CONCAT(0xFFFF,REPEAT(0x0000,6),0xFFFF));
 
-    INSERT INTO t1 VALUES (NULL,0x00/*garbage*/);
+INSERT INTO t1 VALUES (NULL,0x00/*garbage*/);
 
-    SELECT COALESCE(a,b) FROM t1;
-    +---------------+
-    | COALESCE(a,b) |
-    +---------------+
-    | ffff::ffff    |
-    | NULL          |
-    +---------------+
-    2 rows in set, 1 warning (0.001 sec)
+SELECT COALESCE(a,b) FROM t1;
++---------------+
+| COALESCE(a,b) |
++---------------+
+| ffff::ffff    |
+| NULL          |
++---------------+
+2 rows in set, 1 warning (0.001 sec)
 
-    SHOW WARNINGS;
-    +---------+------+-------------------------------+
-    | Level   | Code | Message                       |
-    +---------+------+-------------------------------+
-    | Warning | 1292 | Incorrect inet6 value: '\x00' |
-    +---------+------+-------------------------------+
+SHOW WARNINGS;
++---------+------+-------------------------------+
+| Level   | Code | Message                       |
++---------+------+-------------------------------+
+| Warning | 1292 | Incorrect inet6 value: '\x00' |
++---------+------+-------------------------------+
 ```
 
 Mixing with other data types:
@@ -308,11 +308,11 @@ ERROR 4078 (HY000): Illegal parameter data types inet6 and int for operation 'UN
 
 ```sql
 SELECT HEX(CAST('2001:db8::ff00:42:8329' AS INET6));
-    +----------------------------------------------+
-    | HEX(CAST('2001:db8::ff00:42:8329' AS INET6)) |
-    +----------------------------------------------+
-    | 20010DB8000000000000FF0000428329             |
-    +----------------------------------------------+
++----------------------------------------------+
+| HEX(CAST('2001:db8::ff00:42:8329' AS INET6)) |
++----------------------------------------------+
+| 20010DB8000000000000FF0000428329             |
++----------------------------------------------+
 ```
 
 [INET6\_ATON](../../sql-functions/secondary-functions/miscellaneous-functions/inet6_aton.md) now understands `INET6` values as an argument:
@@ -320,67 +320,67 @@ SELECT HEX(CAST('2001:db8::ff00:42:8329' AS INET6));
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6);
 
-    INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
+INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
 
-    SELECT a, HEX(INET6_ATON(a)) FROM t1;
-    +------------------------+----------------------------------+
-    | a                      | HEX(INET6_ATON(a))               |
-    +------------------------+----------------------------------+
-    | 2001:db8::ff00:42:8329 | 20010DB8000000000000FF0000428329 |
-    +------------------------+----------------------------------+
+SELECT a, HEX(INET6_ATON(a)) FROM t1;
++------------------------+----------------------------------+
+| a                      | HEX(INET6_ATON(a))               |
++------------------------+----------------------------------+
+| 2001:db8::ff00:42:8329 | 20010DB8000000000000FF0000428329 |
++------------------------+----------------------------------+
 ```
 
-[IS\_IPV4\_COMPAT](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_compat.md) and [IS\_IPV4\_MAPPED](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_mapped.md) prototype now `a BINARY(16))`:
+[IS\_IPV4\_COMPAT](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_compat.md) and [IS\_IPV4\_MAPPED](../../sql-functions/secondary-functions/miscellaneous-functions/is_ipv4_mapped.md) accept `INET6` arguments:
 
 ```sql
 CREATE OR REPLACE TABLE t1 (a INET6);
 
-    INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
-    INSERT INTO t1 VALUES ('::ffff:192.168.0.1');
-    INSERT INTO t1 VALUES ('::192.168.0.1');
+INSERT INTO t1 VALUES ('2001:db8::ff00:42:8329');
+INSERT INTO t1 VALUES ('::ffff:192.168.0.1');
+INSERT INTO t1 VALUES ('::192.168.0.1');
 
-    SELECT a, IS_IPV4_MAPPED(a), IS_IPV4_COMPAT(a) FROM t1;
-    +------------------------+-------------------+-------------------+
-    | a                      | IS_IPV4_MAPPED(a) | IS_IPV4_COMPAT(a) |
-    +------------------------+-------------------+-------------------+
-    | 2001:db8::ff00:42:8329 |                 0 |                 0 |
-    | ::ffff:192.168.0.1     |                 1 |                 0 |
-    | ::192.168.0.1          |                 0 |                 1 |
-    +------------------------+-------------------+-------------------+
+SELECT a, IS_IPV4_MAPPED(a), IS_IPV4_COMPAT(a) FROM t1;
++------------------------+-------------------+-------------------+
+| a                      | IS_IPV4_MAPPED(a) | IS_IPV4_COMPAT(a) |
++------------------------+-------------------+-------------------+
+| 2001:db8::ff00:42:8329 |                 0 |                 0 |
+| ::ffff:192.168.0.1     |                 1 |                 0 |
+| ::192.168.0.1          |                 0 |                 1 |
++------------------------+-------------------+-------------------+
 ```
 
 Automatic implicit `CAST` to `INET6`:
 
 ```sql
 CREATE OR REPLACE TABLE t1 (
-      a INET6,
-      b VARCHAR(39) DEFAULT a
-    );
+  a INET6,
+  b VARCHAR(39) DEFAULT a
+);
 
-    INSERT INTO t1 (a) VALUES ('ffff::ffff'),('::ffff:192.168.0.1');
+INSERT INTO t1 (a) VALUES ('ffff::ffff'),('::ffff:192.168.0.1');
 
-    SELECT a, IS_IPV4_MAPPED(a), b, IS_IPV4_MAPPED(b) FROM t1;
-    +--------------------+-------------------+--------------------+-------------------+
-    | a                  | IS_IPV4_MAPPED(a) | b                  | IS_IPV4_MAPPED(b) |
-    +--------------------+-------------------+--------------------+-------------------+
-    | ffff::ffff         |                 0 | ffff::ffff         |                 0 |
-    | ::ffff:192.168.0.1 |                 1 | ::ffff:192.168.0.1 |                 1 |
-    +--------------------+-------------------+--------------------+-------------------+
+SELECT a, IS_IPV4_MAPPED(a), b, IS_IPV4_MAPPED(b) FROM t1;
++--------------------+-------------------+--------------------+-------------------+
+| a                  | IS_IPV4_MAPPED(a) | b                  | IS_IPV4_MAPPED(b) |
++--------------------+-------------------+--------------------+-------------------+
+| ffff::ffff         |                 0 | ffff::ffff         |                 0 |
+| ::ffff:192.168.0.1 |                 1 | ::ffff:192.168.0.1 |                 1 |
++--------------------+-------------------+--------------------+-------------------+
 
-    CREATE OR REPLACE TABLE t1 (
-      a INET6,
-      b BINARY(16) DEFAULT UNHEX(HEX(a))
-    );
+CREATE OR REPLACE TABLE t1 (
+  a INET6,
+  b BINARY(16) DEFAULT UNHEX(HEX(a))
+);
 
-    INSERT INTO t1 (a) VALUES ('ffff::ffff'),('::ffff:192.168.0.1');
+INSERT INTO t1 (a) VALUES ('ffff::ffff'),('::ffff:192.168.0.1');
 
-    SELECT a, IS_IPV4_MAPPED(a), HEX(b), IS_IPV4_MAPPED(b) FROM t1;
-    +--------------------+-------------------+----------------------------------+-------------------+
-    | a                  | IS_IPV4_MAPPED(a) | HEX(b)                           | IS_IPV4_MAPPED(b) |
-    +--------------------+-------------------+----------------------------------+-------------------+
-    | ffff::ffff         |                 0 | FFFF000000000000000000000000FFFF |                 0 |
-    | ::ffff:192.168.0.1 |                 1 | 00000000000000000000FFFFC0A80001 |                 1 |
-    +--------------------+-------------------+----------------------------------+-------------------+
+SELECT a, IS_IPV4_MAPPED(a), HEX(b), IS_IPV4_MAPPED(b) FROM t1;
++--------------------+-------------------+----------------------------------+-------------------+
+| a                  | IS_IPV4_MAPPED(a) | HEX(b)                           | IS_IPV4_MAPPED(b) |
++--------------------+-------------------+----------------------------------+-------------------+
+| ffff::ffff         |                 0 | FFFF000000000000000000000000FFFF |                 0 |
+| ::ffff:192.168.0.1 |                 1 | 00000000000000000000FFFFC0A80001 |                 1 |
++--------------------+-------------------+----------------------------------+-------------------+
 ```
 
 ### Prepared Statement Parameters Examples

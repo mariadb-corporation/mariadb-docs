@@ -139,7 +139,7 @@ WITH "ENCRYPTED=true";
 {% endtab %}
 {% endtabs %}
 
-The Java thin client supports `setEncryptionEnabled()` starting with GridGain 8.10.2. See [Cache Encryption](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/clients/java-thin-client#cache-encryption).
+The Java thin client supports `setEncryptionEnabled()` starting with GridGain 8.9.41 and 8.10.2. See [Cache Encryption](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/clients/java-thin-client#cache-encryption).
 
 ## Master Key Rotation
 

@@ -8,6 +8,8 @@
   * [Best Practices](mariadb-platform-quickstart-guides/mariadb-best-practices-guide.md)
   * [Security](mariadb-platform-quickstart-guides/security.md)
 * [Post Download](post-download/README.md)
+  * [MariaDB Connector/ODBC 3.2.11](post-download/mariadb-connector-odbc-3.2.11.md)
+  * [MariaDB Connector/ODBC 3.1.25](post-download/mariadb-connector-odbc-3.1.25.md)
   * [MariaDB Connector/Node.js 3.5.6](post-download/mariadb-connector-node.js-3.5.6.md)
   * [MariaDB Connector/Node.js 3.4.9](post-download/mariadb-connector-node.js-3.4.9.md)
   * [MariaDB Connector/Node.js 3.3.6](post-download/mariadb-connector-node.js-3.3.6.md)

@@ -27,7 +27,7 @@ GridGain 8 changes a number of configuration defaults relative to Apache Ignite 
 | `TcpCommunicationSpi.messageQueueLimit` | `0` (unlimited) | `4096` |
 | `ClientConnectorConfiguration.socketSendBufferSize` / `socketReceiveBufferSize` | `0` (OS default) | `262144` (256 KB) |
 | `IgniteDataStreamer.allowOverwrite()` | `false` | `true` (via `IGNITE_DATA_STREAMER_ALLOW_OVERWRITE`, defaulting to `true`) |
-| Thin client partition/affinity awareness | `partitionAwarenessEnabled = true` | `affinityAwarenessEnabled = false` (also renamed) |
+| Thin client partition/affinity awareness | `partitionAwarenessEnabled = true` | `affinityAwarenessEnabled = false` in 8.9.40 and earlier, `true` in 8.9.41 and later (also renamed) |
 | `TransactionConfiguration.txTimeoutOnPartitionMapExchange` | `0` (no timeout) | `60000` (ms) |
 | `SqlConfiguration.longQueryWarningTimeout` | `3000` (ms) | `1000` (ms) |
 | `IgniteConfiguration.rebalanceBatchesPrefetchCount` | `3` | `2` |
@@ -104,12 +104,12 @@ IGNITE_DATA_STREAMER_ALLOW_OVERWRITE=false
 The remaining defaults are not server-side configuration and must be set where they apply:
 
 - *readFromBackup (per cache).* Set `readFromBackup=true` on each `CacheConfiguration` or cache template (GG default `false`).
-- *Thin-client affinity awareness (client code).* Set `ClientConfiguration.setAffinityAwarenessEnabled(true)` (GG default `false`; renamed from `setPartitionAwarenessEnabled`).
+- *Thin-client affinity awareness (client code).* On GridGain 8.9.40 and earlier, set `ClientConfiguration.setAffinityAwarenessEnabled(true)` (GG default `false` there; renamed from `setPartitionAwarenessEnabled`). Starting with 8.9.41, the default is `true`, as in Ignite 2.
 - *Discovery (environment-specific).* Ignite defaults to multicast discovery. If your cluster relied on it, configure a `TcpDiscoveryMulticastIpFinder` or supply the static address list; GridGain defaults to `TcpDiscoveryVmIpFinder`.
 
 Several of these defaults change behavior in ways that pass functional tests and surface only later: under load, on large data, or during a network event. The ones most likely to catch you out:
 
-**Partition/affinity awareness (clients)**: Ignite enables it; GridGain disables it (and renames `setPartitionAwarenessEnabled` to `setAffinityAwarenessEnabled`). With it off, thin clients no longer route each request to the node that owns the key, so every operation takes an extra network hop. This passes functional tests but shows up as a latency and throughput regression under load. Re-enable it explicitly unless you have a reason not to.
+**Partition/affinity awareness (clients)**: This applies to GridGain 8.9.40 and earlier. Ignite enables it; these GridGain releases disable it (and rename `setPartitionAwarenessEnabled` to `setAffinityAwarenessEnabled`). With it off, thin clients no longer route each request to the node that owns the key, so every operation takes an extra network hop. This passes functional tests but shows up as a latency and throughput regression under load. Re-enable it explicitly unless you have a reason not to.
 
 **Discovery IP finder**: Ignite defaults to multicast discovery; GridGain defaults to the static `TcpDiscoveryVmIpFinder`, pre-seeded with `127.0.0.1:47500..47600` only. Nodes on the same host still find each other, but nodes on different hosts no longer do. A multi-host cluster that relied on multicast will not form until you supply the real node addresses or configure the multicast IP finder.
 

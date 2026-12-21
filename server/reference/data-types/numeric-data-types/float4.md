@@ -27,7 +27,7 @@ SHOW CREATE TABLE float4_example\G
        Table: float4_example
 Create Table: CREATE TABLE `float4_example` (
   `example` float DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

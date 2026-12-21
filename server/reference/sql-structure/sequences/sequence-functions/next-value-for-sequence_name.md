@@ -28,8 +28,8 @@ Generate next value for a `SEQUENCE`.
 * When using `NEXT VALUE` the value will be reserved at once and will not be reused, except if the `SEQUENCE` was created with `CYCLE`. This means that when you are using `SEQUENCE`s you have to expect gaps in the generated sequence numbers.
 * If one updates the `SEQUENCE` with [SETVAL()](setval.md) or [ALTER SEQUENCE ... RESTART](../alter-sequence.md), `NEXT VALUE FOR` will notice this and start from the next requested value.
 * [FLUSH TABLES](../../../sql-statements/administrative-sql-statements/flush-commands/flush.md) will close the sequence and the next sequence number generated will be according to what's stored in the `SEQUENCE` object. In effect, this will discard the cached values.
-* A server restart (or closing the current connection) also causes a drop of all cached values. The cached sequence numbers are reserved only for the current connection.
-* `NEXT VALUE` requires the `INSERT` [privilege](../../../sql-statements/account-management-sql-statements/grant.md).
+* A server restart also causes a drop of all cached values. The cache is shared by all connections, so closing a connection doesn't discard cached values.
+* `NEXT VALUE` requires the `INSERT` and `SELECT` [privileges](../../../sql-statements/account-management-sql-statements/grant.md).
 * You can also use `NEXT VALUE FOR sequence` for column `DEFAULT`.
 
 Once the sequence is complete, unless the sequence has been created with the [CYCLE](../create-sequence.md#cycle-nocycle) attribute (not the default), calling the function will result in [Error 4084: Sequence has run out](../../../error-codes/mariadb-error-codes-4000-to-4099/e4084.md).

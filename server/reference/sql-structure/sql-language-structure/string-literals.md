@@ -21,7 +21,7 @@ _utf8 'Foundation' COLLATE utf8_unicode_ci;
 
 Strings can either be enclosed in single quotes or in double quotes (the same character must be used to both open and close the string).
 
-The ANSI SQL-standard does not permit double quotes for enclosing strings, and although MariaDB does by default, if the MariaDB server has enabled the [ANSI\_QUOTES\_SQL](../../../server-management/variables-and-modes/sql_mode.md#ansi_quotes) [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md), double quotes will be treated as being used for [identifiers](identifier-names.md) instead of strings.
+The ANSI SQL-standard does not permit double quotes for enclosing strings, and although MariaDB does by default, if the MariaDB server has enabled the [ANSI\_QUOTES](../../../server-management/variables-and-modes/sql_mode.md#ansi_quotes) [SQL\_MODE](../../../server-management/variables-and-modes/sql_mode.md), double quotes will be treated as being used for [identifiers](identifier-names.md) instead of strings.
 
 Strings that are next to each other are automatically concatenated. The following are equivalent:
 
@@ -73,19 +73,19 @@ There are other escape sequences:
 
 | Escape sequence | Character                                           |
 | --------------- | --------------------------------------------------- |
-| \0              | ASCII NUL (0x00).                                   |
-| '               | Single quote.                                       |
-| "               | Double quote.                                       |
-| \b              | Backspace.                                          |
-| \n              | New line / linefeed.                                |
-| \r              | Carriage return.                                    |
-| \t              | Tab.                                                |
-| \Z              | ASCII 26 (Control+Z). See note following the table. |
-| \\              | Backslash.                                          |
-| %               | Percentage character. See note following the table. |
-| \_              | Underscore character. See note following the table. |
+| `\0`            | ASCII NUL (0x00).                                   |
+| `\'`            | Single quote.                                       |
+| `\"`            | Double quote.                                       |
+| `\b`            | Backspace.                                          |
+| `\n`            | New line / linefeed.                                |
+| `\r`            | Carriage return.                                    |
+| `\t`            | Tab.                                                |
+| `\Z`            | ASCII 26 (Control+Z). See note following the table. |
+| `\\`           | Backslash.                                          |
+| `\%`            | Percentage character, with the backslash kept. See note following the table. |
+| `\_`            | Underscore character, with the backslash kept. See note following the table. |
 
-Escaping the `%` and `_` characters can be necessary when using the [LIKE](../../sql-functions/string-functions/like.md) operator, which treats them as special characters.
+Escaping the `%` and `_` characters can be necessary when using the [LIKE](../../sql-functions/string-functions/like.md) operator, which treats them as special characters. In a string, `\%` and `\_` keep their backslash (`'\%'` is the two characters `\%`), so that `LIKE` can match a literal `%` or `_`.
 
 The ASCII 26 character (`\Z`) needs to be escaped when included in a batch file which needs to be executed in Windows. The reason is that ASCII 26, in Windows, is the end of file (EOF).
 

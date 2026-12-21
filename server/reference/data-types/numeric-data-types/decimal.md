@@ -30,7 +30,7 @@ All basic calculations (+, -, \*, /) with `DECIMAL` columns are done with a prec
 
 For more details on the attributes, see [Numeric Data Type Overview](numeric-data-type-overview.md).
 
-`DEC`, `NUMERIC`, and `FIXED` are synonyms, as well as `NUMBER` in [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md).
+`DEC`, `NUMERIC`, and `FIXED` are synonyms, as well as `NUMBER(M[,D])` in [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md). `NUMBER` without a length is a `DOUBLE` in Oracle mode.
 
 ## Examples
 
