@@ -28,6 +28,7 @@ Code. It contains:
 | `hooks/pre-commit.sh` | PreToolUse hook: gates Claude-made `git commit`s by calling `doc-lint.sh` |
 | `hooks/doc-lint-test.sh` | Regression suite for `doc-lint.sh` — fixtures in a throwaway repo; run it after editing the linter |
 | `skills/` | Shared skills (e.g. `docs-check`) |
+| `skills/pr-monitor/` | `/pr-monitor`: read-only report of open PRs by author group and status (needs attention, in flight, stale). `pr-monitor.py` does the work; asks for permission to run it once, on first use; tests in `test/` |
 | `commands/` | Shared slash commands (e.g. `/precommit`) |
 
 ## First-time setup (new teammates)
