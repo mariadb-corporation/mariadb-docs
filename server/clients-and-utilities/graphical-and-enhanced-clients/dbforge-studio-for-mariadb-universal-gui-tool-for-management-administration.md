@@ -1,6 +1,6 @@
 ---
 description: >-
-  dbForge Studio for MariaDB is a universal, AI-powered IDE with GUI tools for developing,
+  dbForge Studio for MariaDB is a universal IDE with GUI tools for developing,
   managing, and administering MariaDB and MySQL databases.
 ---
 
@@ -10,7 +10,7 @@ description: >-
 dbForge Studio is third-party software, not developed or maintained by MariaDB and not included with MariaDB Server. MariaDB doesn't test, validate, or support it. Refer to its own documentation and license terms.
 {% endhint %}
 
-[dbForge Studio for MariaDB](https://www.devart.com/dbforge/mysql/studio/mariadb-gui-client.html) is a universal, AI-powered IDE with tools for the development, management, and administration of MariaDB and MySQL databases, both on-premises and in the cloud. It allows creating, managing, and editing data without the need to store it locally.
+[dbForge Studio for MariaDB](https://www.devart.com/dbforge/mysql/studio/mariadb-gui-client.html) is a universal IDE with GUI tools for the development, management, and administration of MariaDB and MySQL databases, both on-premises and in the cloud. It allows creating, managing, and editing data without the need to store it locally.
 
 This GUI tool offers a rich visual design that is perfect for working with large scripts, preparing data reports, and managing database projects. At any time, you can back up or restore your data, export or import it to and from the most commonly used formats, as well as compare and synchronize MariaDB databases.
 
@@ -26,17 +26,17 @@ dbForge Studio offers the following features:
 
 ![Intelligent SQL coding in dbForge Studio](../../.gitbook/assets/start-page-1-sql-development.png)
 
-## dbForge AI Assistant 
+## dbForge AI Assistant
 
-The integrated dbForge AI Assistant simplifies and automates SQL development across every supported database system. 
+The integrated dbForge AI Assistant helps with writing, optimizing, and troubleshooting SQL. It requires its own license, which is separate from the license for the dbForge Studio edition. A free Express license is available.
 
-* Context-aware query generation based on actual database metadata 
-* Conversion of natural language to SQL 
-* Query optimization, explanations, and troubleshooting 
-* Error analysis and clarifications 
-* Document attachments (active documents and attached files that provide the Assistant with further context) 
-* AI chat with integrated web search 
-* AI model selection 
+* Context-aware query generation based on actual database metadata
+* Conversion of natural language to SQL
+* Query optimization, explanations, and troubleshooting
+* Error analysis and clarifications
+* Document attachments (active documents and attached files that provide the Assistant with further context)
+* AI chat with integrated web search
+* AI model selection
 * Built-in MCP server
 
 ![dbForge AI Assistant](../../.gitbook/assets/dbforge-studio-ai-assistant.png)
@@ -45,7 +45,7 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 
 * Comparison and synchronization of database schemas and table data.
 * Recurring database synchronization.
-* Generation of comparison reports. 
+* Generation of comparison reports.
 
 ![Database schema comparison and synchronization](../../.gitbook/assets/start-page-3-database-sync.png)
 
@@ -61,7 +61,7 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 ## MariaDB Administration
 
 * MariaDB database backup and recovery.
-* Configuration of user accounts and permissions. 
+* Configuration of user accounts and permissions.
 * Table maintenance.
 * Database script generation.
 
@@ -72,12 +72,12 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 * Selection of source and target servers.
 * Selection of the database to be copied or dropped.
 * Versatile configurations.
-* Monitoring and cancellation of the copying process. 
+* Monitoring and cancellation of the copying process.
 
 ## Database Design
 
 * Visual database design using ER diagrams.
-* Foreign key relationship management. 
+* Foreign key relationship management.
 
 ![Database diagram](../../.gitbook/assets/start-page-2-database-design.png)
 
@@ -86,7 +86,7 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 * Support for numerous data types.
 * All kinds of generators: basic, meaningful, and user-defined.
 * Real-time preview of generated data.
-* CLI-powered automation. 
+* CLI-powered automation.
 
 ## Query Profiler
 
@@ -108,7 +108,7 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 * Table creation and editing in MariaDB with no coding.
 * Automatic setup of data types for frequently used column values.
 * Error prevention.
-* Auto-generation of MariaDB scripts according to the changes made by the user. 
+* Auto-generation of MariaDB scripts according to the changes made by the user.
 
 ## Database Refactoring
 
@@ -136,7 +136,7 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 * Pivot tables for summarizing and viewing data.
 * Powerful wizard for data reporting.
 * CLI-powered automation.
-* Delivery of reports in multiple formats. 
+* Delivery of reports in multiple formats.
 
 ![Data report preview and export formats](../../.gitbook/assets/start-page-6-data-analysis.png)
 
@@ -144,7 +144,7 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 
 * Comprehensive overviews of database structures.
 * Examination of internal dependencies between objects and databases.
-* Rich customization and export of documentation to several formats. 
+* Rich customization and export of documentation to several formats.
 
 ## Support for MariaDB Objects
 
@@ -152,9 +152,9 @@ The integrated dbForge AI Assistant simplifies and automates SQL development acr
 * Sequences.
 * Temporal tables.
 
-## Compatibility 
+## Compatibility
 
-* On-premises MariaDB, MariaDB Cloud, Galera Cluster, Amazon RDS for MariaDB.
+dbForge Studio works with on-premises MariaDB, MariaDB Cloud, Galera Cluster, and Amazon RDS for MariaDB.
 
 Download a free 30-day trial of dbForge Studio for MariaDB and MySQL [here](https://www.devart.com/dbforge/mysql/studio/download.html). After the trial expires, the product can be used under a purchased license or under the free Express edition.
 
