@@ -128,11 +128,11 @@ while True:
 
 {% include "../.gitbook/includes/gg8-partition-awareness.md" %}
 
-To enable partition awareness, set the `partition_aware` parameter to true in the client constructor and provide
-addresses of all the server nodes in the connection string.
+Partition awareness is enabled by default. To turn it off, pass `partition_aware=False` to the client constructor.
+To get the benefit of partition awareness, provide addresses of all the server nodes in the connection string.
 
 ```python
-client = Client(partition_aware=True)
+client = Client(partition_aware=True)  # Optional: enabled by default.
 nodes = [
     ('127.0.0.1', 10800),
     ('217.29.2.1', 10800),
