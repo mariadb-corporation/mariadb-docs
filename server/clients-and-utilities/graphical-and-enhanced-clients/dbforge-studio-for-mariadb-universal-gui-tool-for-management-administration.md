@@ -1,6 +1,6 @@
 ---
 description: >-
-  dbForge Studio for MariaDB is a universal IDE with GUI tools for developing,
+  dbForge Studio for MariaDB is a universal, AI-powered IDE with GUI tools for developing,
   managing, and administering MariaDB and MySQL databases.
 ---
 
@@ -10,11 +10,11 @@ description: >-
 dbForge Studio is third-party software, not developed or maintained by MariaDB and not included with MariaDB Server. MariaDB doesn't test, validate, or support it. Refer to its own documentation and license terms.
 {% endhint %}
 
-[dbForge Studio for MariaDB](https://www.devart.com/dbforge/mysql/studio/mariadb-gui-client.html) is a universal IDE with GUI tools that has all the necessary built-in capabilities to work with MariaDB and MySQL databases for their development, management, and administration. It allows for creating, managing, and editing the data without the need to store them locally.
+[dbForge Studio for MariaDB](https://www.devart.com/dbforge/mysql/studio/mariadb-gui-client.html) is a universal, AI-powered IDE with tools for the development, management, and administration of MariaDB and MySQL databases, both on-premises and in the cloud. It allows creating, managing, and editing data without the need to store it locally.
 
-This GUI tool offers a rich visual design that is perfect for working with large scripts, preparing data reports, and database projects. At any time, you can back up or restore your data, export or import them to and from the most commonly used formats, and compare or synchronize the MariaDB databases.
+This GUI tool offers a rich visual design that is perfect for working with large scripts, preparing data reports, and managing database projects. At any time, you can back up or restore your data, export or import it to and from the most commonly used formats, as well as compare and synchronize MariaDB databases.
 
-Features are described in the following.
+dbForge Studio offers the following features:
 
 ## Intelligent SQL Coding
 
@@ -22,80 +22,98 @@ Features are described in the following.
 * MariaDB syntax highlighting.
 * Code refactoring and formatting.
 * CRUD generation.
+* Stored routine debugger with breakpoints, watches, and step-by-step execution.
 
-![](../../.gitbook/assets/start-page-1-sql-development.png)
+![Intelligent SQL coding in dbForge Studio](../../.gitbook/assets/start-page-1-sql-development.png)
 
-## Database Compare and Sync
+## dbForge AI Assistant 
 
-* Data and schema synchronization and comparison.
-* Recurring database sync tasks planning.
-* Comparison report generation.
+The integrated dbForge AI Assistant simplifies and automates SQL development across every supported database system. 
 
-![](../../.gitbook/assets/start-page-3-database-sync.png)
+* Context-aware query generation based on actual database metadata 
+* Conversion of natural language to SQL 
+* Query optimization, explanations, and troubleshooting 
+* Error analysis and clarifications 
+* Document attachments (active documents and attached files that provide the Assistant with further context) 
+* AI chat with integrated web search 
+* AI model selection 
+* Built-in MCP server
 
-## Import and Export Data
+![dbForge AI Assistant](../../.gitbook/assets/dbforge-studio-ai-assistant.png)
+
+## Database Comparison and Sync
+
+* Comparison and synchronization of database schemas and table data.
+* Recurring database synchronization.
+* Generation of comparison reports. 
+
+![Database schema comparison and synchronization](../../.gitbook/assets/start-page-3-database-sync.png)
+
+## Data Import and Export
 
 * MariaDB data export to commonly used formats.
-* Data import from popular formats into MariaDB table.
-* Rich customization ability.
-* Command-line automation for data tasks.
+* Data import from popular formats into MariaDB tables.
+* Rich customization.
+* Command-line automation for data import and export tasks.
 
-![](../../.gitbook/assets/start-page-5-data-pump.png)
+![Data import and export wizards](../../.gitbook/assets/start-page-5-data-pump.png)
 
-## MariaDB Administration Tools
+## MariaDB Administration
 
-* MariaDB databases backing up and restoring.
-* User accounts and permissions configuration.
+* MariaDB database backup and recovery.
+* Configuration of user accounts and permissions. 
 * Table maintenance.
-* Database scripts generation.
+* Database script generation.
 
-![](../../.gitbook/assets/start-page-4-administration.png)
+![Security Manager and Session Manager](../../.gitbook/assets/start-page-4-administration.png)
 
 ## Copy Database
 
-* Source and Target server selection.
-* Database to be copied or dropped selection.
-* Configuration of the database copying parameters.
-* Progress of copying tracing and abortion of the copying.
+* Selection of source and target servers.
+* Selection of the database to be copied or dropped.
+* Versatile configurations.
+* Monitoring and cancellation of the copying process. 
 
-## Database Designer
+## Database Design
 
-* Schema diagrams generation.
-* Visual database construction.
-* Foreign key relations between tables.
+* Visual database design using ER diagrams.
+* Foreign key relationship management. 
 
-![](../../.gitbook/assets/start-page-2-database-design.png)
+![Database diagram](../../.gitbook/assets/start-page-2-database-design.png)
 
 ## Data Generator
 
-* Data customization supported by multiple generators.
+* Support for numerous data types.
 * All kinds of generators: basic, meaningful, and user-defined.
 * Real-time preview of generated data.
-* Command-line interface.
+* CLI-powered automation. 
 
 ## Query Profiler
 
 * Visual query profiling.
-* Profiling results comparison.
+* Comparison of profiling results.
+* Execution plan diagrams.
+
+![EXPLAIN results in Query Profiler](../../.gitbook/assets/dbforge-studio-query-profiler.png)
 
 ## Visual Query Builder
 
-* Automatic generation of the script template for queries.
-* Easy navigation through the database objects.
+* Automatic generation of script templates for queries.
+* Easy navigation between database objects.
 * Support for different query types.
 * Support for sequence tables.
 
 ## Table Designer
 
-* Table creation and editing in MariaDB with no code.
-* Automatic data type setting for frequently-used column values.
-* Errors prevention while working with tables.
-* MariaDB script automatic generation according to the changes made by a user.
+* Table creation and editing in MariaDB with no coding.
+* Automatic setup of data types for frequently used column values.
+* Error prevention.
+* Auto-generation of MariaDB scripts according to the changes made by the user. 
 
 ## Database Refactoring
 
-* Renaming database objects with preview.
-* Refactoring script.
+* Renaming of database objects with preview.
+* Refactoring scripts.
 
 ## Source Control
 
@@ -106,25 +124,27 @@ Features are described in the following.
 * Examination and resolution of conflicts.
 * History of changes.
 
+![Linking a database to source control](../../.gitbook/assets/dbforge-studio-source-control.png)
+
 ## Database Projects
 
-* MariaDB version control system providing efficient database team development.
-* Scripts folder for exporting a database project to a MariaDB script file.
+* MariaDB version control system providing efficient team-based development.
+* Script folders for exporting database projects to MariaDB script files.
 
-## Report and Analysis
+## Analysis and Reporting
 
-* Pivot tables for summarizing and viewing the data.
-* A powerful wizard with robust features.
-* Full command line support.
-* 9 formats for reports' delivery.
+* Pivot tables for summarizing and viewing data.
+* Powerful wizard for data reporting.
+* CLI-powered automation.
+* Delivery of reports in multiple formats. 
 
-![](../../.gitbook/assets/start-page-6-data-analysis.png)
+![Data report preview and export formats](../../.gitbook/assets/start-page-6-data-analysis.png)
 
 ## Database Documenter
 
-* A comprehensive overview of the database structure.
-* Examine the internal dependencies between objects and databases.
-* Customize the style and generate the docs in several formats.
+* Comprehensive overviews of database structures.
+* Examination of internal dependencies between objects and databases.
+* Rich customization and export of documentation to several formats. 
 
 ## Support for MariaDB Objects
 
@@ -132,14 +152,22 @@ Features are described in the following.
 * Sequences.
 * Temporal tables.
 
-This database tool is one of the most appreciated worldwide and trusted by many people. Devart’s dbForge Studio has received a lot of awards that confirm its overwhelming popularity.
+## Compatibility 
 
-Download a free 30-day trial of dbForge Studio for MariaDB and MySQL [here](https://www.devart.com/dbforge/mysql/studio/download.html).
+* On-premises MariaDB, MariaDB Cloud, Galera Cluster, Amazon RDS for MariaDB.
+
+Download a free 30-day trial of dbForge Studio for MariaDB and MySQL [here](https://www.devart.com/dbforge/mysql/studio/download.html). After the trial expires, the product can be used under a purchased license or under the free Express edition.
 
 [Documentation](https://docs.devart.com/studio-for-mysql) is available, too.
 
 | Version                       | Introduced                                                                                                                                                             |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| dbForge Studio for MySQL 2026.3 | Newly introduced integrated MCP server. Inline Smart Completion and Quick AI Plan Hint in dbForge AI Assistant.                                                        |
+| dbForge Studio for MySQL 2026.2 | Support for MariaDB 13 and new MariaDB syntax constructs. Free Express edition of dbForge AI Assistant.                                                                |
+| dbForge Studio for MySQL 2026.1 | Database index metadata for dbForge AI Assistant. Addition and removal of backticks for identifiers. Index name suggestions in code completion.                        |
+| dbForge Studio for MySQL 2025.3 | Support for MariaDB 12.2. Execution plan diagrams in Query Profiler.                                                                                                   |
+| dbForge Studio for MySQL 2025.2 | Support for MariaDB 12.                                                                                                                                                |
+| dbForge Studio for MySQL 2025.1 | Newly introduced dbForge AI Assistant.                                                                                                                                 |
 | dbForge Studio for MySQL 10.1 | Support for the rds-ca-rsa2048-g1 SSL/TLS certificate for connecting to MariaDB servers on AWS and enhanced cloud compatibility features, new automation capabilities. |
 | dbForge Studio for MySQL 10.0 | Support for MariaDB 11.4, added Source Control, support for temporal tables in MariaDB.                                                                                |
 | dbForge Studio for MySQL 9.2  | Support for MariaDB 11.3, enhanced code completion for application-period temporal tables, support for sequence tables in MariaDB databases                            |
