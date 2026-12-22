@@ -57,8 +57,9 @@ curl -s -u "${JIRA_EMAIL:-$(git config user.email)}:$token" \
 The v2 path keeps the description as wiki markup (`h3. Server`, `||` tables), as before.
 
 If no token is configured, stop and say so. Don't fall back to an anonymous request: it can't see
-TODO tickets, and its errors are easy to misread (401 on an issue GET; a search says the `TODO`
-project does not exist).
+TODO tickets, and its answers are easy to misread (404 on an issue GET; a search returns an empty
+list, not an error). Cloud treats a wrong or expired token the same way, so on a 404 or an empty
+search, check the token first: `$api/rest/api/2/myself` answers 401 if it is bad.
 
 Search by summary if the DOCS ticket doesn't name the TODO (`project=TODO AND summary~"13.0.3"`),
 with `$api/rest/api/2/search/jql?jql=...&fields=summary` (Cloud has no `/rest/api/2/search`).

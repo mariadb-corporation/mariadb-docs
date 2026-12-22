@@ -143,11 +143,8 @@ USAGE
     (id.atlassian.com > Security > API tokens, "Create API token"): the
     email from $JIRA_EMAIL, else `git config user.email`; the token from
     $JIRA_API_TOKEN, or the file named by $JIRA_API_TOKEN_FILE (default
-    ~/.config/mariadb-jira/api-token). Set JIRA_API_URL=https://jira.mariadb.org
-    to use the old server and its personal access token ($JIRA_MARIADB_TOKEN,
-    or $JIRA_MARIADB_TOKEN_FILE, default ~/.config/mariadb-jira/token).
-    Custom fields are looked up by name, because their IDs differ between
-    the two. Tokens are never printed. Links in the generated pages keep the
+    ~/.config/mariadb-jira/api-token). Custom fields are looked up by name,
+    because their IDs changed in the move. Tokens are never printed. Links in the generated pages keep the
     jira.mariadb.org address, which redirects to the new site.
 
 Exit: 0 = page written, 2 = usage error, missing token, or a ref git cannot
@@ -169,7 +166,6 @@ import urllib.request
 
 JIRA = 'https://jira.mariadb.org'  # for links in pages; redirects to the new site
 API = os.environ.get('JIRA_API_URL', 'https://mariadb.atlassian.net').rstrip('/')
-LEGACY = 'jira.mariadb.org' in API  # the old Jira Server: PAT, /rest/api/2/search
 FIELDS = 'versions,resolutiondate,summary,status,resolution,components,issuetype,labels,fixVersions,project'
 # Custom fields, looked up by name: search() renames them to these keys in every issue.
 CUSTOM = {'bug_category': 'Bug Category', 'rns': 'Release Note Summary'}
@@ -207,27 +203,24 @@ def die(msg):
     sys.exit(2)
 
 
-def _secret(env, file_env, default):
-    tok = os.environ.get(env)
-    if not tok:
-        path = os.environ.get(file_env) or os.path.expanduser(default)
-        try:
-            tok = pathlib.Path(path).read_text().strip()
-        except OSError:
-            die(f'no Jira token for {API}: see .claude/README.md › Setup, step 3')
-    return tok
-
-
 def token():
     """The Authorization header value for API. Passed around as `tok`."""
-    if LEGACY:
-        return 'Bearer ' + _secret('JIRA_MARIADB_TOKEN', 'JIRA_MARIADB_TOKEN_FILE', '~/.config/mariadb-jira/token')
     email = os.environ.get('JIRA_EMAIL') or subprocess.run(
         ['git', 'config', 'user.email'], capture_output=True, text=True).stdout.strip()
     if not email:
         die('no email for Jira: set JIRA_EMAIL or `git config user.email`')
-    secret = _secret('JIRA_API_TOKEN', 'JIRA_API_TOKEN_FILE', '~/.config/mariadb-jira/api-token')
-    return 'Basic ' + base64.b64encode(f'{email}:{secret}'.encode()).decode()
+    secret = os.environ.get('JIRA_API_TOKEN')
+    if not secret:
+        path = os.environ.get('JIRA_API_TOKEN_FILE') or os.path.expanduser('~/.config/mariadb-jira/api-token')
+        try:
+            secret = pathlib.Path(path).read_text().strip()
+        except OSError:
+            die(f'no Jira token for {API}: see .claude/README.md › Setup, step 3')
+    tok = 'Basic ' + base64.b64encode(f'{email}:{secret}'.encode()).decode()
+    # Cloud treats a wrong or expired token as anonymous: public issues still load, and private
+    # ones (MENT, TODO) silently go missing. Only an endpoint that needs a login says 401.
+    get(tok, '/rest/api/2/myself')
+    return tok
 
 
 def get(tok, path):
@@ -257,18 +250,12 @@ def search(tok, jql, base_fields=FIELDS):
     """Every issue matching jql, with CUSTOM's fields under their CUSTOM keys."""
     ids = custom_ids(tok)
     fields = ','.join([base_fields, *ids.values()])
-    out, start, page = [], 0, None
+    out, page = [], None
     while True:
-        if LEGACY:
-            q = {'jql': jql, 'fields': fields, 'startAt': start, 'maxResults': 200, 'validateQuery': 'false'}
-            d = get(tok, '/rest/api/2/search?' + urllib.parse.urlencode(q))
-            start += len(d['issues'])
-            last = start >= d['total'] or not d['issues']
-        else:
-            q = {'jql': jql, 'fields': fields, 'maxResults': 100, **({'nextPageToken': page} if page else {})}
-            d = get(tok, '/rest/api/2/search/jql?' + urllib.parse.urlencode(q))
-            page = d.get('nextPageToken')
-            last = d.get('isLast', True) or not page or not d['issues']
+        q = {'jql': jql, 'fields': fields, 'maxResults': 100, **({'nextPageToken': page} if page else {})}
+        d = get(tok, '/rest/api/2/search/jql?' + urllib.parse.urlencode(q))
+        page = d.get('nextPageToken')
+        last = d.get('isLast', True) or not page or not d['issues']
         for i in d['issues']:
             for key, fid in ids.items():
                 i['fields'][key] = i['fields'].pop(fid, None)
