@@ -162,12 +162,16 @@ Webhook sink sends event data to an HTTP or HTTPS endpoint. Events from the chan
 | `ssl.enabled` | `false` | Defines if SSL is enabled. |
 | `ssl.clientAuth` | `none` | Client authentication mode. Possible values: `none`, `optional`, or `require`. |
 | `ssl.ciphers` |  | Comma-separated list of ciphers. Empty string uses default ciphers. |
+| `ssl.reloadEnabled` | `false` | Defines if the keystore and truststore files are checked for changes while the node runs. See [Renewing Certificates Without a Restart](../../security/ssl-tls.md#renewing-certificates-without-a-restart). |
+| `ssl.reloadIntervalMillis` | `60000` | How often the files are checked if `ssl.reloadEnabled` is set, in milliseconds, from 1000 to 86400000. |
 | `ssl.keyStore.type` | `PKCS12` | Keystore type. |
 | `ssl.keyStore.path` |  | Path to the keystore file. |
 | `ssl.keyStore.password` |  | Password for the keystore. |
+| `ssl.keyStore.passwordPath` |  | Path to a file that holds the keystore password. Set either this or `ssl.keyStore.password`, not both. |
 | `ssl.trustStore.type` | `PKCS12` | Truststore type. |
 | `ssl.trustStore.path` |  | Path to the truststore file. |
 | `ssl.trustStore.password` |  | Password for the truststore. |
+| `ssl.trustStore.passwordPath` |  | Path to a file that holds the truststore password. Set either this or `ssl.trustStore.password`, not both. |
 
 #### HTTP Request Format
 

@@ -104,11 +104,15 @@ bin/gridgain9 node config show > node-config.conf
         "enabled": false,
         "keyStore": {
           "password": "********",
+          "passwordPath": "",
           "path": "",
           "type": "PKCS12"
         },
+        "reloadEnabled": false,
+        "reloadIntervalMillis": 60000,
         "trustStore": {
           "password": "********",
+          "passwordPath": "",
           "path": "",
           "type": "PKCS12"
         }
@@ -123,6 +127,8 @@ bin/gridgain9 node config show > node-config.conf
 |---|---|---|---|
 |connectTimeoutMillis|5000|Connect timeout, in milliseconds. Replaces `connectTimeout` (deprecated in 9.1.0, removed in 9.2).|0 - inf|
 |idleTimeoutMillis|0|Idle timeout, in milliseconds. Replaces `idleTimeout` (deprecated in 9.1.0, removed in 9.2).|0 - inf|
+
+The `ssl` properties are the same as in the [network configuration](#network-configuration), including `ssl.reloadEnabled` and `keyStore.passwordPath`.
 
 See the [Clients](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/clients/overview) section for more information on configuring the client connector.
 
@@ -370,11 +376,15 @@ In GridGain 9, you can choose between two node discovery types. With `STATIC` ty
           "enabled": false,
           "keyStore": {
             "password": "********",
+            "passwordPath": "",
             "path": "",
             "type": "PKCS12"
           },
+          "reloadEnabled": false,
+          "reloadIntervalMillis": 60000,
           "trustStore": {
             "password": "********",
+            "passwordPath": "",
             "path": "",
             "type": "PKCS12"
           }
@@ -446,10 +456,14 @@ In GridGain 9, you can choose between two node discovery types. With `STATIC` ty
 |ssl.enabled|false|Defines if SSL is enabled for the node.|true, false|
 |ssl.keyStore||SSL keystore configuration.||
 |keyStore.password|********|Keystore password.|A valid password|
+|keyStore.passwordPath||Path to a file that holds the keystore password. Set either this or `keyStore.password`, not both.|A valid path|
 |keyStore.path||Path to the keystore.|A valid path|
 |keyStore.type|PKCS12|Keystore type.|PKCS12, JKS|
+|ssl.reloadEnabled|false|Defines if the keystore and truststore files are checked for changes while the node runs, so that renewed certificates are used without a restart. See [Renewing Certificates Without a Restart](../../security/ssl-tls.md#renewing-certificates-without-a-restart).|true, false|
+|ssl.reloadIntervalMillis|60000|How often the keystore and truststore files are checked for changes if `ssl.reloadEnabled` is set, in milliseconds.|1000 - 86400000|
 |ssl.trustStore||SSL trustsore configuration.||
 |trustStore.password|********|Truststore password.|A valid password|
+|trustStore.passwordPath||Path to a file that holds the truststore password. Set either this or `trustStore.password`, not both.|A valid path|
 |trustStore.path||Path to the truststore.|A valid path|
 |trustStore.type|PKCS12|Truststore type.|PKCS12, JKS|
 
@@ -589,12 +603,16 @@ Both differ from the hard limits in several important ways:
         "enabled" : false,
         "keyStore" : {
           "password" : "********",
+          "passwordPath" : "",
           "path" : "",
           "type" : "PKCS12"
         },
+        "reloadEnabled" : false,
+        "reloadIntervalMillis" : 60000,
         "port" : 10400,
         "trustStore" : {
           "password" : "********",
+          "passwordPath" : "",
           "path" : "",
           "type" : "PKCS12"
         }
@@ -618,11 +636,15 @@ Both differ from the hard limits in several important ways:
 |ssl.enabled|false|Defines if SSL is enabled for the node.|true, false|
 |ssl.keyStore||SSL keystore configuration.||
 |keyStore.password|********|Keystore password.|A valid password|
+|keyStore.passwordPath||Path to a file that holds the keystore password. Set either this or `keyStore.password`, not both.|A valid path|
 |keyStore.path||Path to the keystore.|A valid path|
 |keyStore.type|PKCS12|Keystore type.|PKCS12, JKS|
 |ssl.port|10400|Port used for SSL connections.|A valid port|
+|ssl.reloadEnabled|false|Defines if the keystore and truststore files are checked for changes while the node runs, so that renewed certificates are used without a restart. See [Renewing Certificates Without a Restart](../../security/ssl-tls.md#renewing-certificates-without-a-restart).|true, false|
+|ssl.reloadIntervalMillis|60000|How often the keystore and truststore files are checked for changes if `ssl.reloadEnabled` is set, in milliseconds.|1000 - 86400000|
 |ssl.trustStore||SSL trustsore configuration.||
 |trustStore.password|********|Truststore password.|A valid password|
+|trustStore.passwordPath||Path to a file that holds the truststore password. Set either this or `trustStore.password`, not both.|A valid path|
 |trustStore.path||Path to the truststore.|A valid path|
 |trustStore.type|PKCS12|Truststore type.|PKCS12, JKS|
 
