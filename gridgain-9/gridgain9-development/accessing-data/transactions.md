@@ -193,6 +193,10 @@ Read-only transactions read data at a specific time. If new data was written sin
 
 In certain scenarios, it is preferable to drop the transaction if it is taking too long. When the timeout is reached, the transaction is automatically rolled back.
 
+If the transaction was rolled back because of its timeout or a failed operation, `commit()` fails with `TransactionException`. For a timeout, the error code is `IGN-TX-16`. Repeat the work in a new transaction.
+
+Only the first attempt to finish the transaction reports the rollback. If you have already called `rollback()` or `commit()` on the transaction, a later `commit()` can complete normally even though nothing is committed. A failed commit does not always mean that the transaction was rolled back: after some failures, such as a lost connection, the outcome is unknown.
+
 Here is how you can configure transaction timeout:
 
 {% tabs %}
