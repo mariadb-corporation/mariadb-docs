@@ -85,7 +85,7 @@ Check the standard cluster health metrics. Persistent state recovery happens dur
 
 #### Check Row-Level Security Policies
 
-{% include "../../.gitbook/includes/rls-policies-after-upgrade.md" %}
+{% include "../../../.gitbook/includes/rls-policies-after-upgrade.md" %}
 
 ## What the Cluster Does at First Start on the New Version
 

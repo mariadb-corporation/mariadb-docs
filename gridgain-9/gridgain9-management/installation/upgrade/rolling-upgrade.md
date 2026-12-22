@@ -107,7 +107,7 @@ upgrade commit
 
 #### Check Row-Level Security Policies
 
-{% include "../../.gitbook/includes/rls-policies-after-upgrade.md" %}
+{% include "../../../.gitbook/includes/rls-policies-after-upgrade.md" %}
 
 ## Monitoring Update Progress
 
