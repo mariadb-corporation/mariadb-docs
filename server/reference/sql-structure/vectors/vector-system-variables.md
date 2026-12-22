@@ -39,7 +39,7 @@ Also see the [Full list of MariaDB options, system and status variables](../../.
 * Dynamic: Yes
 * Data Type: `int unsigned`
 * Default Value: `6`
-* Range: `3` to `200`
+* Range: `3` to `127` (`3` to `200` before MariaDB 11.8.10, 12.3.4, and 13.1.2)
 * Introduced: MariaDB 11.7.1
 
 #### `mhnsw_ef_search`

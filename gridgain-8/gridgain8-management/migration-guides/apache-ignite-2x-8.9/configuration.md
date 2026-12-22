@@ -27,7 +27,7 @@ GridGain 8 changes a number of configuration defaults relative to Apache Ignite 
 | `TcpCommunicationSpi.messageQueueLimit` | `0` (unlimited) | `4096` |
 | `ClientConnectorConfiguration.socketSendBufferSize` / `socketReceiveBufferSize` | `0` (OS default) | `262144` (256 KB) |
 | `IgniteDataStreamer.allowOverwrite()` | `false` | `true` (via `IGNITE_DATA_STREAMER_ALLOW_OVERWRITE`, defaulting to `true`) |
-| Thin client partition/affinity awareness | `partitionAwarenessEnabled = true` | `affinityAwarenessEnabled = false` (also renamed) |
+| Thin client partition/affinity awareness | `partitionAwarenessEnabled = true` | `affinityAwarenessEnabled = false` in 8.9.40 and earlier, `true` in 8.9.41 and later (also renamed) |
 | `TransactionConfiguration.txTimeoutOnPartitionMapExchange` | `0` (no timeout) | `60000` (ms) |
 | `SqlConfiguration.longQueryWarningTimeout` | `3000` (ms) | `1000` (ms) |
 | `IgniteConfiguration.rebalanceBatchesPrefetchCount` | `3` | `2` |
@@ -104,12 +104,12 @@ IGNITE_DATA_STREAMER_ALLOW_OVERWRITE=false
 The remaining defaults are not server-side configuration and must be set where they apply:
 
 - *readFromBackup (per cache).* Set `readFromBackup=true` on each `CacheConfiguration` or cache template (GG default `false`).
-- *Thin-client affinity awareness (client code).* Set `ClientConfiguration.setAffinityAwarenessEnabled(true)` (GG default `false`; renamed from `setPartitionAwarenessEnabled`).
+- *Thin-client affinity awareness (client code).* On GridGain 8.9.40 and earlier, set `ClientConfiguration.setAffinityAwarenessEnabled(true)` (GG default `false` there; renamed from `setPartitionAwarenessEnabled`). Starting with 8.9.41, the default is `true`, as in Ignite 2.
 - *Discovery (environment-specific).* Ignite defaults to multicast discovery. If your cluster relied on it, configure a `TcpDiscoveryMulticastIpFinder` or supply the static address list; GridGain defaults to `TcpDiscoveryVmIpFinder`.
 
 Several of these defaults change behavior in ways that pass functional tests and surface only later: under load, on large data, or during a network event. The ones most likely to catch you out:
 
-**Partition/affinity awareness (clients)**: Ignite enables it; GridGain disables it (and renames `setPartitionAwarenessEnabled` to `setAffinityAwarenessEnabled`). With it off, thin clients no longer route each request to the node that owns the key, so every operation takes an extra network hop. This passes functional tests but shows up as a latency and throughput regression under load. Re-enable it explicitly unless you have a reason not to.
+**Partition/affinity awareness (clients)**: This applies to GridGain 8.9.40 and earlier. Ignite enables it; these GridGain releases disable it (and rename `setPartitionAwarenessEnabled` to `setAffinityAwarenessEnabled`). With it off, thin clients no longer route each request to the node that owns the key, so every operation takes an extra network hop. This passes functional tests but shows up as a latency and throughput regression under load. Re-enable it explicitly unless you have a reason not to.
 
 **Discovery IP finder**: Ignite defaults to multicast discovery; GridGain defaults to the static `TcpDiscoveryVmIpFinder`, pre-seeded with `127.0.0.1:47500..47600` only. Nodes on the same host still find each other, but nodes on different hosts no longer do. A multi-host cluster that relied on multicast will not form until you supply the real node addresses or configure the multicast IP finder.
 
@@ -193,7 +193,7 @@ Remove the following properties from your startup configuration when migrating:
 | Property | Reason it is unsupported | GridGain alternative |
 |---|---|---|
 | `IGNITE_CALCITE_EXEC_IN_BUFFER_SIZE`<br>`IGNITE_CALCITE_EXEC_IO_BATCH_CNT`<br>`IGNITE_CALCITE_EXEC_IO_BATCH_SIZE`<br>`IGNITE_CALCITE_EXEC_MODIFY_BATCH_SIZE`<br>`IGNITE_CALCITE_REL_JSON_PRETTY_PRINT` | The GridGain SQL engine is H2-based; Calcite is not available. | See [SQL Changes](apis-and-clients.md#sql-changes). |
-| `IGNITE_SNAPSHOT_SEQUENTIAL_WRITE` | The GridGain snapshot subsystem differs from Apache Ignite. | Use [GridGain snapshots](../../snapshots/snapshots-and-recovery.md). |
+| `IGNITE_SNAPSHOT_SEQUENTIAL_WRITE` | The GridGain snapshot subsystem differs from Apache Ignite. | Use [GridGain snapshots](../../backup-and-replication/snapshots/snapshots-and-recovery.md). |
 | `IGNITE_PERF_STAT_BUFFER_SIZE`<br>`IGNITE_PERF_STAT_CACHED_STRINGS_THRESHOLD`<br>`IGNITE_PERF_STAT_FILE_MAX_SIZE`<br>`IGNITE_PERF_STAT_FLUSH_SIZE` | The Performance Statistics subsystem is not implemented in GridGain. | Use [GridGain metrics and monitoring](../../monitoring/intro.md). |
 | `IGNITE_ALLOW_MIXED_CACHE_GROUPS` | Mixed cache groups are not available in GridGain. |  |
 | `IGNITE_ENABLE_OBJECT_INPUT_FILTER_AUTOCONFIGURATION` | Object input filter auto-configuration is not available in GridGain. |  |
@@ -226,7 +226,7 @@ After the first GridGain node starts, run two checks:
 * *Look at the logs.* A topology-validation or handshake error mentioning `IGNITE_BINARY_SORT_OBJECT_FIELDS` means a server or client is running with a different value.
 * *Smoke-test a known key.* Run a key-based `get` against a row you know exists. If it returns nothing while `SELECT` over the same row succeeds, GridGain is using a different value than what is on disk.
 
-For background, see [Working with Binary Objects](../../../gridgain8-development/key-value-api/binary-objects.md).
+For background, see [Working with Binary Objects](../../../gridgain8-development/accessing-data/key-value-api/binary-objects.md).
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 

@@ -37,7 +37,7 @@ CREATE TABLE t2 (
 );
 
 INSERT INTO t2 VALUES ('invalid');
-ERROR 4025 (23000): CONSTRAINT `j` failed for `test`.`t2`
+ERROR 4025 (23000): CONSTRAINT `t2.j` failed for `test`.`t2`
 
 INSERT INTO t2 VALUES ('{"id": 1, "name": "Monty"}');
 Query OK, 1 row affected (0.13 sec)
@@ -62,7 +62,7 @@ SHOW CREATE TABLE json_example\G
 Create Table: CREATE TABLE `json_example` (
   `description` varchar(20) DEFAULT NULL,
   `example` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`example`))
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 ```sql

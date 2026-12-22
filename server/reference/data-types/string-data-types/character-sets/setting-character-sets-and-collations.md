@@ -42,16 +42,20 @@ Default collations for each character set can be viewed with the [SHOW COLLATION
 
 ```sql
 SHOW COLLATION LIKE 'latin2%';
-+---------------------+---------+----+---------+----------+---------+
-| Collation           | Charset | Id | Default | Compiled | Sortlen |
-+---------------------+---------+----+---------+----------+---------+
-| latin2_czech_cs     | latin2  |  2 |         | Yes      |       4 |
-| latin2_general_ci   | latin2  |  9 | Yes     | Yes      |       1 |
-| latin2_hungarian_ci | latin2  | 21 |         | Yes      |       1 |
-| latin2_croatian_ci  | latin2  | 27 |         | Yes      |       1 |
-| latin2_bin          | latin2  | 77 |         | Yes      |       1 |
-+---------------------+---------+----+---------+----------+---------+
++-------------------------+---------+------+---------+----------+---------+
+| Collation               | Charset | Id   | Default | Compiled | Sortlen |
++-------------------------+---------+------+---------+----------+---------+
+| latin2_czech_cs         | latin2  |    2 |         | Yes      |       4 |
+| latin2_general_ci       | latin2  |    9 | Yes     | Yes      |       1 |
+| latin2_hungarian_ci     | latin2  |   21 |         | Yes      |       1 |
+| latin2_croatian_ci      | latin2  |   27 |         | Yes      |       1 |
+| latin2_bin              | latin2  |   77 |         | Yes      |       1 |
+| latin2_general_nopad_ci | latin2  | 1033 |         | Yes      |       1 |
+| latin2_nopad_bin        | latin2  | 1101 |         | Yes      |       1 |
++-------------------------+---------+------+---------+----------+---------+
 ```
+
+From MariaDB 12.1, the output also has a `Pad_attribute` column.
 
 ## Server Level
 

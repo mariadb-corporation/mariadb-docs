@@ -327,7 +327,7 @@ Synonym for DECIMAL. This type stores exact numeric data values.
 {% endcolumn %}
 
 {% column %}
-Synonym for DOUBLE. In standard SQL mode, REAL is a double-precision floating-point number.
+Synonym for DOUBLE. With the REAL_AS_FLOAT SQL mode (part of ANSI mode), REAL is a synonym for FLOAT instead.
 {% endcolumn %}
 {% endcolumns %}
 

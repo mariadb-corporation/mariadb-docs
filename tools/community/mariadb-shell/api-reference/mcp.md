@@ -93,6 +93,7 @@ The options parameter accepts the following options:
 * dba\_project: String - The project the API key of set\_dba\_api\_key or delete\_dba\_api\_key is for. Defaults to default.
 * dba\_api\_key\_env: String - The NAME of an environment variable holding the API key for set\_dba\_api\_key.
 * dba\_api\_key\_stdin: Bool - Read the API key for set\_dba\_api\_key from the first line of stdin.
+* allow\_dba\_billed\_objects: Bool - Whether agents may create and delete cloud objects with fixed or larger costs, such as a dedicated MariaDB Cloud service, with the dba tools. Off by default: they create and delete only pay-per-use ones at their smallest, such as a MariaDB Cloud serverless service with the smallest storage size. Needs the dba plugin.
 
 ## setup_keycloak_realm()
 

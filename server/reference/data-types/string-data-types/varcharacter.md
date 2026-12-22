@@ -1,7 +1,7 @@
 ---
 description: >-
   Variable-length character string type. VARCHARACTER columns store strings of
-  variable length up to a specified maximum (up to 65,535).
+  variable length up to a specified maximum (up to 65,532).
 ---
 
 # VARCHARACTER
@@ -25,7 +25,7 @@ SHOW CREATE TABLE varcharacter_example\G
        Table: varcharacter_example
 Create Table: CREATE TABLE `varcharacter_example` (
   `example` varchar(32) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

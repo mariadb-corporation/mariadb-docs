@@ -12,7 +12,7 @@ This table is available from [MariaDB 13.1](https://jira.mariadb.org/browse/MDEV
 
 The [Information Schema](../../system-tables/information-schema/) `VECTOR_INDEXES` table reports the size, node counts and cache usage of each [vector index](./) in the server. It holds one row per vector index, which means one row per table, because a table can have at most one vector index.
 
-The table is provided by the built-in `VECTOR_INDEXES` Information Schema plugin, which ships alongside the `mhnsw` plugin and is available in a default build. Its [plugin maturity](../../plugins/plugin-overview.md) is beta in MariaDB 13.1.
+The table is provided by the built-in `VECTOR_INDEXES` Information Schema plugin, which ships alongside the `mhnsw` plugin and is available in a default build. Its [plugin maturity](../../plugins/plugin-overview.md) is Gamma in MariaDB 13.1.1 and Stable from MariaDB 13.1.2.
 
 It contains the following columns:
 

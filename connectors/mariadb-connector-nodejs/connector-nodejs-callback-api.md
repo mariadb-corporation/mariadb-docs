@@ -91,38 +91,59 @@ Cluster configuration `removeNodeErrorCount` defaults to `Infinity` when mysql/m
 
 #### Timezone consideration
 
-The client and database can have different timezone.
+The connector writes and reads `Date` values in the timezone of Node.js. The server uses the timezone of the session to convert `TIMESTAMP` values, and for functions such as `NOW()`. When these two timezones differ, dates are offset.
 
-The connector has different solutions when this is the case. The `timezone` option can have the following value:
+The `timezone` option sets the timezone of the session. It doesn't change how the connector converts `Date` values. Possible values are:
 
-* 'local' (default): connector doesn't do any conversion. If the database has a different timezone, there will be an offset issue.
-* 'auto' : connector retrieve server timezone. Dates will be converted if the server timezone differs from the client.
-* IANA timezone/offset, example 'America/New\_York' or '+06:00'.
+* 'local' (default): the session timezone isn't changed. Use it when Node.js and the server share the same timezone.
+* 'auto': the connector retrieves the server timezone and, if it differs from the timezone of Node.js, sets the session timezone to the one of Node.js.
+* IANA timezone or offset, for example 'America/New\_York' or '+06:00': the connector sets the session timezone to this value. It must be the timezone of Node.js, not the one of the server.
 
-**IANA timezone/offset**
+(Before 3.1, the connector converted dates to the server timezone, which didn't solve all timezone issues.)
 
-When using an IANA timezone, the connector will set the connection timezone to the timezone. This can throw an error on connection if the timezone is unknown by the server (see [mariadb timezone documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones), timezone tables might not be initialized). If you are sure the server is using that timezone, this step can be skipped with the option `skipSetTimezone`.
+**IANA timezone / offset**
 
-If the timezone corresponds to the JavaScript default timezone, then no conversion will be done.
+The server must know the IANA timezone, whether it is set explicitly or by 'auto'. If its timezone tables aren't loaded, the connection fails with the error `ER_WRONG_IANA_TIMEZONE` (see [mariadb timezone documentation](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/SsmexDFPv2xG2OTyO5yV/reference/data-types/string-data-types/character-sets/internationalization-and-localization/time-zones)).
 
-**Timezone setting recommendation.**
+An offset doesn't need these tables, but doesn't follow daylight saving time. The sign of `Etc/GMT` timezones is inverted: 'Etc/GMT+12' is the offset '-12:00'.
 
-The best is to have the same timezone on the client and database, then keep the 'local' default value.
+**Timezone setting recommendation**
 
-If different, then either the client or server has to convert the date. In general, it is best to use client conversion to avoid putting any unneeded stress on the database. Timezone has to be set to the IANA timezone corresponding to the server timezone, and disabled `skipSetTimezone` option since you are sure that the server has the corresponding timezone.
-
-Example: a client uses 'America/New\_York' by default, and server 'America/Los\_Angeles'. Execute 'SELECT @@system\_time\_zone' on the server it will give the server default timezone. The server caa n return POSIX timezone like 'PDT' (Pacific Daylight Time). IANA timezone correspondence must be found: (see [IANA timezone List](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)) and configure client-side. This will ensure DST (automatic date saving time change will be handled)
+* If Node.js and the server share the same timezone, keep the default value 'local'.
+* If they differ, use 'auto', so that the session uses the timezone of Node.js:
 
 ```js
-const mariadb = require('mariadb');
 const conn = mariadb.createConnection({
-            host: process.env.DB_HOST, 
-            user: process.env.DB_USER, 
-            password: process.env.DB_PWD,
-            timezone: 'America/Los_Angeles',
-            skipSetTimezone: true
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PWD,
+    timezone: 'auto'
 });
 ```
+
+* To exchange dates in UTC whatever these timezones are, use the `utcDates` option described in the next section.
+
+[`connection.changeUser()`](connector-nodejs-callback-api.md#connection.changeuser-options-callback) resets the session timezone to the default one of the server, even when the `timezone` or `utcDates` option is set. Set it again after this call, for example with `SET time_zone='+00:00'` for `utcDates`.
+
+**UTC dates**
+
+Since 3.5.6, the `utcDates` option exchanges `Date` values in UTC, whatever the timezones of Node.js and of the server are. The server doesn't have to be configured in UTC: when connecting, the connector sets the timezone of its own session to UTC, and the global timezone of the server is unchanged. The `timezone` option must therefore be left unset or be UTC:
+
+```js
+const conn = mariadb.createConnection({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PWD,
+    utcDates: true
+});
+conn.query('SELECT ? AS d', [new Date('2024-02-29T23:30:15Z')], (err, rows) => { }); // sent as '2024-02-29 23:30:15'
+```
+
+With this option:
+
+* `TIMESTAMP` values are correct whatever the server timezone is, because the server converts them to the session timezone.
+* `DATETIME` and `DATE` values are stored without a timezone and are read as UTC. If existing values were written in another timezone, such as the local time of the server, they are read as the wrong instant. Don't enable this option on such data without converting it first.
+* `NOW()`, `CURRENT_TIMESTAMP`, `CURRENT_DATE` and `CURRENT_TIME` return the UTC date and time, not the local ones of the server. `CURRENT_DATE` can therefore be the previous or the next day compared to the local date, and conditions such as `WHERE day = CURRENT_DATE` use the UTC day. `DATETIME`, `DATE` and `TIME` columns filled by these functions contain UTC values.
 
 #### Security consideration
 
@@ -487,7 +508,7 @@ connection.query({dateStrings:true, sql:'SELECT now()'}, (err, rows, meta) => {
 
 #### Placeholder
 
-To avoid SQL Injection attacks, queries permit the use of a question mark as a placeholder. The Connector escapes values according to their type. You can use any native JavaScript type, Buffer, Readable, or any object with a `toSqlString` method in these values. All other objects are stringified using the `JSON.stringify` method.
+To avoid SQL Injection attacks, queries permit the use of a question mark as a placeholder. The Connector escapes values according to their type. You can use any native JavaScript type, Buffer, `Uint8Array` (since 3.5.6), Readable, or any object with a `toSqlString` method in these values. All other objects are stringified using the `JSON.stringify` method.
 
 The Connector automatically streams objects that implement Readable. In these cases, check the values on the following server system variables, as they may interfere:
 
@@ -495,7 +516,7 @@ The Connector automatically streams objects that implement Readable. In these ca
 * [`max_allowed_packet`](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/server-system-variables#max_allowed_packet): Using this system variable, you can control the maximum amount of data the Connector can send to the server.
 
 ```js
-// Sends INSERT INTO someTable VALUES (1, _BINARY '.\'.st', 'mariadb')
+// Sends INSERT INTO someTable VALUES (1, _BINARY '.''.st', 'mariadb')
 connection.query(
   "INSERT INTO someTable VALUES (?, ?, ?)",
   [1, Buffer.from("c327a97374", "hex"), "mariadb"],
@@ -752,6 +773,8 @@ Indicates the connection state as the Connector knows it. If it returns false, t
 
 Closes the connection without waiting for any currently executing queries. These queries are interrupted. MariaDB logs the event as an unexpected socket close.
 
+When a query is running, the connector opens a short-lived connection to kill it on the server. This connection targets the configured `host`. If that host name resolves to several servers, set the [`useIpForKillQuery`](node-js-connection-options.md#other-options) option (since 3.5.6) to target the server running the query.
+
 ### `connection.escape(value) → String`
 
 This function permits escaping a parameter properly, according to a parameter type, to avoid injection. See [mariadb String literals](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/reference/sql-structure/sql-language-structure/string-literals) for escaping.
@@ -768,10 +791,10 @@ escape per type:
 * Date: String representation using `YYYY-MM-DD HH:mm:ss.SSS` format
 * Buffer: \_binary''
 * object with toSqlString function: String an escaped result of toSqlString
-* Array: list of escaped values. ex: `[true, "o'o"]` => `(true, 'o\'o')`
+* Array: list of escaped values. ex: `[true, "o'o"]` => `true,'o''o'`
 * geoJson: MariaDB transformation to corresponding geotype. ex: `{ type: 'Point', coordinates: [20, 10] }` => `"ST_PointFromText('POINT(20 10)')"`
 * JSON: Stringification of JSON, or if `permitSetMultiParamEntries` is enable, key escaped as identifier + value
-* String: escaped value, (\u0000, ', ", \b, \n, \r, \t, \u001A, and \ characters are escaped with '')
+* String: escaped value: `'` is doubled, and the `\u0000`, `"`, `\b`, `\n`, `\r`, `\t`, `\u001A`, and `\` characters are escaped with `\`
 
 Escape is done for [sql\_mode](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/server-management/variables-and-modes/sql_mode) value without NO\_BACKSLASH\_ESCAPES that disable \ escaping (default); Escaping API are meant to prevent [SQL injection](https://en.wikipedia.org/wiki/SQL_injection). However, privilege the use of [`connection.query(sql [, values][, callback])`](connector-nodejs-callback-api.md#connection.query-sql-values-callback-greater-than-emitter) and avoid building the command manually.
 
@@ -780,7 +803,7 @@ const myColVar = "let'go";
 const myTable = "table:a"
 const cmd = 'SELECT * FROM ' + conn.escapeId(myTable) + ' where myCol = ' + conn.escape(myColVar);
 // cmd value will be:
-// "SELECT * FROM `table:a` where myCol = 'let\\'s go'"
+// "SELECT * FROM `table:a` where myCol = 'let''go'"
 ```
 
 ### `connection.escapeId(value) → String`
@@ -792,7 +815,7 @@ const myColVar = "let'go";
 const myTable = "table:a"
 const cmd = 'SELECT * FROM ' + conn.escapeId(myTable) + ' where myCol = ' + conn.escape(myColVar);
 // cmd value will be:
-// "SELECT * FROM `table:a` where myCol = 'let\\'s go'"
+// "SELECT * FROM `table:a` where myCol = 'let''go'"
 
 // using template literals:
 con.query(`SELECT * FROM ${con.escapeId(myTable)} where myCol = ?`, [myColVar], (err, rows) => { });

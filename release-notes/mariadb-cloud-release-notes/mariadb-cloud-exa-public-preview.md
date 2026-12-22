@@ -1,42 +1,39 @@
 ---
 description: >-
-  MariaDB Cloud December 2026 is a Public Preview release. It moves MariaDB
-  Exa to Public Preview and lets you add, stop, start, and remove Exa on an
-  existing MariaDB Provisioned service.
+  MariaDB Cloud December 2026 is a Limited Preview release. It lets you add,
+  stop, start, and remove MariaDB Exa on an existing MariaDB Provisioned
+  service.
 icon: rocket-launch
-hidden: true
 ---
 
-<!-- HIDDEN DRAFT for DOCS-7214. No date until the production flip of the enable-dps-exasol-support flag. At the flip: set the date, rename to mariadb-cloud-2026.12.DD.md, retitle to "MariaDB Cloud 2026.12.DD Release Notes: MariaDB Exa Public Preview", update the SUMMARY.md entry, link the December row in all-releases.md, and remove hidden: true here and on quickstart/htap-mariadb-exa.md. Not yet verified against source (skysql-releases access pending): the Initial copy and users copy bullet, the Replication errors bullet, the MaxScale 26.10 bullet, the Exasol version bullet, and the rebuild limitation. Strike any that do not verify. -->
+# MariaDB Cloud Release Notes: MariaDB Exa Limited Preview
 
-# MariaDB Cloud Release Notes: MariaDB Exa Public Preview
+**Release Date:** 17 December 2026
 
-**Release Date:** December 2026
-
-This release is a Public Preview release.
+This release is a Limited Preview release.
 
 ## New Features
 
-### MariaDB Exa (Public Preview)
+### MariaDB Exa (Limited Preview)
 
 {% hint style="info" %}
-MariaDB Exa is in **Public Preview**. Features and behavior may change before general availability.
+MariaDB Exa is in **Limited Preview**. Features and behavior may change before general availability.
 {% endhint %}
 
-This release moves MariaDB Exa from Private Preview to Public Preview and adds control over Exa on services that already run.
+This release adds control over Exa on services that already run.
 
-* **Public Preview:** the **Analytics (HTAP)** add-on is labeled **Public Preview**, and the portal no longer has a request form for it. The card is available to every organization on the Power and PowerPlus tiers.
+* **Limited Preview:** the **Analytics (HTAP)** add-on is available on request on the Power and PowerPlus tiers. Select the card to submit a request, and our Sales team will be in touch.
 * **Add Exa to an existing service:** click **Manage** → **Exa** → **Add**, or send `POST /provisioning/v1/services/{service_id}/analytics`. The first copy reads from one replica, which stops receiving changes until the copy ends.
 * **Stop and start Exa:** click **Manage** → **Exa** → **Stop** or **Start**, or use the `analytics/stop` and `analytics/start` REST API endpoints. The MariaDB service keeps running. A stopped Exa is billed for storage only. When you start Exa, replication catches up with the changes made while it was stopped.
 * **Remove Exa:** click **Manage** → **Exa** → **Remove**, or send `DELETE /provisioning/v1/services/{service_id}/analytics`. This deletes the Exa node, its storage, and all Exasol data. MariaDB keeps running and keeps its data.
 * **Replication monitoring:** **Service overview** has a **CDC** tab with replication lag, state, initial copy progress, users copy, and throughput panels. The **Lags** panel has a **Replication lag to Exasol** chart.
 * **Scaling menu:** **Scale nodes vertically** and **Scale storage** moved under **Manage** → **Exa**. You can't scale Exa while it is stopped.
 * **Initial copy and users copy:** the initial copy includes the MariaDB users with their permissions, and the row counts and grants in Exa match the source when it ends.
-* **Replication errors:** replication stops and reports an error instead of skipping the failed change.
+* **Replication errors:** if a change can't be applied to Exa, replication skips it, logs a warning, and continues. The data in Exa can then differ from MariaDB.
 * **MaxScale 26.10:** Exa services run MaxScale 26.10 with no MaxScale license needed.
 * **Exasol version:** Exa runs Exasol 2025.1.16 (LTS).
 
-For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/vPz15Lz0Iw3P3yKR3Prd/quickstart/htap-mariadb-exa).
+For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/s/vPz15Lz0Iw3P3yKR3Prd/quickstart/htap-mariadb-exa).
 
 ## Availability
 
@@ -51,14 +48,11 @@ For details, see [HTAP using MariaDB Exa](https://app.gitbook.com/o/diTpXxF5WsbH
 
 * The first copy reads from one replica. That replica stops receiving changes until the copy ends.
 * The only way to rebuild tables in Exa, or to recover from a replication error, is to remove Exa and add it again.
-* A single transaction larger than about 50 MB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
-* When you scale the Exa node or Exa storage, stop the service or pause writes to MariaDB first. Writes made while the scaling runs can fail to replicate to Exa.
+* A single transaction larger than about 3.1 GB can exhaust the memory of the CDC (change data capture) process that copies data to Exa, and stop replication to Exa until it is recovered.
 * Restoring MariaDB from a backup breaks CDC replication and leaves Exa in an inconsistent state relative to the restored MariaDB data.
-* Rows written to MariaDB while the Exasol node restarts can be lost: they never reach Exa, so they are not returned on port 3311.
 * Each service has one Exasol node. Multi-node Exasol and node-count selection are not available.
 * The Exa port (3311) is not read-only. It accepts write statements, but they are not supported and can break replication. Do not send writes to port 3311.
 * The `pymysql` client cannot run queries on port 3311. Use the MariaDB Connector/Python or another MariaDB connector.
-* On port 3311, `DATETIME` (without fractional seconds) and `TIMESTAMP` values come back padded with NUL bytes. `DATETIME(6)` and `DATE` values are not affected, and neither are queries on port 3306. To get clean text, use `TO_CHAR()` or `CAST(<column> AS VARCHAR(40))`.
 * On Azure, when you create a service through the REST API, set the Exa storage `volume_type` explicitly, for example `StandardSSD_LRS`. If you omit it, the Exa disk takes the MariaDB disk type, which the Exa node can't use, and the Exasol pod fails to start. The Cloud Portal sets a supported type for you.
 * On port 3311, queries that return rows with non-ASCII (UTF-8) characters, such as emoji, Cyrillic, or symbols like `©`, return no rows. The data is replicated to Exa. To read it, query on port 3306 or 3310.
 * The portal does not show replication failures between MariaDB and Exa.

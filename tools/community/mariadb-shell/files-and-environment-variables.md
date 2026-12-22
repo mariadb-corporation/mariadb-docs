@@ -56,8 +56,8 @@ This location is controlled by the `sandboxDir` configuration option. Its defaul
 
 | File | Description |
 | --- | --- |
-| `/etc/my.cnf`, `/etc/mysql/my.cnf`, `~/.my.cnf` | Option files, read in this order. The shell reads the `[mariadb-shell]`, `[mysqlsh]`, and `[client]` groups. To list the files that a build reads, run `mariadb-shell --help`. See [Option Files and Login Paths](connecting/option-files-and-login-paths.md). |
-| `~/.mylogin.cnf` | The login file, where the `login-path` credential store helper keeps passwords. On Windows, the file is `%AppData%\MySQL\.mylogin.cnf`. See [Credential Store](connecting/credential-store.md). |
+| `/etc/my.cnf`, `/etc/mysql/my.cnf`, `~/.my.cnf` | Option files, read in this order. The shell reads the `[mariadb-shell]`, `[mysqlsh]`, `[client]`, `[client-server]`, and `[client-mariadb]` groups. To list the files that a build reads, run `mariadb-shell --help`. See [Option Files and Login Paths](connecting/option-files-and-login-paths.md). |
+| `~/.mylogin.cnf` | The login file, where the `login-path` credential store helper keeps passwords, and whose login paths the shell reads at startup after the option files. On Windows, the file is `%AppData%\MySQL\.mylogin.cnf`. See [Credential Store](connecting/credential-store.md) and [Option Files and Login Paths](connecting/option-files-and-login-paths.md#login-paths). |
 | `/etc/mysql/mariadb-shell/mariadb-shellrc.py` | A system-wide startup script, run before the user's own. Windows ignores system-wide startup scripts. |
 
 ## Installation Directories

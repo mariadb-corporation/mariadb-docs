@@ -34,7 +34,7 @@ SHOW CREATE TABLE int1_example\G
        Table: int1_example
 Create Table: CREATE TABLE `int1_example` (
   `example` tinyint(4) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>

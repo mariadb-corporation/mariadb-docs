@@ -27,7 +27,7 @@ SHOW CREATE TABLE bool_example\G
        Table: bool_example
 Create Table: CREATE TABLE `bool_example` (
   `example` tinyint(1) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>

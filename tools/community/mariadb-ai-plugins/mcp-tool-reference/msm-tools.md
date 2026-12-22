@@ -16,7 +16,9 @@ The `msm.*` tools manage database schemas with MariaDB Schema Management (MSM). 
 
 ## Overview
 
-The MCP server serves the following 16 `msm.*` tools. The last three need a connection, so the server offers them only when it also serves the `db.*` group.
+The MCP server serves the following 18 `msm.*` tools. The server offers the last five only when it also serves the `db.*` group, because they work with a connection. `msm.compare_schema` needs one only when a side of the comparison is on a server.
+
+Two more tools, `msm.list_extensions` and `msm.run_extension`, run MSM extensions. The server offers them only where the user allows an extension. See [MSM Extensions](#msm-extensions).
 
 | Tool | Description |
 | --- | --- |
@@ -36,6 +38,8 @@ The MCP server serves the following 16 `msm.*` tools. The last three need a conn
 | `msm.deploy_schema` | Deploys a schema version to a server. |
 | `msm.list_live_schema_objects` | Lists the objects of a schema on a server that `msm.import_live_schema` can import. |
 | `msm.import_live_schema` | Creates a schema project from a schema on a server, as a background task. |
+| `msm.import_schema_reference` | Stores the tables, sequences, and views of another schema on a server in a project, as a stored reference. |
+| `msm.compare_schema` | Compares two versions of a schema: a schema on a server with its deployment or the project, two versions of the project, or a referenced schema with the server. |
 
 ## msm.create_project
 
@@ -136,10 +140,10 @@ Puts plain SQL statements into the project, in the section and the form that eac
 
 | Argument | Description |
 | --- | --- |
-| `statements` | The SQL statements, one per item, without `DELIMITER` lines. Schema objects are named without the schema. A trailing `;` is optional. |
+| `statements` | The SQL statements, one per item, without `DELIMITER` lines. Schema objects are named without the schema, except the tables, sequences, and views of a stored reference (see [Referenced Schemas](#referenced-schemas)). A trailing `;` is optional. |
 | `renames` | Optional. The columns renamed in the new definitions of existing tables, as `{"table": {"old column": "new column"}}`. A renamed column keeps its data. |
 | `dropped_columns` | Optional. The columns whose drop is intended, as `{"table": ["column"]}`, after a call was refused because of a possible rename. |
-| `expect` | Optional. One `{kind, name, table}` entry or `null` for each statement, with `table` for a trigger. A `CREATE` of a schema object that creates another object is refused before anything is written. |
+| `expect` | Optional. One `{kind, name, table, schema}` entry or `null` for each statement, with `table` for a trigger and `schema` for an object of a stored reference. A `CREATE` of a schema object that creates another object is refused before anything is written. |
 | `replaces` | Optional. The REST object that the one `CREATE` of a REST object renames, as `{"kind": "object", "service": ..., "schema": ..., "object": ...}`. A service or schema can't be renamed this way. |
 | `base_hash` | Optional. The `source_hash` of the schema snapshot that the caller knows. The call is refused if the snapshot was made again since. Omit it to work on the project as it is. |
 | `schema_project_path` | The path of the schema project directory. Default: the working directory. Must be in an allowed path. |
@@ -153,9 +157,11 @@ The tool works as follows:
 * A `DROP` of a schema object removes its statements. `DROP TABLE t, u` drops both tables. Once the project has a release, the `DROP` is kept for the next update script. The tool refuses to drop an object that another object needs, such as a table that a foreign key references, a sequence that a table uses, or a trigger that another trigger follows or precedes. With `IF EXISTS`, an object that the project doesn't have is skipped.
 * A `CREATE REST SERVICE`, `SCHEMA`, `VIEW`, `PROCEDURE`, or `FUNCTION` is written into section 180 as `CREATE OR REPLACE`, and `IF NOT EXISTS` is refused. A schema names its service with `ON SERVICE /svc`, and an object its service and schema with `ON SERVICE /svc SCHEMA /p`. A statement that relies on `USE REST` is refused. An item that section 180 already creates is replaced where it stands, and a new item goes after the statements of its service or schema.
 * A `DROP REST SERVICE`, `SCHEMA`, `VIEW`, `PROCEDURE`, or `FUNCTION` names its place in the same way, such as `DROP REST VIEW /o FROM SERVICE /svc SCHEMA /p`. It removes the item from section 180 with everything on it. The tool writes no `DROP`: the next `msm.prepare_release` writes the removal into the update script's section 280.
+* A `CREATE` or `DROP` of a table, sequence, or view qualified with the schema of a stored reference, such as `CREATE TABLE sakila.film ...`, is written into that reference's file, and nothing is kept for an update script. A schema that the project links to another project is refused, as is one that the project doesn't refer to.
+* A foreign key into a schema that the project refers to, such as `REFERENCES sakila.film (film_id)`, is checked against that schema's tables and columns. A foreign key into a schema that the project doesn't refer to is refused.
 * All statements are one edit: either everything is written, or nothing is. A refusal names the statement, such as `Statement 2`. Without `base_hash`, the tool first makes the schema snapshot again if the script was edited by hand.
 
-The result's `statements` has one entry for each statement, in order, with its `action`: `added`, `replaced`, `unchanged`, `dropped`, or `skipped` (a `DROP ... IF EXISTS` of an object that the project doesn't have). It also has the `files` written, the `migration` statements kept for the next update script, and `notes` on what couldn't be changed or should be checked.
+The result's `statements` has one entry for each statement, in order, with its `action`: `added`, `replaced`, `unchanged`, `dropped`, or `skipped` (a `DROP ... IF EXISTS` of an object that the project doesn't have). The entry of a stored reference's object also has its `schema`. It also has the `files` written, the `migration` statements kept for the next update script, and `notes` on what couldn't be changed or should be checked.
 
 {% hint style="warning" %}
 A `CREATE TABLE` for an existing table must be the complete definition. A column that the definition leaves out is dropped, with its data on a deployed server, and a table option such as `ENGINE` or `DEFAULT CHARSET` that it leaves out is removed. `AUTO_INCREMENT=n` is kept. To rename a column, name it in `renames`. If a dropped column and an added column are alike apart from the name, the call is refused and nothing is written, until `renames` names the rename or `dropped_columns` confirms the drop.
@@ -168,8 +174,11 @@ Changes schema objects by structured edits instead of SQL. It is the shorter way
 | Argument | Description |
 | --- | --- |
 | `edits` | The edits, applied in order, each an object with its `op` and members. A later edit uses the names that an earlier one gave. |
-| `base_hash` | The `source_hash` of the schema snapshot that the edits were made against, which the summary of `msm.get_schema_diagrams` returns as `schema_definition.source_hash`. The call is refused if the snapshot was made again since: read it again and redo the edits. |
+| `base_hash` | The `source_hash` of the schema snapshot that the edits were made against, which the summary of `msm.get_schema_diagrams` returns as `schema_definition.source_hash`. The call is refused if the snapshot was made again since: read it again and redo the edits. With `schema`, the `source_hash` of that schema's entry in the snapshot's `referenced_schemas`. |
 | `schema_project_path` | The path of the schema project directory. Default: the working directory. Must be in an allowed path. |
+| `schema` | Optional. A schema that the project refers to as a stored reference, whose tables, sequences, and views the edits change in `development/references/<schema>.sql`. Default: the project's own schema. |
+
+With `schema`, no migration is kept, edits of routines, triggers, and events are refused, and a foreign key from the reference into a third schema is refused. A table or column that one of the project's own foreign keys references isn't renamed or dropped. A schema that the project links to another project is refused with that project's path. Without `schema`, a foreign key that an edit adds into another schema needs that schema in `schemaDependencies`.
 
 The `op` of an edit takes these values: `rename_table`, `rename_view`, `rename_column`, `rename_routine`, `add_table`, `drop_table`, `add_column` (with `after` or `first`), `modify_column` (`table`, `column`, `new_column`), `drop_column`, `set_table_options` (`null` removes an option), `add_index`, `drop_index`, `set_primary_key`, `add_foreign_key`, `drop_foreign_key`, `add_view`, `replace_view`, `drop_view`, `add_routine`, `replace_routine`, `drop_routine`, `add_trigger`, `replace_trigger`, `rename_trigger`, `drop_trigger`, `add_event`, `replace_event`, `rename_event`, `drop_event`, `add_sequence`, `rename_sequence`, and `drop_sequence`. Objects are given in the shape that the schema snapshot of `msm.get_schema_diagrams` has them. A member that an object leaves out takes the snapshot's default, so `modify_column` needs the column's complete definition. A routine edit needs `kind`, `procedure` or `function`, only when both kinds have the name.
 
@@ -186,15 +195,15 @@ Section 160 of the development script holds the `msm_schema_diagrams` view. It h
 
 | Tool | Arguments | Description |
 | --- | --- | --- |
-| `msm.get_schema_diagrams` | `schema_project_path`, `diagram`, `all_rows` | Read only. Without `diagram` and `all_rows`, returns the summary: the snapshot's table count, whether it is current, and its `source_hash`, and each diagram's name, counts of figures and connections, and `hash`. With `diagram`, returns that diagram, with its `hash`, and the snapshot. With `all_rows` set to `True`, returns every row. The picture of an image figure is left out. |
-| `msm.edit_schema_diagram` | `action`, `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `keep_placed`, `document`, `edits`, `base_hash`, `new_name`, `schema_project_path` | Changes a diagram. Each action takes only its own arguments, and the tool refuses an argument that belongs to another action, naming the arguments the action takes. Every answer has the `files` written and, except for `remove`, the diagram's `hash` afterwards. |
+| `msm.get_schema_diagrams` | `schema_project_path`, `diagram`, `all_rows` | Read only. Without `diagram` and `all_rows`, returns the summary: the snapshot's table count, whether it is current, and its `source_hash`, for a project with referenced schemas the `name`, `origin`, table count, `current`, and any `error` of each, and each diagram's name, counts of figures and connections, and `hash`. With `diagram`, returns that diagram, with its `hash`, and the snapshot. With `all_rows` set to `True`, returns every row. The picture of an image figure is left out. |
+| `msm.edit_schema_diagram` | `action`, `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced`, `keep_placed`, `document`, `edits`, `base_hash`, `new_name`, `schema_project_path` | Changes a diagram. Each action takes only its own arguments, and the tool refuses an argument that belongs to another action, naming the arguments the action takes. Every answer has the `files` written and, except for `remove`, the diagram's `hash` afterwards. |
 
 The `action` argument of `msm.edit_schema_diagram` takes these values:
 
 | Action | Arguments | Description |
 | --- | --- | --- |
-| `create` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events` | Adds a diagram, laid out, of the given tables (default: all tables) and of the views, sequences, routines, and events named. Every foreign key between two tables shown gets a connection. |
-| `layout` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `keep_placed` | Adds the objects named to a diagram and lays out the figures without a position. With `keep_placed` set to `False`, the tool lays out every figure again. |
+| `create` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced` | Adds a diagram, laid out, of the given tables (default: all tables) and of the views, sequences, routines, and events named. Every foreign key between two tables shown gets a connection. |
+| `layout` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced`, `keep_placed` | Adds the objects named to a diagram and lays out the figures without a position. With `keep_placed` set to `False`, the tool lays out every figure again. |
 | `edit` | `diagram`, `edits`, `base_hash` | Changes the stored diagram by edits, applied in order. Either all edits are written or none is. The result's `changed` has one `{type, id, action}` entry for each figure, layer, or connection, with `type` `figure`, `layer`, or `connection` and `action` `added`, `changed`, or `removed`. |
 | `set` | `document`, `base_hash` | Adds a diagram from an `msm-diagram/1` document, or replaces the diagram of that name. The document carries the name, so `diagram` is refused. A figure without a position is placed by the `layout` action. Use it to replace a whole document; use `edit` for other changes. |
 | `rename` | `diagram`, `new_name` | Renames a diagram. A name that another diagram has, compared case-insensitively, is refused. |
@@ -202,9 +211,11 @@ The `action` argument of `msm.edit_schema_diagram` takes these values:
 
 The `set` and `edit` actions take `base_hash`, the diagram's `hash` from `msm.get_schema_diagrams` or from the last answer. If the stored diagram has another hash, because someone changed it since, the call is refused with "The diagram `X` changed since the version the change was made against": read it again and redo the change. Without `base_hash`, the change applies to the diagram as stored.
 
+The `referenced` argument of `create` and `layout` names the tables, views, and sequences of referenced schemas to show, by schema, such as `{"sakila": ["film", "language"]}`. These objects are shown only when named. Their figures are grey and labelled `schema.name`, such as `sakila.film`. A foreign key from the project's table into one of them gets a connection, as does a foreign key between two of them. A schema that the project doesn't refer to, or a name that its objects lack, is refused before anything is written.
+
 ### Diagram Edits
 
-The `edit` action names figures by the object that they show: a table, view, or sequence figure by its table, view, or sequence name, and a REST object figure by its `restObject` path. A note, image, or group figure goes by its name. Any figure can also be named by its `id`. A name that more than one figure has is refused, naming their ids. Layers go by name or id.
+The `edit` action names figures by the object that they show: a table, view, or sequence figure by its table, view, or sequence name (`schema.name` for an object of a referenced schema), and a REST object figure by its `restObject` path. A note, image, or group figure goes by its name. Any figure can also be named by its `id`. A name that more than one figure has is refused, naming their ids. Layers go by name or id.
 
 Coordinates are page coordinates, where `left` grows to the right and `top` grows downwards, also for figures on a layer. The page grows to fit what moved or was added, and a layer that figures are put on grows to cover them. Neither ever shrinks. Adding schema objects to a diagram is done with the `layout` action.
 
@@ -220,7 +231,7 @@ Coordinates are page coordinates, where `left` grows to the right and `top` grow
 | `move_layer` | `layer`, `dx`, `dy` | Moves a layer with its figures. |
 | `remove_layer` | `layer` | Removes a layer. Its figures stay where they are on the page. |
 | `put_on_layer` | `figures`, `layer` | Puts figures on a layer, or with `layer` set to `null`, takes them off any layer. They stay where they are on the page. |
-| `set_connection` | `table`, `foreignKey`, and any of `visible`, `caption`, `middleSegmentOffset`, `drawSplit` | Changes the connection of a foreign key, named by the table that owns it. The diagram must have that connection; the `layout` action adds missing ones. |
+| `set_connection` | `table`, `foreignKey`, and any of `visible`, `caption`, `middleSegmentOffset`, `drawSplit` | Changes the connection of a foreign key, named by the table that owns it (`schema.table` for a table of a referenced schema). The diagram must have that connection; the `layout` action adds missing ones. |
 
 ```json
 [{"op": "move_figures", "figures": ["orders"], "dx": -300, "dy": 0},
@@ -265,8 +276,11 @@ Deploys a schema version to a server. If the schema exists, it is upgraded to th
 | `backup` | Whether to dump an existing schema before the upgrade, so it can be restored if the upgrade fails. Default: `False`. |
 | `backup_directory` | Where to write the backup. |
 | `online_alter` | Optional. The online `ALTER TABLE` limits for this deployment, which take precedence over the project's `onlineAlter` setting. The keys are `enabled`, `maxRebuildBytes`, `galeraMaxBytes`, `nboLock`, `maxLockedBytes`, `lockWait`, `maxRetries`, and `tables`. |
+| `check_references` | Optional. Whether to check, before any script runs, that the server has the tables, views, and columns of other schemas that the version's foreign keys and views name. A deployment that lacks one is refused, naming what is missing and, for a linked project, the project to deploy first. Default: the project's `checkReferences` setting, or `False` if it isn't set. |
 
 An upgrade runs each `ALTER TABLE` in the least disruptive way that the server accepts: `INSTANT`, then `NOCOPY`, `INPLACE`, and `COPY` with `LOCK=NONE`, and then with a lock.
+
+The deployment scripts run with foreign key checks off, so without `check_references`, a deployment succeeds on a server that lacks a referenced schema's tables.
 
 ## msm.list_live_schema_objects
 
@@ -290,6 +304,91 @@ Creates a schema project from a schema on a server. The development script recei
 | `copyright_holder`, `copyrights`, `year_of_creation`, `license`, `overwrite_existing`, `enforce_target_path`, `folder`, `caption`, `color` | Optional. As for `msm.create_project`. |
 
 The import runs as a background task and returns a `task_id`. Follow it with `task.get` and stop it with `task.cancel`. A cancelled import leaves no project behind.
+
+## Referenced Schemas
+
+A project manages one schema, but its foreign keys and views can reference the tables of other schemas, such as `REFERENCES sakila.film (film_id)`. The `schemaDependencies` setting in `msm.project.json` lists these schemas. MSM reads their objects to check such foreign keys and to show them on diagrams. It never creates them: no release, update script, or deployment script holds them. An entry of `schemaDependencies` has one of two forms:
+
+* A name, such as `"sakila"`, is a stored reference. The project keeps the `CREATE` statements of the schema's tables, sequences, and views in `development/references/<schema>.sql`. `msm.import_schema_reference` writes the file from a server, and `msm.set_schema_statements` and `msm.edit_schema` change it.
+* `{"schema": "sakila", "project": "../sakila.msm.project"}` is a linked project. MSM reads the schema's objects from the development state of that MSM project, and never writes into it from the linking project. A change to its objects is made in the linked project.
+
+The tools refuse a change to a linked schema with this message:
+
+```
+The schema `sakila` is kept in the linked project `/path/sakila.msm.project`; change it there.
+```
+
+An agent can't link a project or change the `checkReferences` setting, because `msm.set_project_settings` serves the MariaDB VS Code extension only. These settings are on the Referenced Schemas tab of Edit MSM Project in the extension.
+
+{% hint style="info" %}
+Referenced schemas require a MariaDB Shell release later than 26.12.1.
+{% endhint %}
+
+## msm.import_schema_reference
+
+Stores the tables, sequences, and views of another schema on a server in a project, as a stored reference in `development/references/<schema>.sql`. `DEFINER` clauses, the schema's name, and `AUTO_INCREMENT` counters are left out, and so are foreign keys to tables that the reference doesn't hold. The tool writes the whole file again, so a second call refreshes the reference and discards changes made to the file since. It adds the schema to `schemaDependencies` if it isn't there yet. The server isn't changed.
+
+| Argument | Description |
+| --- | --- |
+| `connection_id` | A connection ID returned by `db.connect`. |
+| `schema` | The schema on the server. The project's own schema and a schema that the project links to another project are refused. |
+| `objects` | Optional. The objects to store, as `{tables, sequences, views: [names]}`. A kind that is left out stores none. Default: the objects that the reference holds already, or for a new reference, every table and sequence. |
+| `schema_project_path` | The path of the schema project directory. Default: the working directory. Must be in an allowed path. |
+
+The result has the `schema`, the reference's `file`, `dependency_added`, the numbers of `tables`, `sequences`, and `views` stored, the `files` written, and any `warnings`.
+
+## msm.compare_schema
+
+Compares two versions of a schema and writes nothing, on the server or in the project. By default, it compares a schema on a server with the catalog that its deployment left, to show whether the schema was changed by hand. It can also compare the schema on a server with a version of the project, or two versions of the project without a server. The tool is read only.
+
+| Argument | Description |
+| --- | --- |
+| `connection_id` | A connection ID returned by `db.connect`. Required where a side is `deployed`, `live`, or `release`. |
+| `schema` | The schema on the server. Required with `connection_id`. |
+| `expected` | What the schema should be: `deployed` (default), the catalog that the deployment left in the schema; `release`, the released version that the server's schema has; `development`, the project's development snapshot; `previous`, the last release before the development version; or a release's version, `"x.y.z"`. |
+| `actual` | What the schema is: `live` (default), the schema on the server; `development`; or a release's version, `"x.y.z"`. |
+| `schema_project_path` | The path of the schema project directory, required where a side isn't `deployed` or `live`. Default: the working directory. |
+| `substitutions` | Optional. Where a version of the project is compared with `live` or `deployed`, the values that the schema was deployed with for the project's substitutions, as `msm.deploy_schema` takes them. |
+| `objects` | Optional. Only these objects, on both sides, as `{tables, views, procedures, functions, triggers, events, sequences: [names]}`. The result then has `partial` set to `true`. |
+| `reference` | Optional. A name in the project's `schemaDependencies`. The tool then compares that referenced schema's development state with the schema of that name on the server. `expected` must be `development` and `actual` must be `live`, which are the defaults with `reference`. `schema` defaults to the reference's name, and `substitutions` is refused. |
+
+Tables are compared by their columns, indexes, foreign keys, checks, and options; procedures, functions, triggers, and events also by their bodies; sequences by their settings; and views by `ALGORITHM`, `SQL SECURITY`, and `CHECK OPTION`. Differences only in how the server writes a definition, such as its type names or the names it gives unnamed keys, aren't reported. MSM's own `msm_` objects are left out.
+
+With `reference`, a stored reference is compared on the objects that it holds only, and where it differs, a warning names `msm.import_schema_reference`. A linked project is compared on all its objects.
+
+The result has the `schema`, the sides compared as `expected` and `actual`, `version` (the version that MSM deployed on the server, or `null`), `snapshot_current`, `source_hash` (of the development side compared), `equal`, `diff`, `uncertain`, and `warnings`, and with `reference`, `reference` with its `name`, `origin`, and `project`. `diff` has `added`, `dropped`, and `changed` for each kind of object. `uncertain` lists texts, such as a view's `SELECT`, that are written differently and may mean the same: read their `expected` and `actual` to judge them.
+
+## MSM Extensions
+
+An MSM extension is a function of an installed MariaDB Shell plugin that works on a schema project, such as `msmAuditLog.generateTriggers`, which writes audit log triggers for the project's tables. An extension rewrites the files that it generates as a whole, so don't edit them by hand.
+
+The MCP server that the MariaDB VS Code extension starts (`--gui`) serves every installed extension. Any other server serves only the extensions that the user allows with `mcp setup --msmExtensions=<id>[,<id>...]`, and offers the two tools only when at least one is allowed. The server reads the list when it starts.
+
+### msm.list_extensions
+
+Lists the MSM extensions that the server serves. The tool is read only.
+
+| Argument | Description |
+| --- | --- |
+| `schema_project_path` | The path of the schema project directory, for each extension's last run there. Default: the working directory. |
+| `target` | Optional. Only the extensions offered for this target: `project`, `schema`, `table`, `view`, `procedure`, `function`, `trigger`, `event`, `sequence`, or `diagram`. |
+
+The result has `extensions` and `problems`. Each extension has its id (`extension`), `caption`, `description`, `icon`, `targets`, the `objects` (kinds) or the single `object` it works on, `diagram` (`{}` for an extension that works on a diagram), its `parameters` (`name`, `type`, `required`, `default`, `description`, `caption`, `choices`), its `last_run` in the project, and `stale`, which is `true` when the development script changed since that run. `problems` says why a plugin function with an MSM definition isn't offered.
+
+### msm.run_extension
+
+Runs an MSM extension on a schema project. Its arguments are stored as the extension's last run in `msm.project.json`.
+
+| Argument | Description |
+| --- | --- |
+| `extension` | The extension's id, such as `msmAuditLog.generateTriggers`. |
+| `schema_project_path` | The path of the schema project directory. Default: the working directory. |
+| `objects` | Optional. For an extension that works on a selection, the names by kind, such as `{"tables": ["orders"]}`. Default: the extension's own default. |
+| `object` | For an extension that works on one object: `{kind, name}`, and `table` for a trigger. |
+| `options` | Optional. The extension's other parameters, by name. |
+| `diagram` | For an extension that works on a diagram: `{name, figures}`, the diagram and the IDs of the figures meant. The extension also gets the objects that those figures show. An ID that the diagram doesn't have is left out, with a warning. |
+
+The result has the `extension`, a `message`, the `files` written, `warnings`, `diagrams` (the diagrams that the extension changed), and `result`, which is what the extension returned beyond these.
 
 ## Script Sections
 

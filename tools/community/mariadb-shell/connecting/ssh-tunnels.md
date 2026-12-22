@@ -92,7 +92,21 @@ mariadb+ssh://dba@db-01.internal?ssh-host=bastion
 
 ### Using a Tunnel URI
 
-Pass a tunnel URI to `shell.connect()`, `shell.open_session()`, or any other Python function that takes connection data:
+A tunnel URI works wherever MariaDB Shell takes a connection URI. On the command line, give it as the connection argument or with `--uri`:
+
+```sh
+mariadb-shell mariadb+ssh://dba@db-01.internal?ssh-host=bastion.example.com --sql
+```
+
+A tunnel URI can't be combined with the [older](#the-older-ssh-options) `--ssh` and `--ssh-identity-file` options, or with a socket: give the key file in the URI's `ssh-identity-file` option instead. `--ssh-config-file` still applies.
+
+In the shell, pass it to `\connect`:
+
+```text
+\connect mariadb+ssh://dba@db-01.internal?ssh-host=bastion.example.com
+```
+
+In Python, pass it to `shell.connect()`, `shell.open_session()`, or any other function that takes connection data:
 
 ```python
 shell.connect("mariadb+ssh://dba@db-01.internal?ssh-host=bastion.example.com")
@@ -113,10 +127,6 @@ mariadb+ssh://dba@db-01.internal:3306?ssh-host=bastion.example.com&ssh-user=jdoe
 ```
 
 A tunnel URI keeps its tunnel through `shell.parse_uri()` and `shell.unparse_uri()`. The dictionary carries `mariadb+ssh` as the scheme, and only the SSH settings that were set.
-
-{% hint style="warning" %}
-In MariaDB Shell 26.9.5, the `mariadb-shell` command line and the `\connect` command don't accept tunnel URIs yet: they fail with `Scheme extension [ssh] is not supported`. To open a tunnel from the command line, use the [older SSH options](#the-older-ssh-options). In a script run with `mariadb-shell --py -f`, or after starting `mariadb-shell --py`, call `shell.connect()` with the tunnel URI.
-{% endhint %}
 
 ## Authentication
 
@@ -161,7 +171,7 @@ The `uri` entry is the SSH endpoint, and `remote` is the database address that t
 
 ## The Older SSH Options
 
-Before tunnel URIs existed, a tunnel was described separately from the database URI. These forms still work, and they are the way to open a tunnel from the `mariadb-shell` command line.
+Before tunnel URIs existed, a tunnel was described separately from the database URI. These forms still work.
 
 On the command line:
 

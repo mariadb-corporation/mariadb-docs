@@ -113,7 +113,11 @@ SELECT * FROM y;
 
 Difference between `YEAR(2)` and `YEAR(4)`, and string and numeric zero:
 
+From MariaDB 13.0, this example needs `2_DIGIT_YEAR` in [old\_mode](../../../server-management/variables-and-modes/old_mode.md); otherwise, the `CREATE TABLE` statement fails with a syntax error:
+
 ```sql
+SET SESSION old_mode=CONCAT_WS(',', NULLIF(@@old_mode,''), '2_DIGIT_YEAR');
+
 CREATE TABLE y2(y YEAR(4), y2 YEAR(2));
 Query OK, 0 rows affected, 1 warning (0.40 sec)
 

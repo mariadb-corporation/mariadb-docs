@@ -42,17 +42,23 @@ FORMAT formatType
   - `ICEBERG`
 - `properties` - case-sensitive configuration properties:
   - `s3.client-region` - when using S3 storage, the region to store the data in.
-  - `s3.access-key-id` - when using S3 storage, the AWS access key. Optional. If you omit both `s3.access-key-id` and `s3.secret-access-key`, the default AWS credentials provider is used.
+  - `s3.access-key-id` - when using S3 storage, the AWS access key. Optional. If you omit both `s3.access-key-id` and `s3.secret-access-key`, the node's default AWS credentials provider chain is used.
   - `s3.secret-access-key` - when using S3 storage, the AWS secret key. Optional, but must be specified if `s3.access-key-id` is specified.
   - `s3.endpoint` - when using S3 storage, overrides the S3 endpoint URL. Set this to use an S3-compatible service instead of AWS S3.
   - For Iceberg format:
     - The [catalog properties](https://iceberg.apache.org/docs/latest/configuration/#catalog-properties) are supported.
     - The `table-identifier` property describes Apache Iceberg TableIdentifier names. The names can be dot-separated. For example, `db_name.table_name` or `table`.
     - The Apache Iceberg `warehouse` path can be defined explicitly as a `'warehouse'='path'` property, or implicitly as a source/target `COPY FROM source INTO target`. If both ways are defined, the explicit property is used.
+    - Starting with GridGain 8.9.41, you can also pass the S3 credentials as `fs.s3a.access.key` and `fs.s3a.secret.key`, or as `aws.accessKeyId` and `aws.secretAccessKey`, each with an optional session token (`fs.s3a.session.token` or `aws.sessionToken`). These are used only if neither `s3.access-key-id` nor `s3.secret-access-key` is set, and both keys of a pair must use the same prefix. If both pairs are complete, the `fs.s3a.*` pair is used.
+    - Starting with GridGain 8.9.41, when the export creates the Iceberg table, only [Iceberg table properties](https://iceberg.apache.org/docs/latest/configuration/#table-properties), such as `write.parquet.compression-codec`, are saved in the table metadata. Credentials, catalog properties, and other `COPY` properties are not saved, and neither are the table properties that set where files are written: `write.data.path`, `write.metadata.path`, and `write.location-provider.impl`. In earlier versions, all `COPY` properties, including the credentials, were saved in the table metadata.
 - `formatTypeOptions` - parameters related to the selected file format:
   - `delimiter` -  the field delimiter for CSV files; default delimiter is `,`. Delimiter syntax is `'char'`. Any alphanumeric character can be a delimiter.
   - `header` - for CSV files only; if set to `true`, specifies that the created file should contain a header line with column names. Column names of the table are used to create the header line.
   - `pattern` - the file pattern used when importing partitioned Parquet tables in the regular expression format. The regular expression must be enclosed in `'` signs. For example, `'.*'` imports all files. Partitioned column will not be imported.
+
+{% hint style="info" %}
+Starting with GridGain 8.9.41, the S3 credentials of an Iceberg `COPY` statement apply to that statement only. In earlier versions, the node also stored them in the `aws.accessKeyId`, `aws.secretAccessKey`, and `aws.sessionToken` Java system properties if those were not set, so a later `COPY` on the same node that passed no credentials used them. If you relied on this, pass the credentials in each `COPY` statement, or configure them on the node, for example as environment variables.
+{% endhint %}
 
 ### Examples
 
@@ -208,7 +214,7 @@ While streaming mode allows you to load data much faster than other data loading
 
 ### Example
 
-Use the world.sql file that is shipped with the latest GridGain distribution. It can be found in the `{gridgain_dir}/examples/sql/` directory. You can use the `run` command from [SQLLine](../../gridgain8-development/tools/sqlline.md), as shown below:
+Use the world.sql file that is shipped with the latest GridGain distribution. It can be found in the `{gridgain_dir}/examples/sql/` directory. You can use the `run` command from [SQLLine](../../gridgain8-development/accessing-data/tools/sqlline.md), as shown below:
 
 ```bash
 !run /apache_ignite_version/examples/sql/world.sql

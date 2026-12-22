@@ -29,7 +29,7 @@ If your cluster runs a release that is not listed, contact MariaDB [support](htt
 
 ## Choose Your Upgrade Path
 
-- *Rolling upgrade.* You upgrade the nodes one at a time while the cluster stays available. It uses [Rolling Upgrades](../../upgrade/rolling-upgrades.md), an Enterprise and Ultimate feature, and requires `rollingUpdatesEnabled=true` on every 8.9 node.
+- *Rolling upgrade.* You upgrade the nodes one at a time while the cluster stays available. It uses [Rolling Upgrades](../../installation/upgrade/rolling-upgrades.md), an Enterprise and Ultimate feature, and requires `rollingUpdatesEnabled=true` on every 8.9 node.
 - *Offline upgrade.* You stop the cluster and start every node from the 8.10 distribution. It does not need `rollingUpdatesEnabled`.
 
 The right path depends on your 8.9 cluster:
@@ -81,7 +81,7 @@ A range such as *Mechanical to Code* means that the effort depends on what you u
 | Cassandra store on DataStax driver 4 | You use the Cassandra store | Code | [Cassandra Store Uses the DataStax Driver 4](platform-and-modules.md#cassandra-store-uses-the-datastax-driver-4) |
 | Modules with no replacement | You use Mesos. Stay on 8.9.x or move to another system | Redesign | [Removed Modules and Integrations](platform-and-modules.md#removed-modules-and-integrations) |
 | Java thin client timeouts | A thin client operation runs longer than 60 seconds | Config-only | [Java Thin Client Timeouts Have Default Values](clients-and-drivers.md#java-thin-client-timeouts-have-default-values) |
-| Java thin client partition awareness on by default (8.10.2 and later) | The client cannot reach every server node, for example when the cluster is exposed through a single address | Config-only | [Java Thin Client Partition Awareness Is Enabled by Default](clients-and-drivers.md#java-thin-client-partition-awareness-is-enabled-by-default) |
+| Java thin client partition awareness on by default (8.10.2 and later, upgrading from 8.9.40 or earlier) | The client cannot reach every server node, for example when the cluster is exposed through a single address | Config-only | [Java Thin Client Partition Awareness Is Enabled by Default](clients-and-drivers.md#java-thin-client-partition-awareness-is-enabled-by-default) |
 | Thin clients in a mixed-version cluster | An 8.10 client uses vector indexes or `withPartitionRecover()` against an 8.9 server, including during a rolling upgrade | Config-only | [Thin Clients and Mixed Versions](clients-and-drivers.md#thin-clients-and-mixed-versions) |
 | .NET and C++ client changes | You use the .NET or C++ client | Mechanical to Code | [Client and Driver Changes](clients-and-drivers.md) |
 | REST scan queries with a filter class | You send `EXECUTE_SCAN_QUERY` with `className` | Config-only | [REST Scan Queries With a Filter Class](security-and-licensing.md#rest-scan-queries-with-a-filter-class) |

@@ -59,7 +59,7 @@ SELECT 300/7;
 ## See Also
 
 * [Type Conversion](../../../sql-functions/string-functions/type-conversion.md)
-* [Module operator (%)](modulo-operator.md)
+* [Modulo operator (%)](modulo-operator.md)
 * [Addition Operator (+)](addition-operator.md)
 * [Subtraction Operator (-)](subtraction-operator.md)
 * [Multiplication Operator (\*)](multiplication-operator.md)

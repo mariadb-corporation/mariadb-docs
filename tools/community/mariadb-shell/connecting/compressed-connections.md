@@ -50,19 +50,21 @@ compress
 
 <!-- help: Connection Compression -->
 
-Connection compression is governed by the "compression" connection option. Compressed connections use zlib.
+Connection compression is governed by the "compression" and "compression-level" connection options. Compressed connections use zstd when the server supports it (MySQL 8.0.18 and later), and zlib otherwise (MariaDB servers).
 
 "compression" accepts following values:
 
-* REQUIRED: connection will be established with compression enabled.
-* PREFERRED: same as REQUIRED.
+* REQUIRED: connection will only be made when the server supports compression.
+* PREFERRED: shell will attempt to establish connection with compression enabled, but if the server does not support it, connection will be established without compression.
 * DISABLED: (default) connection will be established without compression.
 
 For convenience "compression" also accepts Boolean: 'True', 'False', '1', and '0' values which map to REQUIRED and DISABLED respectively.
 
+"compression-level" expects an integer from 1 to 20 (default 3): the zstd level the server compresses its data with. It has no effect on zlib. If "compression" is not defined, a "compression-level" turns compression on.
+
 <!-- /help -->
 
-`--compress` accepts the same values as the `compression` option, in any letter case, and `-C` without a value means `REQUIRED`. Connector/C negotiates compression with the server during the handshake.
+`--compress` accepts the same values as the `compression` option, in any letter case, and `-C` without a value means `REQUIRED`. Connector/C negotiates compression with the server during the handshake. Every MariaDB and MySQL server supports it, but a proxy in front of the server may not: with `REQUIRED` the connection then fails, with `PREFERRED` it goes on uncompressed.
 
 To confirm that a session is compressed, check the `Compression` session status variable:
 
@@ -77,7 +79,15 @@ MariaDB db1.example.com:3306 ssl  SQL > SHOW SESSION STATUS LIKE 'Compression';
 
 ## Algorithm and Level
 
-MariaDB Connector/C compresses with zlib at its default level, and has no setting to choose another algorithm or level. MariaDB Shell therefore has no `compression-algorithms` or `compression-level` connection option, which MySQL Shell uses to select zstd and its level against MySQL 8.0 and later servers.
+MariaDB Connector/C chooses the algorithm itself: zstd when the server supports it (MySQL 8.0.18 and later), zlib otherwise. MariaDB servers support zlib only. MariaDB Shell therefore has no `compression-algorithms` option, which MySQL Shell uses to choose among them.
+
+The `compression-level` option, or `--compression-level` (also spelled `--zstd-compression-level`) on the command line, sets the zstd level, from 1 to 20 (default 3), that the server compresses its data with. It has no effect on a zlib connection. When `compression` is not given, a level turns compression on as `PREFERRED`:
+
+```sh
+mariadb-shell --zstd-compression-level=10 mysql://dba@mysql1.example.com --sql
+```
+
+A MySQL server reports the algorithm and level in the `Compression_algorithm` and `Compression_level` session status variables.
 
 <sub>_This page is licensed: GPLv2_</sub>
 
