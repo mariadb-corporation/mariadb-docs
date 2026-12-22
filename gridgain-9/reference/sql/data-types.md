@@ -108,7 +108,7 @@ Possible values: [`0`, `18446744073709551615`].
 |---|---|---|---|---|
 | UINT64 | BIGINT UNSIGNED | BigDecimal | ulong | std::uint64_t |
 
-The `UNSIGNED` modifier is available only for `TINYINT`, `SMALLINT`, `INT` and `BIGINT`. You can use the unsigned types in `CREATE TABLE`, `ALTER TABLE` and `CAST`.
+The `UNSIGNED` modifier is available only for `TINYINT`, `SMALLINT`, `INT` and `BIGINT`.
 
 ### DECIMAL
 
