@@ -81,6 +81,8 @@ SHOW STATUS LIKE 'Duckdb_version';
 
 ### Upgrading From a Gamma Version
 
+An existing `duckdb.db` from a gamma version opens in 2.0.1 as is; no export or re-import is needed. The reverse doesn't work: an older version of the engine can't open a database file made by a newer DuckDB, so back up the file before upgrading if you might need to downgrade.
+
 {% hint style="warning" %}
 Before version 2.0.1, `TIMESTAMP` values written through the batch path (the default, `duckdb_dml_in_batch=ON`) were stored as the session's local time read as UTC. After the upgrade, those rows read back shifted by the writer's UTC offset. Check `TIMESTAMP` columns of existing DuckDB tables after upgrading.
 {% endhint %}
