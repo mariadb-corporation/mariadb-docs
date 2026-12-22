@@ -383,6 +383,7 @@ For more information on configuring authentication, including an LDAP provider e
       "memoryQuotaBlockSize" : "512k",
       "offloadingEnabled" : false,
       "planner" : {
+        "decimalScaleIncrement" : 4,
         "estimatedNumberOfQueries" : 1024,
         "maxPlanningTimeMillis" : 15000,
         "planCacheExpiresAfterSeconds" : 1800
@@ -405,6 +406,7 @@ For more information on configuring authentication, including an LDAP provider e
 |createTable.staleRowsFraction|0.2|Fraction of the table that must change for query execution plan to be recreated automatically. Is overridden by `WITH stale rows fraction` [parameter](../sql/ddl.md#create-table)|0 - 1|
 |memoryQuotaBlockSize|512k|The size of individual memory blocks.|0 - inf|
 |offloadingEnabled|false|Determines if SQL memory offloading|true, false|
+|planner.decimalScaleIncrement|4|The number of digits that decimal division and `AVG` add to the scale of the dividend. See [Decimal Division](../sql/data-types.md#decimal-division). A node reads the value when it starts, so restart the nodes after you change it. Until all nodes have restarted, they can return different results for the same query and for row-level security policies.|0 - 38|
 |planner.estimatedNumberOfQueries|1024|The estimated number of unique queries that are planned to be executed in the cluster in a certain period of time. Used to optimize internal caches and processes. Optional.|0 - Integer.MAX_VALUE|
 |planner.maxPlanningTimeMillis|15000|Query planning timeout in milliseconds. Plan optimization process stops when the timeout is reached. `0` means no timeout. Replaces `maxPlanningTime` (deprecated in 9.1.0, removed in 9.2).|0 - Long.MAX_VALUE|
 |planner.planCacheExpiresAfterSeconds|1800|The number of seconds after which a query plan in removed from the query plan cache if it is not used. `0` means query plans are never removed.|0 - Long.MAX_VALUE|

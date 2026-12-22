@@ -50,9 +50,12 @@ The return type depends on the input type:
 
 | Input type | Result type | Result precision | Result scale | Notes |
 | --- | --- | --- | --- | --- |
-| `DECIMAL` | `DECIMAL` | input_precision + (scale - input_scale) | MAX(16, input_scale) | Minimum scale of 16 is enforced |
-| `BIGINT`, `INTEGER`, `SMALLINT`, `TINYINT` | `DECIMAL` | input_precision + 16 | 16 | Integer types converted to DECIMAL |
+| `DECIMAL(p, s)` | `DECIMAL` | `MIN(2 * p + K, 32767)` | `s + K` | Type of `SUM(x) / COUNT(x)`. `DECIMAL(10, 2)` gives `DECIMAL(24, 6)` |
+| `BIGINT` | `DECIMAL` | `38 + K` | `K` | Treated as `DECIMAL(19, 0)` |
+| `INTEGER`, `SMALLINT`, `TINYINT` | `DECIMAL` | `19 + K` | `K` | `AVG` of an `INTEGER` column is `DECIMAL(23, 4)` |
 | `DOUBLE`, `REAL`, `FLOAT` | `DOUBLE` | N/A | N/A | All approximate types return `DOUBLE` |
+
+`K` is the [`ignite.sql.planner.decimalScaleIncrement`](../configuration/cluster-configuration-parameters.md#sql-configuration) cluster configuration value (`4` by default). The result is truncated, not rounded. See [Decimal Division](data-types.md#decimal-division).
 
 ### COUNT
 

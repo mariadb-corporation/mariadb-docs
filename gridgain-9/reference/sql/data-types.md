@@ -114,13 +114,13 @@ The `UNSIGNED` modifier is available only for `TINYINT`, `SMALLINT`, `INT` and `
 
 Possible values: Exact number of selectable precision.
 
-Default precision: `32767`
+Default precision: `18`
 
 Maximum precision: `32767`
 
 Default scale: `0`
 
-Maximum scale: `16383`
+Maximum scale: `32767`
 
 #### Decimal Precision and Scale in GridGain
 
@@ -134,9 +134,39 @@ GridGain has the following specifics when handling decimal values:
 
   You can store values between -0.000999 and 0.000999, inclusive.
 
-- `BigDecimal` data type is derived as `DECIMAL(28, 6)`. If there are more than 6 digits after the decimal point, they will be dropped.  If a value larger than precision is passed, out of range exception will occur.
+- A `BigDecimal` query parameter (a `?` placeholder) has the type `DECIMAL(28, 6)`. If there are more than 6 digits after the decimal point, they will be dropped.  If a value larger than precision is passed, out of range exception will occur.
 
   To store larger decimal values, cast them with custom precision, for example `CAST(? as DECIMAL(100, 50))`.
+
+- `DECIMAL` without precision and scale is `DECIMAL(18, 0)`. This applies to `CAST(x AS DECIMAL)` and to new columns. A value with more than 18 integer digits, including a `BIGINT` value of `10^18` or more, causes a `Numeric field overflow` error. Use `DECIMAL(19, 0)` or wider.
+
+{% hint style="info" %}
+Columns created as `DECIMAL` in GridGain 9.1 keep the type `DECIMAL(32767, 0)`. `ALTER COLUMN ... SET DATA TYPE DECIMAL` fails for them, because the precision cannot decrease: use `DECIMAL(32767, 0)`.
+{% endhint %}
+
+#### Decimal Division
+
+The result type of `a / b`, where one operand is `DECIMAL` and the other is `DECIMAL` or an integer type, depends on the dividend only:
+
+- scale = `MIN(s1 + K, 32767)`
+- precision = `MIN(p1 + s2 + K, 32767)`
+
+`p1` and `s1` are the precision and scale of the dividend, `s2` is the scale of the divisor, and `K` is the [`ignite.sql.planner.decimalScaleIncrement`](../configuration/cluster-configuration-parameters.md#sql-configuration) cluster configuration value (`4` by default). Integer types are treated as `DECIMAL(p, 0)`. When the precision exceeds the maximum, the scale is kept and the precision is cut.
+
+The result is truncated, not rounded. Each division in a chain `a / b / c` adds `K` to the scale. Division of two integers returns an integer (`5 / 2` is `2`), and division that involves `REAL` or `DOUBLE` returns `DOUBLE`.
+
+{% hint style="info" %}
+A larger `K` gives more digits, but it does not restore the result types of GridGain 9.1, because the scale there depended on the divisor. `K = 16` gives the `AVG` type of GridGain 9.1 for integer arguments. `K = 20` or more gives at least as many digits as GridGain 9.1 for divisors up to `BIGINT`.
+{% endhint %}
+
+The following results are for `K = 4`:
+
+| Expression | Result type | Result |
+|---|---|---|
+| `5 / CAST(3 AS DECIMAL)` | `DECIMAL(14, 4)` | `1.6666` |
+| `CAST(1 AS DECIMAL(10, 2)) / CAST(3 AS DECIMAL(10, 2))` | `DECIMAL(16, 6)` | `0.333333` |
+| `CAST(1 AS DECIMAL(10, 2)) / 3 / 7` | `DECIMAL(18, 10)` | `0.0476190000` |
+| `CAST(1 AS DECIMAL(32767, 0)) / CAST(1 AS DECIMAL(32767, 0))` | `DECIMAL(32767, 4)` | `1.0000` |
 
 **Type Mapping**
 
