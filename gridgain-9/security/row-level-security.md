@@ -93,6 +93,14 @@ The following restrictions apply to policy expressions:
 - Certain context-dependent temporal functions cannot be used in a policy expression.
 See [CREATE POLICY](../reference/sql/access-control-functions.md#create-policy) for the complete list.
 
+#### Decimal Values in Policy Expressions
+
+Division and `AVG` follow the [decimal rules](../../reference/sql/data-types.md#decimal-division), and `CAST(x AS DECIMAL)` is `DECIMAL(18, 0)`. A query fails with the error `Unable to evaluate expression` for a row where the cast overflows. Specify the precision and scale in policies that use decimal values, such as `CAST(x AS DECIMAL(38, 0))`.
+
+{% hint style="info" %}
+Policies are compiled when a node starts. After an upgrade from GridGain 9.1, a policy that divides `DECIMAL` values can give a different result, because the division has fewer digits after the decimal point. The condition `a / b <= 0.33332`, with `a = 1` and `b = 3` of type `DECIMAL(5, 0)`, hides the row in GridGain 9.1 (`0.333333`) and shows it in GridGain 9.2 (`0.3333`). Review such policies before you upgrade.
+{% endhint %}
+
 ### Read Operation Handling
 
 For read operations (`SELECT`, scans, index lookups, key-value `get`), rows that are not visible
