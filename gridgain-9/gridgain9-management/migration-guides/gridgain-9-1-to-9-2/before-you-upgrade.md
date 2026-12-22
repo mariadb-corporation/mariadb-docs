@@ -78,6 +78,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | `__part` alias removed | Your queries use `__part` or `"__PART"` | Mechanical | [The __part Alias Is Removed](sql-changes.md#the-__part-alias-is-removed) |
 | `ADD` is reserved | An identifier is named `add` | Mechanical | [ADD Is a Reserved Word](sql-changes.md#add-is-a-reserved-word) |
 | Microsecond precision | Your queries compare or order on fractions of a second | Code | [Date and Time Values Keep Microseconds](sql-changes.md#date-and-time-values-keep-microseconds) |
+| Decimal result types | Your queries divide `DECIMAL` values, use `AVG`, or cast to `DECIMAL` | Code | [Decimal Division, AVG, and DECIMAL Defaults Changed](sql-changes.md#decimal-division-avg-and-decimal-defaults-changed) |
 | `EXPLAIN` output | You parse `EXPLAIN` output | Code | [EXPLAIN Output Changed](sql-changes.md#explain-output-changed) |
 | SQL does not work across versions | Your application runs SQL during a rolling upgrade | Planning | [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed) |
 | User and role names are case-sensitive | Your applications log in with a user name or run `GRANT` and `CREATE ROLE` | Code | [User and Role Names Are Case-Sensitive](security-changes.md#user-and-role-names-are-case-sensitive) |

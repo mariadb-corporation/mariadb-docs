@@ -165,7 +165,9 @@ Use the 9.2 CLI for a 9.2 node in the `starting` state, because the 9.1 CLI has 
 
 ## Row-Level Security Policies
 
-The migration does not change the role names in row-level security policies. Policies that name roles without quotes, such as `TO READER`, keep working, because the migrated role names are in uppercase. A policy written `TO SYSTEM` applied on 9.1 to users whose `roles` list spelled the super role `SYSTEM`. After the migration, those users hold `system`, so the policy no longer applies to them, and they can see fewer rows. Recreate the policy with `TO "system"`. Depending on your other policies, users can see more or fewer rows than before, so check each policy. See [Row-Level Security](../../../security/row-level-security.md).
+The migration does not change the role names in row-level security policies. Policies that name roles without quotes, such as `TO READER`, keep working, because the migrated role names are in uppercase. A policy written `TO SYSTEM` applied on 9.1 to users whose `roles` list spelled the super role `SYSTEM`. After the migration, those users hold `system`, so the policy no longer applies to them, and they can see fewer rows. Recreate the policy with `TO "system"`. Depending on your other policies, users can see more or fewer rows than before, so check each policy.
+
+Policies that divide `DECIMAL` values, use `AVG`, or cast to `DECIMAL` are also affected by the [decimal changes](sql-changes.md#decimal-division-avg-and-decimal-defaults-changed). See [Row-Level Security](../../../security/row-level-security.md).
 
 ## Index Privileges Are Checked on the Table
 
