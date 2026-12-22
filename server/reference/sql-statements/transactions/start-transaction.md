@@ -97,7 +97,7 @@ The `WITH CONSISTENT SNAPSHOT` option starts a consistent read for storage engin
 
 Without this option, InnoDB creates the read view later: at the first consistent (non-locking) read at `REPEATABLE READ`, or when the first statement that accesses an InnoDB table starts at `SERIALIZABLE`. With [innodb\_snapshot\_isolation](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_snapshot_isolation) enabled, this decides which changes of other transactions are detected as conflicts. See [SET TRANSACTION](../administrative-sql-statements/set-commands/set-transaction.md#innodb_snapshot_isolation).
 
-See [Enhancements for START TRANSACTION WITH CONSISTENT SNAPSHOT](../../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md).
+For when InnoDB creates the read view at each isolation level, see [InnoDB Read Views and WITH CONSISTENT SNAPSHOT](innodb-read-views-and-consistent-snapshot.md). For consistency across storage engines and the binary log position of a snapshot, see [Consistent Snapshots and the Binary Log](../../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md).
 
 ## Examples
 
@@ -110,7 +110,8 @@ COMMIT;
 
 ## See Also
 
-* [Enhancements for START TRANSACTION WITH CONSISTENT SNAPSHOT](../../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md)
+* [InnoDB Read Views and WITH CONSISTENT SNAPSHOT](innodb-read-views-and-consistent-snapshot.md)
+* [Consistent Snapshots and the Binary Log](../../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md)
 * [MyRocks and START TRANSACTION WITH CONSISTENT SNAPSHOT](../../../server-usage/storage-engines/myrocks/myrocks-and-start-transaction-with-consistent-snapshot.md)
 
 <sub>_This page is licensed: GPLv2, originally from_</sub> [<sub>_fill\_help\_tables.sql_</sub>](https://github.com/MariaDB/server/blob/main/scripts/fill_help_tables.sql)
