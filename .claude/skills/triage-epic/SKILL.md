@@ -1,6 +1,6 @@
 ---
 name: triage-epic
-description: Sweep a MariaDB DOCS release Epic for On Hold child tickets whose upstream MDEV development work has finished, and release them for writing. For each On Hold child it resolves the primary MDEV, checks the public jira.mariadb.org status/resolution and the local MariaDB source for merged commits, posts a short evidence-backed triage brief, and moves the ticket On Hold → Confirmed (ready for a writer). Use when asked to "triage DOCS-XXXX", "triage the epic", "what's unblocked in the 13.1 epic", "which doc tickets are ready to write", or "sweep the On Hold tickets". Dry-run by default — never transitions anything without approval.
+description: Sweep a MariaDB DOCS release Epic for On Hold child tickets whose upstream MDEV development work has finished, and release them for writing. For each On Hold child it resolves the primary MDEV, checks the MariaDB Jira status/resolution and the local MariaDB source for merged commits, posts a short evidence-backed triage brief, and moves the ticket On Hold → Confirmed (ready for a writer). Use when asked to "triage DOCS-XXXX", "triage the epic", "what's unblocked in the 13.1 epic", "which doc tickets are ready to write", or "sweep the On Hold tickets". Dry-run by default — never transitions anything without approval.
 allowed-tools: Bash, Read, Grep, Glob, mcp__claude_ai_Atlassian_MCP__getJiraIssue, mcp__claude_ai_Atlassian_MCP__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_MCP__executeRead, mcp__claude_ai_Atlassian_MCP__addOrEditJiraIssueComment, mcp__claude_ai_Atlassian_MCP__transitionJiraIssue, mcp__claude_ai_Atlassian_MCP__getAccessibleAtlassianResources, mcp__atlassian-mariadb__getJiraIssue, mcp__claude_ai_Atlassian_Rovo__getJiraIssue, mcp__atlassian-mariadb__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql, mcp__atlassian-mariadb__getJiraIssueRemoteIssueLinks, mcp__claude_ai_Atlassian_Rovo__getJiraIssueRemoteIssueLinks, mcp__atlassian-mariadb__addCommentToJiraIssue, mcp__claude_ai_Atlassian_Rovo__addCommentToJiraIssue, mcp__atlassian-mariadb__getTransitionsForJiraIssue, mcp__claude_ai_Atlassian_Rovo__getTransitionsForJiraIssue, mcp__atlassian-mariadb__transitionJiraIssue, mcp__claude_ai_Atlassian_Rovo__transitionJiraIssue, mcp__atlassian-mariadb__getAccessibleAtlassianResources, mcp__claude_ai_Atlassian_Rovo__getAccessibleAtlassianResources
 owners: [igusev]
 last_verified: 2026-09-08
@@ -52,8 +52,11 @@ AMBIGUOUS:
 api="${JIRA_API_URL:-https://mariadb.atlassian.net}"
 auth="${JIRA_EMAIL:-$(git config user.email)}:${JIRA_API_TOKEN:-$(cat "${JIRA_API_TOKEN_FILE:-$HOME/.config/mariadb-jira/api-token}")}"
 curl -s -o /dev/null -w '%{http_code}\n' -m 20 -u "$auth" \
-  "$api/rest/api/2/issue/MDEV-1?fields=status"     # expect 200
+  "$api/rest/api/2/myself"     # expect 200; 401 = bad or expired token
 ```
+
+Check `/myself`, not an issue: Cloud treats a bad token as anonymous, so a public MDEV still
+answers 200.
 
 This is unrelated to the Atlassian MCP connection, which stays on `mariadbcorp` (it holds one
 site at a time) and so cannot see MDEV tickets.
@@ -183,7 +186,7 @@ Take the primary MDEV in this order:
 
 1. the `Documentation needed for ticket: MDEV-NNNNN` line;
 2. the remote issue link whose `relationship` is `action item from` and whose `object.url` is on
-   `jira.mariadb.org` — `getJiraIssueRemoteIssueLinks(cloudId, issueIdOrKey)`;
+   `jira.mariadb.org` or `mariadb.atlassian.net` — `getJiraIssueRemoteIssueLinks(cloudId, issueIdOrKey)`;
 3. the `**Link to ticket:**` URL.
 
 > **Never bare-grep `MDEV-[0-9]+` over the description.** The *Original Description* routinely
@@ -474,7 +477,7 @@ silent caps**.
 ## Guardrails
 
 - **Dry run by default.** No comment and no transition without explicit approval in this session.
-- **Read-only upstream.** Never comment on, transition, or otherwise write to `jira.mariadb.org`,
+- **Read-only upstream.** Never comment on, transition, or otherwise write to the MariaDB Jira,
   and never modify the MariaDB source clone (`git -C … log/show/branch` only, plus `fetch`).
 - **Only a resolved MDEV with a numbered fix version promotes.** A comment saying "pushed", a
   merged commit, a green PR and `In Testing` are all CANDIDATE evidence. Zero promotions is a

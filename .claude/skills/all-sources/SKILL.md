@@ -30,7 +30,7 @@ Search all of them, even if an early one answers, so contradictions show up. Sto
 once it has told you what it can.
 
 1. **Jira.** The DOCS ticket and everything it links.
-   - `mariadbcorp.atlassian.net` (DOCS, MCDEV, K8SDKR, MENT): the Atlassian **Rovo** tools. MCDEV keys
+   - `mariadbcorp.atlassian.net` (DOCS, MCDEV, K8SDKR): the Atlassian **Rovo** tools. MCDEV keys
      were renumbered in Oct 2026: find a ticket by summary, not by an old key.
    - MariaDB Jira (MDEV, MENT, TODO): a separate Jira from the one above, on Atlassian Cloud since
      21 Dec 2026 (DOCS-7299). Scripts use `https://mariadb.atlassian.net` with an API token

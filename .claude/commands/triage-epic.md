@@ -12,12 +12,12 @@ Run the **`triage-epic`** skill (`.claude/skills/triage-epic/SKILL.md`) for `$AR
 2. Resolve `$ARGUMENTS` to the release Epic (a child key resolves to its parent), then list its
    **On Hold** children via `parent = <EPIC>` JQL — not `issuelinks`, which is empty on these epics.
 3. Per child: resolve the **primary MDEV** by the §3 precedence (never a bare grep), then gather
-   evidence — public `jira.mariadb.org` status/resolution/fixVersions plus merged, non-reverted
+   evidence — MariaDB Jira (MDEV) status/resolution/fixVersions plus merged, non-reverted
    commits in the local MariaDB source at its authoritative ref.
 4. Tier each as READY / CANDIDATE / NOT READY / AMBIGUOUS and print the **dry-run table**.
 5. **Stop for approval.** On approval only: post the triage brief and transition On Hold → Confirmed.
 
-**Dry run by default — writes nothing until you approve.** Read-only against `jira.mariadb.org`
+**Dry run by default — writes nothing until you approve.** Read-only against the MariaDB Jira
 and the source clone. Writes no docs: hand off with `/impact DOCS-XXXX` then `/doc-ticket DOCS-XXXX`.
 
 Input: $ARGUMENTS
