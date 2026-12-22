@@ -143,6 +143,10 @@ The third-party tools described in this section are not developed or maintained 
 [seqora.md](seqora.md)
 {% endcontent-ref %}
 
+{% content-ref url="sql-client.md" %}
+[sql-client.md](sql-client.md)
+{% endcontent-ref %}
+
 {% content-ref url="sql-diagnostic-manager-and-sqlyog.md" %}
 [sql-diagnostic-manager-and-sqlyog.md](sql-diagnostic-manager-and-sqlyog.md)
 {% endcontent-ref %}
