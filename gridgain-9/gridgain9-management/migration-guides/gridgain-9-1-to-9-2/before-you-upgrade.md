@@ -99,6 +99,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | RocksDB engine removed | A storage profile uses `engine = rocksdb` | Redesign | [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed) |
 | Page replacement policies | A profile sets `replacementMode` | Config-only | [Page Replacement Policies](configuration-and-storage.md#page-replacement-policies) |
 | Raft logs migrate to a new log storage, and every node needs free disk space for the old and new logs | Always | Planning | [Raft Log Storage Changes](configuration-and-storage.md#raft-log-storage-changes) |
+| Partition locks are enabled by default: whole-table `UPDATE` and `DELETE` no longer overflow the lock table, and a read-write full scan locks each partition | Applications run bulk updates or full scans in read-write transactions | Planning | [Partition Locks Are Enabled by Default](configuration-and-storage.md#partition-locks-are-enabled-by-default) |
 | Storage profile metrics renamed, `PageAcquireTime` removed | Dashboards or alerts use `storage.aipersist.<profile>` or `PageAcquireTime` | Mechanical | [Metric Changes](configuration-and-storage.md#metric-changes) |
 | SQL does not work across versions | You use a rolling upgrade | Planning | [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed) |
 | System view columns removed | Dashboards, scripts, or monitoring queries read system views | Code | [System View Columns Removed](sql-changes.md#system-view-columns-removed) |
