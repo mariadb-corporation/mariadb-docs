@@ -91,6 +91,23 @@ GridGain uses row-level locks to control concurrent access to data. When a read-
 
 When multiple transactions try to access the same rows, GridGain needs to determine which transaction proceeds and which must wait or abort. The system uses a priority-based scheme where older transactions (those with earlier begin timestamps) have higher priority. If an older transaction requests a row locked by a younger one, the younger transaction is aborted and retried so the older transaction can proceed; a younger transaction that requests a row locked by an older one waits for the lock to be released. This prevents deadlocks - circular waits where transactions are each waiting for locks held by the other. For the full algorithm, see [Deadlock Prevention](../gridgain9-development/transactions.md#deadlock-prevention).
 
+### Partition Locks
+
+{% tabs %}
+{% tab title="9.2" %}
+A read-write transaction that reads or changes a whole table, for example with a SQL query that scans a table without an index, locks each partition instead of every row. A whole-table `UPDATE` or `DELETE` therefore does not fail with a lock table overflow.
+
+A partition lock is held until the transaction commits or rolls back. Other transactions that access rows in the locked partition wait or are aborted and retried, following the same [deadlock prevention](../gridgain9-development/transactions.md#deadlock-prevention) rules as for row locks:
+
+- A transaction that only scans takes a shared lock. Other readers can proceed, and writers wait.
+- A transaction that writes after its scan takes an exclusive lock. Readers wait as well.
+{% endtab %}
+
+{% tab title="9.1" %}
+A whole-table `UPDATE` or `DELETE` locks every row that it changes. If it needs more locks than the lock table allows, it fails with a lock table overflow error. See [`IGN-TX-21`](../reference/error-codes/README.md).
+{% endtab %}
+{% endtabs %}
+
 ## Transaction Timeouts
 
 To prevent transactions from holding resources indefinitely, GridGain enforces configurable timeouts. Read-write transactions default to a 30-second timeout, which is appropriate for short-lived transactional operations. Read-only transactions default to a 10-minute timeout to accommodate longer analytical queries.

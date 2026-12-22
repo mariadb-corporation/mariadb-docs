@@ -101,7 +101,10 @@ Each distribution zone adds additional overhead in maintaining its topology. Do 
 - It is a good idea to mix a read-only transaction to prefetch a consistent snapshot, perform calculations, and use standard transactions to update modified rows.
 - Use atomic table operations when possible.
   - For example, [`getAndPut`](https://www.gridgain.com/sdk/gridgain9/latest/javadoc/org/apache/ignite/table/KeyValueView.html#getAndPut\(org.apache.ignite.tx.Transaction,K,V\)) is more efficient than `get` and subsequent `put`.
-- Avoid using low-selectivity SQL queries in read-write transactions. Such queries can quickly exhaust the lock table size. You might want to increase the lock table size if you get a "lock table overflow" error.
+- Avoid using low-selectivity SQL queries in read-write transactions.
+  - In 9.2, a read-write query that scans a table without an index locks each partition it scans until the transaction ends, and writers to those partitions wait. See [Partition Locks](../../architecture/transactions.md#partition-locks).
+  - In 9.1, such queries can quickly exhaust the lock table size.
+- A transaction that locks very many rows, for example a large multi-row `INSERT`, can exhaust the lock table size in any version. If you get a "lock table overflow" error, consider increasing the lock table size.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
