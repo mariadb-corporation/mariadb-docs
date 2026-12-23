@@ -55,7 +55,7 @@ GridGain 8 keeps Ignite 2's client APIs and adds to them, so most client code co
 - *Runtime:* GridGain 8.10 requires Java 17 or later and Spring 7 (see [Distribution](artifacts-and-modules.md#distribution)). Applications that embed the Spring integration must move to Spring 7 and its Jakarta namespaces.
 - *Replaced or absent API:* `Ignite.snapshot()` is replaced by `IgniteSnapshots.of(ignite)` (package `org.gridgain.grid.persistentstore.ai2compat`). `withReadRepair(...)` is absent.
 - *Deprecated aliases:* these Ignite 2 names still compile, so configuration code needs no change: `setPartitionAwarenessEnabled` (an alias of `setAffinityAwarenessEnabled`), `SystemDataRegionConfiguration` with `DataStorageConfiguration.get/setSystemDataRegionConfiguration`, `ThinClientConfiguration.setServerToClientExceptionStackTraceSending`, and `IgniteConfiguration.setDefaultQueryTimeout`.
-- *Changed defaults:* affinity awareness defaults to `false`. Thin-client timeouts default to 10 s (handshake) and 60 s (request) instead of infinite.
+- *Changed defaults:* affinity awareness is enabled by default since GridGain 8.10.2. Thin-client timeouts default to 10 s (handshake) and 60 s (request) instead of infinite.
 - *Present:* `Ignite.metrics()`, `MetricRegistry`, service call interceptors, and thin-client lifecycle listeners.
 - *Not in GridGain 8.10:* `IgniteClientSpringBean`, `Ignite.withApplicationAttributes` and the `SessionContext*` types, `ClientPartitionAwarenessMapper*`, `ClusterNode.dataCenterId`, the `Mdc*` and colocated backup filters, and the Ignite 2 `Message` plugin serialization API.
 
