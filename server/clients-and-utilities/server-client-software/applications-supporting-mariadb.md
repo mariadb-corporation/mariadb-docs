@@ -62,6 +62,7 @@ Note: Every project we know of which works with MySQL also works with MariaDB. T
 * [Plone](https://plone.org/)
 * [Querious](https://www.araelium.com/querious) - Mac OS X database administration tool
 * [RAD Studio (Embarcadero)](https://www.embarcadero.com/products/rad-studio/whats-new-in-10-2-tokyo) supports MariaDB from RAD Studio 10.2 Tokyo
+* [Redbrix](https://redbrix.io) - browser-based front end for MariaDB, MySQL and PostgreSQL
 * [Replication Manager for MariaDB and MySQL](https://github.com/tanji/replication-manager) - High Availability solution to manage MariaDB Server GTID-based replication topologies
 * [SafeNet ProtectFile from Gemalto](https://data-protection-updates.gemalto.com/2015/05/01/customer-release-notes-available-for-safenet-protectfile-windows-and-linux-v8-1/)
 * [SaltOS](https://www.saltos.org/)
