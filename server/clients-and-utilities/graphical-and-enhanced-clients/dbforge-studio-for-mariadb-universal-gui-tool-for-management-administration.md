@@ -37,7 +37,8 @@ The integrated dbForge AI Assistant helps with writing, optimizing, and troubles
 * Document attachments (active documents and attached files that provide the Assistant with further context)
 * AI chat with integrated web search
 * AI model selection
-* Built-in MCP server
+
+dbForge Studio also includes a built-in MCP server that enables AI clients, such as Visual Studio Code and Claude Code, to work with database connections in dbForge Studio.
 
 ![dbForge AI Assistant](../../.gitbook/assets/dbforge-studio-ai-assistant.png)
 
