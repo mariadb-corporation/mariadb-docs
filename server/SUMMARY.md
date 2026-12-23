@@ -920,6 +920,7 @@
     * [ocelotgui](clients-and-utilities/graphical-and-enhanced-clients/ocelotgui.md)
     * [phpMyAdmin](clients-and-utilities/graphical-and-enhanced-clients/phpmyadmin.md)
     * [Querious](clients-and-utilities/graphical-and-enhanced-clients/querious.md)
+    * [Querithm](clients-and-utilities/graphical-and-enhanced-clients/querithm.md)
     * [SB Data Generator](clients-and-utilities/graphical-and-enhanced-clients/sb-data-generator.md)
     * [Seqora](clients-and-utilities/graphical-and-enhanced-clients/seqora.md)
     * [SQL Diagnostic Manager & SQLyog](clients-and-utilities/graphical-and-enhanced-clients/sql-diagnostic-manager-and-sqlyog.md)
