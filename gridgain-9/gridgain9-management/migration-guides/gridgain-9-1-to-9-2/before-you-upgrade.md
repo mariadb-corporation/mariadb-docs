@@ -8,7 +8,7 @@ description: >-
 Read this page before you upgrade a cluster from GridGain 9.1.31 to 9.2. It helps you choose an upgrade path, find the changes that affect you, and estimate the work. When you are ready, follow the [Upgrade Procedure](upgrade-procedure.md).
 
 {% hint style="info" %}
-This guide uses 9.1.31 for the primary starting version, 9.1.x for behavior across the 9.1 line, and 9.1 for a cluster or node that you work with.
+This guide uses 9.1.31 for the primary starting version, 9.1.x for behavior across the 9.1 line, and 9.1 for a cluster or node that you work with. It is recommended to upgrade to 9.1.31 and then follow the guide.
 {% endhint %}
 
 ## Supported Starting Versions
@@ -86,6 +86,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | `PartitionManager` removed | You call `table.partitionManager()` or `ITable.PartitionManager` | Code | [PartitionManager Removed](clients-and-apis.md#partitionmanager-removed) |
 | `RecordSupportInternal` removed | Your code imports `org.apache.ignite.table.mapper.RecordSupportInternal` | Code | [RecordSupportInternal Removed](clients-and-apis.md#recordsupportinternal-removed) |
 | Data center replication REST API | Your requests send `tableList`, `sourceClusterAuthConfig`, or `sourceClusterSslConfig` | Mechanical | [Data Center Replication REST API](clients-and-apis.md#data-center-replication-rest-api) |
+| CDC secrets are masked in REST and CLI output, and a failed replication start returns an error | You script `cdc` commands or the CDC REST API | Code | [Change Data Capture REST API and CLI](clients-and-apis.md#change-data-capture-rest-api-and-cli) |
 
 ### For Cluster Administrators
 

@@ -1,11 +1,11 @@
 ---
 description: >-
-  Client and API changes in the GridGain 9.1 to 9.2 upgrade: Java 21, removed PartitionManager and RecordSupportInternal, and the data center replication REST API.
+  Client and API changes in the GridGain 9.1 to 9.2 upgrade: Java 21, removed PartitionManager and RecordSupportInternal, the data center replication REST API, and masked secrets in the change data capture REST API and CLI.
 ---
 
 # Client and API Changes
 
-GridGain 9.2 requires Java 21 for the Java client and the libraries that embed it, removes the `PartitionManager` API and the `RecordSupportInternal` class, and renames fields in the data center replication REST API.
+GridGain 9.2 requires Java 21 for the Java client and the libraries that embed it, removes the `PartitionManager` API and the `RecordSupportInternal` class, renames fields in the data center replication REST API, and masks secrets in the change data capture (CDC) REST API and CLI.
 
 ## Client Libraries Need Java 21
 
@@ -51,6 +51,39 @@ This section applies if you call the data center replication REST API (`/managem
 ### Handle Stopping Stopped Tables
 
 If every table in a request to stop specific tables is already stopped, the request now returns status 400 with `Table '<schema.table>' is already stopped.` In 9.1 it did nothing and returned `false`. If at least one table is still replicating, the request is accepted as before. Stopping a whole replication that is already stopped returned 400 in 9.1 too. Check the state first, or handle the 400 response.
+
+## Change Data Capture REST API and CLI
+
+This section applies if you script the `cdc` CLI commands or call the CDC REST API (`/management/v1/cdc`). Your sources, sinks, replications, and their stored secrets are kept in an upgrade. For CDC, see [Change Data Capture](../../change-data-capture.md).
+
+### Secrets Are Masked
+
+9.2 shows secrets as `********` in these commands:
+
+- The output of `cdc source list`, `cdc source status`, `cdc sink list`, and `cdc sink status`.
+- The matching REST responses.
+
+This covers properties such as `password`, `jdbc.password`, and `s3.secret-access-key`, and the password in a JDBC URL.
+
+How to work with masked secrets:
+
+- *Create.* `cdc source create` and `cdc sink create` reject `********` as a secret with `GG-CDC-3` (HTTP 400). Supply the real secret.
+- *Update and keep the secret.* In `cdc source update` or `cdc sink update`, enter the text `********` as the value of the secret parameter, for example `--parameters password=********`. The stored secret stays.
+- *Update and change the secret.* Enter the new value.
+
+If a script reads secrets from the output or builds sources and sinks from it, supply the secrets from your own secret store.
+
+### A Failed Replication Start Returns an Error
+
+If the replication ends in `FAILED` after a start, 9.2 reports the failure:
+
+| Interface | Result |
+| --- | --- |
+| REST | HTTP 500 with the problem code `GG-CDC-5` and the reason |
+| `cdc replication start` | Prints the reason and exits with a nonzero code |
+| `cdc replication status` | Prints `FAILED` and the reason |
+
+Make your scripts check the result of the start request and handle the error.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
