@@ -178,15 +178,6 @@ This section applies if a storage profile sets `replacementMode`.
 
 The `RANDOM_LRU` and `SEGMENTED_LRU` page replacement policies are removed. The persistent page memory always uses the `CLOCK` policy. The deprecated `replacementMode` property of an `aipersist` profile still accepts the old values, but 9.2 ignores it, so remove it from your profiles. See [Persistent Storage](../../../architecture/storage/engines/native-persistent-storage.md).
 
-## Partition Locks Are Enabled by Default
-
-GridGain 9.2 uses partition locks, which are kept in a separate lock table, for every read-write transaction. No configuration is needed and there is nothing to migrate. The behavior of transactions that scan a whole table changes:
-
-- A whole-table `UPDATE` or `DELETE` locks each partition instead of every row, so it no longer fails with a lock table overflow, however many rows it changes.
-- A read-write transaction that scans a table without an index holds a lock on each partition that it scans until the transaction ends. Transactions that write to such a partition wait for it, or fail with a retriable error, depending on the [deadlock prevention policy](../../../gridgain9-development/transactions.md#deadlock-prevention). A scan that later writes in the same transaction blocks readers of the partition as well.
-
-During a rolling upgrade, partitions on upgraded nodes use partition locks and partitions on 9.1 nodes use row locks. Key-value transactions work across both. SQL does not run in a mixed cluster anyway. See [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed).
-
 ## Metric Changes
 
 - The metric source `storage.aipersist.<profile>` is now `storage.aipersist.profiles.<profile>`. The metrics in the source keep their names.
