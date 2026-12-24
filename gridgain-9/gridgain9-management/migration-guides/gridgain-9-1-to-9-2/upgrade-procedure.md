@@ -122,7 +122,7 @@ Use this path to restart the nodes one at a time. [Rolling Upgrade](../../upgrad
 
 - *Pause SQL* from `upgrade start` until the commit finishes. See [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed).
 - *DDL and cluster configuration changes are rejected* until the commit.
-- *You cannot cancel the upgrade.* 9.2 has no `upgrade cancel` command. After `upgrade start`, finish the upgrade or restore the backup.
+- *You cannot cancel the upgrade.* After `upgrade start`, finish the upgrade or restore the backup.
 
 ### Step 1: Start the Upgrade
 
@@ -224,7 +224,7 @@ The tables list common errors during the upgrade, grouped by when you see them. 
 
 ## Recovery Path
 
-GridGain does not provide a downgrade path from 9.2 to 9.1, and 9.2 has no `upgrade cancel` command. Once a rolling upgrade is committed, or after a full-cluster upgrade, a 9.1 node cannot join a cluster whose nodes run 9.2.
+GridGain does not provide a downgrade path from 9.2 to 9.1, and you cannot cancel a rolling upgrade. Once a rolling upgrade is committed, or after a full-cluster upgrade, a 9.1 node cannot join a cluster whose nodes run 9.2.
 
 The supported recovery depends on when you decide:
 
