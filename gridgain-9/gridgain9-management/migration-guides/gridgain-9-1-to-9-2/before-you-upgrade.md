@@ -105,7 +105,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | SQL does not work across versions | You use a rolling upgrade | Planning | [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed) |
 | System view columns removed | Dashboards, scripts, or monitoring queries read system views | Code | [System View Columns Removed](sql-changes.md#system-view-columns-removed) |
 | User names are case-sensitive | Your scripts or tooling create users, run `GRANT`, or log in | Code | [User and Role Names Are Case-Sensitive](security-changes.md#user-and-role-names-are-case-sensitive) |
-| Role names are migrated to uppercase | You use roles. Two role names that differ only in case make the migration fail | Planning | [Role Names Are Migrated to Uppercase](security-changes.md#role-names-are-migrated-to-uppercase) |
+| Role names are migrated to uppercase | You use roles | Planning | [Role Names Are Migrated to Uppercase](security-changes.md#role-names-are-migrated-to-uppercase) |
 | LDAP role mappings | You map LDAP groups to roles | Config-only | [LDAP Role Mappings](security-changes.md#ldap-role-mappings) |
 | Index privileges | You grant `CREATE_INDEX` or `DROP_INDEX` | Config-only | [Index Privileges Are Checked on the Table](security-changes.md#index-privileges-are-checked-on-the-table) |
 | Recovery commands require a recovery token | You run or script `recovery cluster reset` or `recovery cluster migrate`, with or without security | Planning | [Recovery Commands Require a Recovery Token](security-changes.md#recovery-commands-require-a-recovery-token) |

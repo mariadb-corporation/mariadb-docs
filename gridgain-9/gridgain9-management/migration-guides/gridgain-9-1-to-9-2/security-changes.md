@@ -90,12 +90,16 @@ The migration runs once, when the cluster configuration is first loaded on 9.2, 
 
 The migration state is stored in the cluster configuration parameter [`roleNamesMigrationVersion`](../../../reference/configuration/cluster-configuration-parameters.md). Do not change it manually. After the migration, you cannot return to a 9.1 binary without a recovery plan, because the role names and this value have changed. See [Recovery Path](upgrade-procedure.md#recovery-path).
 
-The migration fails with an error if two role names differ only in case (`Legacy role names collide after uppercasing`) or if a role name becomes the name of a built-in role (`Legacy role name conflicts with a built-in role`). GridGain 9.1 cannot run with case-only duplicates itself, so in practice only a role named `gridgain-system-bypass` in the cluster configuration triggers the failure. The cause, with the role name, is in the node log. The CLI and REST show only `Failed to change configuration`. The migration is not saved when it fails:
+The migration fails if the cluster configuration defines a role named `gridgain-system-bypass`, in any case, because this name is reserved for a built-in role. The role management commands reject this name, so such a role can only come from a direct change to the cluster configuration. The node log has the cause: `Legacy role name conflicts with a built-in role: <role>`. The CLI and REST show only `Failed to change configuration`. The migration is not saved when it fails:
 
 - *Full-cluster upgrade.* The node does not start. The 9.2 node has already started the cluster management group and the metastorage when the migration fails, and has written state there. A 9.1 node cannot rejoin on this state and retries with `Some node has already been validated with a different version`. Restore the backup that you took before the upgrade, fix the roles, and run the upgrade again. See [Recovery Path](upgrade-procedure.md#recovery-path).
 - *Rolling upgrade.* `upgrade commit` fails, the cluster stays on 9.1, and the upgrade remains in progress. Cluster configuration changes such as `DROP ROLE`, `GRANT`, and `REVOKE` are rejected while the upgrade is in progress, so you cannot fix the roles in place and commit again. See [Before the Commit](upgrade-procedure.md#before-the-commit).
 
-To avoid a failed migration, check the role names for case-only duplicates before you start the upgrade.
+To avoid a failed migration, run `cluster config show ignite.security.authorization` before you start the upgrade. If the output has a role with this name, remove it. Spell the name exactly as in the output, because the command is case-sensitive:
+
+```bash
+cluster config update ignite.security.authorization.roles.gridgain-system-bypass=null
+```
 
 ### The system Role
 
