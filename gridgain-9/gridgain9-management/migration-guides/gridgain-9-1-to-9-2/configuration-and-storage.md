@@ -25,9 +25,13 @@ The cluster configuration cannot be changed during a rolling upgrade. 9.1.31 con
 
 ### Renamed Keys
 
-The values and types of the renamed keys do not change. The defaults do not change either, except for `ignite.replication.idleSafeTimePropagationDurationMillis`.
+The values, types, and defaults of the renamed keys do not change, except for the default of `ignite.replication.idleSafeTimePropagationDurationMillis`. It is `0` instead of `1000`, but only in clusters that you create on 9.2. An upgraded cluster keeps its current value, so no action is needed.
 
-The default of `ignite.replication.idleSafeTimePropagationDurationMillis` changes from `1000` to `0`. If you did not set the key, 9.2 no longer propagates the partition safe time periodically. A value of `0` makes a replica sync on demand when a read from a backup replica needs it. If you want the 9.1 behavior, set the key to `1000` before you upgrade. A value that you set explicitly keeps working.
+To use the 9.2 default on an upgraded cluster, set the key after the upgrade is complete:
+
+```bash
+cluster config update ignite.replication.idleSafeTimePropagationDurationMillis=0
+```
 
 *Node* keys are in the node configuration file and are changed with `node config`. *Cluster* keys are in the cluster configuration and are changed with `cluster config`.
 
