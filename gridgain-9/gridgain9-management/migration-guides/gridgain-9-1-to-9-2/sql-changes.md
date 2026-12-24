@@ -86,13 +86,15 @@ DROP ZONE my_zone;
 
 9.2 removes the legacy columns of the system views. Each has a replacement that already exists in 9.1, so you can update your queries before you upgrade.
 
-| View | Removed column | Use instead |
+The only exception is `TABLES.PROPERTIES`. Its new name, `TABLE_PROPERTIES`, does not exist in 9.1, so keep `PROPERTIES` in your queries until the upgrade is complete, and then change it to `TABLE_PROPERTIES`. In a rolling upgrade, change it after you commit the upgrade and [restart a node](#restart-a-node-after-a-rolling-upgrade), because the system views keep their 9.1 columns until then.
+
+| View | 9.1 column | 9.2 column |
 | --- | --- | --- |
 | `INDEXES` | `TYPE`, `IS_UNIQUE`, `COLUMNS`, `STATUS` | `INDEX_TYPE`, `IS_UNIQUE_INDEX`, `INDEX_COLUMNS`, `INDEX_STATE` |
 | `SEQUENCES` | `ID`, `NAME`, `DATA_TYPE`, `INCREMENT`, `MINIMUM_VALUE`, `MAXIMUM_VALUE`, `START_VALUE`, `CACHE_VALUE` | `SEQUENCE_ID`, `SEQUENCE_NAME`, `SEQUENCE_DATA_TYPE`, `SEQUENCE_INCREMENT`, `SEQUENCE_MINIMUM_VALUE`, `SEQUENCE_MAXIMUM_VALUE`, `SEQUENCE_START_VALUE`, `SEQUENCE_CACHE_VALUE` |
 | `SYSTEM_VIEWS` | `ID`, `SCHEMA`, `NAME`, `TYPE` | `VIEW_ID`, `SCHEMA_NAME`, `VIEW_NAME`, `VIEW_TYPE` |
 | `SYSTEM_VIEW_COLUMNS` | `NAME`, `TYPE`, `NULLABLE`, `PRECISION`, `SCALE`, `LENGTH` | `COLUMN_NAME`, `COLUMN_TYPE`, `IS_NULLABLE_COLUMN`, `COLUMN_PRECISION`, `COLUMN_SCALE`, `COLUMN_LENGTH` |
-| `TABLES` | `SCHEMA`, `NAME`, `ID`, `PK_INDEX_ID`, `COLOCATION_KEY_INDEX`, `ZONE` | `SCHEMA_NAME`, `TABLE_NAME`, `TABLE_ID`, `TABLE_PK_INDEX_ID`, `TABLE_COLOCATION_COLUMNS`, `ZONE_NAME` |
+| `TABLES` | `SCHEMA`, `NAME`, `ID`, `PK_INDEX_ID`, `COLOCATION_KEY_INDEX`, `ZONE`, `PROPERTIES` | `SCHEMA_NAME`, `TABLE_NAME`, `TABLE_ID`, `TABLE_PK_INDEX_ID`, `TABLE_COLOCATION_COLUMNS`, `ZONE_NAME`, `TABLE_PROPERTIES` |
 | `TABLE_COLUMNS` | `SCHEMA`, `TYPE`, `NULLABLE`, `PREC`, `SCALE`, `LENGTH` | `SCHEMA_NAME`, `COLUMN_TYPE`, `IS_NULLABLE_COLUMN`, `COLUMN_PRECISION`, `COLUMN_SCALE`, `COLUMN_LENGTH` |
 | `ZONES` | `NAME`, `PARTITIONS`, `REPLICAS`, `CONSISTENCY_MODE` | `ZONE_NAME`, `ZONE_PARTITIONS`, `ZONE_REPLICAS`, `ZONE_CONSISTENCY_MODE` |
 | `COMPUTE_TASKS` | `ID`, `STATUS`, `CREATE_TIME`, `START_TIME`, `FINISH_TIME` | `COMPUTE_TASK_ID`, `COMPUTE_TASK_STATUS`, `COMPUTE_TASK_CREATE_TIME`, `COMPUTE_TASK_START_TIME`, `COMPUTE_TASK_FINISH_TIME` |

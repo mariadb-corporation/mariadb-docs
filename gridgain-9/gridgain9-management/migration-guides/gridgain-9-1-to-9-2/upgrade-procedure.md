@@ -36,7 +36,7 @@ Do all of the following before you stop or upgrade any node. Only the backup ste
 5. *Update SQL and scripts.* The new forms below also work on 9.1.31.
    - Replace `CREATE ZONE ... WITH` with `CREATE ZONE z (PARTITIONS 25, REPLICAS 3) STORAGE PROFILES ['default']`. See [CREATE ZONE Syntax](sql-changes.md#create-zone-syntax).
    - Replace zone names that include a schema, such as `public.my_zone`, with `my_zone`. See [Zone Names Are Simple Identifiers](sql-changes.md#zone-names-are-simple-identifiers).
-   - Replace the removed system view columns, such as `system.tables.schema` or `system.zones.name`, with the new columns. See [System View Columns Removed](sql-changes.md#system-view-columns-removed).
+   - Replace the removed system view columns, such as `system.tables.schema` or `system.zones.name`, with the new columns. Replace `system.tables.properties` after the upgrade, because its new name exists only in 9.2. See [System View Columns Removed](sql-changes.md#system-view-columns-removed).
    - Replace the hidden column `__part` with `__partition_id`. See [The __part Alias Is Removed](sql-changes.md#the-__part-alias-is-removed).
    - Write identifiers named `add` as `"ADD"`, in uppercase and double quotes. See [ADD Is a Reserved Word](sql-changes.md#add-is-a-reserved-word).
 6. *Prepare roles and users.* 9.1 matches user names without regard to case, and 9.2 compares them exactly.
