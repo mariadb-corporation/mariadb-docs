@@ -87,7 +87,7 @@ Case-sensitive user and role names, the role migration, LDAP role mappings, inde
 {% endcolumn %}
 
 {% column %}
-Java 21 for client libraries, removed Java APIs, renamed fields in the data center replication REST API, and masked secrets in the CDC REST API and CLI.
+Java 21 for client libraries, removed Java APIs, renamed fields in the data center replication REST API, C++ and .NET column names, and masked secrets in the CDC REST API and CLI.
 {% endcolumn %}
 {% endcolumns %}
 

@@ -1,11 +1,11 @@
 ---
 description: >-
-  Client and API changes in the GridGain 9.1 to 9.2 upgrade: Java 21, removed PartitionManager and RecordSupportInternal, the data center replication REST API, and masked secrets in the change data capture REST API and CLI.
+  Client and API changes in the GridGain 9.1 to 9.2 upgrade: Java 21, removed PartitionManager and RecordSupportInternal, the data center replication REST API, C++ and .NET column names, and masked secrets in the change data capture REST API and CLI.
 ---
 
 # Client and API Changes
 
-GridGain 9.2 requires Java 21 for the Java client and the libraries that embed it, removes the `PartitionManager` API and the `RecordSupportInternal` class, renames fields in the data center replication REST API, and masks secrets in the change data capture (CDC) REST API and CLI.
+GridGain 9.2 requires Java 21 for the Java client and the libraries that embed it, removes the `PartitionManager` API and the `RecordSupportInternal` class, renames fields in the data center replication REST API, reads C++ and .NET column names as SQL identifiers, and masks secrets in the change data capture (CDC) REST API and CLI.
 
 ## Client Libraries Need Java 21
 
@@ -51,6 +51,24 @@ This section applies if you call the data center replication REST API (`/managem
 ### Handle Stopping Stopped Tables
 
 If every table in a request to stop specific tables is already stopped, the request now returns status 400 with `Table '<schema.table>' is already stopped.` In 9.1 it did nothing and returned `false`. If at least one table is still replicating, the request is accepted as before. Stopping a whole replication that is already stopped returned 400 in 9.1 too. Check the state first, or handle the 400 response.
+
+## C++ and .NET Client Column Names <a href="#cpp-and-dotnet" id="cpp-and-dotnet"></a>
+
+This section applies if your C++ or .NET code reads or writes columns by name in a tuple (`ignite_tuple` in C++, `IgniteTuple` in .NET) or in a record or key-value binary view.
+
+The 9.2 clients read a column name as an SQL identifier:
+
+- An unquoted name is converted to upper case. `name` and `NAME` both mean the column `NAME`.
+- A name in double quotes keeps its case. `"mixedCase"` means the column `mixedCase`. Two double quotes inside the name mean one quote.
+- A name that is not a valid identifier, such as `a b` without quotes, is rejected with an `Unexpected character` error.
+- In C++, `column_name()` returns the normalized name, without quotes, such as `NAME` or `mixedCase`.
+
+A name that does not match a column fails. A write fails with `Tuple doesn't match schema: ... extraColumns=<name>`. A read fails with `Can not find column with the name '<name>' in the tuple` in C++ and with `KeyNotFoundException` in .NET. The names that stop matching:
+
+- *C++.* A quoted lower-case name for an upper-case column, such as `"name"` for the column `NAME`, and an unquoted name for a case-sensitive column, such as `mixedCase` for the column `"mixedCase"`.
+- *.NET.* An unquoted name for a case-sensitive column, such as `mixedCase` for the column `"mixedCase"`. Use `"mixedCase"` instead.
+
+Check the names in your code. Use unquoted names for columns that you created without quotes, and quoted names with the exact case for columns that you created with quotes.
 
 ## Change Data Capture REST API and CLI
 

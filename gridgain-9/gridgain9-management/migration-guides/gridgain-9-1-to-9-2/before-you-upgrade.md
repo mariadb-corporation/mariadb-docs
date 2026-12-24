@@ -86,6 +86,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | `PartitionManager` removed | You call `table.partitionManager()` or `ITable.PartitionManager` | Code | [PartitionManager Removed](clients-and-apis.md#partitionmanager-removed) |
 | `RecordSupportInternal` removed | Your code imports `org.apache.ignite.table.mapper.RecordSupportInternal` | Code | [RecordSupportInternal Removed](clients-and-apis.md#recordsupportinternal-removed) |
 | Data center replication REST API | Your requests send `tableList`, `sourceClusterAuthConfig`, or `sourceClusterSslConfig` | Mechanical | [Data Center Replication REST API](clients-and-apis.md#data-center-replication-rest-api) |
+| C++ and .NET clients read column names as SQL identifiers | Your C++ or .NET code accesses columns by name, with quoted, lower-case, or mixed-case names | Code | [C++ and .NET Client Column Names](clients-and-apis.md#cpp-and-dotnet) |
 | CDC secrets are masked in REST and CLI output, and a failed replication start returns an error | You script `cdc` commands or the CDC REST API | Code | [Change Data Capture REST API and CLI](clients-and-apis.md#change-data-capture-rest-api-and-cli) |
 
 ### For Cluster Administrators
