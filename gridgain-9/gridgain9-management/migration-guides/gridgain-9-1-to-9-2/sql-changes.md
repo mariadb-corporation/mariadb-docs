@@ -86,7 +86,7 @@ DROP ZONE my_zone;
 
 9.2 removes the legacy columns of the system views. Each has a replacement that already exists in 9.1, so you can update your queries before you upgrade.
 
-The only exception is `TABLES.PROPERTIES`. Its new name, `TABLE_PROPERTIES`, does not exist in 9.1, so keep `PROPERTIES` in your queries until the upgrade is complete, and then change it to `TABLE_PROPERTIES`. In a rolling upgrade, change it after you commit the upgrade and [restart a node](#restart-a-node-after-a-rolling-upgrade), because the system views keep their 9.1 columns until then.
+The only exception is `TABLES.PROPERTIES`. Its new name, `TABLE_PROPERTIES`, does not exist in 9.1, so keep `PROPERTIES` in your queries until the upgrade is complete, and then change it to `TABLE_PROPERTIES`. In a rolling upgrade, `TABLE_PROPERTIES` works only after you commit the upgrade and [restart a node](#restart-a-node-after-a-rolling-upgrade). Until then, queries that use either name can fail.
 
 | View | 9.1 column | 9.2 column |
 | --- | --- | --- |
