@@ -25,7 +25,9 @@ The cluster configuration cannot be changed during a rolling upgrade. 9.1.31 con
 
 ### Renamed Keys
 
-The values, types, and defaults of the renamed keys do not change.
+The values and types of the renamed keys do not change. The defaults do not change either, except for `ignite.replication.idleSafeTimePropagationDurationMillis`.
+
+The default of `ignite.replication.idleSafeTimePropagationDurationMillis` changes from `1000` to `0`. If you did not set the key, 9.2 no longer propagates the partition safe time periodically. A value of `0` makes a replica sync on demand when a read from a backup replica needs it. If you want the 9.1 behavior, set the key to `1000` before you upgrade. A value that you set explicitly keeps working.
 
 *Node* keys are in the node configuration file and are changed with `node config`. *Cluster* keys are in the cluster configuration and are changed with `cluster config`.
 
@@ -182,8 +184,9 @@ The `RANDOM_LRU` and `SEGMENTED_LRU` page replacement policies are removed. The 
 
 - The metric source `storage.aipersist.<profile>` is now `storage.aipersist.profiles.<profile>`. The metrics in the source keep their names.
 - The metric `PageAcquireTime` is removed.
+- The metric source `partition.statistics.table.<tableId>.partition.<partitionId>` is removed, with its metrics `modificationCount`, `nextMilestone`, and `lastMilestoneTimestamp`. The source was disabled by default in 9.1, so this affects you only if you enabled it. 9.2 does not replace it with another metric source.
 
-The engine-level sources `storage.aipersist`, `storage.aipersist.checkpoint`, and `storage.aipersist.io` keep their names. Update every dashboard, alert, exporter filter, and `metric source enable` or `disable` command that uses the old source name, and remove `PageAcquireTime`.
+The engine-level sources `storage.aipersist`, `storage.aipersist.checkpoint`, and `storage.aipersist.io` keep their names. Update every dashboard, alert, exporter filter, and `metric source enable` or `disable` command that uses the old source name, and remove `PageAcquireTime` and the partition statistics metrics.
 
 For the list of metrics, see [Metrics List](../../../reference/monitoring/metrics-list.md#storage.aipersist.profiles.-profile). For how to enable metric sources, see [Configuring Metrics](../../monitoring/configuring-metrics.md).
 

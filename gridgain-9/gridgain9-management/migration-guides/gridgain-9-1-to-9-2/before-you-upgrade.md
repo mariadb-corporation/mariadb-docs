@@ -99,7 +99,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | RocksDB engine removed | A storage profile uses `engine = rocksdb` | Redesign | [RocksDB Storage Engine Removed](configuration-and-storage.md#rocksdb-storage-engine-removed) |
 | Page replacement policies | A profile sets `replacementMode` | Config-only | [Page Replacement Policies](configuration-and-storage.md#page-replacement-policies) |
 | Raft logs migrate to a new log storage, and every node needs free disk space for the old and new logs | Always | Planning | [Raft Log Storage Changes](configuration-and-storage.md#raft-log-storage-changes) |
-| Storage profile metrics renamed, `PageAcquireTime` removed | Dashboards or alerts use `storage.aipersist.<profile>` or `PageAcquireTime` | Mechanical | [Metric Changes](configuration-and-storage.md#metric-changes) |
+| Storage profile metrics renamed, `PageAcquireTime` and the partition statistics metrics removed | Dashboards or alerts use `storage.aipersist.<profile>`, `PageAcquireTime`, or `partition.statistics.*` | Mechanical | [Metric Changes](configuration-and-storage.md#metric-changes) |
 | SQL does not work across versions | You use a rolling upgrade | Planning | [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed) |
 | System view columns removed | Dashboards, scripts, or monitoring queries read system views | Code | [System View Columns Removed](sql-changes.md#system-view-columns-removed) |
 | User names are case-sensitive | Your scripts or tooling create users, run `GRANT`, or log in | Code | [User and Role Names Are Case-Sensitive](security-changes.md#user-and-role-names-are-case-sensitive) |
