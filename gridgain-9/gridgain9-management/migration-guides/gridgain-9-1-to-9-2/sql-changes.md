@@ -1,6 +1,6 @@
 ---
 description: >-
-  SQL changes in the GridGain 9.1 to 9.2 upgrade: CREATE ZONE syntax, system view columns, the __part alias, the ADD keyword, microsecond precision, EXPLAIN output, and query protocol.
+  SQL changes in the GridGain 9.1 to 9.2 upgrade: CREATE ZONE syntax, system view columns, the __part alias, the ADD keyword, microsecond precision, decimal division, EXPLAIN output, and query protocol.
 ---
 
 # SQL and System View Changes
@@ -14,6 +14,7 @@ This page covers these changes:
 - The `__part` alias is removed.
 - `ADD` is a reserved word.
 - Date and time values keep microseconds.
+- Decimal division, `AVG`, and `DECIMAL` without precision have new result types.
 - The aggregate operators have new names in `EXPLAIN` output.
 
 ## The Query Protocol Changed
@@ -85,13 +86,15 @@ DROP ZONE my_zone;
 
 9.2 removes the legacy columns of the system views. Each has a replacement that already exists in 9.1, so you can update your queries before you upgrade.
 
-| View | Removed column | Use instead |
+The only exception is `TABLES.PROPERTIES`. Its new name, `TABLE_PROPERTIES`, does not exist in 9.1, so keep `PROPERTIES` in your queries until the upgrade is complete, and then change it to `TABLE_PROPERTIES`. In a rolling upgrade, `TABLE_PROPERTIES` works only after you commit the upgrade and [restart a node](#restart-a-node-after-a-rolling-upgrade). Until then, queries that use either name can fail.
+
+| View | 9.1 column | 9.2 column |
 | --- | --- | --- |
 | `INDEXES` | `TYPE`, `IS_UNIQUE`, `COLUMNS`, `STATUS` | `INDEX_TYPE`, `IS_UNIQUE_INDEX`, `INDEX_COLUMNS`, `INDEX_STATE` |
 | `SEQUENCES` | `ID`, `NAME`, `DATA_TYPE`, `INCREMENT`, `MINIMUM_VALUE`, `MAXIMUM_VALUE`, `START_VALUE`, `CACHE_VALUE` | `SEQUENCE_ID`, `SEQUENCE_NAME`, `SEQUENCE_DATA_TYPE`, `SEQUENCE_INCREMENT`, `SEQUENCE_MINIMUM_VALUE`, `SEQUENCE_MAXIMUM_VALUE`, `SEQUENCE_START_VALUE`, `SEQUENCE_CACHE_VALUE` |
 | `SYSTEM_VIEWS` | `ID`, `SCHEMA`, `NAME`, `TYPE` | `VIEW_ID`, `SCHEMA_NAME`, `VIEW_NAME`, `VIEW_TYPE` |
 | `SYSTEM_VIEW_COLUMNS` | `NAME`, `TYPE`, `NULLABLE`, `PRECISION`, `SCALE`, `LENGTH` | `COLUMN_NAME`, `COLUMN_TYPE`, `IS_NULLABLE_COLUMN`, `COLUMN_PRECISION`, `COLUMN_SCALE`, `COLUMN_LENGTH` |
-| `TABLES` | `SCHEMA`, `NAME`, `ID`, `PK_INDEX_ID`, `COLOCATION_KEY_INDEX`, `ZONE` | `SCHEMA_NAME`, `TABLE_NAME`, `TABLE_ID`, `TABLE_PK_INDEX_ID`, `TABLE_COLOCATION_COLUMNS`, `ZONE_NAME` |
+| `TABLES` | `SCHEMA`, `NAME`, `ID`, `PK_INDEX_ID`, `COLOCATION_KEY_INDEX`, `ZONE`, `PROPERTIES` | `SCHEMA_NAME`, `TABLE_NAME`, `TABLE_ID`, `TABLE_PK_INDEX_ID`, `TABLE_COLOCATION_COLUMNS`, `ZONE_NAME`, `TABLE_PROPERTIES` |
 | `TABLE_COLUMNS` | `SCHEMA`, `TYPE`, `NULLABLE`, `PREC`, `SCALE`, `LENGTH` | `SCHEMA_NAME`, `COLUMN_TYPE`, `IS_NULLABLE_COLUMN`, `COLUMN_PRECISION`, `COLUMN_SCALE`, `COLUMN_LENGTH` |
 | `ZONES` | `NAME`, `PARTITIONS`, `REPLICAS`, `CONSISTENCY_MODE` | `ZONE_NAME`, `ZONE_PARTITIONS`, `ZONE_REPLICAS`, `ZONE_CONSISTENCY_MODE` |
 | `COMPUTE_TASKS` | `ID`, `STATUS`, `CREATE_TIME`, `START_TIME`, `FINISH_TIME` | `COMPUTE_TASK_ID`, `COMPUTE_TASK_STATUS`, `COMPUTE_TASK_CREATE_TIME`, `COMPUTE_TASK_START_TIME`, `COMPUTE_TASK_FINISH_TIME` |
@@ -150,6 +153,24 @@ SELECT TIMESTAMP '2008-01-01 00:00:01.9999995'::TIMESTAMP(9)::VARCHAR;
 Values stored by 9.1 keep their millisecond precision, and only values that you write on 9.2 carry microseconds. A query that compares, orders, or filters on fractions of a second can therefore return different rows after the upgrade. Check these queries.
 
 For more information, see [Data Types](../../../reference/sql/data-types.md).
+
+## Decimal Division, AVG, and DECIMAL Defaults Changed
+
+9.2 derives the result type of decimal division from the dividend only. 9.1 also used the precision of the divisor, so dividing by a wide `DECIMAL` gave thousands of digits after the decimal point. In 9.2, the scale of `a / b` is the scale of `a` plus 4, and the precision is `p1 + s2 + 4`. `INT / DECIMAL(10, 0)` is now `DECIMAL(14, 4)`, and `DECIMAL(20, 4) / INT` is `DECIMAL(24, 8)`. The digits after the scale are still dropped, not rounded: `CAST(2 AS DECIMAL(5, 0)) / 3` returns `0.6666`. Integer division does not change: `5 / 2` returns `2`.
+
+`AVG` over integer and `DECIMAL` values has the type of `SUM(x) / COUNT(x)`, so it returns the scale of the argument plus 4. `AVG(INT)` is `DECIMAL(23, 4)`, where 9.1 gave 16 digits after the decimal point. `AVG` over `REAL` and `DOUBLE` does not change.
+
+`DECIMAL` without precision and scale is now `DECIMAL(18, 0)`, not `DECIMAL(32767, 0)`. This applies to `CAST(x AS DECIMAL)` and to new columns. `CAST(x AS DECIMAL)` fails with `Numeric field overflow` for a value of `10^18` or more, including `BIGINT` values in that range. Columns that you created as `DECIMAL` in 9.1 keep `DECIMAL(32767, 0)`, and `ALTER COLUMN ... SET DATA TYPE DECIMAL` fails for them: use `DECIMAL(32767, 0)`.
+
+The precision and scale in the result set metadata change for these expressions.
+
+Check the following:
+
+- Queries that divide `DECIMAL` values or use `AVG`, if you compare the results with stored values or need more digits. Cast the result to the type you need, or increase `ignite.sql.planner.decimalScaleIncrement` (default `4`). A larger value gives more digits, but it does not restore the 9.1 types. `16` gives the 9.1 `AVG` type for integer arguments, and `20` or more gives at least as many digits as 9.1 for divisors up to `BIGINT`. A node reads the value when it starts, so restart the nodes after you change it.
+- `CAST(x AS DECIMAL)` and `DECIMAL` columns that hold values of more than 18 integer digits. Specify the precision.
+- [Row-level security](../../../security/row-level-security.md#decimal-values-in-policy-expressions) policies that divide `DECIMAL` values, use `AVG`, or cast to `DECIMAL`.
+
+For the rules and examples, see [Decimal Division](../../../reference/sql/data-types.md#decimal-division).
 
 ## EXPLAIN Output Changed
 
