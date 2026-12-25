@@ -87,6 +87,8 @@ The column type field in the column definition packet describes the base type of
 | 17    | MYSQL\_TYPE\_TIMESTAMP2   | Used only in the replication protocol                                                                                             |
 | 18    | MYSQL\_TYPE\_DATETIME2    | Used only in the replication protocol                                                                                             |
 | 19    | MYSQL\_TYPE\_TIME2        | Used only in the replication protocol                                                                                             |
+| 140   | MYSQL\_TYPE\_BLOB\_COMPRESSED | Used only in the replication protocol                                                                                             |
+| 141   | MYSQL\_TYPE\_VARCHAR\_COMPRESSED | Used only in the replication protocol                                                                                             |
 | 245   | MYSQL\_TYPE\_JSON         | [byte encoding](../protocol-data-types.md#length-encoded-bytes) (only used with MySQL, MariaDB uses MYSQL\_TYPE\_STRING for JSON) |
 | 246   | MYSQL\_TYPE\_NEWDECIMAL   | [byte encoding](../protocol-data-types.md#length-encoded-bytes)                                                                   |
 | 247   | MYSQL\_TYPE\_ENUM         | [byte encoding](../protocol-data-types.md#length-encoded-bytes)                                                                   |

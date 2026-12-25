@@ -42,6 +42,7 @@ The metadata block contains type specific metadata information for each column.
 | Type                                           | Length | Description                                                                                                                      |
 | ---------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | MYSQL\_TYPE\_BLOB                              | 1      | Number of bytes for length: e.g. 4 bytes means length is stored in a 4 byte integer).                                            |
+| MYSQL\_TYPE\_BLOB\_COMPRESSED (140)            | 1      | Same as `MYSQL_TYPE_BLOB`.                                                                                                       |
 | MYSQL\_TYPE\_DATETIME2                         | 1      | Length of microseconds.                                                                                                          |
 | MYSQL\_TYPE\_DECIMAL                           | 2      | Not in use anymore.                                                                                                              |
 | MYSQL\_TYPE\_DOUBLE ,MYSQL\_TYPE\_FLOAT        | 1      | length (4 or 8 bytes).                                                                                                           |
@@ -50,6 +51,9 @@ The metadata block contains type specific metadata information for each column.
 | MYSQL\_TYPE\_TIME2                             | 1      | Length in microseconds.                                                                                                          |
 | MYSQL\_TYPE\_TIMESTAMP2                        | 1      | Length in microseconds.                                                                                                          |
 | MYSQL\_TYPE\_VARCHAR, MYSQL\_TYPE\_VAR\_STRING | 2      | Defined varchar length. If the value is > 255, the length is stored in 2 bytes, otherwise in 1 byte.                             |
+| MYSQL\_TYPE\_VARCHAR\_COMPRESSED (141)         | 2      | Maximum length of the column in bytes, plus 1 for the compression header. Read it in the same way as for `MYSQL_TYPE_VARCHAR`.   |
+
+`MYSQL_TYPE_BLOB_COMPRESSED` and `MYSQL_TYPE_VARCHAR_COMPRESSED` are the types of columns with the `COMPRESSED` attribute. For the format of their values, see [Column Data Formats](rows_event_v1v2-rows_compressed_event_v1.md#mysql_type_varchar_compressed-and-mysql_type_blob_compressed). In the optional metadata block, these columns count as string columns.
 
 #### Optional Metadata Block
 
