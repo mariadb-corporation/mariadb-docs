@@ -41,6 +41,31 @@ Regardless of the cipher used to encrypt the binlogs, the encrypted data are the
 * Encrypt the current IV of the binlog file in ECB mode;
 * `XOR` the remaining bytes with the encrypted IV.
 
+## Compressed Binlog Events
+
+If [log\_bin\_compress](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#log_bin_compress) is `ON`, the server can write query events and row events in a compressed form. Each compressed form has its own [event type](2-binlog-event-header.md#event-type). To configure compression, see [Compressing Events to Reduce Size of the Binary Log](../../../server-management/server-monitoring-logs/binary-log/compressing-events-to-reduce-size-of-the-binary-log.md).
+
+The event header and the first part of the event data are not compressed. The rest of the event, up to the `CRC32` if one is in use, has this structure:
+
+* [uint<1>](../protocol-data-types.md#fixed-length-integers) Compression header:
+  * Bit 7 (`0x80`): Always set.
+  * Bits 4 to 6 (`0x70`): Compression algorithm. The only defined value is `0` (zlib).
+  * Bit 3 (`0x08`): Not used.
+  * Bits 0 to 2 (`0x07`): Number of bytes in the uncompressed length (`1` to `4`).
+* [byte\<n>](../protocol-data-types.md#fixed-length-bytes) Uncompressed length, most significant byte first.
+* [byte\<n>](../protocol-data-types.md#fixed-length-bytes) Compressed data, in zlib format.
+
+The compressed data depends on the event type:
+
+| Event type                                                                                                 | Compressed data                               |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| [QUERY\_COMPRESSED\_EVENT](query_event.md#query_compressed_event)                                          | The SQL statement.                            |
+| [WRITE, UPDATE, and DELETE\_ROWS\_COMPRESSED\_EVENT\_V1](rows_event_v1v2-rows_compressed_event_v1.md)      | The null bitmaps and column data of all rows. |
+
+{% hint style="info" %}
+Event compression is independent of [compressed columns](rows_event_v1v2-rows_compressed_event_v1.md#mysql_type_varchar_compressed-and-mysql_type_blob_compressed). A compressed row event can contain compressed column values.
+{% endhint %}
+
 ## Event Type
 
 | Hex  | Event type description                                                      |
@@ -53,6 +78,9 @@ Regardless of the cipher used to encrypt the binlogs, the encrypted data are the
 | 0x0e | [USER\_VAR\_EVENT](user_var_event.md)                                       |
 | 0x0f | [FORMAT\_DESCRIPTION\_EVENT](format_description_event.md)                   |
 | 0x13 | [TABLE\_MAP\_EVENT](table_map_event.md)                                     |
+| 0x17 | [WRITE\_ROWS\_EVENT\_V1](rows_event_v1v2-rows_compressed_event_v1.md)       |
+| 0x18 | [UPDATE\_ROWS\_EVENT\_V1](rows_event_v1v2-rows_compressed_event_v1.md)      |
+| 0x19 | [DELETE\_ROWS\_EVENT\_V1](rows_event_v1v2-rows_compressed_event_v1.md)      |
 | 0x1b | [HEARTBEAT\_LOG\_EVENT](heartbeat_log_event.md)                             |
 | 0xa0 | [ANNOTATE\_ROWS\_EVENT](annotate_rows_event.md)                             |
 | 0xa1 | [BINLOG\_CHECKPOINT\_EVENT](binlog_checkpoint_event.md)                     |
@@ -63,9 +91,9 @@ Regardless of the cipher used to encrypt the binlogs, the encrypted data are the
 | 0xa6 | [WRITE\_ROWS\_COMPRESSED\_V1](rows_event_v1v2-rows_compressed_event_v1.md)  |
 | 0xa7 | [UPDATE\_ROWS\_COMPRESSED\_V1](rows_event_v1v2-rows_compressed_event_v1.md) |
 | 0xa8 | [DELETE\_ROWS\_COMPRESSED\_V1](rows_event_v1v2-rows_compressed_event_v1.md) |
-| 0xa9 | [WRITE\_ROWS\_V1](rows_event_v1v2-rows_compressed_event_v1.md)              |
-| 0xaa | [UPDATE\_ROWS\_V1](rows_event_v1v2-rows_compressed_event_v1.md)             |
-| 0xab | [DELETE\_ROWS\_V1](rows_event_v1v2-rows_compressed_event_v1.md)             |
+| 0xa9 | [WRITE\_ROWS\_COMPRESSED\_EVENT](rows_event_v1v2-rows_compressed_event_v1.md) (version 2) |
+| 0xaa | [UPDATE\_ROWS\_COMPRESSED\_EVENT](rows_event_v1v2-rows_compressed_event_v1.md) (version 2) |
+| 0xab | [DELETE\_ROWS\_COMPRESSED\_EVENT](rows_event_v1v2-rows_compressed_event_v1.md) (version 2) |
 
 ## Fake Events
 

@@ -17,6 +17,8 @@ This event is written into the binary log file for:
 
 * Event Type = 0x02.
 
+For the compressed form of this event, see [QUERY\_COMPRESSED\_EVENT](query_event.md#query_compressed_event).
+
 ## Fields
 
 Fixed data part:
@@ -221,6 +223,34 @@ ce 22 28 5a 02 8c 27 00  00 54 00 00 00 87 0c 00  ."(Z..'..T......
 * Status variables\[n] = 00 ... 08 00.
 * The default database\[string] = 74 65 73 74 00 ⇒ test.
 * The SQL statement\[string] = `TRUNCATE TABLE` test.t4.
+
+## QUERY\_COMPRESSED\_EVENT
+
+This event is a `QUERY_EVENT` with a compressed SQL statement. The server writes it if [log\_bin\_compress](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#log_bin_compress) is `ON` and the statement is not shorter than [log\_bin\_compress\_min\_len](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#log_bin_compress_min_len).
+
+* Event Type = 0xa5.
+
+All fields up to and including the default database name are the same as in `QUERY_EVENT`. The SQL statement is replaced by the structure described in [Compressed Binlog Events](2-binlog-event-header.md#compressed-binlog-events).
+
+### Example of a Compressed Event With CRC32
+
+```
+30 62 2e 6b a5 01 00 00  00 74 00 00 00 00 00 00  0b.k.....t......
+00 00 00 08 00 00 00 00  00 00 00 05 00 00 1a 00  ................
+00 00 00 00 01 01 00 00  20 54 00 00 00 00 06 03  ........ T......
+73 74 64 04 00 09 00 09  00 09 74 65 73 74 32 00  std.......test2.
+81 65 78 9c f3 f4 0b 76  0d 0a 51 f0 f4 0b f1 57  .ex....v..Q....W
+28 51 08 73 f4 09 75 0d  56 d0 30 d1 51 4f c4 02  (Q.s..u.V.0.QO..
+d4 35 75 34 4c 71 4b 99  e1 92 02 00 28 f2 1f e8  .5u4LqK.....(...
+bd be 26 42                                       ..&B
+```
+
+* Event Type\[1] = a5 => `QUERY_COMPRESSED_EVENT`.
+* The default database\[string] = 74 65 73 74 32 00 => test2.
+* Compression header\[1] = 81 => zlib, 1 byte for the uncompressed length.
+* Uncompressed length\[1] = 65 => 101.
+* Compressed data = 78 9c ... 1f e8 => `INSERT INTO t VALUES (4,'aaaaaaaaaaaaaaaaaaaa'),(5,'aaaaaaaaaaaaaaaaaaaa'),(6,'aaaaaaaaaaaaaaaaaaaa')`.
+* CRC32\[4] = bd be 26 42.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

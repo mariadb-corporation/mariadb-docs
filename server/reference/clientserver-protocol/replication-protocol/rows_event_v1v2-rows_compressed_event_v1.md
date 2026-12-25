@@ -45,6 +45,11 @@ After the event with `STMT_END_F`, the statement's table maps are no longer used
 * `WRITE_ROWS_COMPRESSED_EVENT_V1`: Event Type is 166 (0xA6).
 * `UPDATE_ROWS_COMPRESSED_EVENT_V1`: Event Type is 167 (0xA7).
 * `DELETE_ROWS_COMPRESSED_EVENT_V1`: Event Type is 168 (0xA8).
+* `WRITE_ROWS_COMPRESSED_EVENT`: Event Type is 169 (0xA9).
+* `UPDATE_ROWS_COMPRESSED_EVENT`: Event Type is 170 (0xAA).
+* `DELETE_ROWS_COMPRESSED_EVENT`: Event Type is 171 (0xAB).
+
+The event types 169 to 171 are the compressed form of the version 2 row events. They are reserved in MariaDB Server, which doesn't write them.
 
 ## Fields
 
@@ -57,11 +62,11 @@ After the event with `STMT_END_F`, the statement's table maps are no longer used
 * [byte\<n>](../protocol-data-types.md#fixed-length-bytes) Columns used. n = (number\_of\_columns + 7)/8.
 * If (event\_type == `UPDATE_ROWS_EVENT_v1`):
   * [byte](../protocol-data-types.md#fixed-length-bytes) Columns used (Update). n = (number\_of\_columns + 7)/8.
-* If `*_COMPRESSED_EVENT_V1` :
+* If `*_COMPRESSED_EVENT_V1`, the rest of the event is [compressed](2-binlog-event-header.md#compressed-binlog-events). The following fields come before the compressed data, which contains the null bitmaps and column data of all rows:
   * byte<1> header.
-    * algorithm: (header & 0x07) >> 4 (always 0=zlib).
+    * algorithm: (header & 0x70) >> 4 (always 0=zlib).
     * header\_size: header & 0x07.
-  * byte\<header\_size>uncompressed length, stored in MyISAM format.
+  * byte\<header\_size> uncompressed length, most significant byte first.
 * [byte\<n>](../protocol-data-types.md#fixed-length-bytes) Null Bitmap (n = (number\_of\_columns + 7)/8).
 * [string\<len>](../protocol-data-types.md#fixed-length-strings) Column data. The length needs to be calculated by checking the column types from referring `TABLE_MAP_EVENT`.
 * If (event\_type == `UPDATE_ROWS_EVENT_v1` ):
@@ -104,6 +109,7 @@ The field metadata is stored in the metadata block of the [TABLE\_MAP\_EVENT](ta
   * MYSQL\_TYPE\_NEWDECIMAL
   * MYSQL\_TYPE\_DECIMAL
   * MYSQL\_TYPE\_VARCHAR
+  * MYSQL\_TYPE\_VARCHAR\_COMPRESSED
   * MYSQL\_TYPE\_VAR\_STRING
   * MYSQL\_TYPE\_STRING
 * 1 byte
@@ -111,6 +117,7 @@ The field metadata is stored in the metadata block of the [TABLE\_MAP\_EVENT](ta
   * MYSQL\_TYPE\_MEDIUM\_BLOB
   * MYSQL\_TYPE\_LONG\_BLOB
   * MYSQL\_TYPE\_BLOB
+  * MYSQL\_TYPE\_BLOB\_COMPRESSED
   * MYSQL\_TYPE\_TIMESTAMP2
   * MYSQL\_TYPE\_DATETIME2
   * MYSQL\_TYPE\_TIME2
@@ -157,6 +164,60 @@ Stored as a fixed-length string with the length of the string stored in the seco
 Stored as a length-encoded string where the string is preceded by a variable-sized integer that stores the length of the string. The field length is stored as a two byte integer in the table metadata.
 
 If the field length is larger than 255, the string length is stored as a two byte integer. If the value is equal to or less than 255, the string length is stored as a one byte integer.
+
+#### `MYSQL_TYPE_VARCHAR_COMPRESSED` and `MYSQL_TYPE_BLOB_COMPRESSED`
+
+These types are used for columns with the [COMPRESSED](../../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md) attribute. They occur only in the binary log. In result sets, the server sends the uncompressed value with the regular column type.
+
+| Value      | Type                             | Column types                         |
+| ---------- | -------------------------------- | ------------------------------------ |
+| 140 (0x8C) | MYSQL\_TYPE\_BLOB\_COMPRESSED    | `BLOB` and `TEXT` types of all sizes |
+| 141 (0x8D) | MYSQL\_TYPE\_VARCHAR\_COMPRESSED | `VARCHAR` and `VARBINARY`            |
+
+The value starts with a length, which is stored in the same way as for `MYSQL_TYPE_BLOB` and `MYSQL_TYPE_VARCHAR`. It is the number of bytes that follow, including the compression header. For an empty string, the length is `0` and nothing follows. Other values have this structure:
+
+* [uint<1>](../protocol-data-types.md#fixed-length-integers) Compression header:
+  * Bits 4 to 7 (`0xF0`): Compression method. `0` = not compressed, `8` = zlib.
+  * Bit 3 (`0x08`): Set if the compressed data is a raw DEFLATE stream, without the zlib header and checksum.
+  * Bits 0 to 2 (`0x07`): Number of bytes in the uncompressed length (`1` to `4`).
+* If the compression method is `8`:
+  * [byte\<n>](../protocol-data-types.md#fixed-length-bytes) Uncompressed length, most significant byte first.
+* [byte\<n>](../protocol-data-types.md#fixed-length-bytes) The data. If the compression method is `0`, this is the value itself.
+
+Bits 0 to 3 are used only if the compression method is `8`.
+
+The server doesn't compress values that are shorter than [column\_compression\_threshold](../../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md#column_compression_threshold), or values that compression doesn't make smaller. It writes a raw DEFLATE stream unless [column\_compression\_zlib\_wrap](../../../ha-and-performance/optimization-and-tuning/optimization-and-tuning-compression/storage-engine-independent-column-compression.md#column_compression_zlib_wrap) is `ON`. Different rows of the same table can use different formats, because both variables can be set for each session.
+
+The following statements write a row event with two rows:
+
+```sql
+CREATE TABLE t1 (
+  c1 VARCHAR(300) COMPRESSED,
+  c2 BLOB COMPRESSED
+) CHARACTER SET latin1;
+
+INSERT INTO t1 VALUES (REPEAT('a', 200), 'short'), ('', NULL);
+```
+
+The row data is:
+
+```
+fc 08 00 89 c8 4b 4c 1c  1e 00 00 06 00 00 73 68  .....KL.......sh
+6f 72 74 fe 00 00                                 ort...
+```
+
+* First row:
+  * Null bitmap\[1] = fc => no `NULL` values.
+  * Length of c1\[2] = 08 00 => 8. The length has 2 bytes, because the metadata value of the column is 301.
+  * Compression header\[1] = 89 => zlib, raw DEFLATE stream, 1 byte for the uncompressed length.
+  * Uncompressed length\[1] = c8 => 200.
+  * Compressed data\[6] = 4b 4c 1c 1e 00 00 => 200 times `a`.
+  * Length of c2\[2] = 06 00 => 6.
+  * Compression header\[1] = 00 => not compressed.
+  * Data\[5] = 73 68 6f 72 74 => `short`.
+* Second row:
+  * Null bitmap\[1] = fe => c2 is `NULL`.
+  * Length of c1\[2] = 00 00 => empty string.
 
 #### `MYSQL_TYPE_DATETIME`
 
