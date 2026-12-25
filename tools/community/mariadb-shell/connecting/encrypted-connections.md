@@ -102,7 +102,7 @@ These connections follow MySQL Shell.
 If you set `ssl-ca` or `ssl-capath` without `ssl-mode`, the connection requires TLS and verifies the server certificate against that CA: on `mysql://` as `VERIFY_CA`, as in MySQL Shell, and on `mariadb://` as the `mariadb` client does, with the host name check of `VERIFY_IDENTITY`. A connection that requires TLS fails against a server without TLS before any credentials are sent:
 
 ```text
-MySQL Error 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
+DBError 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
 ```
 
 Without TLS, passwords never travel in clear text through `caching_sha2_password` or `sha256_password`: the shell encrypts them with the server's RSA public key. It asks the server for that key, unless `server-public-key-path` (`--server-public-key-path`) names a file with a copy of it. A key received over a connection without TLS can be replaced by anyone in between, who can then read the password, so when you can't use TLS, give the key in a file:
@@ -124,14 +124,14 @@ With `VERIFY_CA`, Connector/C checks the server certificate against your certifi
 You normally give the CA with `ssl-ca`. If you leave it out, which is the default for `mariadb://` connections, on either scheme Connector/C can still verify the self-signed certificate that MariaDB Server 11.4 and later generates automatically, provided that the login proves it: the server sends a value derived from the password and the certificate, and the client checks it. Only authentication plugins that work with a password hash can do that: `mysql_native_password`, `client_ed25519` and `parsec`. Logins through `caching_sha2_password`, `mysql_clear_password`, `dialog` (PAM) or `auth_gssapi_client`, logins without a password, and connections to MySQL servers, which don't send the value, need `ssl-ca` instead, or a `mysql://` URI. If verification isn't possible, the connection fails, for example:
 
 ```text
-MySQL Error 2026 (HY000): TLS/SSL error: Failed to verify the server certificate
-MySQL Error 2026 (HY000): TLS/SSL error: Certificate verification failure: The certificate is NOT trusted.
+DBError 2026 (HY000): TLS/SSL error: Failed to verify the server certificate
+DBError 2026 (HY000): TLS/SSL error: Certificate verification failure: The certificate is NOT trusted.
 ```
 
 Against a MySQL server, the shell recognizes the server from its greeting and says so:
 
 ```text
-MySQL Error 2026 (HY000): TLS/SSL error: self-signed certificate in certificate chain. The server is MySQL: a mariadb:// connection, the default, verifies the server certificate, which a MySQL server's self-signed certificate cannot pass. Connect with a mysql:// URI, as MySQL Shell does, or, for a certificate signed by a CA that names the server's host, give ssl-ca.
+DBError 2026 (HY000): TLS/SSL error: self-signed certificate in certificate chain. The server is MySQL: a mariadb:// connection, the default, verifies the server certificate, which a MySQL server's self-signed certificate cannot pass. Connect with a mysql:// URI, as MySQL Shell does, or, for a certificate signed by a CA that names the server's host, give ssl-ca.
 ```
 
 A MySQL server without TLS gets the same advice, with `ssl-mode=DISABLED` in place of `ssl-ca`.
@@ -178,7 +178,7 @@ mariadb-shell 'mariadb://dba@db1.example.com/shop' \
 When the fingerprint doesn't match, the connection fails:
 
 ```text
-MySQL Error 2026 (HY000): TLS/SSL error: Fingerprint validation of peer certificate failed
+DBError 2026 (HY000): TLS/SSL error: Fingerprint validation of peer certificate failed
 ```
 
 ## Certificate and Key Options

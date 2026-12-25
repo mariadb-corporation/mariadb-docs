@@ -36,7 +36,7 @@ The `local_infile` system variable is `ON` by default in MariaDB Server. If it i
 
 ```text
 ERROR: The 'local_infile' global system variable must be set to ON in the target server, after the server is verified to be trusted.
-ERROR: MYSQLSH 53025: local_infile disabled in server
+ERROR: Error 53025: local_infile disabled in server
 ```
 
 An administrator can enable it with `SET GLOBAL local_infile = ON`, or permanently with `local_infile=ON` in the server option file. You don't need to start the shell with `--local-infile`: the import connections enable the client side of `LOAD DATA LOCAL` themselves, and they only send the files you name.

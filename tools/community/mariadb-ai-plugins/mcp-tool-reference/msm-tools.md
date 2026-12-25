@@ -66,7 +66,7 @@ Creates a schema project from a MySQL Workbench model (`.mwb`) and adds it to th
 * Section 150 receives the views, routines, triggers, and events, made idempotent.
 * Section 170 receives the roles and their `GRANT` statements.
 * User-defined types are replaced by their SQL definition.
-* The schema snapshot is made from that SQL, and then the model's EER diagrams are added: tables, views, routine groups, notes, and images, with their connections.
+* The schema snapshot is made from that SQL, and then the model's EER diagrams are added: tables, views, routine groups, notes, and images, with their connections. Each diagram gets `showIndexes` set to `true` and the model's page settings; see [Diagram Pages and Options](#diagram-pages-and-options).
 * Scripts attached to the model aren't imported.
 
 | Argument | Description |
@@ -182,7 +182,7 @@ With `schema`, no migration is kept, edits of routines, triggers, and events are
 
 The `op` of an edit takes these values: `rename_table`, `rename_view`, `rename_column`, `rename_routine`, `add_table`, `drop_table`, `add_column` (with `after` or `first`), `modify_column` (`table`, `column`, `new_column`), `drop_column`, `set_table_options` (`null` removes an option), `add_index`, `drop_index`, `set_primary_key`, `add_foreign_key`, `drop_foreign_key`, `add_view`, `replace_view`, `drop_view`, `add_routine`, `replace_routine`, `drop_routine`, `add_trigger`, `replace_trigger`, `rename_trigger`, `drop_trigger`, `add_event`, `replace_event`, `rename_event`, `drop_event`, `add_sequence`, `rename_sequence`, and `drop_sequence`. Objects are given in the shape that the schema snapshot of `msm.get_schema_diagrams` has them. A member that an object leaves out takes the snapshot's default, so `modify_column` needs the column's complete definition. A routine edit needs `kind`, `procedure` or `function`, only when both kinds have the name.
 
-Either all edits are written or none is. The result has `rows`, the diagrams view afterwards with the new `source_hash`, the `files` written, the `migration` statements kept for the next update script, and `notes` on what the edits couldn't change.
+Either all edits are written or none is. The result has `rows`, the `msm_metadata` view afterwards with the new `source_hash`, the `files` written, the `migration` statements kept for the next update script, and `notes` on what the edits couldn't change.
 
 ```json
 {"op": "modify_column", "table": "customers", "column": "email",
@@ -191,21 +191,21 @@ Either all edits are written or none is. The result has `rows`, the diagrams vie
 
 ## Schema Diagram Tools
 
-Section 160 of the development script holds the `msm_schema_diagrams` view. It has one `schema_definition` row with a snapshot of the schema objects that the `CREATE` statements define, and one row for each diagram. The `create` and `layout` actions make the snapshot again first where the development script changed.
+Section 160 of the development script holds the `msm_metadata` view. It has one `schema_definition` row with a snapshot of the schema objects that the `CREATE` statements define, and one row for each diagram. On a server, a verified deployment adds a `deployment` row, its fingerprint (see `verify` of `msm.deploy_schema`). The `create` and `layout` actions make the snapshot again first where the development script changed. On a server deployed by an older msm the view is `msm_schema_diagrams`; msm reads either name, and an upgrade deployment drops the old view.
 
 | Tool | Arguments | Description |
 | --- | --- | --- |
 | `msm.get_schema_diagrams` | `schema_project_path`, `diagram`, `all_rows` | Read only. Without `diagram` and `all_rows`, returns the summary: the snapshot's table count, whether it is current, and its `source_hash`, for a project with referenced schemas the `name`, `origin`, table count, `current`, and any `error` of each, and each diagram's name, counts of figures and connections, and `hash`. With `diagram`, returns that diagram, with its `hash`, and the snapshot. With `all_rows` set to `True`, returns every row. The picture of an image figure is left out. |
-| `msm.edit_schema_diagram` | `action`, `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced`, `keep_placed`, `document`, `edits`, `base_hash`, `new_name`, `schema_project_path` | Changes a diagram. Each action takes only its own arguments, and the tool refuses an argument that belongs to another action, naming the arguments the action takes. Every answer has the `files` written and, except for `remove`, the diagram's `hash` afterwards. |
+| `msm.edit_schema_diagram` | `action`, `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced`, `keep_placed`, `setup`, `document`, `edits`, `base_hash`, `new_name`, `schema_project_path` | Changes a diagram. Each action takes only its own arguments, and the tool refuses an argument that belongs to another action, naming the arguments the action takes. Every answer has the `files` written and, except for `remove`, the diagram's `hash` afterwards. |
 
 The `action` argument of `msm.edit_schema_diagram` takes these values:
 
 | Action | Arguments | Description |
 | --- | --- | --- |
-| `create` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced` | Adds a diagram, laid out, of the given tables (default: all tables) and of the views, sequences, routines, and events named. Every foreign key between two tables shown gets a connection. |
+| `create` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced`, `setup` | Adds a diagram, laid out, of the given tables (default: all tables) and of the views, sequences, routines, and events named. Every foreign key between two tables shown gets a connection. `setup` takes the members of the `set_diagram` edit (see [Diagram Pages and Options](#diagram-pages-and-options)); by default the diagram has 1 × 1 A4 portrait pages, more where the figures need them. |
 | `layout` | `diagram`, `tables`, `views`, `sequences`, `routines`, `events`, `referenced`, `keep_placed` | Adds the objects named to a diagram and lays out the figures without a position. With `keep_placed` set to `False`, the tool lays out every figure again. |
-| `edit` | `diagram`, `edits`, `base_hash` | Changes the stored diagram by edits, applied in order. Either all edits are written or none is. The result's `changed` has one `{type, id, action}` entry for each figure, layer, or connection, with `type` `figure`, `layer`, or `connection` and `action` `added`, `changed`, or `removed`. |
-| `set` | `document`, `base_hash` | Adds a diagram from an `msm-diagram/1` document, or replaces the diagram of that name. The document carries the name, so `diagram` is refused. A figure without a position is placed by the `layout` action. Use it to replace a whole document; use `edit` for other changes. |
+| `edit` | `diagram`, `edits`, `base_hash` | Changes the stored diagram by edits, applied in order. Either all edits are written or none is. The result's `changed` has one `{type, id, action}` entry for each figure, layer, or connection, with `type` `figure`, `layer`, or `connection` and `action` `added`, `changed`, or `removed`. A `set_diagram` edit adds a `{type: "diagram", id: <diagram name>, action: "changed"}` entry. |
+| `set` | `document`, `base_hash` | Adds a diagram from an `msm-diagram/1` document, or replaces the diagram of that name. The document carries the name, so `diagram` is refused. A figure without a position is placed by the `layout` action. The document may carry `pageSettings`, `description`, `showIndexes`, `showForeignKeys`, and `showSectionNames`, which are stored as given; wrong `pageSettings` are refused. Use it to replace a whole document; use `edit` for other changes. |
 | `rename` | `diagram`, `new_name` | Renames a diagram. A name that another diagram has, compared case-insensitively, is refused. |
 | `remove` | `diagram` | Removes a diagram. |
 
@@ -217,13 +217,13 @@ The `referenced` argument of `create` and `layout` names the tables, views, and 
 
 The `edit` action names figures by the object that they show: a table, view, or sequence figure by its table, view, or sequence name (`schema.name` for an object of a referenced schema), and a REST object figure by its `restObject` path. A note, image, or group figure goes by its name. Any figure can also be named by its `id`. A name that more than one figure has is refused, naming their ids. Layers go by name or id.
 
-Coordinates are page coordinates, where `left` grows to the right and `top` grows downwards, also for figures on a layer. The page grows to fit what moved or was added, and a layer that figures are put on grows to cover them. Neither ever shrinks. Adding schema objects to a diagram is done with the `layout` action.
+Coordinates are page coordinates, where `left` grows to the right and `top` grows downwards, also for figures on a layer. The page grows to fit what moved or was added, a whole page at a time, so a diagram's `width` and `height` are always whole pages. A layer that figures are put on grows to cover them. Neither ever shrinks. Adding schema objects to a diagram is done with the `layout` action.
 
 | Op | Members | Description |
 | --- | --- | --- |
 | `move_figures` | `figures`, and `dx` and `dy`, or `left` and `top` | Moves figures by a distance, or to a place. Moved to a place, the figures keep their arrangement, and its top left corner goes there. |
 | `resize_figure` | `figure`, `width`, `height` | Sets a figure's size; `width` or `height` can be left out. |
-| `set_figure` | `figure`, and any of `color`, `upright`, `depth`, `expanded`, `columnsExpanded`, `indicesExpanded`, `foreignKeysExpanded`, `triggersExpanded`, `name`, `text` | Changes a figure's settings. `name` is for a note, image, or group figure, and `text` for a note. |
+| `set_figure` | `figure`, and any of `color`, `upright`, `depth`, `expanded`, `columnsExpanded`, `indicesExpanded`, `foreignKeysExpanded`, `triggersExpanded`, `name`, `text` | Changes a figure's settings. `name` is for a note, image, or group figure, and `text` for a note. A changed `expanded` or `*Expanded` flag sizes the figure's height again, unless the figure has `manualSizing`. |
 | `remove_figures` | `figures` | Removes figures and their connections. The objects stay in the schema. |
 | `add_note` | `text`, `left`, `top`, and optionally `width`, `height`, `color` | Adds a note. |
 | `add_layer` | `name`, and optionally `color`, `figures`, `left`, `top`, `width`, `height` | Adds a layer. Give the rectangle with all four of `left`, `top`, `width`, and `height`, or give `figures` alone, and the layer is their bounding box plus a margin. With neither, the op is refused. |
@@ -232,11 +232,35 @@ Coordinates are page coordinates, where `left` grows to the right and `top` grow
 | `remove_layer` | `layer` | Removes a layer. Its figures stay where they are on the page. |
 | `put_on_layer` | `figures`, `layer` | Puts figures on a layer, or with `layer` set to `null`, takes them off any layer. They stay where they are on the page. |
 | `set_connection` | `table`, `foreignKey`, and any of `visible`, `caption`, `middleSegmentOffset`, `drawSplit` | Changes the connection of a foreign key, named by the table that owns it (`schema.table` for a table of a referenced schema). The diagram must have that connection; the `layout` action adds missing ones. |
+| `set_diagram` | any of `showIndexes`, `showForeignKeys`, `showSectionNames`, `description`, `pageSettings`, `pages` | Changes the diagram's options and pages. See [Diagram Pages and Options](#diagram-pages-and-options). |
 
 ```json
 [{"op": "move_figures", "figures": ["orders"], "dx": -300, "dy": 0},
  {"op": "add_layer", "name": "Sales", "figures": ["orders", "customers"]}]
 ```
+
+### Diagram Pages and Options
+
+The `set_diagram` edit and the `setup` argument of the `create` action take the same members, all optional:
+
+| Member | Description |
+| --- | --- |
+| `showIndexes`, `showForeignKeys` | Whether table cards have an Indexes or a Foreign Keys section at all. Default: `false`. |
+| `showSectionNames` | Whether table and view cards head their sections. Default: `true`. Without headings, a closed section is left out. |
+| `description` | The diagram's description. `""` removes it. |
+| `pageSettings` | An object with `paper` (`A3`, `A4`, `A5`, `Letter`, `Legal`, or `Tabloid`), `orientation` (`portrait` or `landscape`), `marginLeft`, `marginTop`, `marginRight`, and `marginBottom` in mm, and `scale` in diagram units per mm. Members left out take MySQL Workbench's defaults: A4 portrait, margins 6.35, 6.35, 6.35, and 14.46, and scale 5. Changing the settings keeps the number of pages. |
+| `pages` | `{horizontal, vertical}`, the number of pages, as whole numbers of at least 1. Refused where the figures would not fit; the error names the smallest count that fits. |
+
+A changed `showIndexes`, `showForeignKeys`, or `showSectionNames` sizes every figure's height again, except figures with `manualSizing`. A diagram's `width` and `height` are whole pages. Without `setup`, a new diagram has 1 × 1 A4 portrait pages, more where the figures need them.
+
+To make a diagram for printing on several pages, pass this `setup` to `create`, or send the same members in a `set_diagram` edit later:
+
+```json
+{"pageSettings": {"paper": "A3", "orientation": "landscape"},
+ "pages": {"horizontal": 2, "vertical": 1}}
+```
+
+A MySQL Workbench import (`msm.import_workbench_model`) writes `showIndexes` set to `true` and the model's page settings. A paper size that msm doesn't know gives a warning, and those diagrams get A4 portrait pages.
 
 ## msm.prepare_release
 
@@ -277,10 +301,16 @@ Deploys a schema version to a server. If the schema exists, it is upgraded to th
 | `backup_directory` | Where to write the backup. |
 | `online_alter` | Optional. The online `ALTER TABLE` limits for this deployment, which take precedence over the project's `onlineAlter` setting. The keys are `enabled`, `maxRebuildBytes`, `galeraMaxBytes`, `nboLock`, `maxLockedBytes`, `lockWait`, `maxRetries`, and `tables`. |
 | `check_references` | Optional. Whether to check, before any script runs, that the server has the tables, views, and columns of other schemas that the version's foreign keys and views name. A deployment that lacks one is refused, naming what is missing and, for a linked project, the project to deploy first. Default: the project's `checkReferences` setting, or `False` if it isn't set. |
+| `check_drift` | Optional. For an upgrade, whether to check, before any script runs, that the schema on the server is still what its release deployed and that the release's version file has not changed since. A schema deployed by an older version of MSM is compared with the release file instead. Drift fails the deployment before anything runs, naming the objects and the `msm.compare_schema` call that lists the differences. The check reads the deployment's fingerprint first and doesn't compare a side whose hashes still match; when both match, it doesn't need `mariadb-lsp`. A check that can't run also fails the deployment, for example without `mariadb-lsp` where a comparison is needed, or when the account can't read the `msm_metadata` view. A first deployment, or one already on the version, isn't checked. Default: the project's `checkDrift` setting, or `False` if it isn't set. |
+| `verify` | Whether to compare the schema on the server with the deployed release once the deployment succeeded. The result is reported in the message and in `verification`: `status` `verified`, `differs` with the `objects` that differ, or `failed` with the `reason`. The deployment stands whatever it finds. The comparison needs `mariadb-lsp`; without it, the deployment isn't verified and no fingerprint is written. A verified deployment writes a fingerprint, a `deployment` row in the schema's `msm_metadata` view, that the next drift check compares first. Default: `True`. |
+
+`check_references`, `check_drift`, and `verify` require a MariaDB Shell release later than 26.12.1.
 
 An upgrade runs each `ALTER TABLE` in the least disruptive way that the server accepts: `INSTANT`, then `NOCOPY`, `INPLACE`, and `COPY` with `LOCK=NONE`, and then with a lock.
 
 The deployment scripts run with foreign key checks off, so without `check_references`, a deployment succeeds on a server that lacks a referenced schema's tables.
+
+A deployment with a clean drift check returns `driftCheck` with `status` `clean`, the `version`, `against`, which is `deployed` or `release`, and `method`, which is `fingerprint` when the deployment fingerprint matched and no comparison ran, or `comparison`. `uncertain`, when present, counts the texts that the server keeps in its own form, such as view `SELECT` statements and `CHECK` and generated-column expressions, where MSM can't tell a rewrite from a change. Use `check_drift` for upgrades of shared servers, such as staging and production. An agent can't change the `checkDrift` setting. In the MariaDB VS Code extension, it is **Check for Drift Before an Upgrade** on the Project tab of Edit MSM Project.
 
 ## msm.list_live_schema_objects
 
@@ -360,7 +390,15 @@ The result has the `schema`, the sides compared as `expected` and `actual`, `ver
 
 ## MSM Extensions
 
-An MSM extension is a function of an installed MariaDB Shell plugin that works on a schema project, such as `msmAuditLog.generateTriggers`, which writes audit log triggers for the project's tables. An extension rewrites the files that it generates as a whole, so don't edit them by hand.
+An MSM extension is a function of an installed MariaDB Shell plugin that works on a schema project. An extension rewrites the files that it generates as a whole, so don't edit them by hand.
+
+MSM ships these extensions in the `msmCoreExt` collection:
+
+| Extension | What it does |
+| --- | --- |
+| `msmCoreExt.generateAuditLogTriggers` | Writes triggers that log every change of the selected tables into an `audit_log` table, and creates that table if the schema has none. |
+| `msmCoreExt.exportSchemaOverview` | Writes an overview of the schema, in Markdown or as an interactive HTML page, into the folder given as `directory`. It includes each object's comments and its SQL. It changes nothing in the project. |
+| `msmCoreExt.colorFigures` | Gives the figures selected on a diagram the colour `color` (`#RRGGBB`). |
 
 The MCP server that the MariaDB VS Code extension starts (`--gui`) serves every installed extension. Any other server serves only the extensions that the user allows with `mcp setup --msmExtensions=<id>[,<id>...]`, and offers the two tools only when at least one is allowed. The server reads the list when it starts.
 
@@ -373,7 +411,7 @@ Lists the MSM extensions that the server serves. The tool is read only.
 | `schema_project_path` | The path of the schema project directory, for each extension's last run there. Default: the working directory. |
 | `target` | Optional. Only the extensions offered for this target: `project`, `schema`, `table`, `view`, `procedure`, `function`, `trigger`, `event`, `sequence`, or `diagram`. |
 
-The result has `extensions` and `problems`. Each extension has its id (`extension`), `caption`, `description`, `icon`, `targets`, the `objects` (kinds) or the single `object` it works on, `diagram` (`{}` for an extension that works on a diagram), its `parameters` (`name`, `type`, `required`, `default`, `description`, `caption`, `choices`), its `last_run` in the project, and `stale`, which is `true` when the development script changed since that run. `problems` says why a plugin function with an MSM definition isn't offered.
+The result has `extensions` and `problems`. Each extension has its id (`extension`), `caption`, `description`, `icon`, `targets`, the `objects` (kinds) or the single `object` it works on, `diagram` (`{}` for an extension that works on a diagram), its `parameters` (`name`, `type`, `required`, `default`, `description`, `caption`, `choices`, and `input`, which is `directory` for a folder), its `last_run` in the project, and `stale`, which is `true` when the development script changed since that run. `problems` says why a plugin function with an MSM definition isn't offered.
 
 ### msm.run_extension
 
@@ -381,14 +419,14 @@ Runs an MSM extension on a schema project. Its arguments are stored as the exten
 
 | Argument | Description |
 | --- | --- |
-| `extension` | The extension's id, such as `msmAuditLog.generateTriggers`. |
+| `extension` | The extension's id, such as `msmCoreExt.generateAuditLogTriggers`. |
 | `schema_project_path` | The path of the schema project directory. Default: the working directory. |
 | `objects` | Optional. For an extension that works on a selection, the names by kind, such as `{"tables": ["orders"]}`. Default: the extension's own default. |
 | `object` | For an extension that works on one object: `{kind, name}`, and `table` for a trigger. |
-| `options` | Optional. The extension's other parameters, by name. |
+| `options` | Optional. The extension's other parameters, by name. A folder parameter (`input` is `directory`) can be relative: it's taken from the project directory, and `~` is expanded. |
 | `diagram` | For an extension that works on a diagram: `{name, figures}`, the diagram and the IDs of the figures meant. The extension also gets the objects that those figures show. An ID that the diagram doesn't have is left out, with a warning. |
 
-The result has the `extension`, a `message`, the `files` written, `warnings`, `diagrams` (the diagrams that the extension changed), and `result`, which is what the extension returned beyond these.
+The result has the `extension`, a `message`, the `files` written (including any file the extension writes outside the project), `warnings`, `diagrams` (the diagrams that the extension changed), and `result`, which is what the extension returned beyond these.
 
 ## Script Sections
 

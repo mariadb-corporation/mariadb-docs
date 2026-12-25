@@ -188,7 +188,7 @@ An expired connection ID is reported in the same way as an ID that never existed
 
 ### Lost Sessions
 
-A database session can also end without the MCP server closing it, for example when the database server restarts, an administrator runs `KILL`, or a firewall drops an idle connection. The statement that hits the lost session fails with an error such as `MySQL Error (2013): Lost connection to server during query`, and the server doesn't retry it, because it might have run partially. The next tool call with the same connection ID opens a new session and works.
+A database session can also end without the MCP server closing it, for example when the database server restarts, an administrator runs `KILL`, or a firewall drops an idle connection. The statement that hits the lost session fails with an error such as `(2013) Lost connection to server during query`, and the server doesn't retry it, because it might have run partially. The next tool call with the same connection ID opens a new session and works.
 
 ## Connection Limits
 

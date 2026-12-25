@@ -41,7 +41,7 @@ MariaDB localhost:3306 ssl  Py > util.dump_schemas(["shop"], "/backups/shop", {"
 The utilities complement `mariadb-backup`, and replace `mariadb-dump` for databases of any significant size.
 
 {% hint style="info" %}
-The utilities work with MariaDB 10.11 or later. Dumps of a MariaDB server can only be loaded into a MariaDB server. See [MariaDB-Specific Features](mariadb-specific-features.md#vendor-rules).
+A dump loads into MariaDB 11.4 or later, or MySQL 5.7 or later: the load and copy utilities refuse an older target. An older server can still be dumped, to move its data to a supported one. Dumps of a MariaDB server can only be loaded into a MariaDB server. See [MariaDB-Specific Features](mariadb-specific-features.md#vendor-rules).
 {% endhint %}
 
 ## Functions

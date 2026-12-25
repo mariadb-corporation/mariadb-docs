@@ -180,10 +180,14 @@ A batch job can't answer a password prompt. Use one of these methods instead of 
 
 ```sh
 printf '%s\n' "$DB_PASSWORD" | mariadb-shell dba@db1.example.com:3306 \
-  --passwords-from-stdin --save-passwords=never --sql -e "SELECT CURRENT_USER()"
+  --passwords-from-stdin --sql -e "SELECT CURRENT_USER()"
 ```
 
-With `--save-passwords=never`, the shell doesn't offer to store the password in the credential store.
+A password read with `--passwords-from-stdin`, including an SSH password or key passphrase, is never stored in the credential store, and the shell doesn't ask whether to store it.
+
+## Questions in Batch Mode
+
+Some operations ask a yes/no question or offer a choice. When standard input is a pipe or a file and the input has ended, the shell answers as pressing Enter would: with the question's default. A yes/no question without a default gets no answer, and a choice without a default is cancelled, which stops the operation. To run without questions at all, start the shell with `--no-wizard`, which can't be combined with `--passwords-from-stdin`.
 
 ## Startup Messages
 

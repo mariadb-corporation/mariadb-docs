@@ -51,7 +51,7 @@ A brand new connection is established using the same connection options used by 
 
 **Errors:**
 
-* LogicError if there's no open session.
+* RuntimeError if there's no open session.
 
 ## close()
 
@@ -153,7 +153,7 @@ Normally no query is sent, so the session's warnings, FOUND\_ROWS() and ROW\_COU
 
 **Errors:**
 
-* LogicError if there's no open session.
+* RuntimeError if there's no open session.
 * a database error if that statement fails, e.g. after a lost connection.
 
 ## is_open()
@@ -201,8 +201,8 @@ Executes a query and returns the corresponding ClassicResult object.
 
 **Errors:**
 
-* LogicError if there's no open session.
-* ArgumentError if the parameters are invalid.
+* RuntimeError if there's no open session.
+* ValueError if the parameters are invalid.
 
 ## set_client_data()
 

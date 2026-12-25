@@ -24,7 +24,7 @@ This page lists what the source and target servers need, and then walks through 
   mariadb-shell --py mariadb://admin@db1.example.com:3306
   ```
 
-* **Server version.** The utilities work with MariaDB 10.11 or later, on the source and on the target.
+* **Server version.** The target must be MariaDB 11.4 or later, or MySQL 5.7 or later. The source can be older, so the utilities also move data off an old server.
 * **Privileges on the source.** The dump account needs `SELECT`, `SHOW VIEW`, `EVENT`, and `TRIGGER` on the dumped schemas. For a consistent dump it also needs `RELOAD`, which allows the global read lock and the backup lock. `BINLOG MONITOR` lets the dump record the binary log and GTID position. Dumping accounts with `util.dump_instance()` needs `SELECT` on the `mysql` schema. See [Consistency on MariaDB](how-dump-and-load-work.md#consistency-on-mariadb) for what happens without `RELOAD`.
 * **`local_infile` on the target.** The load sends data with `LOAD DATA LOCAL INFILE`, so the target server must allow it. MariaDB enables `local_infile` by default; if it was turned off, turn it on before the load:
 

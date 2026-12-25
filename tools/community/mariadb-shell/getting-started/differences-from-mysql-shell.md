@@ -25,7 +25,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 
 | Feature | Reason |
 | --- | --- |
-| JavaScript mode (`--js`, `\js`) and the GraalVM runtime | The JavaScript engine is not shipped. Python is the only scripting language. |
+| JavaScript mode (`--js`, `\js`, and the `js` value of the `defaultMode` option) and the GraalVM runtime | The JavaScript engine is not shipped. Python is the only scripting language. |
 | X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, the `db` global variable that holds the current schema of an X session, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
@@ -39,7 +39,8 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Multi-factor authentication: the `password1`, `password2` and `password3` connection options and the `--password1`, `--password2` and `--password3` command-line options | MariaDB Connector/C has no multi-factor authentication. Use `password` and `--password` (or `-p`) for the password. |
 | The `compression-algorithms` connection option | MariaDB Connector/C chooses the algorithm itself: zstd when the server supports it, zlib otherwise. `compression-level` sets the zstd level, from 1 to 20 rather than 1 to 22. See [Compressed Connections](../connecting/compressed-connections.md). |
 | The client authentication plugins that MySQL Shell bundles: Kerberos (`authentication_kerberos_client`), LDAP SASL (`authentication_ldap_sasl_client`), OCI IAM (`authentication_oci_client`), and OpenID Connect (`authentication_openid_connect_client`), and the options that configure them | They implement MySQL Server authentication methods. MariaDB Shell authenticates through MariaDB Connector/C and ships its client plugins instead, such as `client_ed25519`, `parsec` and `auth_gssapi_client`. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
-| The `--where` option of the built-in `threads` report | Relies on the X DevAPI expression parser. The option is accepted but raises a "not supported in this build" error. |
+| The `system.<variable>` columns of the built-in `threads` report, on a MariaDB server | MariaDB Server keeps no system variables per thread. The `status.<variable>` columns work. See [Reports](../extending-mariadb-shell/reports.md). |
+| The `--vars` option of the built-in `thread` report for a thread other than the current session, on a MariaDB server | MariaDB Server keeps system variables only for the current session. `--raw-locks` shows the InnoDB locks in contention instead of every data lock. See [Reports](../extending-mariadb-shell/reports.md). |
 
 ### Dump and Load Options for MySQL-only Features
 
@@ -52,6 +53,8 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 * A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client: it requires TLS and verifies the server certificate, and treats `ssl-mode=PREFERRED` and `REQUIRED` as fallbacks, with a warning. A `mysql://` connection keeps MySQL Shell's TLS behavior. See [Encrypted Connections](../connecting/encrypted-connections.md).
 * MariaDB Connector/C asks the server for its RSA public key whenever it needs one and `server-public-key-path` doesn't give a copy. `get-server-public-key` and `--get-server-public-key` are accepted, so MySQL Shell's option files and scripts keep working, but `get-server-public-key=false` can't stop that request and gives a warning. A `server-public-key-path` file that can't be read fails the connection. See [Encrypted Connections](../connecting/encrypted-connections.md).
 * Query attributes are not supported: there is no `\query_attributes` command and no `session.set_query_attributes()`.
+* `LOAD DATA LOCAL INFILE` works without the `local-infile` option, as with the `mariadb` client: MariaDB Connector/C sends a file only when the server asks for it right after your own `LOAD` statement. MySQL Shell refuses the statement unless `local-infile` is turned on. See [Connection URIs and Options](../connecting/connection-uris-and-options.md#local-data-loading).
+* A connection without a user logs in as the operating system account that runs MariaDB Shell, as the `mariadb` client does, and an SSH tunnel without a user connects as that account too. MySQL Shell takes the owner of the login session instead, which is a different account, often `root`, when another account opened the session, for example with `sudo -u`, a CI runner or an agent.
 
 ## New in MariaDB Shell
 
@@ -69,6 +72,8 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | Script-based installation | `install.sh` and `install.ps1` install the right package for your platform from a GitHub release. See [Installation](../installation/). |
 | Default mode | Without `--py` or a `defaultMode` setting, the shell starts in SQL mode. |
 | Slash prefix for shell commands | Shell commands also run with a `/` in place of the `\`, such as `/quit` or `/status`. The `slashCommands` option turns it off. See [Shell Commands](../using-mariadb-shell/shell-commands.md#the-slash-prefix). |
+| `decimal` columns in `shell.create_result()` | A result built by a SQL handler or a script can have exact decimal columns, given as numbers or strings, which are shown and written to JSON as exact numbers. A `float` column holds single-precision values; in MySQL Shell it is a double. See [SQL Handlers](../extending-mariadb-shell/sql-handlers.md). |
+| SQLSTATE of errors in Python | `mysqlsh.DBError.sqlstate` holds the SQLSTATE of a failed statement, and an error that a plugin lets through, or raises with a SQLSTATE, keeps it on the way back, such as `DBError 1146 (42S02): …`. In MySQL Shell, `sqlstate` is always `None` and the shell shows `MySQL Error 1146: …` (without the SQLSTATE). See [Plugins](../extending-mariadb-shell/plugins.md). |
 
 ## Renamed Items
 
@@ -85,6 +90,10 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | `lib/mysql/plugins` (client authentication plugins) | `lib/mariadb/plugins` | The `mysqlPluginDir` option and `--mysql-plugin-dir` keep their names. |
 | `mysqlsh` in the names other programs see | `mariadb-shell` | The HTTP `User-Agent` sent to object storage, the comments on the queries of dumps and loads (shown in the server's process list and logs), the `dumper` field of a dump's metadata, the default AWS session name of an assumed role, and the temporary tables a load creates (`mariadb_shell_tmp_…`). A load still drops temporary tables left behind by an older version. |
 | `mysql-shell-plugins-manifest.json` (plugin repository manifest) | `mariadb-shell-plugins-manifest.json` | `plugins.repositories.add()` looks only for the new name, and a `github/<user>` repository defaults to `mariadb-shell-plugins`, so MySQL Shell plugin repositories are not found. See [Plugins](../extending-mariadb-shell/plugins.md). |
+| `MySQL Error` prefix of server and client errors | `DBError` | The command line and JSON output name an error after its Python class: `ERROR: DBError 1146 (42S02): …` and `"type":"DBError"`, as Python raises `mysqlsh.DBError`. Scripts that match the old text need updating. |
+| `MYSQLSH` prefix of shell errors with a code | `Error` | For example `ERROR: Error 53025: local_infile disabled in server`, as Python raises `mysqlsh.Error`. A plugin's `mysqlsh.Error("message")` without a code prints as `ERROR: Error: message`, where MySQL Shell shows `Error: Shell Error: message`. |
+| `ArgumentError`, `LogicError` and other internal error types | `ValueError`, `RuntimeError` | Errors without a code are named after the Python class they raise, on the command line and in JSON output as in Python: `ERROR: ValueError: Argument #2: Unknown compression type: bogus`. Python no longer writes the internal type into the message (`RuntimeError: LogicError: …`), and an exception that a plugin raises reaches a Python caller that called the plugin as the same exception, with its class, arguments and attributes, instead of a `RuntimeError` built from its text. |
+| `MySQL Error` and `Shell Error` in the text of Python exceptions | none | The class name says what kind of error it is, so the text has only the code and the message: `mysqlsh.DBError: (1146) Table 'test.t' doesn't exist`, `mysqlsh.Error: (53025) local_infile disabled in server`, and the message alone for an error without a code. Scripts that match `str()` of an exception need updating. |
 
 The Python module that plugins and scripts import from is still named `mysqlsh` (for example, `from mysqlsh import globals`), so existing Python plugins keep working.
 

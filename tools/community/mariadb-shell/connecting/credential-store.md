@@ -34,7 +34,7 @@ If the server rejects a stored password, for example after the password was chan
 
 Passwords are stored under a key of the form `user@host:port`, or `user@socket` for socket connections, without the scheme and the schema. SSH passwords for [tunnels](ssh-tunnels.md#authentication) are stored under `ssh://user@host:port`.
 
-MariaDB Shell doesn't save passwords that it reads with `--passwords-from-stdin`, and with `--no-wizard` it doesn't ask, so in the default `prompt` mode it saves nothing.
+MariaDB Shell doesn't save passwords that it reads with `--passwords-from-stdin`, SSH passwords and key passphrases included, and with `--no-wizard` it doesn't ask, so in the default `prompt` mode it saves nothing.
 
 ## Helpers
 

@@ -24,7 +24,7 @@ A collection of functions to get information about the database schema project.
 | [`project_settings()`](#project_settings) | Returns information about the schema project |
 | [`released_versions()`](#released_versions) | Returns the all released version of the database schema |
 | [`schema_diagram_image()`](#schema_diagram_image) | Returns the picture of an image figure of a schema diagram |
-| [`schema_diagrams()`](#schema_diagrams) | Returns the rows of a schema project's diagrams VIEW |
+| [`schema_diagrams()`](#schema_diagrams) | Returns the rows of a schema project's metadata VIEW |
 | [`schema_exists()`](#schema_exists) | Checks whether the given schema exists |
 | [`schema_is_managed()`](#schema_is_managed) | Checks whether the given schema is managed by MSM |
 | [`schema_version()`](#schema_version) | Returns the current version of the database schema |
@@ -286,7 +286,7 @@ The kwargs parameter accepts the following options:
 
 ## schema_diagrams()
 
-Returns the rows of a schema project's diagrams VIEW
+Returns the rows of a schema project's metadata VIEW
 
 ```python
 msm.get.schema_diagrams([kwargs])
