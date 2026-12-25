@@ -186,6 +186,8 @@ def find_columns(pattern, **options):
 
 The decorator wraps your function: if it raises an exception, the shell shows the message to the user and writes the traceback to the log at `debug` level. Raise `mysqlsh.Error("message")` for errors that the user should act on.
 
+A failed statement raises `mysqlsh.DBError`, with the error number in `code`, the message in `msg` and the SQLSTATE in `sqlstate`. If your function lets it through, or raises `mysqlsh.DBError(code, msg, sqlstate)` itself, the shell shows it as the server reported it, such as `DBError 1146 (42S02): Table 'test.t' doesn't exist`.
+
 ### Docstring Format
 
 The decorators parse the docstring of each function and refuse to register it when the documentation doesn't match the signature. Follow these rules:

@@ -45,7 +45,7 @@ MariaDB Shell reads options from five groups:
 
 The last three are the client groups the `mariadb` client reads too. Groups for other programs, such as `[mysql]` and `[mariadb-client]`, are ignored.
 
-The groups don't have a priority over each other. MariaDB Shell applies the options in the order in which they appear, file by file, and a later setting overrides an earlier one. If `~/.my.cnf` sets `port` in `[client]` after `[mariadb-shell]`, the `[client]` value wins. To give a MariaDB Shell setting the last word, put the `[mariadb-shell]` group at the end of the file.
+The groups don't have a priority over each other, as for the `mariadb` client. MariaDB Shell applies the options in the order in which they appear, file by file, and a later setting overrides an earlier one. If `~/.my.cnf` sets `port` in `[client]` after `[mariadb-shell]`, the `[client]` value wins. To give a MariaDB Shell setting the last word, put the `[mariadb-shell]` group at the end of the file.
 
 {% code title="~/.my.cnf" %}
 ```ini

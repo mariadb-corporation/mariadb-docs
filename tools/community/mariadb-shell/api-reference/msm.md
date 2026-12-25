@@ -28,9 +28,11 @@ This global object is used to manage database schemas.
 | [`edit_schema()`](#edit_schema) | Changes schema objects in the SQL of a schema project |
 | [`generate_deployment_script()`](#generate_deployment_script) | Generate the deployment script for a release |
 | [`import_live_schema()`](#import_live_schema) | Creates a schema project from a schema on a server |
+| [`import_schema_reference()`](#import_schema_reference) | Stores the tables, sequences and views of another schema on a server in a schema project |
 | [`import_workbench_model()`](#import_workbench_model) | Creates a schema project from a MySQL Workbench model (.mwb) |
 | [`info()`](#info) | Returns basic information about this plugin. |
 | [`layout_schema_diagram()`](#layout_schema_diagram) | Adds tables, views, sequences, routines and events to a diagram of a schema project and lays its figures out |
+| [`list_extensions()`](#list_extensions) | Lists the MSM extensions the installed shell plugins offer |
 | [`list_live_schema_objects()`](#list_live_schema_objects) | Lists the objects of a schema on a server that msm.importLiveSchema can import |
 | [`list_projects()`](#list_projects) | Returns the schema projects in the project list |
 | [`list_schema_diagrams()`](#list_schema_diagrams) | Lists the schema diagrams of a schema project |
@@ -42,6 +44,7 @@ This global object is used to manage database schemas.
 | [`remove_schema_diagram()`](#remove_schema_diagram) | Removes a diagram from a schema project |
 | [`rename_schema()`](#rename_schema) | Renames the schema of a project that has no release yet |
 | [`rename_schema_diagram()`](#rename_schema_diagram) | Renames a diagram of a schema project |
+| [`run_extension()`](#run_extension) | Runs an MSM extension on a schema project |
 | [`split_sections()`](#split_sections) | Splits sections of a project's development script into breakout files by object kind |
 | [`update_project()`](#update_project) | Changes how a listed schema project is filed and shown |
 | [`update_schema_definition()`](#update_schema_definition) | Makes the schema snapshot of a project's diagrams again |
@@ -110,11 +113,12 @@ The schema, the two sides compared, the version msm deployed of it on the server
 
 The kwargs parameter accepts the following options:
 
-* expected: String - What the schema should be: \`deployed\` (the default), the catalog the deployment left in the schema's msm\_schema\_diagrams view; \`release\`, the released version the server says the schema has; \`development\`, the project's development snapshot; \`previous\`, the last release before the development version; or a release's version, x.y.z.
+* expected: String - What the schema should be: \`deployed\` (the default), the catalog the deployment left in the schema's msm\_metadata view; \`release\`, the released version the server says the schema has; \`development\`, the project's development snapshot; \`previous\`, the last release before the development version; or a release's version, x.y.z.
 * actual: String - What it is: \`live\` (the default), the schema on the server; \`development\`; or a release's version.
 * schema\_project\_path: String - The path to the schema project, for every side but \`deployed\` and \`live\`. Defaults to the working directory.
 * substitutions: Dictionary - Where a version of the project is compared with the server or its deployed catalog, the values the schema was deployed with for the project's substitutions. Defaults to their defaults.
 * objects: Dictionary - Only these objects, on both sides: lists of names by kind (tables, views, procedures, functions, triggers, events, sequences). The tables bring their triggers without a triggers list. Defaults to all.
+* reference: String - One of the project's referenced schemas (a name of its schemaDependencies), compared instead of the project's own: its development state (a stored reference's file, on the objects it holds, or a linked project's development snapshot) with the schema of that name on the server. Then expected is \`development\` and actual \`live\`, and schema defaults to the reference's name.
 * session: Object - The database session to use. Defaults to the global session.
 * lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
 
@@ -164,7 +168,7 @@ msm.create_schema_diagram(name[, kwargs])
 | `name` | String - The name of the new diagram. |
 | `kwargs` | Dictionary - Additional options. |
 
-The tables are laid out in layers: a table referred to by a foreign key goes above the tables referring to it, with as few crossing connections as the layout finds, and tables without foreign keys are packed in rows below. Every foreign key between two tables shown gets a connection. Views and sequences get a figure each, routines are listed on one routine group figure and events on one event group figure, placed below the tables; none of them gets connections. The schema snapshot is made again first where the development script changed since it was made, which needs the mariadb-lsp binary.
+The tables are laid out in layers: a table referred to by a foreign key goes above the tables referring to it, with as few crossing connections as the layout finds, and tables without foreign keys are packed in rows below. Every foreign key between two tables shown gets a connection. Views and sequences get a figure each, routines are listed on one routine group figure and events on one event group figure, placed below the tables; none of them gets connections. Objects of the schemas the project references are shown only when named in referenced; a foreign key into one of them gets a connection too. The schema snapshot is made again first where the development script changed since it was made, which needs the mariadb-lsp binary.
 
 On the command line give the lists as JSON, for example --tables='\["customer","orders"\]'.
 
@@ -179,8 +183,14 @@ The kwargs parameter accepts the following options:
 * routines: Array - Routines (procedures and functions) to list on a routine group figure. Defaults to none.
 * events: Array - Events to list on an event group figure. Defaults to none.
 * sequences: Array - Sequences to show. Defaults to none.
+* referenced: Dictionary - Tables, views and sequences of the schemas the project references (schemaDependencies in msm.project.json) to show, by schema, for example {"sakila": \["film", "language"\]}. Defaults to none.
+* setup: Dictionary - The diagram's settings: pageSettings (paper A3, A4, A5, Letter, Legal or Tabloid, orientation portrait or landscape, marginLeft, marginTop, marginRight and marginBottom in mm, scale in diagram units per mm; A4 portrait by default), pages ({"horizontal": n, "vertical": m}, 1 x 1 by default, more where the figures need them), description, and showIndexes, showForeignKeys and showSectionNames.
 * schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
 * lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+
+The referenced option accepts any key/value pair.
+
+The setup option accepts any key/value pair.
 
 ## deploy_schema()
 
@@ -202,7 +212,7 @@ A log will be written during the update.
 
 ### Returns
 
-A string containing information about the performed operation
+A string containing information about the performed operation, or the dict with\_verification asks for
 
 The kwargs parameter accepts the following options:
 
@@ -212,6 +222,11 @@ The kwargs parameter accepts the following options:
 * backup: Bool - Whether to dump an existing schema before updating it, so it can be restored if the update fails. Defaults to False.
 * substitutions: Dictionary - The values of the substitutions the project declares in msm.project.json, e.g. {"schema\_prefix": "acme\_"}. Every /\*&lt;msm:name&gt;\*/ comment in the scripts and in the schema name is replaced with its value before the scripts run.
 * online\_alter: Dictionary - This deployment's online ALTER TABLE setting, over the project's \`onlineAlter\` in msm.project.json, e.g. {"maxRebuildBytes": 1073741824} or {"enabled": false}. The keys are enabled, maxRebuildBytes, galeraMaxBytes, nboLock, maxLockedBytes, lockWait, maxRetries and tables (per table, the same keys but tables).
+* check\_references: Bool - Whether to check first that the server has the other schemas' tables, views and columns the version's foreign keys and views name, refusing the deployment where one is missing (Section 010 turns the foreign key checks off, so without it the deployment succeeds without them). Defaults to the project's \`checkReferences\` setting, false where it has none.
+* check\_drift: Bool - Whether to check, before an upgrade, that the schema on the server is still what the release it is on deployed (nothing changed by hand since) and that release's file what was deployed of it, refusing the upgrade where either drifted or the check cannot run (it needs mariadb-lsp, unless the deployment fingerprint shows both unchanged). Defaults to the project's \`checkDrift\` setting, false where it has none.
+* verify: Bool - Whether to compare the schema on the server with the deployed release afterwards and tell the result in the message (the differences also go to the update log). Only a report, the deployment stands whatever it finds. Where it verifies, a fingerprint of the deployment is added to the msm\_metadata VIEW, which a later drift check compares first. Defaults to true.
+* lsp\_path: String - The mariadb-lsp binary or its folder, for the verification. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+* with\_verification: Bool - Whether to return a dict instead of the message alone, with the message as \`result\` and what the verification found as \`verification\` (status verified, differs or failed, version, and objects that differ, uncertain or reason); \`verification\` is left out where none ran. What the drift check found is \`driftCheck\` (status clean, version, what it compared with as \`against\`, deployed or release, how as \`method\`, fingerprint or comparison, and uncertain), where one ran.
 * session: Object - The database session to use.
 
 The substitutions option accepts any key/value pair.
@@ -256,21 +271,24 @@ msm.edit_schema([edits][, base_hash][, kwargs])
 
 | Parameter | Description |
 | --- | --- |
-| `edits` | Array - The edits in order, each an object with its op: rename\_table, rename\_view, rename\_column, rename\_routine, add\_table, drop\_table, add\_column, modify\_column, drop\_column, set\_table\_options, add\_index, drop\_index, set\_primary\_key, add\_foreign\_key, drop\_foreign\_key, add\_view, drop\_view, add\_routine, drop\_routine, with their members as the language server's docs/edit-format.md gives them (modify\_column takes new\_column, the whole column). An add op gives no at or form: msm puts a new object next to those of its kind. |
-| `base_hash` | String - The source\_hash of the schema snapshot the edits were made against. They are refused when the project's snapshot was made again since. |
+| `edits` | Array - The edits in order, each an object with its op: rename\_table, rename\_view, rename\_column, rename\_routine, add\_table, drop\_table, add\_column, modify\_column, drop\_column, set\_table\_options, add\_index, drop\_index, set\_primary\_key, add\_foreign\_key, drop\_foreign\_key, add\_view, drop\_view, add\_routine, drop\_routine, with their members as the language server's docs/edit-format.md gives them (modify\_column takes new\_column, the whole column, and after or first to move it). An add op gives no at or form: msm puts a new object next to those of its kind. |
+| `base_hash` | String - The source\_hash of the schema snapshot the edits were made against. They are refused when the project's snapshot was made again since. With schema, the source\_hash of that schema's entry in the snapshot's referenced\_schemas. |
 | `kwargs` | Dictionary - Additional options. |
 
 Tables, columns, indexes, keys, views and routines are changed in the CREATE statements of the development script, and the files it includes, by the MariaDB SQL language server's binary mariadb-lsp; diagrams follow renamed objects, and the schema snapshot is made again. Once the project has a release, the statements that take a deployed schema along are kept in development/&lt;schema&gt;\_update\_next.sql, whose sections msm.prepareRelease moves into the next release's update script. Everything is written, or nothing.
+
+With schema, a schema the project refers to as a stored reference (see msm.importSchemaReference), the edits change its tables, sequences and views in development/references/&lt;schema&gt;.sql instead, and keep nothing for an update script. A table or column the project's own foreign keys point at is not renamed or dropped. A schema the project links is changed in the linked project. A foreign key the edits add into another schema needs that schema in schemaDependencies; one in a stored reference stays between its own tables.
 
 On the command line give the edits as a JSON file with --editsFile.
 
 ### Returns
 
-rows (the diagrams VIEW afterwards), files written, migration (the statements kept for the next update script), migration\_file and notes on what was not changed.
+rows (the metadata VIEW afterwards), files written, migration (the statements kept for the next update script), migration\_file and notes on what was not changed.
 
 The kwargs parameter accepts the following options:
 
 * edits\_file: String - A JSON file holding the edits, instead of edits.
+* schema: String - A schema the project refers to as a stored reference, whose objects the edits change. Defaults to the project's own schema.
 * schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
 * lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
 
@@ -328,6 +346,34 @@ The kwargs parameter accepts the following options:
 * overwrite\_existing: Bool - If the project folder already exists, overwrite it.
 * enforce\_target\_path: Bool - Create the target\_path if it does not yet exist.
 * add\_to\_project\_list: Bool - Whether to add the new project to the project list (see msm.listProjects). Defaults to True.
+* lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+
+The objects option accepts any key/value pair.
+
+## import_schema_reference()
+
+Stores the tables, sequences and views of another schema on a server in a schema project
+
+```python
+msm.import_schema_reference(schema[, kwargs])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `schema` | String - The schema on the server. |
+| `kwargs` | Dictionary - Additional options. |
+
+A project whose tables refer to another schema keeps that schema's objects as a stored reference: their CREATE statements in development/references/&lt;schema&gt;.sql, read for the diagrams and the foreign keys, never released or deployed. This writes that file from the schema on the server, as msm.importLiveSchema writes a project: DEFINER clauses, the schema's own name in qualified names and AUTO\_INCREMENT counters are left out, and so are foreign keys to tables the reference does not hold. The whole file is written again, so a second import refreshes it. The schema is added to the project's schemaDependencies setting where it is not there yet, and the schema snapshot's referenced schemas are made again.
+
+### Returns
+
+The schema, the file written, whether the schema was added to schemaDependencies, the numbers of tables, sequences and views, the files written and warnings on what was left out.
+
+The kwargs parameter accepts the following options:
+
+* objects: Dictionary - The objects to store, {tables, sequences, views: \[names\]}; a kind left out stores none of it. Defaults to the objects the reference holds already, and for a new one to every table and sequence.
+* session: Object - The database session to use. Defaults to the global session.
+* schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
 * lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
 
 The objects option accepts any key/value pair.
@@ -404,9 +450,35 @@ The kwargs parameter accepts the following options:
 * routines: Array - Routines to list on the diagram's routine group figure, which is added where the diagram has none. Defaults to none.
 * events: Array - Events to list on the diagram's event group figure, likewise. Defaults to none.
 * sequences: Array - Sequences to add. Defaults to none.
+* referenced: Dictionary - Tables, views and sequences of the schemas the project references (schemaDependencies in msm.project.json) to add, by schema, for example {"sakila": \["film"\]}. Defaults to none.
 * keep\_placed: Bool - Whether figures that have a position keep it. Defaults to true.
 * schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
 * lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+
+The referenced option accepts any key/value pair.
+
+## list_extensions()
+
+Lists the MSM extensions the installed shell plugins offer
+
+```python
+msm.list_extensions([kwargs])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `kwargs` | Dictionary - Additional options. |
+
+An MSM extension is a function of a shell plugin that works on a schema project, e.g. one that generates audit log triggers for the tables of the schema. A plugin offers one with @plugin\_function(..., msm={...}).
+
+### Returns
+
+extensions: each one's id (extension), caption, description, icon, targets, the objects or object it works on, its parameters, its last\_run in the project and whether it is stale (the schema changed since); problems: why functions are not offered.
+
+The kwargs parameter accepts the following options:
+
+* schema\_project\_path: String - The path to the schema project, for the arguments of each extension's last run there. Defaults to the working directory, where it is one.
+* target: String - Only the extensions offered for this target: project, schema, or the kind of an object (table, view, procedure, function, trigger, event, sequence).
 
 ## list_live_schema_objects()
 
@@ -456,7 +528,7 @@ msm.list_schema_diagrams([kwargs])
 | --- | --- |
 | `kwargs` | Dictionary - Additional options. |
 
-The diagrams are kept in MSM Section 160 of the development script, the \`msm\_schema\_diagrams\` VIEW, one row per EER diagram after the catalog of the schema objects the CREATE statements define. The schema snapshot, those objects with where each is written, is the project's file development/schema\_definition.json.
+The diagrams are kept in MSM Section 160 of the development script, the \`msm\_metadata\` VIEW, one row per EER diagram after the catalog of the schema objects the CREATE statements define. The schema snapshot, those objects with where each is written, is the project's file development/schema\_definition.json.
 
 ### Returns
 
@@ -605,7 +677,7 @@ A project with a release is refused: the databases deployed from it would keep t
 
 ### Returns
 
-allowed, reason (released, invalid-name, same-name, folder-exists or lsp-missing where a dry run is refused), message, project\_path (the folder afterwards), previous\_project\_path, files (written, or that would be), migration (none: there is no release) and warnings.
+allowed, reason (released, invalid-name, same-name, folder-exists or lsp-missing where a dry run is refused), message, project\_path (the folder afterwards), previous\_project\_path, files (written, or that would be), migration (none: there is no release), warnings and dependents (the other listed projects that link to this one and follow the rename, each with its project\_path, files and warnings).
 
 The kwargs parameter accepts the following options:
 
@@ -637,6 +709,43 @@ The files written.
 The kwargs parameter accepts the following options:
 
 * schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
+
+## run_extension()
+
+Runs an MSM extension on a schema project
+
+```python
+msm.run_extension(extension[, kwargs])
+```
+
+| Parameter | Description |
+| --- | --- |
+| `extension` | String - The extension's id, e.g. msmCoreExt.generateAuditLogTriggers (see msm.listExtensions). |
+| `kwargs` | Dictionary - Additional options. |
+
+The extension changes the project's files, e.g. writes a part of a section it generates. Its arguments are stored as its last run in msm.project.json, so they can be offered again.
+
+### Returns
+
+extension, message, the files written, warnings, the diagrams changed and the extension's own result.
+
+The kwargs parameter accepts the following options:
+
+* schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
+* objects: Dictionary - For an extension that works on a selection of objects, the names by kind, e.g. {"tables": \["orders"\]}. Defaults to the extension's own selection.
+* object: Dictionary - For an extension that works on one object, {kind, name, table?}.
+* diagram: Dictionary - For an extension that works on a diagram, {name, figures: \[figure ids\]}.
+* options: Dictionary - The extension's other parameters, by name.
+* options\_file: String - The options as a JSON file, for the command line.
+* lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+
+The objects option accepts any key/value pair.
+
+The object option accepts any key/value pair.
+
+The diagram option accepts any key/value pair.
+
+The options option accepts any key/value pair.
 
 ## split_sections()
 
@@ -700,16 +809,17 @@ msm.update_schema_definition([kwargs])
 | --- | --- |
 | `kwargs` | Dictionary - Additional options. |
 
-The snapshot is made from the CREATE statements of the development script, with the files its SOURCE directives include, by the MariaDB SQL language server's binary mariadb-lsp. It is written to development/schema\_definition.json, its catalog (the objects without their positions) into the diagrams VIEW of MSM Section 160. Diagrams lose the figures and connections of objects the schema no longer has. msm.prepareRelease does this too.
+The snapshot is made from the CREATE statements of the development script, with the files its SOURCE directives include, by the MariaDB SQL language server's binary mariadb-lsp. It is written to development/schema\_definition.json, its catalog (the objects without their positions) into the metadata VIEW of MSM Section 160. Diagrams lose the figures and connections of objects the schema no longer has. msm.prepareRelease does this too.
 
 ### Returns
 
-The number of tables, views, routines, triggers, events and sequences, the diagrams that changed, the files written and warnings, e.g. about a MySQL collation MariaDB before 11.4.5 refuses.
+The number of tables, views, routines, triggers, events and sequences, the diagrams that changed, the files written and warnings, e.g. about a MySQL collation MariaDB before 11.4.5 refuses; with references\_only the files written (none where every referenced schema was current) and warnings.
 
 The kwargs parameter accepts the following options:
 
 * schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
 * lsp\_path: String - The mariadb-lsp binary or its folder. By default it is looked for next to the shell, on the PATH and in ~/.local/bin.
+* references\_only: Bool - Only read again the referenced schemas (schemaDependencies) that changed since, e.g. after a linked project was edited; the project's own objects stay as the snapshot has them. Refused for a project without a snapshot.
 
 ## version()
 

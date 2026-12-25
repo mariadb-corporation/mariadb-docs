@@ -21,6 +21,7 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 | [`msm`](msm.md) | Plugin to manage database schemas. |
 | [`mcp`](mcp.md) | Hosts the MCP Server functionality for the MariaDB AI Plugins. |
 | [`dba`](dba.md) | Deploys and manages MariaDB Server and MariaDB Galera Cluster deployments. |
+| [`msmCoreExt`](msm-core-ext.md) | The MSM extensions that come with msm. |
 | [`rest`](rest.md) | Global object for the MariaDB REST Service (MRS). |
 | [`task`](task.md) | Follow and cancel background tasks. |
 

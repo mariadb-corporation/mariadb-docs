@@ -88,9 +88,11 @@ The options parameter accepts the following options:
 * tool\_name\_separator: String - What separates a tool's group from its name in the published tool names, one of . \_ - (default .). Use \_ for gateways that refuse dots, such as Arcade: db\_list\_connections.
 * lsp\_path: String - The mariadb-lsp binary the sql tools run, or the folder it is in. Empty searches the PATH, then ~/.local/bin; the sql group is offered only where one is found.
 * extension\_groups: String - Comma-separated extension groups - the MCP tools other shell plugins offer with @plugin\_function(mcp=...) - that a server started without function\_groups serves. Empty serves none unless function\_groups names it. show lists the groups the loaded plugins offer.
+* msm\_extensions: String - Comma-separated MSM extensions - functions other shell plugins offer with @plugin\_function(msm=...), e.g. msmCoreExt.generateAuditLogTriggers - that agents may list and run with msm.list\_extensions and msm.run\_extension on a server started without --gui. Empty allows none; the --gui server runs every one installed.
 * set\_dba\_api\_key: String - The cloud vendor, e.g. hetzner, to store the REST API key of, for the dba tools an agent gets. The key is read from dba\_api\_key\_stdin or dba\_api\_key\_env, or prompted for. Needs the dba plugin.
 * delete\_dba\_api\_key: String - The cloud vendor to delete the API key of.
 * dba\_project: String - The project the API key of set\_dba\_api\_key or delete\_dba\_api\_key is for. Defaults to default.
+* dba\_organization: String - The id of the vendor's organization the API key of set\_dba\_api\_key works in, for a key that reaches several (MariaDB Cloud). Omitted, the key works in its default organization and an organization stored before is deleted.
 * dba\_api\_key\_env: String - The NAME of an environment variable holding the API key for set\_dba\_api\_key.
 * dba\_api\_key\_stdin: Bool - Read the API key for set\_dba\_api\_key from the first line of stdin.
 * allow\_dba\_billed\_objects: Bool - Whether agents may create and delete cloud objects with fixed or larger costs, such as a dedicated MariaDB Cloud service, with the dba tools. Off by default: they create and delete only pay-per-use ones at their smallest, such as a MariaDB Cloud serverless service with the smallest storage size. Needs the dba plugin.

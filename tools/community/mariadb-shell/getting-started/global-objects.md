@@ -1,7 +1,8 @@
 ---
 description: >-
   The objects that MariaDB Shell makes available in Python mode: shell,
-  session, mysql, util, sandbox, plugins, task, msm, mcp, dba, and rest.
+  session, mysql, util, sandbox, plugins, task, msm, msmCoreExt, mcp, dba,
+  and rest.
 ---
 
 # Global Objects
@@ -25,6 +26,7 @@ When the shell starts in Python mode, or when you switch to it with `\py`, a set
 | [`plugins`](#plugins) | Installs, lists, updates, and removes shell plugins. |
 | [`task`](#task) | Follows and cancels the background tasks that long-running plugin functions start. |
 | [`msm`](#msm) | Develops, releases, and deploys versioned database schemas. Included in the release packages. |
+| [`msmCoreExt`](#msmcoreext) | The MSM extensions that come with `msm`. Included in the release packages. |
 | [`mcp`](#mcp) | Configures and starts the MCP server. Included in the release packages. |
 | [`dba`](#dba) | Deploys and manages MariaDB on cloud vendors. Included in the release packages. |
 | [`rest`](#rest) | Generates the SDK files of the MariaDB REST Service, and dumps and loads its services. Included in the release packages. |
@@ -103,6 +105,12 @@ For every function, see [`task`](../api-reference/task.md) in the API Reference.
 The `msm` object develops, releases, and deploys versioned database schemas. See [Schema Management](../schema-management/README.md). It is included in the release packages.
 
 For every function, see [`msm`](../api-reference/msm.md) in the API Reference.
+
+## msmCoreExt
+
+The `msmCoreExt` object holds the MSM extensions that come with `msm`: functions that work on a schema project, such as giving the figures of a diagram a colour, exporting an overview of a schema, or generating audit log triggers. Run one with `msm.run_extension()`, and list the installed ones with `msm.list_extensions()`. It is included in the release packages.
+
+For every function, see [`msmCoreExt`](../api-reference/msm-core-ext.md) in the API Reference.
 
 ## mcp
 

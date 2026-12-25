@@ -137,7 +137,7 @@ With the default patterns, the log then contains a `DROP USER` statement from th
 
 ```text
 2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=71: SQL: SELECT nosuchcol FROM shop.customers
-2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=71: MySQL Error 1054 (42S22): Unknown column 'nosuchcol' in 'SELECT'
+2026-10-05 16:52:39 [76714:20558725]: Info: main: tid=71: DBError 1054 (42S22): Unknown column 'nosuchcol' in 'SELECT'
 ```
 
 `tid` is the connection ID on the server, which helps you match log entries with the server's process list or general query log.
@@ -157,7 +157,7 @@ shell.options["logSql.ignorePattern"] = "*SELECT*:*SHOW*:SET *"
 
 `--syslog` sends the statements that you enter interactively to the operating system log: to syslog with the identifier `mariadb-shell` and the `user` facility on Linux and macOS, or to the Windows Event Log on Windows. This supports auditing of what administrators run by hand. Statements run from a script with `-f` or `-e` are not logged.
 
-The shell logs SQL statements and the `\source` and `\.` commands. Each entry has the following fields:
+The shell logs SQL statements and the `\source` and `\.` commands, as typed: with the [slash prefix](using-mariadb-shell/shell-commands.md#the-slash-prefix), the entry shows `/source` or `/.`. Each entry has the following fields:
 
 ```text
 SYSTEM_USER=dev MYSQL_USER=root CONNECTION_ID=71 DB_SERVER=localhost DB=shop QUERY=DELETE FROM orders WHERE id = 42
