@@ -19,7 +19,7 @@ The following `COM_QUERY` packets come from MariaDB 10.X replicas using [GTID](.
 * `SET @master_heartbeat_period`= 30000001024;
 * `SET @master_binlog_checksum`= `@@global.binlog_checksum`;
 * `SELECT @master_binlog_checksum`;
-* `SET @mariadb_slave_capability`=4;
+* `SET @mariadb_slave_capability`=4 (see [Replica Capability](5-replica-registration.md#replica-capability));
 * `SELECT @@GLOBAL.gtid_domain_id GTID` registration: domain ID;
 * `SET @slave_connect_state`='0-10201-9868' GTID registration: the requested GTID;
 * `SET @slave_gtid_strict_mode`=0 GTID registration: strict\_mode;
@@ -31,6 +31,47 @@ The `COM_BINLOG_DUMP` marks the request of binlog events stream.
 
 {% hint style="info" %}
 If semi-sync is in use, the request for the network protocol change is sent between `COM_REGISTER_SLAVE` and `COM_BINLOG_DUMP`.
+{% endhint %}
+
+## Replica Capability
+
+The replica sets the `@mariadb_slave_capability` user variable to tell the primary which binary log features it supports. The primary reads the variable when it receives [COM\_BINLOG\_DUMP](com_binlog_dump.md). If the variable is not set, the capability is `0`.
+
+Each value includes the features of all lower values:
+
+| Value | Name in the server source                  | First version  | Feature                                                                                                                       |
+| ----- | ------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 0     | `MARIA_SLAVE_CAPABILITY_UNKNOWN`           |                | None. Used for MySQL replicas and for MariaDB replicas before 5.3.                                                            |
+| 1     | `MARIA_SLAVE_CAPABILITY_ANNOTATE`          | MariaDB 5.3    | The replica understands [ANNOTATE\_ROWS\_EVENT](annotate_rows_event.md).                                                      |
+| 2     | `MARIA_SLAVE_CAPABILITY_TOLERATE_HOLES`    | MariaDB 5.5    | The replica accepts a binary log stream from which the primary omitted events.                                               |
+| 3     | `MARIA_SLAVE_CAPABILITY_BINLOG_CHECKPOINT` | MariaDB 10.0   | The replica understands [BINLOG\_CHECKPOINT\_EVENT](binlog_checkpoint_event.md).                                              |
+| 4     | `MARIA_SLAVE_CAPABILITY_GTID`              | MariaDB 10.0.1 | The replica understands [GTID\_EVENT](gtid_event.md) and [GTID\_LIST\_EVENT](gtid_list_event.md).                             |
+| 5     | `MARIA_SLAVE_CAPABILITY_ENGINE_BINLOG`     | MariaDB 12.3.1 | The replica supports a primary that stores its binary log in a storage engine ([binlog\_storage\_engine](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_storage_engine)). |
+| 6     | `MARIA_SLAVE_CAPABILITY_SEMISYNC_GTID`     | MariaDB 13.2.1 | The replica can use a GTID to acknowledge a transaction in [semisynchronous replication](../../../ha-and-performance/standard-replication/semisynchronous-replication.md).                               |
+
+A client that reads the binary log, such as a change data capture tool, should set the highest value for which it supports all features.
+
+### Effect on the Binary Log Stream
+
+The primary changes or omits events that the replica does not support:
+
+| Event                                                                             | 0           | 1           | 2       | 3       | 4 and higher |
+| --------------------------------------------------------------------------------- | ----------- | ----------- | ------- | ------- | ------------ |
+| [ANNOTATE\_ROWS\_EVENT](annotate_rows_event.md), if the replica didn't request it | Placeholder | Sent        | Omitted | Omitted | Omitted      |
+| [BINLOG\_CHECKPOINT\_EVENT](binlog_checkpoint_event.md)                           | Placeholder | Placeholder | Omitted | Sent    | Sent         |
+| [GTID\_LIST\_EVENT](gtid_list_event.md)                                           | Placeholder | Placeholder | Omitted | Omitted | Sent         |
+| [GTID\_EVENT](gtid_event.md) that starts a transaction                            | `BEGIN`     | `BEGIN`     | `BEGIN` | `BEGIN` | Sent         |
+| [GTID\_EVENT](gtid_event.md) before a standalone event, such as a DDL statement   | Placeholder | Placeholder | Omitted | Omitted | Sent         |
+
+* Placeholder: The primary replaces the event with a [QUERY\_EVENT](query_event.md) of the same size that contains only a comment. If the event is too small for that, the primary uses a [USER\_VAR\_EVENT](user_var_event.md).
+* `BEGIN`: The primary replaces the event with a [QUERY\_EVENT](query_event.md) that contains a `BEGIN` statement.
+
+A replica requests `ANNOTATE_ROWS_EVENT` with the `BINLOG_SEND_ANNOTATE_ROWS_EVENT` flag in [COM\_BINLOG\_DUMP](com_binlog_dump.md). If the flag is set, the primary sends these events for every capability value.
+
+The primary sends the same events for the values `4`, `5`, and `6`. From MariaDB 13.2.1, a primary that uses the [InnoDB-based binary log](../../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) rejects semisynchronous replicas with a value lower than `6`.
+
+{% hint style="warning" %}
+The primary does not check the capability before it sends [compressed events](2-binlog-event-header.md#compressed-binlog-events) or values of [compressed columns](rows_event_v1v2-rows_compressed_event_v1.md#mysql_type_varchar_compressed-and-mysql_type_blob_compressed). A client that reads the binary log must support them if the primary uses these features.
 {% endhint %}
 
 ## Example Using 'ngrep'
