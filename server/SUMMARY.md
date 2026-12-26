@@ -894,6 +894,7 @@
     * [Audax Data Manager](clients-and-utilities/graphical-and-enhanced-clients/audax-data-manager.md)
     * [Beekeeper Studio](clients-and-utilities/graphical-and-enhanced-clients/beekeeper-studio.md)
     * [Database Workbench](clients-and-utilities/graphical-and-enhanced-clients/database-workbench.md)
+    * [DataPup](clients-and-utilities/graphical-and-enhanced-clients/datapup.md)
     * [dbForge Data Compare](clients-and-utilities/graphical-and-enhanced-clients/dbforge-data-compare.md)
     * [dbForge Data Generator](clients-and-utilities/graphical-and-enhanced-clients/dbforge-data-generator.md)
     * [dbForge Documenter](clients-and-utilities/graphical-and-enhanced-clients/dbforge-documenter-for-mariadb-and-mysql.md)
