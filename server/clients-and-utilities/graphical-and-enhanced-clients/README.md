@@ -31,6 +31,10 @@ The third-party tools described in this section are not developed or maintained 
 [database-workbench.md](database-workbench.md)
 {% endcontent-ref %}
 
+{% content-ref url="datapup.md" %}
+[datapup.md](datapup.md)
+{% endcontent-ref %}
+
 {% content-ref url="dbforge-data-compare.md" %}
 [dbforge-data-compare.md](dbforge-data-compare.md)
 {% endcontent-ref %}
