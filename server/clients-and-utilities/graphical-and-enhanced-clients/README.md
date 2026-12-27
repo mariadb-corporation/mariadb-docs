@@ -183,6 +183,10 @@ The third-party tools described in this section are not developed or maintained 
 [visualeaf.md](visualeaf.md)
 {% endcontent-ref %}
 
+{% content-ref url="zephyrql.md" %}
+[zephyrql.md](zephyrql.md)
+{% endcontent-ref %}
+
 {% content-ref url="mariadb-direct-query-adapter-for-microsoft-power-bi.md" %}
 [mariadb-direct-query-adapter-for-microsoft-power-bi.md](mariadb-direct-query-adapter-for-microsoft-power-bi.md)
 {% endcontent-ref %}
