@@ -460,6 +460,15 @@ Then you can start the docker image with docker compose:
 docker compose up -d
 ```
 
+### Startup Failures
+
+If the connector fails to start, it writes the error to its log and the connector Java process exits with code 1.
+
+- In Docker, the container stops with exit code 1. If you set a restart policy for the container, it applies. The examples above do not set one.
+- The `start.sh` script runs the connector in the background and does not return the exit code of the connector process. A process supervisor can detect a failed start by the exit code only if it runs the connector Java process directly.
+
+For the log location, see [Logging Configuration](#logging-configuration).
+
 ## Configuring SSL/TLS Between DR Connector and GridGain 9 Cluster
 
 The default way to configure SSL/TLS is to update the configuration with SSL properties. The example below is in the HOCON format.

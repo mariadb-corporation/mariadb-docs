@@ -41,9 +41,12 @@ Accept any of:
   **Release Series** are *often* there but **not guaranteed** (and the MDEV id frequently appears
   only **inside the diff**, not in the ticket fields). Don't invent a Release Series you can't
   find.
-- **`MDEV-XXXXX`** → the upstream change on the **public** `jira.mariadb.org` (a *different* Jira,
-  not our MCP). `WebFetch https://jira.mariadb.org/browse/MDEV-XXXXX` for summary, description,
-  **Fix Version**, and linked commits/PR.
+- **`MDEV-XXXXX`** → the upstream change on the MariaDB Jira (a *different* Jira from our MCP's
+  `mariadbcorp`; Atlassian Cloud since 21 Dec 2026, DOCS-7299). Read it over the API with your
+  token (`.claude/README.md` › *Setup*, step 3):
+  `curl -s -u "$(git config user.email):$(cat ~/.config/mariadb-jira/api-token)" "https://mariadb.atlassian.net/rest/api/2/issue/MDEV-XXXXX?fields=summary,description,fixVersions,issuelinks,comment"`
+  for summary, description, **Fix Version**, and linked commits/PR. The `jira.mariadb.org/browse/`
+  page redirects to the Cloud UI, which may not render for WebFetch: prefer the API.
 - **A `github.com/MariaDB/server` PR or a commit ref** → analyze its diff directly.
 
 Run the `jira` skill's connection check only if you need `getJiraIssue` (DOCS input).

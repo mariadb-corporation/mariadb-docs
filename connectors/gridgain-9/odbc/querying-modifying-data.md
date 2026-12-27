@@ -110,6 +110,8 @@ If the connection drops while a transaction with changes is open, the server rol
 
 Call `SQLEndTran` with `SQL_ROLLBACK` to clear the state without an error. The next statement then runs on a restored connection.
 
+A failed `SQLEndTran` with `SQL_COMMIT` also ends the transaction. The next statement starts a new one.
+
 ## Querying Data
 
 After everything is up and running, we're ready to execute `SQL SELECT` queries using the `ODBC API`.

@@ -53,6 +53,10 @@ Since fulltext re-organization can take a long time, the [innodb\_ft\_num\_word\
 
 ### Defragmenting InnoDB tablespaces
 
+{% hint style="warning" %}
+Don't enable `innodb_defragment`. Plain `OPTIMIZE TABLE` without it generally works better. See [Defragmenting InnoDB Tablespaces](defragmenting-innodb-tablespaces.md#innodb-defragmentation).
+{% endhint %}
+
 In MariaDB 10.6 to 11.0, `OPTIMIZE TABLE` can defragment InnoDB tablespaces, using the Facebook/Kakao defragmentation patch. This functionality was removed in MariaDB 11.1 ([MDEV-30545](https://jira.mariadb.org/browse/MDEV-30545)). For this functionality to be enabled, the [innodb\_defragment](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_defragment) system variable must be enabled. No new tables are created and there is no need to copy data from old tables to new tables. Instead, this feature loads `n` pages (determined by [innodb-defragment-n-pages](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_defragment_n_pages)) and tries to move records so that pages would be full of records and then frees pages that are fully empty after the operation. Note that tablespace files (including ibdata1) will not shrink as the result of defragmentation, but one will get better memory utilization in the InnoDB buffer pool as there are fewer data pages in use.
 
 See [Defragmenting InnoDB Tablespaces](defragmenting-innodb-tablespaces.md) for more details.

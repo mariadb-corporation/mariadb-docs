@@ -84,7 +84,7 @@ void TestClient()
 
 {% include "../.gitbook/includes/gg8-partition-awareness.md" %}
 
-The following code sample illustrates how to use the partition awareness feature with the C++ thin client.
+Partition awareness is enabled by default. To turn it off, call `SetPartitionAwareness(false)`. The following code sample sets it explicitly with the C++ thin client.
 
 ```cpp
 #include <ignite/thin/ignite_client.h>
@@ -96,7 +96,7 @@ void TestClientPartitionAwareness()
 {
     IgniteClientConfiguration cfg;
     cfg.SetEndPoints("127.0.0.1:10800,217.29.2.1:10800,200.10.33.1:10800");
-    cfg.SetPartitionAwareness(true);
+    cfg.SetPartitionAwareness(true); // Optional: enabled by default.
 
     IgniteClient client = IgniteClient::Start(cfg);
 
@@ -140,16 +140,6 @@ cache.PutAll(vals);
 cache.Replace(1, "2");
 cache.Put(101, "101");
 cache.RemoveAll();
-```
-
-## Affinity Awareness
-
-The following code snippet shows you how to enable affinity awareness:
-
-```cpp
-IgniteClientConfiguration cfg;
-cfg.SetAffinityAwareness(true);
-IgniteClient client = IgniteClient::Start(cfg);
 ```
 
 ## Security

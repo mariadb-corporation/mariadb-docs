@@ -182,9 +182,33 @@ def bugs_by_category(bugs):
 
     return categories
 
-# The ids in jira.mariadb.org of the custom fields that are used.
-BUG_CATEGORY_FIELD = 'customfield_13205'
-RELEASE_NOTE_SUMMARY_FIELD = 'customfield_13206'
+# The ids in mariadb.atlassian.net of the custom fields that are used.
+BUG_CATEGORY_FIELD = 'customfield_10274'
+RELEASE_NOTE_SUMMARY_FIELD = 'customfield_10273'
+
+# Returns the issues of all pages, i.e. of the consecutive JSON documents that
+# list_fixed.sh fetched. Only the last page has 'isLast' set, so if that is not
+# the case, some issues are missing.
+def read_issues(text):
+    decoder = json.JSONDecoder()
+    text = text.strip()
+    issues = []
+    is_last = False
+    pos = 0
+
+    while pos < len(text):
+        page, pos = decoder.raw_decode(text, pos)
+        issues += page['issues']
+        is_last = page.get('isLast', False)
+
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+
+    if not is_last:
+        print("error: Jira returned only the first %d issues." % len(issues), file=sys.stderr)
+        sys.exit(1)
+
+    return issues
 
 # Returns an issue, as returned by the REST-API of Jira, as a flat dict.
 # A field without a value is an empty string, or an empty list in the
@@ -213,13 +237,7 @@ skipped = []
 without_release_note = []
 not_for_release_notes = []
 
-search_result = json.load(sys.stdin)
-
-if search_result['total'] > len(search_result['issues']):
-    print("error: Jira returned only %d of %d issues." % (len(search_result['issues']), search_result['total']), file=sys.stderr)
-    sys.exit(1)
-
-for issue in search_result['issues']:
+for issue in read_issues(sys.stdin.read()):
     row = flat_issue(issue)
 
     # Only issues actually resolved as 'Fixed' belong in the release notes. An

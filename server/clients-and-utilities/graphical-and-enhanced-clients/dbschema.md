@@ -10,13 +10,25 @@ description: >-
 DbSchema is third-party software, not developed or maintained by MariaDB and not included with MariaDB Server. MariaDB doesn't test, validate, or support it. Refer to its own documentation and license terms.
 {% endhint %}
 
-DbSchema helps you design, document and manage databases. Design new tables, generate HTML5 documentation, explore and edit the database data, compare and synchronize the schema over multiple databases, edit and execute SQL, and generate random data.
+[DbSchema](https://dbschema.com/) is a desktop database design tool for MariaDB and more than 100 other SQL and NoSQL databases.
 
-DbSchema is compatible with all relational and some No-SQL databases. It works on all major operating systems, including Windows, Linux and macOS.
+**Key features:**
 
-You can download and evaluate DbSchema 15 days for free.
+* Reverse engineering of an existing MariaDB database into ER diagrams.
+* Visual schema design, saved as a model file that can be kept in Git.
+* Comparison of the design with a live database, with the generated SQL shown for review before it runs.
+* HTML5 schema documentation.
+* SQL editor, visual query builder, and data editor.
+* Random data generator.
 
-[DBSchema Webpage](https://www.dbschema.com/index.html)
+DbSchema is available for Windows, Linux, and macOS.
+
+The Community edition is free and includes database connections, diagrams, and the SQL editor. The first installation includes a 15-day trial of all features. Model files, schema comparison, documentation, and further database tools are part of the paid Pro edition.
+
+**More information**
+
+* [DbSchema for MariaDB](https://dbschema.com/databases/mariadb/)
+* [DbSchema documentation](https://dbschema.com/documentation/)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

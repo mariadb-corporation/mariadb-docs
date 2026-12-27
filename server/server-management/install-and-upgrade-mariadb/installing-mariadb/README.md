@@ -83,6 +83,18 @@ Step-by-step instructions for deploying MariaDB on IBM Cloud Kubernetes Service,
 {% endcolumn %}
 {% endcolumns %}
 
+{% columns %}
+{% column %}
+{% content-ref url="deploying-mariadb-on-railway.md" %}
+[deploying-mariadb-on-railway.md](deploying-mariadb-on-railway.md)
+{% endcontent-ref %}
+{% endcolumn %}
+
+{% column %}
+Deploy MariaDB Community Server on Railway, connect an application over the private network, and verify the connection.
+{% endcolumn %}
+{% endcolumns %}
+
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
 {% @marketo/form formId="4316" %}

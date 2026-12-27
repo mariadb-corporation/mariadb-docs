@@ -189,8 +189,8 @@ This eliminates the bottleneck, allowing the application to scale more easily.
 
 ![With Partition Awareness](../.gitbook/assets/gg8-partitionawareness02.png)
 
-To enable partition awareness, set the `IgniteClientConfiguration.EnablePartitionAwareness` property to `true`.
-This enables [server discovery](#automatic-server-node-discovery) as well.
+Partition awareness is enabled by default. To turn it off, set the `IgniteClientConfiguration.EnablePartitionAwareness` property to `false`.
+When enabled, it also turns on [server discovery](#automatic-server-node-discovery).
 If the client is behind a NAT or a proxy, automatic server discovery may not work.
 In this case provide addresses of all server nodes in the client's connection configuration.
 

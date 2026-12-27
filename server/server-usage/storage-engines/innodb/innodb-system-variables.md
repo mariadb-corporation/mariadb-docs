@@ -514,7 +514,7 @@ Automatic upward dynamic resizing is not implemented ([MDEV-36197](https://jira.
 
 #### `innodb_defragment`
 
-* Description: When set to `1` (the default is `0`), InnoDB defragmentation is enabled. When set to FALSE, all existing defragmentation are paused and new defragmentation commands will fail. Paused defragmentation commands will resume when this variable is set to true again. See [Defragmenting InnoDB Tablespaces](../../../ha-and-performance/optimization-and-tuning/optimizing-tables/defragmenting-innodb-tablespaces.md).
+* Description: Don't enable this variable: it blocks concurrent writes during `OPTIMIZE TABLE`, and plain `OPTIMIZE TABLE` generally works better. When set to `1` (the default is `0`), InnoDB defragmentation is enabled. When set to FALSE, all existing defragmentation are paused and new defragmentation commands will fail. Paused defragmentation commands will resume when this variable is set to true again. See [Defragmenting InnoDB Tablespaces](../../../ha-and-performance/optimization-and-tuning/optimizing-tables/defragmenting-innodb-tablespaces.md).
 * Command line: `--innodb-defragment={0|1}`
 * Scope: Global
 * Dynamic: Yes

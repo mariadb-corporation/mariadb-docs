@@ -26,7 +26,7 @@ CREATE (at Preview time)
     reported, not listed or dropped. So is a listed MDEV that is not
     Closed/Fixed, or whose fix versions don't name the series.
 
-    The text is the Release Note Summary (customfield_13206), else the Jira
+    The text is the Release Note Summary, else the Jira
     summary, with rn-generate.py's rules (flattened to one line, no trailing
     period, Markdown-escaped), followed by the key link. Items sort by key
     number. The page around the list is the one Sergei Golubchik and dbart
@@ -121,10 +121,9 @@ USAGE
                       (--repo <server clone> [--rev <revision> | --release-todo TODO-6330]
                        | --no-correct)
 
-    The token is found as for rn-generate.py ($JIRA_MARIADB_TOKEN, or the
-    file named by $JIRA_MARIADB_TOKEN_FILE, default
-    ~/.config/mariadb-jira/token). It is never printed. Read-only: the
-    script only reads jira.mariadb.org and the server clone, and writes
+    Jira access is rn-generate.py's (see its JIRA ACCESS: Atlassian Cloud
+    by default, $JIRA_API_URL to override). Tokens are never printed.
+    Read-only: the script only reads Jira and the server clone, and writes
     only --out.
 
 Exit: create: 0 = page written. check: 0 = nothing to report, 1 =
@@ -134,13 +133,11 @@ label, or a revision git cannot resolve.
 
 import argparse
 import importlib.util
-import json
 import pathlib
 import re
 import subprocess
 import sys
 import urllib.parse
-import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -168,9 +165,7 @@ def note(msg=''):
 
 
 def issue(tok, key):
-    req = urllib.request.Request(f'{rn.JIRA}/rest/api/2/issue/{key}?fields=summary,issuelinks',
-                                 headers={'Authorization': 'Bearer ' + tok})
-    return json.load(urllib.request.urlopen(req))
+    return rn.get(tok, f'/rest/api/2/issue/{key}?fields=summary,issuelinks')
 
 
 def by_keys(tok, keys):
@@ -232,9 +227,7 @@ def release_rev(tok, a):
     if a.rev:
         return a.rev, '--rev'
     if a.release_todo:
-        req = urllib.request.Request(f'{rn.JIRA}/rest/api/2/issue/{a.release_todo}?fields=description',
-                                     headers={'Authorization': 'Bearer ' + tok})
-        desc = json.load(urllib.request.urlopen(req))['fields']['description'] or ''
+        desc = rn.get(tok, f'/rest/api/2/issue/{a.release_todo}?fields=description')['fields']['description'] or ''
         server = desc.split('h3. Server', 1)[1] if 'h3. Server' in desc else ''
         for row in server.splitlines():
             cells = [c.strip() for c in row.strip().strip('|').split('|')]
@@ -280,7 +273,7 @@ def create(a):
             why.append('fix version ' + (', '.join(fix_versions(f)) or 'none'))
         if why:
             note(f'  listed, check: {i["key"]} ({"; ".join(why)}) {f["summary"]}')
-    without_rns = sum(1 for i in listed if not (i['fields'].get('customfield_13206') or '').strip())
+    without_rns = sum(1 for i in listed if not (i['fields'].get('rns') or '').strip())
     note(f'  {without_rns} of {len(listed)} have no Release Note Summary and use the Jira summary')
 
     if a.long_term:
@@ -388,7 +381,7 @@ def check(a):
             if k in on:
                 continue
             f = i['fields']
-            rns = 'RNS' if (f.get('customfield_13206') or '').strip() else 'no RNS'
+            rns = 'RNS' if (f.get('rns') or '').strip() else 'no RNS'
             why = source(k)
             if why == 'no commit at the release, only elsewhere':
                 verdict = f'not in source: Jira says {", ".join(fix_versions(f))}, but {why}'
