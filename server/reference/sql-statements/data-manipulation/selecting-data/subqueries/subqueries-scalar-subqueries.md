@@ -43,7 +43,7 @@ ERROR 1242 (21000): Subquery returns more than 1 row
 No rows in the subquery, so the scalar is NULL:
 
 ```sql
-INSERT INTO sq2 VALUES (10* (SELECT num FROM sq3 WHERE num='3'));
+INSERT INTO sq2 VALUES (10* (SELECT num FROM sq1 WHERE num=3));
 
 SELECT * FROM sq2;
 +------+

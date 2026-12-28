@@ -18,11 +18,11 @@ Single-table syntax:
 ```bnf
 DELETE [LOW_PRIORITY] [QUICK] [IGNORE] 
   FROM tbl_name [[AS] alias]    -- alias from MariaDB 11.6
-  [PARTITION (partition_list)]
-  [FOR PORTION OF period_name FROM expr1 TO expr2]
   [{USE|FORCE|IGNORE} {INDEX|KEY}
     [FOR {JOIN|ORDER BY|GROUP BY}]
     (index_list)]               -- from MariaDB 11.8.1
+  [PARTITION (partition_list)]
+  [FOR PORTION OF period_name FROM expr1 TO expr2]
   [WHERE where_condition]
   [ORDER BY ...]
   [LIMIT row_count]
@@ -101,7 +101,7 @@ From MariaDB 11.8.1, single-table `DELETE` accepts index hints (`USE INDEX`, `FO
 
 You need the `DELETE` privilege on a table to delete rows from it. You need only the `SELECT` privilege for any columns that are only read, such as those named in the `WHERE` clause. See [GRANT](../../account-management-sql-statements/grant.md).
 
-As stated, a `DELETE` statement with no `WHERE` clause deletes all rows. A faster way to do this, when you do not need to know the number of deleted rows, is to use `TRUNCATE TABLE`. However, within a transaction or if you have a lock on the table,`TRUNCATE TABLE` cannot be used whereas `DELETE` can. See [TRUNCATE TABLE](../../table-statements/truncate-table.md), and [LOCK](../../transactions/lock-tables.md).
+As stated, a `DELETE` statement with no `WHERE` clause deletes all rows. A faster way to do this, when you do not need to know the number of deleted rows, is to use `TRUNCATE TABLE`. However, `TRUNCATE TABLE` causes an implicit commit, so it can't be rolled back. If you use [LOCK TABLES](../../transactions/lock-tables.md), `TRUNCATE TABLE` requires a `WRITE` lock on the table. See [TRUNCATE TABLE](../../table-statements/truncate-table.md).
 
 ### AS
 

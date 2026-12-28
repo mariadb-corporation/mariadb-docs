@@ -268,9 +268,9 @@ ORDER BY level, mid;
 
 This query fails with an error with MariaDB versions that incorporate the fix for [MDEV-12325](https://jira.mariadb.org/browse/MDEV-12325):
 
-`Error 1264 (22003): Out of range value for column 'mid' in 'cteReports'`
+`ERROR 1264 (22003): Out of range value for column 'mid' at row 2`
 
-This happens because the anchor member selects `mid` as the standard integer, but the recursive part attempts to add `1000000000000`, which exceeds the `INT` limit.
+This happens because the anchor member selects `mid` as the standard integer, but the recursive part attempts to add `1000000000000`, which exceeds the `INT` limit. If [strict mode](../../../../../server-management/variables-and-modes/sql_mode.md#strict-mode) is not enabled, the query produces a warning instead, and the value is truncated.
 
 To avoid this error, the data type must be widened (for example, to `DOUBLE` or `BIGINT`) in the anchor part, since recursive CTE column types are defined there.
 
@@ -300,12 +300,14 @@ The expected query result would be:
 | level | id   | mid           | name   | mname  |
 +-------+------+---------------+--------+--------+
 |     1 |    0 | NULL          | Name   | NULL   |
-|     2 |    1 | 1000000000000 | Name1  | NAME   |
-|     2 |    2 | 1000000000000 | Name2  | NAME   |
-|     3 |   11 | 1000000000001 | Name11 | NAME1  |
-|     3 |   12 | 1000000000001 | Name12 | NAME1  |
-+-------+------+------------+--------+-----------+
+|     2 |    1 | 1000000000000 | Name1  | NULL   |
+|     2 |    2 | 1000000000000 | Name2  | NULL   |
+|     3 |   11 | 1000000000001 | Name11 | NULL   |
+|     3 |   12 | 1000000000001 | Name12 | NULL   |
++-------+------+---------------+--------+--------+
 ```
+
+`mname` is `NULL` in every row, because no row in `t1` has an `id` that matches the changed `mid` values.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

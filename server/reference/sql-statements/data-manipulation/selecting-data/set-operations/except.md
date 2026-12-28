@@ -20,11 +20,11 @@ SELECT ...
   SELECT ...
 [(INTERSECT [ALL | DISTINCT] | EXCEPT [ALL | DISTINCT] | UNION [ALL | DISTINCT]) 
   SELECT ...]
-[ORDER BY [{col_name | expr | position} [ASC | DESC] 
-  [, {col_name | expr | position} [ASC | DESC] ...]]]
+[ORDER BY {col_name | expr | position} [ASC | DESC]
+  [, {col_name | expr | position} [ASC | DESC]] ...]
 [LIMIT {[offset,] row_count | row_count OFFSET offset}
-| OFFSET start { ROW | ROWS }
-| FETCH { FIRST | NEXT } [ count ] { ROW | ROWS } { ONLY | WITH TIES } ]
+| [OFFSET start { ROW | ROWS }]
+  [FETCH { FIRST | NEXT } [ count ] { ROW | ROWS } { ONLY | WITH TIES }]]
 ```
 
 ### Description
@@ -33,7 +33,7 @@ MariaDB supports `EXCEPT` and [INTERSECT](intersect.md) in addition to [UNION](u
 
 The queries before and after `EXCEPT` must be [SELECT](../select.md) or [VALUES](../../../../sql-structure/sql-language-structure/table-value-constructors.md) statements.
 
-All behavior for naming columns, `ORDER BY` and `LIMIT` is the same as for [UNION](union.md). Note that the alternative [SELECT ... OFFSET ... FETCH](../select-offset-fetch.md) syntax is only supported. This allows us to use the `WITH TIES` clause.
+All behavior for naming columns, `ORDER BY` and `LIMIT` is the same as for [UNION](union.md). The alternative [SELECT ... OFFSET ... FETCH](../select-offset-fetch.md) syntax is also supported, which allows you to use the `WITH TIES` clause.
 
 `EXCEPT` implicitly supposes a `DISTINCT` operation.
 
@@ -54,9 +54,9 @@ Parentheses can be used to specify precedence.
 Show customers which are not employees:
 
 ```sql
-(SELECT e_name AS name, email FROM customers)
+(SELECT c_name AS name, email FROM customers)
 EXCEPT
-(SELECT c_name AS name, email FROM employees);
+(SELECT e_name AS name, email FROM employees);
 ```
 
 Difference between [UNION](union.md), EXCEPT and [INTERSECT](intersect.md):

@@ -20,9 +20,9 @@ SELECT 1 + 1 FROM DUAL;
 +-------+
 ```
 
-`DUAL` is purely for the convenience of people who require that all `SELECT` statements should have`FROM` and possibly other clauses. MariaDB ignores the clauses. MariaDB does not require `FROM DUAL` if no tables are referenced.
+`DUAL` is purely for the convenience of people who require that all `SELECT` statements should have `FROM` and possibly other clauses. MariaDB does not require `FROM DUAL` if no tables are referenced.
 
-FROM DUAL could be used when you only SELECT computed values, but require a `WHERE` clause, perhaps to test that a script correctly handles empty resultsets:
+`FROM DUAL` can be used when you only `SELECT` computed values, but require a `WHERE` clause, perhaps to test that a script correctly handles empty resultsets:
 
 ```sql
 SELECT 1 FROM DUAL WHERE FALSE;

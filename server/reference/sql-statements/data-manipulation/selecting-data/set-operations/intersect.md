@@ -8,8 +8,11 @@ Return only rows that appear in both result sets. This set operator identifies t
 SELECT ...
 (INTERSECT [ALL | DISTINCT] | EXCEPT [ALL | DISTINCT] | UNION [ALL | DISTINCT]) SELECT ...
 [(INTERSECT [ALL | DISTINCT] | EXCEPT [ALL | DISTINCT] | UNION [ALL | DISTINCT]) SELECT ...]
-[ORDER BY [column [, column ...]]]
-[LIMIT {[offset,] row_count | row_count OFFSET offset}]
+[ORDER BY {col_name | expr | position} [ASC | DESC]
+  [, {col_name | expr | position} [ASC | DESC]] ...]
+[LIMIT {[offset,] row_count | row_count OFFSET offset}
+| [OFFSET start { ROW | ROWS }]
+  [FETCH { FIRST | NEXT } [ count ] { ROW | ROWS } { ONLY | WITH TIES }]]
 ```
 
 ## Description

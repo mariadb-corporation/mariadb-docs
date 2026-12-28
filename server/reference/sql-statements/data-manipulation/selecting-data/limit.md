@@ -166,7 +166,7 @@ ORDER BY cc DESC LIMIT 1) FROM d;
 
 ## See Also
 
-* [OFFSET ... FETCH](select-offset-fetch.md) Like limit, but also support `WITH TIES`
+* [SELECT ... OFFSET ... FETCH](select-offset-fetch.md) - like `LIMIT`, but also supports `WITH TIES`
 * [ROWNUM() function](../../../sql-functions/secondary-functions/information-functions/rownum.md)
 * [SELECT](select.md)
 * [UPDATE](../changing-deleting-data/update.md)
@@ -181,7 +181,6 @@ ORDER BY cc DESC LIMIT 1) FROM d;
 * [FOR UPDATE](for-update.md)
 * [LOCK IN SHARE MODE](lock-in-share-mode.md)
 * [Optimizer Hints](../../../../ha-and-performance/optimization-and-tuning/optimizer-hints/)
-* [SELECT ... OFFSET ... FETCH](select-offset-fetch.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

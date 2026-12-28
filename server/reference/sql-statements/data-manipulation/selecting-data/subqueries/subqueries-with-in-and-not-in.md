@@ -7,11 +7,12 @@ While `IN` is logically related to the `ANY` and `SOME` operators, it has distin
 ## Syntax
 
 ```bnf
-scalar_expression [NOT] IN (subquery)
+{scalar_expression | (expression, expression [, ...])} [NOT] IN (subquery)
 ```
 
 * `scalar_expression`: An expression that evaluates to a single value.
-* `subquery`: A subquery that returns a single column.
+* `(expression, expression [, ...])`: A row constructor, to compare several values at once, for example `(a, b) IN (SELECT x, y FROM t2)`.
+* `subquery`: A subquery that returns a single column, or as many columns as the row constructor has expressions.
 
 ## Relationship to ANY and SOME
 
@@ -26,7 +27,7 @@ Despite this logical equivalence, the optimizer applies additional transformatio
 
 The behavior of `IN` and `NOT IN` follows SQL three-valued logic.
 
-* Source Expression is NULL: If the `scalar_expression` is `NULL`, the result is `NULL`.
+* Source Expression is NULL: If the `scalar_expression` is `NULL`, the result is `NULL`. The exception is a subquery that returns no rows: `IN` is then `FALSE`, and `NOT IN` is `TRUE`.
 * Subquery Contains NULL (IN): If no match is found and the subquery contains at least one `NULL`, the result is `NULL`.
 * Subquery Contains NULL (NOT IN): If the subquery returns any `NULL` value, `NOT IN` will always evaluate to `NULL` or `FALSE`, never `TRUE`, even if no matching non-null value exists.
 
@@ -38,7 +39,7 @@ Avoid using `NOT IN` if the subquery columns can contain `NULL` values. In such 
 
 `NOT IN` and `<> ANY` are not synonyms and represent different logical tests:
 
-| OperatorText | Logical MeaningText                                         | ResultText                                                                               |
+| Operator     | Logical Meaning                                             | Result                                                                                   |
 | ------------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `NOT IN`     | "Is this value absent from the entire set?"                 | Returns `TRUE` only if the value matches no rows in the subquery.                        |
 | `<> ANY`     | "Is there at least one value in the set that is different?" | Returns `TRUE` if there is at least one row in the subquery that differs from the value. |

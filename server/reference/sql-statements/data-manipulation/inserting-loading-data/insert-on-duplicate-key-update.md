@@ -1,7 +1,7 @@
 ---
 description: >-
-  Complete guide to inserting data in MariaDB. Complete INSERT syntax for single
-  rows, bulk operations, and ON DUPLICATE KEY handling for production use.
+  Update the existing row instead of inserting a new one when an INSERT hits a
+  duplicate value in a primary key or unique index.
 ---
 
 # INSERT ON DUPLICATE KEY UPDATE
@@ -199,7 +199,7 @@ SELECT Auto_increment FROM INFORMATION_SCHEMA.TABLES
 Referring to column values from the INSERT portion of the statement:
 
 ```sql
-INSERT INTO table (a,b,c) VALUES (1,2,3),(4,5,6)
+INSERT INTO t1 (a,b,c) VALUES (1,2,3),(4,5,6)
     ON DUPLICATE KEY UPDATE c=VALUES(a)+VALUES(b);
 ```
 

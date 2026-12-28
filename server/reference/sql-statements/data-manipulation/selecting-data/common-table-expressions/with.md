@@ -36,7 +36,7 @@ Poorly-formed recursive CTEs can in theory cause infinite loops. The [max\_recur
 
 #### CYCLE ... RESTRICT
 
-The `CYCLE` clause enables CTE cycle detection, avoiding excessive or infinite loops,\
+The `CYCLE` clause enables CTE cycle detection, avoiding excessive or infinite loops. It can only be used with `WITH RECURSIVE`; otherwise, a syntax error is returned.\
 MariaDB supports a relaxed, non-standard grammar.\
 The SQL Standard permits a `CYCLE` clause, as follows:
 

@@ -70,7 +70,7 @@ UPDATE non_cte_table expression
 * `expression` is the rest of the `UPDATE` statement body (the `SET` clause, and optionally `WHERE`, `ORDER BY`, `LIMIT`, and `RETURNING`).
 * Supporting CTEs with `UPDATE` is an extension of the SQL standard, similar to how MySQL does it.
 * With `UPDATE`, CTEs are read-only, like other derived tables – you cannot update columns from tables in the CTE expression.
-* For use cases, see the [CTE examples](update.md#single-table).
+* For use cases, see the [CTE examples](update.md#cte-single-table).
 
 ## Description
 

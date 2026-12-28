@@ -1,7 +1,7 @@
 ---
 description: >-
-  Complete reference for LOAD DATA INFILE in MariaDB. Complete syntax guide with
-  all options, clauses, and practical examples with comprehensive examples and.
+  Load rows from a text file into a table with LOAD DATA INFILE. Covers field and
+  line formats, character sets, duplicate handling, and LOCAL files.
 ---
 
 # LOAD DATA INFILE
@@ -36,7 +36,7 @@ LOAD DATA [LOW_PRIORITY | CONCURRENT] [LOCAL] INFILE 'file_name'
 
 Reads rows from a text file into the designated table on the database at a very high speed. The file name must be given as a literal string.
 
-Files are written to disk using the [SELECT INTO OUTFILE](../../selecting-data/select-into-outfile.md) statement. You can then read the files back into a table using the `LOAD DATA INFILE` statement. The `FIELDS` and `LINES` clauses are the same in both statements and by default fields are expected to be terminated with tabs () and lines with newlines (). These clauses are optional, but if both are specified then the `FIELDS` clause must precede `LINES`.
+Files are written to disk using the [SELECT INTO OUTFILE](../../selecting-data/select-into-outfile.md) statement. You can then read the files back into a table using the `LOAD DATA INFILE` statement. The `FIELDS` and `LINES` clauses are the same in both statements and by default fields are expected to be terminated with tabs (`\t`) and lines with newlines (`\n`). These clauses are optional, but if both are specified then the `FIELDS` clause must precede `LINES`.
 
 Executing this statement activates `INSERT` [triggers](../../../../../server-usage/triggers-events/triggers/).
 
@@ -87,8 +87,7 @@ The statement interprets all fields in the file as having the same character-set
 
 When using mixed character sets, use the `CHARACTER SET` clause in both [SELECT INTO OUTFILE](../../selecting-data/select-into-outfile.md) and `LOAD DATA INFILE` to ensure that MariaDB correctly interprets the escape sequences.
 
-The [character\_set\_filesystem](../../../../../server-management/variables-and-modes/server-system-variables.md#character_set_filesystem) system variable controls the interpretation of the filename.\
-It is not possible to load data files that use the `ucs2` character set.
+The [character\_set\_filesystem](../../../../../server-management/variables-and-modes/server-system-variables.md#character_set_filesystem) system variable controls the interpretation of the filename.
 
 ### Preprocessing Inputs
 

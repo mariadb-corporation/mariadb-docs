@@ -13,7 +13,7 @@ SELECT
     [/*+ hints */]
     [/*+ JOIN_PREFIX(argument_list) */]
     [/*+ JOIN_ORDER(argument_list) */]
-    [/*+ JOIN_FIXED_ORDER(argument_list) */]
+    [/*+ JOIN_FIXED_ORDER([@query_block_name]) */]
     [/*+ JOIN_SUFFIX(argument_list) */]
     [/*+ MAX_EXECUTION_TIME(milliseconds) */]
     [ALL | DISTINCT | DISTINCTROW]
@@ -26,13 +26,14 @@ SELECT
       [WHERE where_condition]
       [GROUP BY {col_name | expr | position} [ASC | DESC], ... [WITH ROLLUP]]
       [HAVING where_condition]
+      [WINDOW window_name AS ([window_definition]) [, ...]]
       [ORDER BY {col_name | expr | position} [ASC | DESC], ...]
       [LIMIT {[offset,] row_count | row_count OFFSET offset  
       [ROWS EXAMINED rows_limit] } |
         [OFFSET start { ROW | ROWS }]
         [FETCH { FIRST | NEXT } [ count ] { ROW | ROWS } { ONLY | WITH TIES }] ]
-      [PROCEDURE procedure_name(argument_list)]
-      [INTO OUTFILE 'file_name' [CHARACTER SET charset_name] [export_options] |
+      [PROCEDURE procedure_name(argument_list) |
+        INTO OUTFILE 'file_name' [CHARACTER SET charset_name] [export_options] |
         INTO DUMPFILE 'file_name' | INTO var_name [, var_name] ]
       [FOR UPDATE lock_option | LOCK IN SHARE MODE lock_option]
 export_options:
@@ -72,28 +73,10 @@ The SELECT grammar is broken out into named sub-clauses for readability. Each cl
 {% tabs %}
 {% tab title="Current" %}
 {% hint style="info" %}
-From MariaDB 11.8:
-{% endhint %}
-
-`[/*+ hints */]` syntax is available.
-{% endtab %}
-
-{% tab title="< 11.8" %}
-{% hint style="info" %}
-Before MariaDB 11.8:
-{% endhint %}
-
-`[/*+ hints */]` syntax is **not** available.
-{% endtab %}
-{% endtabs %}
-
-{% tabs %}
-{% tab title="Current" %}
-{% hint style="info" %}
 From MariaDB 12.0:
 {% endhint %}
 
-Available join order hints [can be found here](../../../../ha-and-performance/optimization-and-tuning/optimizer-hints/expanded-optimizer-hints.md#join-order-hints).
+`[/*+ hints */]` syntax is available. Available join order hints [can be found here](../../../../ha-and-performance/optimization-and-tuning/optimizer-hints/expanded-optimizer-hints.md#join-order-hints).
 {% endtab %}
 
 {% tab title="< 12.0" %}
@@ -101,7 +84,7 @@ Available join order hints [can be found here](../../../../ha-and-performance/op
 Before MariaDB 12.0:
 {% endhint %}
 
-Join order hints are **not** available.
+`[/*+ hints */]` syntax, including join order hints, is **not** available.
 {% endtab %}
 {% endtabs %}
 
@@ -163,7 +146,7 @@ A query may produce some identical rows. By default, all rows are retrieved, eve
 
 ### INTO
 
-The `INTO` clause is used to specify that the query results should be written to a file or variable.
+The `INTO` clause is used to specify that the query results should be written to a file or variable. It can be placed at the end of the statement or directly after the select expressions. It can't be combined with a `PROCEDURE` clause.
 
 * [SELECT INTO OUTFILE](select-into-outfile.md) - formatting and writing the result to an external file.
 * [SELECT INTO DUMPFILE](select-into-dumpfile.md) - binary-safe writing of the unformatted results to an external file.

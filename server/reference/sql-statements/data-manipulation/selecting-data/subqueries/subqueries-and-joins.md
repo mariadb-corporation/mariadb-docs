@@ -104,8 +104,9 @@ WHERE  Table_1.column_1 + 5 = Table_2.max_column_1;
 
 ```sql
 SELECT DISTINCT Bookcolumn_1.*                     
-FROM   Books AS Bookcolumn_1 JOIN Books AS Bookcolumn_2 USING(page_count) 
-WHERE  title = 'Das Kapital';
+FROM   Books AS Bookcolumn_1 JOIN Books AS Bookcolumn_2
+       ON Bookcolumn_1.page_count > Bookcolumn_2.page_count
+WHERE  Bookcolumn_2.title = 'Das Kapital';
 
 SELECT DISTINCT Bookcolumn_1.* 
 FROM   Books AS Bookcolumn_1 
@@ -115,7 +116,7 @@ WHERE  Bookcolumn_1.page_count >
   WHERE  title = 'Das Kapital');
 ```
 
-* The difference is between these two SQL statements is, if there are two editions of Das Kapital (with different page counts), then the self-join example will return the books which are longer than the shortest edition of Das Kapital. That might be the wrong answer, since the original question didn't ask for "... longer than `ANY` book named Das Kapital" (it seems to contain a false assumption that there's only one edition).
+* The difference between these two SQL statements is, if there are two editions of Das Kapital (with different page counts), then the self-join example will return the books which are longer than the shortest edition of Das Kapital. That might be the wrong answer, since the original question didn't ask for "... longer than `ANY` book named Das Kapital" (it seems to contain a false assumption that there's only one edition).
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
