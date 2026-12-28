@@ -202,7 +202,7 @@ Other output has its own documents, keyed by type:
 ```json
 {"warning":"Using a password on the command line interface can be insecure.\n"}
 {"info":"hi"}
-{"error":{"code":1146,"line":1,"message":"Table 'shop.nope' doesn't exist","state":"42S02","type":"MySQL Error"}}
+{"error":{"code":1146,"line":1,"message":"Table 'shop.nope' doesn't exist","state":"42S02","type":"DBError"}}
 ```
 
 ## Column Type Information

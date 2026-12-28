@@ -211,9 +211,7 @@ session = shell.open_session({
 
 In these forms, the database host is always resolved by the SSH host, as with `ssh-host` in a tunnel URI. To reach a server that listens on the SSH host's loopback interface, use `127.0.0.1` as the database host.
 
-{% hint style="info" %}
-Always include the user in `--ssh` and in the `ssh` key. Without it, these older forms can fall back to a different account than the one you are logged in as, such as `root`, in sessions that were opened by another account, for example by a CI runner. Tunnel URIs don't have this problem: they default to the user that runs MariaDB Shell.
-{% endhint %}
+Without a user in `--ssh` or the `ssh` key, MariaDB Shell connects as the operating system user that runs it, unless a `User` setting for the host in the OpenSSH configuration file says otherwise, as for a tunnel URI.
 
 ## Related Shell Options
 

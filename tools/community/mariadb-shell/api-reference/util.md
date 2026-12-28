@@ -366,7 +366,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 * Schema object names must use latin1 or utf8 character set.
@@ -525,7 +525,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 * Schema object names must use latin1 or utf8 character set.
@@ -665,7 +665,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 * Schema object names must use latin1 or utf8 character set.
@@ -785,7 +785,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 
 ### Requirements
 
-* MariaDB 10.11 or newer is required.
+* A dump loads into MariaDB 11.4 or newer, or MySQL 5.7 or newer. Older servers can be dumped, to move their data to one of those.
 * Size limit for individual files uploaded to the cloud storage is 1.2 TiB.
 * Columns with data types which are not safe to be stored in text form (i.e. BLOB) are converted to Base64, hence the size of such columns cannot exceed approximately 0.74 \* `max_allowed_packet` bytes, as configured through that system variable at the target server.
 
@@ -850,7 +850,7 @@ Options dictionary:
 * `replaceDuplicates`: bool (default: false) - If true, input rows that have the same value for a primary key or unique index as an existing row will be replaced, otherwise input rows will be skipped.
 * `threads`: int (default: 8) - Use N threads to sent file chunks to the server.
 * `bytesPerChunk`: string (minimum: "131072", default: "50M") - Send bytesPerChunk (+ bytes to end of the row) in single LOAD DATA call. Unit suffixes, k - for Kilobytes (n \* 1'000 bytes), M - for Megabytes (n \* 1'000'000 bytes), G - for Gigabytes (n \* 1'000'000'000 bytes), bytesPerChunk="2k" - ~2 kilobyte data chunk will be sent to the server. Not available for multiple files import.
-* `maxBytesPerTransaction`: string (default: empty) - Specifies the maximum number of bytes that can be loaded from a dump data file per single LOAD DATA statement. If a content size of data file is bigger than this option value, then multiple LOAD DATA statements will be executed per single file. If this option is not specified explicitly, dump data file sub-chunking will be disabled. Use this option with value less or equal to global variable 'max\_binlog\_cache\_size' to mitigate "MySQL Error 1197 (HY000): Multi-statement transaction required more than 'max\_binlog\_cache\_size' bytes of storage". Unit suffixes: k (Kilobytes), M (Megabytes), G (Gigabytes). Minimum value: 4096.
+* `maxBytesPerTransaction`: string (default: empty) - Specifies the maximum number of bytes that can be loaded from a dump data file per single LOAD DATA statement. If a content size of data file is bigger than this option value, then multiple LOAD DATA statements will be executed per single file. If this option is not specified explicitly, dump data file sub-chunking will be disabled. Use this option with value less or equal to global variable 'max\_binlog\_cache\_size' to mitigate "DBError 1197 (HY000): Multi-statement transaction required more than 'max\_binlog\_cache\_size' bytes of storage". Unit suffixes: k (Kilobytes), M (Megabytes), G (Gigabytes). Minimum value: 4096.
 * `maxRate`: string (default: "0") - Limit data send throughput to maxRate in bytes per second per thread. maxRate="0" - no limit. Unit suffixes, k - for Kilobytes (n \* 1'000 bytes), M - for Megabytes (n \* 1'000'000 bytes), G - for Gigabytes (n \* 1'000'000'000 bytes), maxRate="2k" - limit to 2 kilobytes per second.
 * `showProgress`: bool (default: true if stdout is a tty, false otherwise) - Enable or disable import progress information.
 * `skipRows`: int (default: 0) - Skip first N physical lines from each of the imported files. You can use this option to skip an initial header line containing column names.
@@ -925,7 +925,7 @@ The `url` parameter identifies the location of the dump to be loaded. Allowed va
 
 For additional information on remote storage support use [`\? remote storage`](../utilities/dump-and-load/object-storage/README.md).
 
-load\_dump() will load a dump from the specified path. It transparently handles compressed files and directly streams data when loading from remote storage. If the 'waitDumpTimeout' option is set, it will load a dump on-the-fly, loading table data chunks as the dumper produces them.
+load\_dump() will load a dump from the specified path. It transparently handles compressed files and directly streams data when loading from remote storage. If the 'waitDumpTimeout' option is set, it will load a dump on-the-fly, loading table data chunks as the dumper produces them. The target must be MariaDB 11.4 or newer, or MySQL 5.7 or newer.
 
 Table data will be loaded in parallel using the configured number of threads (4 by default). Multiple threads per table can be used if the dump was created with table chunking enabled. Data loads are scheduled across threads in a way that tries to maximize parallelism, while also minimizing lock contention from concurrent loads to the same table. If there are more tables than threads, different tables will be loaded per thread, larger tables first. If there are more threads than tables, then chunks from larger tables will be proportionally assigned more threads.
 
@@ -941,7 +941,7 @@ When resuming, table chunks that have started being loaded but didn't finish are
 
 IMPORTANT: Resuming assumes that no changes have been made to the partially loaded data between the failure and the retry. Resuming after external changes has undefined behavior and may lead to data loss.
 
-The progress state file has a default name of load-progress.&lt;server\_uuid&gt;.json and is written to the same location as the dump. If 'progressFile' is specified, progress will be written to either a local file at the given path, or, if the HTTP(S) scheme is used, to a remote file using HTTP PUT requests. Setting it to an empty string will disable progress tracking and resuming.
+The progress state file has a default name of load-progress.&lt;server&gt;.json, where &lt;server&gt; identifies the target server: &lt;hostname&gt;-&lt;port&gt;-&lt;server\_id&gt; on MariaDB, its server\_uuid on MySQL. It is written to the same location as the dump. If 'progressFile' is specified, progress will be written to either a local file at the given path, or, if the HTTP(S) scheme is used, to a remote file using HTTP PUT requests. Setting it to an empty string will disable progress tracking and resuming.
 
 If the 'resetProgress' option is enabled, progress information from previous load attempts of the dump to the destination server is discarded and the load is restarted. You may use this option to retry loading the whole dump from the beginning. However, changes made to the database are not reverted, so previously loaded objects should be manually dropped first.
 
@@ -978,7 +978,7 @@ Options dictionary:
 * `loadIndexes`: bool (default: true) - use together with `deferTableIndexes` to control whether secondary indexes should be recreated at the end of the load. Useful when loading DDL and data separately.
 * `loadUsers`: bool (default: false) - Executes SQL scripts for user accounts, roles and grants contained in the dump. Note: statements for the current user will be skipped.
 * `maxBytesPerTransaction`: string (default taken from dump) - Specifies the maximum number of bytes that can be loaded from a dump data file per single LOAD DATA statement. Supports unit suffixes: k (kilobytes), M (Megabytes), G (Gigabytes). Minimum value: 4096. If this option is not specified explicitly, the value of the `bytesPerChunk` dump option is used, but only in case of the files with data size greater than `1.5 * bytesPerChunk`. Not used if table is BULK LOADED.
-* `progressFile`: path (default: load-progress.&lt;server\_uuid&gt;.progress) - Stores load progress information in the given local file path.
+* `progressFile`: path (default: load-progress.&lt;server&gt;.json, see above) - Stores load progress information in the given local file path.
 * `resetProgress`: bool (default: false) - Discards progress information of previous load attempts to the destination server and loads the whole dump again.
 * `schema`: string (default not set) - Load the dump into the given schema. This option can only be used when loading just one schema, (either only one schema was dumped, or schema filters result in only one schema).
 * `sessionInitSql`: list of strings (default: \[\]) - execute the given list of SQL statements in each session about to load data.
