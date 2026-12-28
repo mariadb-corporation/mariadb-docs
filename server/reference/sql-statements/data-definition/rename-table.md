@@ -9,10 +9,10 @@ description: >-
 ## Syntax
 
 ```bnf
-RENAME TABLE[S] [IF EXISTS] tbl_name 
+RENAME TABLE[S] [IF EXISTS] tbl_name
   [WAIT n | NOWAIT]
   TO new_tbl_name
-    [, tbl_name2 TO new_tbl_name2] ...
+    [, tbl_name2 [WAIT n | NOWAIT] TO new_tbl_name2] ...
 ```
 
 ![Railroad diagram of RENAME TABLE — equivalent to the BNF above](../../../.gitbook/assets/rename-table-railroad.svg)
@@ -61,7 +61,7 @@ Views cannot be moved to another database.
 Trying to do so produces the following error:
 
 ```sql
-ERROR 1450 (HY000): Changing schema from 'old_db' to 'new_db' is not allowed.
+ERROR 1450 (HY000): Changing schema from 'old_db' to 'new_db' is not allowed
 ```
 
 ### Renaming Multiple Tables at Once

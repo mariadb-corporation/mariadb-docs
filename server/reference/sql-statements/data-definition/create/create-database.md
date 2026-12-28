@@ -43,7 +43,7 @@ When the `IF NOT EXISTS` clause is used, MariaDB will return a warning instead o
 
 #### COMMENT
 
-The maximum length of a comment is 1024 bytes. If the comment length exceeds this length, an error/warning code 4144 is thrown. The database comment is also added to the `db.opt` file, as well as to the [information\_schema.schemata table](../../../system-tables/information-schema/information-schema-tables/information-schema-schemata-table.md).
+The maximum length of a comment is 1024 bytes. If the comment length exceeds this length, an error or warning with code 4160 is thrown. The database comment is also added to the `db.opt` file, as well as to the [information\_schema.schemata table](../../../system-tables/information-schema/information-schema-tables/information-schema-schemata-table.md).
 
 ## Examples
 

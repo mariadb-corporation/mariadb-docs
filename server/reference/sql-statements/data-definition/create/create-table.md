@@ -206,7 +206,7 @@ To insert rows from a query into an existing table, [INSERT ... SELECT](../../da
 column_definition:
   <a data-footnote-ref href="#user-content-fn-6">data_type</a>
     [NOT NULL | NULL] [DEFAULT default_value | (expression)]
-    [ON UPDATE [NOW | CURRENT_TIMESTAMP] [(precision)]]
+    [ON UPDATE {NOW | CURRENT_TIMESTAMP} [(precision)]]
     [AUTO_INCREMENT] [ZEROFILL] [UNIQUE [KEY] | [PRIMARY] KEY]
     [INVISIBLE] [{WITH|WITHOUT} SYSTEM VERSIONING]
     [COMMENT 'string'] [REF_SYSTEM_ID = value]
@@ -220,17 +220,13 @@ constraint_definition:
    CONSTRAINT [constraint_name] CHECK (expression)
 </code></pre>
 
-{% hint style="info" %}
-**Note:**
-{% endhint %}
-
-MariaDB accepts the shortcut format with a `REFERENCES` clause only in `ALTER TABLE` and `CREATE TABLE` statements, but that syntax does nothing. For example:
+In `CREATE TABLE` and `ALTER TABLE` statements, you can use the shortcut format with a `REFERENCES` clause in a column definition to create a foreign key. For example:
 
 ```sql
 CREATE TABLE b(for_key INT REFERENCES a(not_key));
 ```
 
-MariaDB will attempt to apply the constraint. See [Foreign Keys examples](../../../../ha-and-performance/optimization-and-tuning/optimization-and-indexes/foreign-keys.md#examples).
+MariaDB applies the constraint in the same way as for a separate `FOREIGN KEY` clause. See [Foreign Keys examples](../../../../ha-and-performance/optimization-and-tuning/optimization-and-indexes/foreign-keys.md#examples).
 
 Each definition either creates a column in the table or specifies an index or constraint on one or more columns. See [Indexes](create-table.md#index-definitions) below for details on creating indexes.
 
@@ -412,7 +408,7 @@ reference_definition:
       [ON UPDATE reference_option]
 
 reference_option:
-    RESTRICT | CASCADE | SET NULL | NO ACTION
+    RESTRICT | CASCADE | SET NULL | NO ACTION | SET DEFAULT
 ```
 
 `INDEX` and `KEY` are synonyms.
@@ -455,7 +451,7 @@ For `FOREIGN KEY` indexes, you can specify a name for the constraint, using the 
 
 First, you have to specify the name of the target (parent) table and a column or a column list which must be indexed and whose values must match to the foreign key's values. The `MATCH` clause is accepted to improve the compatibility with other DBMS's, but has no meaning in MariaDB. The `ON DELETE` and `ON UPDATE` clauses specify what must be done when a `DELETE` (or a `REPLACE`) statements attempts to delete a referenced row from the parent table, and when an `UPDATE` statement attempts to modify the referenced foreign key columns in a parent table row, respectively. The following options are allowed:
 
-* `RESTRICT`: The delete/update operation is not performed. The statement terminates with a 1451 error (SQLSTATE '2300').
+* `RESTRICT`: The delete/update operation is not performed. The statement terminates with a 1451 error (SQLSTATE '23000').
 * `NO ACTION`: Synonym for `RESTRICT`.
 * `CASCADE`: The delete/update operation is performed in both tables.
 * `SET NULL`: The update or delete goes ahead in the parent table, and the corresponding foreign key fields in the child table are set to `NULL`. (They must not be defined as `NOT NULL` for this to succeed).
@@ -638,13 +634,13 @@ table_option:
   | PACK_KEYS [=] {0 | 1 | DEFAULT}
   | PAGE_CHECKSUM [=] {0 | 1}
   | PAGE_COMPRESSED = {0 | 1}
-  | PAGE_COMPRESSION_LEVEL = {0 .. 9}
+  | PAGE_COMPRESSION_LEVEL = {1 .. 9}
   | PASSWORD [=] 'string'
   | ROW_FORMAT [=] {DEFAULT|DYNAMIC|FIXED|COMPRESSED|REDUNDANT|COMPACT|PAGE}
   | SEQUENCE [=] {0|1}
   | STATS_AUTO_RECALC [=] {DEFAULT|0|1}
   | STATS_PERSISTENT [=] {DEFAULT|0|1}
-  | STATS_SAMPLE_PAGES [=] {DEFAULT|number}
+  | STATS_SAMPLE_PAGES [=] {DEFAULT | 1 .. 65535}
   | TABLESPACE tablespace_name
   | TRANSACTIONAL [=]  {0 | 1}
   | UNION [=] (tbl_name[,tbl_name]...)
@@ -829,7 +825,7 @@ If set to `1`, statistics will be recalculated when more than 10% of the data ha
 
 ### STATS\_SAMPLE\_PAGES
 
-`STATS_SAMPLE_PAGES` indicates how many pages are used to sample index statistics. If 0 or DEFAULT, the default value, the [innodb\_stats\_persistent\_sample\_pages](../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_stats_persistent_sample_pages) value is used. See [InnoDB Persistent Statistics](../../../../ha-and-performance/optimization-and-tuning/query-optimizations/statistics-for-optimizing-queries/innodb-persistent-statistics.md).
+`STATS_SAMPLE_PAGES` indicates how many pages are used to sample index statistics. The value can be a number from 1 to 65535. With `DEFAULT`, the [innodb\_stats\_persistent\_sample\_pages](../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_stats_persistent_sample_pages) value is used. See [InnoDB Persistent Statistics](../../../../ha-and-performance/optimization-and-tuning/query-optimizations/statistics-for-optimizing-queries/innodb-persistent-statistics.md).
 
 ### TRANSACTIONAL
 
@@ -849,16 +845,17 @@ If set to `1`, statistics will be recalculated when more than 10% of the data ha
 partition_options:
     PARTITION BY
         { [LINEAR] HASH(expr)
-        | [LINEAR] KEY(column_list)
+        | [LINEAR] KEY [ALGORITHM = {1 | 2}] (column_list)
         | RANGE(expr)
         | RANGE COLUMNS(column_list) [INTERVAL time_quantity time_unit [AUTO]]
         | LIST(expr)
         | LIST COLUMNS(column_list)
-        | SYSTEM_TIME [INTERVAL time_quantity time_unit] [LIMIT num] }
+        | SYSTEM_TIME [ INTERVAL time_quantity time_unit [STARTS timestamp] [AUTO]
+                      | LIMIT num [AUTO] ] }
     [PARTITIONS num]
     [SUBPARTITION BY
         { [LINEAR] HASH(expr)
-        | [LINEAR] KEY(column_list) }
+        | [LINEAR] KEY [ALGORITHM = {1 | 2}] (column_list) }
       [SUBPARTITIONS num]
     ]
     [(partition_definition [, partition_definition] ...)]
@@ -907,7 +904,7 @@ CREATE TABLE t1 (a INT, b CHAR(5), c DATETIME)
 * [RANGE](../../../../server-usage/partitioning-tables/partitioning-types/range-partitioning-type.md) partitions the rows using on a range of values, using the `VALUES LESS THAN` operator. `VALUES IN` is not allowed with `RANGE`. The partition function can be any valid SQL expression which returns a single value.
 * [LIST](../../../../server-usage/partitioning-tables/partitioning-types/list-partitioning-type.md) assigns partitions based on a table's column with a restricted set of possible values. It is similar to `RANGE`, but `VALUES IN` must be used for at least 1 columns, and `VALUES LESS THAN` is disallowed.
 * [RANGE COLUMNS and LIST COLUMNS](../../../../server-usage/partitioning-tables/partitioning-types/range-columns-and-list-columns-partitioning-types.md) are variants of `RANGE` and `LIST` that take a list of bare columns instead of a partitioning expression. `RANGE COLUMNS` also accepts an `INTERVAL` clause, which makes MariaDB add partitions automatically as data is written. See [RANGE COLUMNS INTERVAL Partitioning Type](../../../../server-usage/partitioning-tables/partitioning-types/range-columns-interval-partitioning.md).
-* `SYSTEM_TIME` partitioning is used for [System-versioned tables](../../../sql-structure/temporal-tables/system-versioned-tables.md) to store historical data separately from current data.
+* `SYSTEM_TIME` partitioning is used for [System-versioned tables](../../../sql-structure/temporal-tables/system-versioned-tables.md) to store historical data separately from current data. A new history partition can be started after a time interval (`INTERVAL`) or a number of rows (`LIMIT`), but not both. The `AUTO` keyword is available from MariaDB 10.9.
 
 Only [HASH](../../../../server-usage/partitioning-tables/partitioning-types/hash-partitioning-type.md) and [KEY](../../../../server-usage/partitioning-tables/partitioning-types/key-partitioning-type.md) can be used for subpartitions, and they can be `[LINEAR]`.
 

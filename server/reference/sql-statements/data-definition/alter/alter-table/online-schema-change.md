@@ -7,14 +7,14 @@ description: >-
 # Online Schema Change
 
 {% hint style="info" %}
-This functionality is available from MariaDB 11.4.
+This functionality is available from MariaDB 11.2.
 {% endhint %}
 
 The term _Online Schema Change_ refers to the ability to update the table schema without blocking concurrent DML[^1] statements for the duration of the schema change.
 
 ## Example
 
-Starting with a table named `item` which has 2 columns (`id SERIAL`, `name TEXT`), we add a new `TIMESTAMP` column. While the change is performed, a concurrent connection inserts a new row.
+Starting with a table named `items` which has 2 columns (`id SERIAL`, `name TEXT`), we add a new `TIMESTAMP` column. While the change is performed, a concurrent connection inserts a new row.
 
 #### Connection 1:
 
@@ -25,7 +25,7 @@ ALTER TABLE items ADD ts TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 #### Connection 2:
 
 ```sql
-INSERT INTO items(name) VALUES (“New item”);
+INSERT INTO items(name) VALUES ('New item');
 ```
 
 ### Previous Behavior
@@ -156,7 +156,7 @@ Everything that can be done by InnoDB’s `INPLACE` can also be done by online `
 
 The following limitations apply:
 
-* [AUTO\_INCREMENT](../../../../data-types/auto_increment.md) columns cannot be _added_, neither can `DEFAULT (…NEXTVAL(…))`. Changing an existing column to `AUTO_INCREMENT` is allowed, though. The two following conditions should be met:
+* [AUTO\_INCREMENT](../../../../data-types/auto_increment.md) columns cannot be _added_, neither can `DEFAULT (…NEXTVAL(…))`. Changing an existing column to `AUTO_INCREMENT` is allowed, though. The following conditions must be met:
   * The column must be `NOT NULL` in the old schema.
   * The `NO_AUTO_VALUE_ON_ZERO` mode must be unset.
   * At least one `UNIQUE NOT NULL` key must be in the old schema, and remain unchanged.

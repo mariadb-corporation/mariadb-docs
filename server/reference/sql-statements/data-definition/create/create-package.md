@@ -50,19 +50,19 @@ package_specification_element:
 
 
 package_specification_function:
-    func_name [ ( func_param [, func_param]... ) ]
+    func_name ( [ func_param [, func_param]... ] )
     RETURNS type
     [ package_routine_characteristic... ]
 
 package_specification_procedure:
-    proc_name [ ( proc_param [, proc_param]... ) ]
+    proc_name ( [ proc_param [, proc_param]... ] )
     [ package_routine_characteristic... ]
 
 func_param:
-    [ IN | OUT | INOUT ] param_name type
+    [ IN | OUT | INOUT ] param_name type [ DEFAULT expr ]  -- DEFAULT from MariaDB 11.8
 
 proc_param:
-    [ IN | OUT | INOUT ] param_name type
+    [ IN | OUT | INOUT ] param_name type [ DEFAULT expr ]  -- DEFAULT from MariaDB 11.8
 
 type:
     Any valid MariaDB explicit or anchored data type
@@ -71,6 +71,7 @@ type:
 package_routine_characteristic:
       COMMENT  'string'
     | LANGUAGE SQL
+    | [ NOT ] DETERMINISTIC
     | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
     | SQL SECURITY { DEFINER | INVOKER }
 ```
@@ -110,10 +111,10 @@ package_specification_procedure:
     [ package_routine_characteristic... ]
 
 func_param:
-    param_name [ IN | OUT | INOUT | IN OUT ] type
+    param_name [ IN | OUT | INOUT | IN OUT ] type [ DEFAULT expr ]  -- DEFAULT from MariaDB 11.8
 
 proc_param:
-    param_name [ IN | OUT | INOUT | IN OUT ] type
+    param_name [ IN | OUT | INOUT | IN OUT ] type [ DEFAULT expr ]  -- DEFAULT from MariaDB 11.8
 
 type:
     Any valid MariaDB explicit or anchored data type
@@ -122,6 +123,7 @@ type:
 package_routine_characteristic:
       COMMENT  'string'
     | LANGUAGE SQL
+    | [ NOT ] DETERMINISTIC
     | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
     | SQL SECURITY { DEFINER | INVOKER }
 ```

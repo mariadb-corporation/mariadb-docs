@@ -14,8 +14,8 @@ CREATE [OR REPLACE] [UNIQUE|FULLTEXT|SPATIAL|VECTOR] INDEX
     [index_type]
     ON tbl_name (index_col_name,...)
     [WAIT n | NOWAIT]
-    [index_option]
-    [algorithm_option | lock_option] ...
+    [index_option] ...
+    [algorithm_option] [lock_option]
 
 index_col_name:
     col_name [(length)] [ASC | DESC]
@@ -28,7 +28,6 @@ index_option:
   | index_type
   | WITH PARSER parser_name
   | COMMENT 'string'
-  | CLUSTERING = {YES | NO}
   | IGNORED | NOT IGNORED
   | DISTANCE = {EUCLIDEAN | COSINE}
   | M = number
@@ -51,6 +50,8 @@ lock_option:
 ![Railroad diagram of algorithm_option](../../../../.gitbook/assets/create-index-algorithm-option-railroad.svg)
 
 ![Railroad diagram of lock_option](../../../../.gitbook/assets/create-index-lock-option-railroad.svg)
+
+`algorithm_option` and `lock_option` can be given in either order. `WITH PARSER` is only accepted for `FULLTEXT` indexes. An `index_type` after the column list is not accepted for `FULLTEXT`, `SPATIAL`, and `VECTOR` indexes.
 
 ## Description
 

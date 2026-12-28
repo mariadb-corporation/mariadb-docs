@@ -93,7 +93,7 @@ The new startup option [--log-ddl-recovery=path](../../../server-management/star
 
 This file contains all DDL operations that are in progress.
 
-At MariaDB server startup, the DDL log file is copied to a file with the same base name but with a `backup.log` suffix. This is mainly done to be able to find out what went wrong if recovery fails.
+At MariaDB server startup, the DDL log file is copied to a file with the same base name but with a `-backup.log` suffix. This is mainly done to be able to find out what went wrong if recovery fails.
 
 If the server crashes during recovery (unlikely but possible), the recovery will continue where it was before. The recovery will retry each entry up to 3 times before giving up and proceeding with the next entry.
 

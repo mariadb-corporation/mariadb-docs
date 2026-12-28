@@ -17,7 +17,7 @@ CREATE [OR REPLACE]
     func_body
 
 func_parameter:
-    [ OUT | INOUT | IN OUT ] param_name type |
+    [ OUT | INOUT ] param_name type |
     [ IN ] param_name type [DEFAULT value or expression]
 
 type:
@@ -72,9 +72,12 @@ The `RETURN` clause can return a function body (a valid SQL `PROCEDURE` statemen
 
 **RETURN `SYS_REFCURSOR`**
 
-It can also return a cursor, if the function was declared with a `SYS_REFCURSOR` variable, like this:
+It can also return a cursor, if the function was declared with a `SYS_REFCURSOR` variable. This example uses the [Oracle mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md) syntax:
 
 ```sql
+SET sql_mode=ORACLE;
+DELIMITER /
+
 CREATE FUNCTION f1 RETURN SYS_REFCURSOR AS
   c SYS_REFCURSOR;
 BEGIN
@@ -116,16 +119,18 @@ Each parameter has a mode that determines how its value moves between the caller
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `IN`                | The default. The caller passes a value in to the function.                                                                                                    |
 | `OUT`               | Inside the function, the parameter starts as `NULL`. When the function ends, the value it assigned to the parameter is copied back to the caller's variable.  |
-| `INOUT` or `IN OUT` | The caller passes a value in, and when the function ends, the value the function assigned to the parameter is copied back to the caller's variable.          |
+| `INOUT`             | The caller passes a value in, and when the function ends, the value the function assigned to the parameter is copied back to the caller's variable.          |
+
+In [Oracle mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), the mode is written after the parameter name, and `IN OUT` is a synonym for `INOUT`.
 
 `OUT` and `INOUT` parameters are especially useful for creating functions with more than one return value. This allows functions to be more complex and nested.
 
 A function that has an `OUT` or `INOUT` parameter has two requirements when you call it:
 
 * The argument for each `OUT` or `INOUT` parameter must be a variable: a [user-defined variable](../../../sql-structure/sql-language-structure/user-defined-variables.md), or a local variable or parameter of the stored routine that makes the call. A literal or any other expression fails with error 1414 (`ER_SP_NOT_VAR_ARG`): `OUT or INOUT argument N for routine db_name.func_name is not a variable or NEW pseudo-variable in BEFORE trigger`. The message mentions triggers, but the rule applies to every call.
-* The function cannot be called from a `SELECT`, `INSERT`, `UPDATE`, or `DELETE` statement, including one inside a stored routine. Such a call fails with error 4186 (`ER_SF_OUT_INOUT_ARG_NOT_ALLOWED`). Call the function with `SET` instead, as in `SET @res= add_func3(@a, @b, @c);`.
+* The function cannot be called from a `SELECT`, `INSERT`, `UPDATE`, or `DELETE` statement, including one inside a stored routine. Such a call fails with error 4187 (`ER_SF_OUT_INOUT_ARG_NOT_ALLOWED`). Call the function with `SET` instead, as in `SET @res= add_func3(@a, @b, @c);`.
 
-MariaDB checks the arguments first. A call such as `SELECT add_func3(1, 2, 3)`, which passes a literal for an `OUT` parameter, fails with error 1414 and not with error 4186. Switching to variables then gives error 4186, until you change the `SELECT` to a `SET`.
+MariaDB checks the arguments first. A call such as `SELECT add_func3(1, 2, 3)`, which passes a literal for an `OUT` parameter, fails with error 1414 and not with error 4187. Switching to variables then gives error 4187, until you change the `SELECT` to a `SET`.
 
 ```sql
 DELIMITER $$
@@ -143,7 +148,7 @@ SET @c = 0;
 SET @res= add_func3(@a, @b, @c);
 
 SELECT add_func3(@a, @b, @c);
-ERROR 4186 (HY000): OUT or INOUT argument 3 for function add_func3 is not allowed here
+ERROR 4187 (HY000): OUT or INOUT argument 3 for function add_func3 is not allowed here
 
 DELIMITER $$
 CREATE FUNCTION add_func4(IN a INT, IN b INT, d INT) RETURNS INT
@@ -201,12 +206,15 @@ Quantifiers are not available.
 From Community Server (CS) 12.0 / Enterprise Server (ES) 11.8:
 {% endhint %}
 
-A cursor can be returned, like this:
+A cursor can be returned, like this (in [Oracle mode](../../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md)):
 
 ```sql
 CREATE TABLE t1 (a INT);
 INSERT INTO t1 VALUES (10),(20);
- 
+
+SET sql_mode=ORACLE;
+DELIMITER /
+
 CREATE FUNCTION f1 RETURN SYS_REFCURSOR AS
   c SYS_REFCURSOR;
 BEGIN
@@ -225,9 +233,11 @@ BEGIN
     dbms_output.put_line(a);
   END LOOP;
   CLOSE c;
-  END;
+END;
 /
- 
+
+DELIMITER ;
+
 CALL p1();
 ```
 {% endtab %}

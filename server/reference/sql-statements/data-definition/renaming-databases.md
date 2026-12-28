@@ -26,7 +26,7 @@ DROP DATABASE db1;
 ```
 
 {% hint style="warning" %}
-Privileges are neither dropped for `db1`, nor are they "copied" to `db2`. Use [SHOW PRIVILEGES](../administrative-sql-statements/show/show-privileges.md) to see which privileges are related to `db1`, then [apply those privileges](../account-management-sql-statements/grant.md) to `db2`.
+Privileges are neither dropped for `db1`, nor are they "copied" to `db2`. Query the [Information Schema SCHEMA\_PRIVILEGES table](../../system-tables/information-schema/information-schema-tables/information-schema-schema_privileges-table.md), or use [SHOW GRANTS](../administrative-sql-statements/show/show-grants.md) for each account, to see which privileges are related to `db1`, then [apply those privileges](../account-management-sql-statements/grant.md) to `db2`.
 {% endhint %}
 
 ## Renaming Databases Manually
@@ -190,7 +190,7 @@ diff PROD_row_counts.txt TEST_row_counts.txt && echo "Row counts match"
 Once you have confirmed everything looks good, you can drop the old `PROD` database. Dropping `PROD` also removes the views, routines, and events that remain in it.
 
 {% hint style="warning" %}
-Privileges are neither dropped for `PROD`, nor are they "copied" to `TEST`. Use [SHOW PRIVILEGES](../administrative-sql-statements/show/show-privileges.md) to see which privileges are related to `PROD`, then [apply those privileges](../account-management-sql-statements/grant.md) to `TEST`.
+Privileges are neither dropped for `PROD`, nor are they "copied" to `TEST`. Query the [Information Schema SCHEMA\_PRIVILEGES table](../../system-tables/information-schema/information-schema-tables/information-schema-schema_privileges-table.md), or use [SHOW GRANTS](../administrative-sql-statements/show/show-grants.md) for each account, to see which privileges are related to `PROD`, then [apply those privileges](../account-management-sql-statements/grant.md) to `TEST`.
 {% endhint %}
 {% endstep %}
 {% endstepper %}

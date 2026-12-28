@@ -34,18 +34,18 @@ alter_specification:
   | ADD [CONSTRAINT [symbol]]
         UNIQUE [INDEX|KEY] [IF NOT EXISTS] [index_name]
         [index_type] (index_col_name,...) [index_option] ...
-  | ADD FULLTEXT [INDEX|KEY] [IF NOT EXISTS [index_name]
+  | ADD FULLTEXT [INDEX|KEY] [IF NOT EXISTS] [index_name]
         (index_col_name,...) [index_option] ...
-  | ADD SPATIAL [INDEX|KEY] [IF NOT EXISTS [index_name]
+  | ADD SPATIAL [INDEX|KEY] [IF NOT EXISTS] [index_name]
         (index_col_name,...) [index_option] ...
-  | ADD VECTOR [INDEX|KEY] [IF NOT EXISTS [index_name]
+  | ADD VECTOR [INDEX|KEY] [IF NOT EXISTS] [index_name]
         (index_col_name,...) [index_option] ...
   | ADD [CONSTRAINT [symbol]]
         FOREIGN KEY [IF NOT EXISTS] [index_name] (index_col_name,...)
         reference_definition
   | ADD PERIOD FOR [time_period_name|SYSTEM_TIME] (start_column_name, end_column_name)
-  | ALTER [COLUMN] col_name SET DEFAULT literal | (expression)
-  | ALTER [COLUMN] col_name DROP DEFAULT
+  | ALTER [COLUMN] [IF EXISTS] col_name SET DEFAULT literal | (expression)
+  | ALTER [COLUMN] [IF EXISTS] col_name DROP DEFAULT
   | ALTER {INDEX|KEY} [IF EXISTS] index_name [NOT] IGNORED
   | CHANGE [COLUMN] [IF EXISTS] old_col_name new_col_name column_definition
         [FIRST|AFTER col_name]
@@ -61,7 +61,7 @@ alter_specification:
   | RENAME [TO] new_tbl_name
   | ORDER BY col_name [, col_name] ...
   | RENAME COLUMN [IF EXISTS] old_col_name TO new_col_name
-  | RENAME {INDEX|KEY} old_index_name TO new_index_name
+  | RENAME {INDEX|KEY} [IF EXISTS] old_index_name TO new_index_name
   | CONVERT TO CHARACTER SET charset_name [COLLATE collation_name]
   | [DEFAULT] CHARACTER SET [=] charset_name
   | [DEFAULT] COLLATE [=] collation_name
@@ -71,7 +71,7 @@ alter_specification:
   | LOCK [=] {DEFAULT|NONE|SHARED|EXCLUSIVE}
   | FORCE
   | partition_options
-  | CONVERT TABLE normal_table TO partition_definition [{WITH | WITHOUT} VALIDATION]
+  | CONVERT TABLE normal_table TO PARTITION partition_definition [{WITH | WITHOUT} VALIDATION]
   | CONVERT PARTITION partition_name TO TABLE tbl_name
   | ADD PARTITION [IF NOT EXISTS] (partition_definition)
   | DROP PARTITION [IF EXISTS] partition_names
@@ -100,13 +100,9 @@ index_option:
   | WITH PARSER parser_name
   | VISIBLE
   | COMMENT 'string'
-  | CLUSTERING={YES | NO}
   | { IGNORED | NOT IGNORED }
   | DISTANCE={EUCLIDEAN | COSINE}
   | M=number
-
-  table_option [[,] table_option] ...
-
 ```
 
 ![This Railroad diagram is described in the preceding BNF diagram](../../../../../.gitbook/assets/alter-table-railroad.svg)
@@ -126,6 +122,11 @@ When an index is created, the storage engine may use a configurable buffer in th
 ## Privileges
 
 Executing the `ALTER TABLE` statement generally requires at least the [ALTER](../../../account-management-sql-statements/grant.md#table-privileges) privilege for the table or the database. If you are renaming a table, this also requires the [DROP](../../../account-management-sql-statements/grant.md#table-privileges), [CREATE](../../../account-management-sql-statements/grant.md#table-privileges) and [INSERT](../../../account-management-sql-statements/grant.md#table-privileges) privileges for the table or the database.
+
+From MariaDB 11.4.11, 11.8.7, 12.3.2, and 13.0.1, these partition operations need different privileges:
+
+* `DROP PARTITION` and `CONVERT PARTITION ... TO TABLE` require only the `DROP` privilege.
+* `CONVERT TABLE ... TO PARTITION` requires both the `ALTER` and the `DROP` privilege.
 
 ## Online DDL
 
@@ -152,6 +153,7 @@ The `IF EXISTS` and `IF NOT EXISTS` clauses are available for the following clau
 ```sql
 ADD COLUMN       [IF NOT EXISTS]
 ADD INDEX        [IF NOT EXISTS]
+ADD PRIMARY KEY  [IF NOT EXISTS]
 ADD FOREIGN KEY  [IF NOT EXISTS]
 ADD PARTITION    [IF NOT EXISTS]
 CREATE INDEX     [IF NOT EXISTS]
@@ -161,7 +163,11 @@ DROP FOREIGN KEY [IF EXISTS]
 DROP PARTITION   [IF EXISTS]
 CHANGE COLUMN    [IF EXISTS]
 MODIFY COLUMN    [IF EXISTS]
-DROP INDEX       [IF EXISTS]
+ALTER COLUMN     [IF EXISTS]
+ALTER INDEX      [IF EXISTS]
+RENAME COLUMN    [IF EXISTS]
+RENAME INDEX     [IF EXISTS]
+DROP CONSTRAINT  [IF EXISTS]
 ```
 
 When `IF EXISTS` and `IF NOT EXISTS` are used in clauses, queries will not report errors when the condition is triggered for that clause. A warning with the same message text will be issued and the `ALTER` will move on to the next clause in the statement (or end if finished).
@@ -220,14 +226,14 @@ See also [Instant ADD COLUMN for InnoDB](../../../../../server-usage/storage-eng
 Drops the column from the table. If you are using `IF EXISTS` you will not get an error if the column didn't exist. If the column is part of any index, the column will be dropped from them, except if you add a new column with identical name at the same time. The index will be dropped if all columns from the index were dropped. If the column was used in a view or trigger, you will get an error next time the view or trigger is accessed. Dropping a column that is part of a multi-column `UNIQUE` constraint is not permitted. For example:
 
 ```sql
-CREATE TABLE a (
+CREATE TABLE x (
   a int,
   b int,
   primary key (a,b)
 );
 
 ALTER TABLE x DROP COLUMN a;
-[42000][1072] Key column 'A' doesn't exist in table
+ERROR 1072 (42000): Key column 'a' doesn't exist in table
 ```
 
 The reason is that dropping column `a` would result in the new constraint that all values in column `b` be unique. In order to drop the column, an explicit `DROP PRIMARY KEY` and `ADD PRIMARY KEY` would be required.
@@ -241,7 +247,7 @@ MariaDB supports instant DROP COLUMN. DROP COLUMN of an indexed column would imp
 Allows you to modify the type of a column. The column will be at the same place as the original column and all indexes on the column will be kept. Note that when modifying column, you should specify all attributes for the new column.
 
 ```sql
-CREATE TABLE t1 (a INT UNSIGNED AUTO_INCREMENT, PRIMARY KEY((a));
+CREATE TABLE t1 (a INT UNSIGNED AUTO_INCREMENT, PRIMARY KEY(a));
 ALTER TABLE t1 MODIFY a BIGINT UNSIGNED AUTO_INCREMENT;
 ```
 
@@ -293,7 +299,7 @@ Adds a foreign key. For `FOREIGN KEY` indexes, a reference definition must be pr
 
 First, you have to specify the name of the target (parent) table and a column or a column list which must be indexed and whose values must match to the foreign key's values. The `MATCH` clause is accepted to improve the compatibility with other DBMS's, but has no meaning in MariaDB. The `ON DELETE` and `ON UPDATE` clauses specify what must be done when a `DELETE` (or a `REPLACE`) statements attempts to delete a referenced row from the parent table, and when an `UPDATE` statement attempts to modify the referenced foreign key columns in a parent table row, respectively. The following options are allowed:
 
-* `RESTRICT`: The delete/update operation is not performed. The statement terminates with a 1451 error (SQLSTATE '2300').
+* `RESTRICT`: The delete/update operation is not performed. The statement terminates with a 1451 error (SQLSTATE '23000').
 * `NO ACTION`: Synonym for `RESTRICT`.
 * `CASCADE`: The delete/update operation is performed in both tables.
 * `SET NULL`: The update or delete goes ahead in the parent table, and the corresponding foreign key fields in the child table are set to `NULL`. (They must not be defined as `NOT NULL` for this to succeed).
@@ -427,7 +433,7 @@ WHERE TABLE_NAME = 't';
 To remove a constraint from the table, issue an `ALTER TABLE...DROP CONSTRAINT` statement:
 
 ```sql
-ALTER TABLE t DROP CONSTRAINT is_unique;
+ALTER TABLE t DROP CONSTRAINT check_equals;
 ```
 
 ### ADD SYSTEM VERSIONING
@@ -621,7 +627,7 @@ See [InnoDB Online DDL Overview: ALGORITHM](../../../../../server-usage/storage-
 
 The default behavior, which occurs if `ALGORITHM=DEFAULT` is specified, or if `ALGORITHM` is not specified at all, usually only makes a copy if the operation doesn't support being done in-place at all. In this case, the most efficient available algorithm will usually be used.
 
-The [old\_alter\_table](../../../../../server-management/variables-and-modes/server-system-variables.md#old_alter_table) system variable is deprecated. Instead, the [alter\_algorithm](../../../../../server-management/variables-and-modes/server-system-variables.md#alter_algorithm) system variable defines the default algorithm for `ALTER TABLE` operations. This was removed in [MariaDB 11.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/what-is-mariadb-115) for the following reasons:
+Before MariaDB 11.5, the [alter\_algorithm](../../../../../server-management/variables-and-modes/server-system-variables.md#alter_algorithm) system variable defines the default algorithm for `ALTER TABLE` operations. It replaced the [old\_alter\_table](../../../../../server-management/variables-and-modes/server-system-variables.md#old_alter_table) system variable, which was removed in MariaDB 11.2. From [MariaDB 11.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.5/what-is-mariadb-115), `alter_algorithm` is deprecated and ignored, for the following reasons:
 
 * alter\_algorithm was introduced as a replacement for the old\_alter\_table that was used to force the usage of the original alter table algorithm (copy) in cases where the new alter algorithm did not work. The new option was added as a way to force the usage of a specific algorithm when it should instead have made it possible to disable algorithms that would not work for some reason.
 * alter\_algorithm introduced some cases where ALTER TABLE would not work without specifying the ALGORITHM=XXX option together with ALTER TABLE.
@@ -740,7 +746,7 @@ See [CREATE TABLE](../../create/create-table.md#index-options) page for meaning 
 
 ## Progress Reporting
 
-MariaDB provides progress reporting for `ALTER TABLE` statement for clients that support the new progress reporting protocol. For example, if you were using the [mariadb](../../../../../clients-and-utilities/mariadb-client/mariadb-command-line-client.md) client, then the progress report might look like this::
+MariaDB provides progress reporting for `ALTER TABLE` statement for clients that support the new progress reporting protocol. For example, if you were using the [mariadb](../../../../../clients-and-utilities/mariadb-client/mariadb-command-line-client.md) client, then the progress report might look like this:
 
 ```sql
 ALTER TABLE test ENGINE=Aria;

@@ -47,7 +47,7 @@ SHOW warnings enabled.
 
 DROP DATABASE IF EXISTS bufg;
 Query OK, 0 rows affected, 1 warning (0.00 sec)
-Note (Code 1008): Can't DROP DATABASE 'bufg'; DATABASE doesn't exist
+Note (Code 1008): Can't drop database 'bufg'; database doesn't exist
 ```
 
 ## See Also
