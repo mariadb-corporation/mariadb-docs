@@ -328,6 +328,23 @@ var myTable = await Client.Tables.GetTableAsync("MY_TABLE");
 ```
 {% endcode %}
 
+### Column Names
+
+Column names follow the same identifier rules as SQL: an unquoted name is converted to upper case, so `["name"]` addresses the `NAME` column. To address a case-sensitive column, include the double quotes in the string itself, and write a double quote inside the name as two double quotes.
+
+{% code title=".NET" %}
+```csharp
+// Table: CREATE TABLE T (ID INT PRIMARY KEY, "myCol" VARCHAR)
+IIgniteTuple tuple = new IgniteTuple
+{
+  ["id"] = 1,            // The ID column.
+  ["\"myCol\""] = "abc"  // The case-sensitive myCol column.
+};
+```
+{% endcode %}
+
+The same rules apply to `IIgniteTuple.GetOrdinal`, to tuple equality, and to the dictionary that `KeyValueBinaryView.GetAllAsync` returns.
+
 ### Basic Table Operations
 
 Once you've got a table you need to get a specific view to choose how you want to operate table records.
