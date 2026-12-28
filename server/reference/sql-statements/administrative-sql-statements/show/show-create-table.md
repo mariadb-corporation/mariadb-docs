@@ -26,7 +26,7 @@ Note that `SHOW CREATE TABLE` is not meant to provide metadata about a table. It
 
 MariaDB permits [TEXT](../../../data-types/string-data-types/text.md) and [BLOB](../../../data-types/string-data-types/blob.md) data types to be assigned a [DEFAULT](../../data-definition/create/create-table.md#default-column-option) value. As a result, `SHOW CREATE TABLE` will append a `DEFAULT NULL` to nullable TEXT or BLOB fields if no specific default is provided.
 
-Numbers are quoted in the `DEFAULT` clause in `SHOW CREATE` statement.
+Numbers are not quoted in the `DEFAULT` clause.
 
 ### Index Order
 
@@ -39,6 +39,7 @@ Indexes are sorted and displayed in the following order, which may differ from t
 * LONG UNIQUE keys
 * Normal keys
 * Fulltext keys
+* Vector keys
 
 See sql/sql\_table.cc for details.
 
@@ -52,7 +53,7 @@ Create Table: CREATE TABLE `t` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `s` char(60) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 With [sql\_quote\_show\_create](../../../../server-management/variables-and-modes/server-system-variables.md#sql_quote_show_create) off:
@@ -65,7 +66,7 @@ Create Table: CREATE TABLE t (
   id int(11) NOT NULL AUTO_INCREMENT,
   s char(60) DEFAULT NULL,
   PRIMARY KEY (id)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 ```
 
 [SQL\_MODE](../../../../server-management/variables-and-modes/sql_mode.md) impacting the output:
@@ -92,7 +93,7 @@ Create Table: CREATE TABLE `t1` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `msg` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci
 
 SET SQL_MODE=ORACLE;
 
@@ -103,6 +104,7 @@ Create Table: CREATE TABLE "t1" (
   "id" int(11) NOT NULL,
   "msg" varchar(100) DEFAULT NULL,
   PRIMARY KEY ("id")
+)
 ```
 
 ## See Also

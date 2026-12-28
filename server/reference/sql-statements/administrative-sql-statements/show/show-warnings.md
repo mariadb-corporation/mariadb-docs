@@ -9,8 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW WARNINGS [LIMIT [offset,] row_count]
-SHOW ERRORS [LIMIT row_count OFFSET offset]
+SHOW WARNINGS [LIMIT {[offset,] row_count | row_count OFFSET offset}]
 SHOW COUNT(*) WARNINGS
 ```
 
@@ -95,8 +94,8 @@ SHOW WARNINGS;
 | Level | Code | Message                                 |
 +-------+------+-----------------------------------------+
 | Error | 1146 | Table 'test.not_existing' doesn't exist |
-| Note  | 4091 | At line 6 in test.p1                    |
-| Note  | 4091 | At line 4 in test.p2                    |
+| Note  | 4094 | At line 4 in test.p1                    |
+| Note  | 4094 | At line 3 in test.p2                    |
 +-------+------+-----------------------------------------+
 ```
 

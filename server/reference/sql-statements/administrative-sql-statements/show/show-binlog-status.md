@@ -10,12 +10,14 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW [MASTER | BINLOG] STATUS
+SHOW {MASTER | BINLOG | BINARY LOG} STATUS
 ```
 
 ## Description
 
 Provides status information about the [binary log](../../../../server-management/server-monitoring-logs/binary-log/) files of the primary.
+
+`SHOW BINARY LOG STATUS` is available from MariaDB 11.8.9, 12.3.3, and 13.0.2.
 
 This statement requires the [BINLOG MONITOR](../../account-management-sql-statements/grant.md#binlog-monitor) privilege.
 

@@ -26,10 +26,7 @@ CREATE USER foo4@test require cipher 'text'
 
 SHOW CREATE USER foo4@test\G
 *************************** 1. row ***************************
-CREATE USER 'foo4'@'test' 
-  REQUIRE ISSUER 'foo_issuer' 
-  SUBJECT 'foo_subject' 
-  CIPHER 'text'
+CREATE USER for foo4@test: CREATE USER `foo4`@`test` REQUIRE ISSUER 'foo_issuer' SUBJECT 'foo_subject' CIPHER 'text'
 ```
 
 [User Password Expiry](../../../../security/user-account-management/user-password-expiry.md):
@@ -41,7 +38,7 @@ SHOW CREATE USER 'monty'@'localhost';
 +------------------------------------------------------------------+
 | CREATE USER for monty@localhost                                  |
 +------------------------------------------------------------------+
-| CREATE USER 'monty'@'localhost' PASSWORD EXPIRE INTERVAL 120 DAY |
+| CREATE USER `monty`@`localhost` PASSWORD EXPIRE INTERVAL 120 DAY |
 +------------------------------------------------------------------+
 ```
 

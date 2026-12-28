@@ -24,15 +24,15 @@ System variable information can also be obtained using the [mariadb-admin variab
 With the `GLOBAL` modifier, `SHOW VARIABLES` displays the values that are used for new connections to MariaDB. With `SESSION`, it displays the values that are in effect for the current connection. If no modifier is present, the default is `SESSION`. `LOCAL` is a synonym for `SESSION`. With a `LIKE` clause, the statement displays only rows for those variables with names that match the pattern. To obtain the row for a specific variable, use a `LIKE` clause as shown:
 
 ```sql
-SHOW VARIABLES LIKE 'maria_group_commit';
-SHOW SESSION VARIABLES LIKE 'maria_group_commit';
+SHOW VARIABLES LIKE 'aria_group_commit';
+SHOW SESSION VARIABLES LIKE 'aria_group_commit';
 ```
 
 To get a list of variables whose name match a pattern, use the "`%`" wildcard character in a `LIKE` clause:
 
 ```sql
-SHOW VARIABLES LIKE '%maria%';
-SHOW GLOBAL VARIABLES LIKE '%maria%';
+SHOW VARIABLES LIKE '%aria%';
+SHOW GLOBAL VARIABLES LIKE '%aria%';
 ```
 
 Wildcard characters can be used in any position within the pattern to be matched. Strictly speaking, because "`_`" is a wildcard that matches any single character, you should escape it as "`\_`" to match it literally. In practice, this is rarely necessary.

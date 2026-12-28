@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW OPEN TABLES [FROM db_name]
+SHOW OPEN TABLES [{FROM | IN} db_name]
     [LIKE 'pattern' | WHERE expr]
 ```
 
@@ -19,7 +19,7 @@ SHOW OPEN TABLES [FROM db_name]
 
 The `FROM` and `LIKE` clauses may be used.
 
-The `FROM` clause, if present, restricts the tables shown to those present in the`db_name` database.
+The `FROM` clause, if present, restricts the tables shown to those present in the `db_name` database.
 
 The `LIKE` clause, if present on its own, indicates which table names to match. The `WHERE` and `LIKE` clauses can be given to select rows using more general conditions, as discussed in [Extended SHOW](extended-show.md).
 
@@ -28,7 +28,7 @@ The following information is returned:
 | Column       | Description                                                                         |
 | ------------ | ----------------------------------------------------------------------------------- |
 | Database     | Database name.                                                                      |
-| Name         | Table name.                                                                         |
+| Table        | Table name.                                                                         |
 | In\_use      | Number of table instances being used.                                               |
 | Name\_locked | 1 if the table is name-locked, e.g. if it is being dropped or renamed, otherwise 0. |
 

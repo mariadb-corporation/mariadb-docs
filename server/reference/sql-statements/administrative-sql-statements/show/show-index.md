@@ -10,7 +10,7 @@ description: >-
 
 ```bnf
 SHOW {INDEX | INDEXES | KEYS} 
- FROM tbl_name [FROM db_name]
+ {FROM | IN} tbl_name [{FROM | IN} db_name]
  [WHERE expr]
 ```
 
@@ -46,17 +46,17 @@ The following fields are returned by `SHOW INDEX`.
 | Key\_name      | Index name. The primary key is always named PRIMARY.                                                                                                                                                                                                                                     |
 | Seq\_in\_index | The column's sequence in the index, beginning with 1.                                                                                                                                                                                                                                    |
 | Column\_name   | Column name.                                                                                                                                                                                                                                                                             |
-| Collation      | Either A, if the column is sorted in ascending order in the index, or NULL if it's not sorted.                                                                                                                                                                                           |
+| Collation      | A if the column is sorted in ascending order in the index, D if it's sorted in descending order, or NULL if it's not sorted.                                                                                                                                                                                           |
 | Cardinality    | Estimated number of unique values in the index. The cardinality statistics are calculated at various times, and can help the optimizer make improved decisions.                                                                                                                          |
 | Sub\_part      | NULL if the entire column is included in the index, or the number of included characters if not.                                                                                                                                                                                         |
 | Packed         | NULL if the index is not packed, otherwise how the index is packed.                                                                                                                                                                                                                      |
-| Null           | NULL if NULL values are permitted in the column, an empty string if NULLs are not permitted.                                                                                                                                                                                             |
-| Index\_type    | The index type, which can be BTREE, FULLTEXT, HASH or RTREE. See [Storage Engine Index Types](../../../../ha-and-performance/optimization-and-tuning/optimization-and-indexes/storage-engine-index-types.md).                                                                            |
+| Null           | YES if NULL values are permitted in the column, an empty string if NULLs are not permitted.                                                                                                                                                                                             |
+| Index\_type    | The index type, which can be BTREE, FULLTEXT, HASH, RTREE, or VECTOR. See [Storage Engine Index Types](../../../../ha-and-performance/optimization-and-tuning/optimization-and-indexes/storage-engine-index-types.md).                                                                            |
 | Comment        | Other information, such as whether the index is disabled.                                                                                                                                                                                                                                |
 | Index\_comment | Contents of the COMMENT attribute when the index was created.                                                                                                                                                                                                                            |
 | Ignored        | Whether or not an index will be ignored by the optimizer. See [Ignored Indexes](../../../../ha-and-performance/optimization-and-tuning/optimization-and-indexes/ignored-indexes.md). From [MariaDB 10.6.0](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.6/10.6.0). |
 
-The `WHERE` and `LIKE` clauses can be given to select rows using more general conditions, as discussed in [Extended SHOW](extended-show.md).
+The `WHERE` clause can be given to select rows using more general conditions, as discussed in [Extended SHOW](extended-show.md).
 
 ## Examples
 

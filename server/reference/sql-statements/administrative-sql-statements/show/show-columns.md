@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW [FULL] {COLUMNS | FIELDS} FROM tbl_name [FROM db_name]
+SHOW [FULL] {COLUMNS | FIELDS} {FROM | IN} tbl_name [{FROM | IN} db_name]
     [LIKE 'pattern' | WHERE expr]
 ```
 
@@ -55,12 +55,14 @@ The **Default** field indicates the default value that is assigned to the column
 
 The **Extra** field contains any additional information that is available about a given column.
 
-| Value                        | Description                                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| AUTO\_INCREMENT              | The column was created with the AUTO\_INCREMENT keyword.                             |
-| PERSISTENT                   | The column was created with the PERSISTENT keyword.                                  |
-| VIRTUAL                      | The column was created with the VIRTUAL keyword.                                     |
-| on update CURRENT\_TIMESTAMP | The column is a TIMESTAMP column that is automatically updated on INSERT and UPDATE. |
+| Value | Description |
+| --- | --- |
+| auto\_increment | The column was created with the `AUTO_INCREMENT` keyword. |
+| STORED GENERATED | The column is a [generated column](../../data-definition/create/generated-columns.md) that was created with the `PERSISTENT` or `STORED` keyword. |
+| VIRTUAL GENERATED | The column is a [generated column](../../data-definition/create/generated-columns.md) that was created with the `VIRTUAL` keyword, or with neither keyword. |
+| on update current\_timestamp() | The column is a `TIMESTAMP` or `DATETIME` column that is automatically updated when the row is changed by an `UPDATE`. |
+| INVISIBLE | The column is an [invisible column](../../data-definition/create/invisible-columns.md). |
+| WITHOUT SYSTEM VERSIONING | The column is excluded from [system versioning](../../../sql-structure/temporal-tables/system-versioned-tables.md). |
 
 **Privileges** indicates the privileges you have for the column. This value is displayed only if you use the `FULL` keyword.
 

@@ -9,12 +9,12 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW CREATE {DATABASE | SCHEMA} db_name
+SHOW CREATE {DATABASE | SCHEMA} [IF NOT EXISTS] db_name
 ```
 
 ## Description
 
-Shows the [CREATE DATABASE](../../data-definition/create/create-database.md) statement that creates the given database. `SHOW CREATE SCHEMA` is a synonym for `SHOW CREATE DATABASE`. `SHOW CREATE DATABASE` quotes database names according to the value of the [sql\_quote\_show\_create](../../../../server-management/variables-and-modes/server-system-variables.md#sql_quote_show_create) server system variable.
+Shows the [CREATE DATABASE](../../data-definition/create/create-database.md) statement that creates the given database. `SHOW CREATE SCHEMA` is a synonym for `SHOW CREATE DATABASE`. With the `IF NOT EXISTS` clause, the displayed statement includes that clause, too. `SHOW CREATE DATABASE` quotes database names according to the value of the [sql\_quote\_show\_create](../../../../server-management/variables-and-modes/server-system-variables.md#sql_quote_show_create) server system variable.
 
 ## Examples
 

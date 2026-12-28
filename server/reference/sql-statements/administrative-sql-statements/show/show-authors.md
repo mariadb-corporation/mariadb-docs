@@ -14,7 +14,7 @@ SHOW AUTHORS
 
 ## Description
 
-The `SHOW AUTHORS` statement displays information about the people who work on MariaDB. For each author, it displays Name, Location, and Comment values. All columns are encoded as latin1.
+The `SHOW AUTHORS` statement displays information about the people who work on MariaDB. For each author, it displays Name, Location, and Comment values. All columns are encoded as `utf8mb3`.
 
 These include:
 

@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW ENGINE [engine-name] {STATUS | MUTEX}
+SHOW ENGINE {engine_name | ALL} {STATUS | MUTEX | LOGS}
 ```
 
 ## Description

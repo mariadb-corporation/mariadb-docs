@@ -75,7 +75,7 @@ The output can be only produced if the target connection is _currently_ running 
 
 ```sql
 SHOW EXPLAIN FOR 2;
-ERROR 1932 (HY000): Target is not running an EXPLAINable command
+ERROR 1933 (HY000): Target is not executing an operation with a query plan
 ```
 
 You will get this error when:

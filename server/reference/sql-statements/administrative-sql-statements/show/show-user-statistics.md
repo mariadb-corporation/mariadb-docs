@@ -23,30 +23,36 @@ The [userstat](../../../../ha-and-performance/optimization-and-tuning/query-opti
 ```sql
 SHOW USER_STATISTICS\G
 *************************** 1. row ***************************
-                  User: root
-     Total_connections: 1
-Concurrent_connections: 0
-        Connected_time: 3297
-             Busy_time: 0.14113400000000006
-              Cpu_time: 0.017637000000000003
-        Bytes_received: 969
-            Bytes_sent: 22355
-  Binlog_bytes_written: 0
-             Rows_read: 10
-             Rows_sent: 67
-          Rows_deleted: 0
-         Rows_inserted: 0
-          Rows_updated: 0
-       Select_commands: 7
-       Update_commands: 0
-        Other_commands: 0
-   Commit_transactions: 1
- Rollback_transactions: 0
-    Denied_connections: 0
-      Lost_connections: 0
-         Access_denied: 0
-         Empty_queries: 7
+                       User: root
+          Total_connections: 1
+     Concurrent_connections: 0
+             Connected_time: 3297
+                  Busy_time: 0.14113400000000006
+                   Cpu_time: 0.017637000000000003
+             Bytes_received: 969
+                 Bytes_sent: 22355
+       Binlog_bytes_written: 0
+                  Rows_read: 10
+                  Rows_sent: 67
+               Rows_deleted: 0
+              Rows_inserted: 0
+               Rows_updated: 0
+              Key_read_hits: 0
+            Key_read_misses: 0
+            Select_commands: 7
+            Update_commands: 0
+             Other_commands: 0
+        Commit_transactions: 1
+      Rollback_transactions: 0
+         Denied_connections: 0
+           Lost_connections: 0
+              Access_denied: 0
+              Empty_queries: 7
+      Total_ssl_connections: 0
+Max_statement_time_exceeded: 0
 ```
+
+`Key_read_hits` and `Key_read_misses` are available from MariaDB 11.5.
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 
