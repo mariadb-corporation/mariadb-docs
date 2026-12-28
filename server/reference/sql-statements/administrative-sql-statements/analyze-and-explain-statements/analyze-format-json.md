@@ -22,6 +22,7 @@ The most important data not available in the regular tabular `ANALYZE` statement
 
 * `r_loops` field. This shows how many times the node was executed. Most query plan elements have this field.
 * `r_total_time_ms` field. It shows how much time in total, in milliseconds, was spent executing this node. If the node has subnodes, their execution time is included.
+  * At the level of an individual table, the time is split into two fields instead: `r_table_time_ms` is the time spent reading the table, and `r_other_time_ms` is the time spent on other work for that table, such as checking the condition.
   * For UPDATE and DELETE statements, top-level `query_block.r_total_time_ms` does include the time to make row deletions/updates but does NOT include the time to commit the changes.
 * `r_buffer_size` field. Query plan nodes that make use of buffers report the size of buffer that was used.
 
@@ -51,7 +52,7 @@ Only non-zero members are printed.
 * `pages_accessed` is the total number of buffer pool pages accessed when reading this table.
 * `pages_updated` is the total number of buffer pool pages that were modified during the execution of the statement.
 * `pages_read_count` is the number of pages that InnoDB had to read from disk for this table. If the query touches "hot" data in the InnoDB buffer pool, this value will be 0 and not present.
-* `pages_prefetch_read_count` Number of pages for which read-ahead was initiated. Not all such pages will necessarily be accessed.
+* `pages_prefetch_read_count` is the number of pages for which read-ahead was initiated. Not all such pages will necessarily be accessed. This member is available from MariaDB 10.6.19, 10.11.9, 11.1.6, 11.2.5, and 11.4.3 ([MDEV-34190](https://jira.mariadb.org/browse/MDEV-34190)).
 * `pages_read_time_ms` is the total time spent reading the table.
 * `old_rows_read` is the number of old row versions that InnoDB had to read. Old row version is the version of the row that is not visible to this transaction.
 * `r_ahi_stats` reports how the InnoDB [adaptive hash index](../../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_adaptive_hash_index) (AHI) was used by this statement. The object is printed only if at least one of its members is non-zero, and only non-zero members are printed. See [below](#adaptive-hash-index-statistics).

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="813" height="141">
+<svg xmlns="http://www.w3.org/2000/svg" width="895" height="229">
    <defs>
       <style type="text/css">
     @namespace "http://www.w3.org/2000/svg";
@@ -33,125 +33,164 @@
    <g transform="translate(8 8)">
    <polygon points="9 17 1 13 1 21"/>
    <polygon points="17 17 9 13 9 21"/>
-   <rect x="71" y="3" width="152" height="32" rx="10"/>
-   <rect x="69"
+   <rect x="31" y="3" width="62" height="32" rx="10"/>
+   <rect x="29"
+         y="1"
+         width="62"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="39" y="21">UNTIL</text>
+   <rect x="153" y="3" width="152" height="32" rx="10"/>
+   <rect x="151"
          y="1"
          width="152"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="79" y="21">MASTER_LOG_FILE</text>
-   <rect x="243" y="3" width="30" height="32" rx="10"/>
-   <rect x="241"
+   <text class="terminal" x="161" y="21">MASTER_LOG_FILE</text>
+   <rect x="325" y="3" width="30" height="32" rx="10"/>
+   <rect x="323"
          y="1"
          width="30"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="251" y="21">=</text>
+   <text class="terminal" x="333" y="21">=</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#log_name"
       xlink:title="log_name">
-      <rect x="293" y="3" width="82" height="32"/>
-      <rect x="291" y="1" width="82" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="301" y="21">log_name</text>
+      <rect x="375" y="3" width="82" height="32"/>
+      <rect x="373" y="1" width="82" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="383" y="21">log_name</text>
    </a>
-   <rect x="395" y="3" width="24" height="32" rx="10"/>
-   <rect x="393"
+   <rect x="477" y="3" width="24" height="32" rx="10"/>
+   <rect x="475"
          y="1"
          width="24"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="403" y="21">,</text>
-   <rect x="439" y="3" width="150" height="32" rx="10"/>
-   <rect x="437"
+   <text class="terminal" x="485" y="21">,</text>
+   <rect x="521" y="3" width="150" height="32" rx="10"/>
+   <rect x="519"
          y="1"
          width="150"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="447" y="21">MASTER_LOG_POS</text>
-   <rect x="71" y="47" width="140" height="32" rx="10"/>
-   <rect x="69"
+   <text class="terminal" x="529" y="21">MASTER_LOG_POS</text>
+   <rect x="153" y="47" width="140" height="32" rx="10"/>
+   <rect x="151"
          y="45"
          width="140"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="79" y="65">RELAY_LOG_FILE</text>
-   <rect x="231" y="47" width="30" height="32" rx="10"/>
-   <rect x="229"
+   <text class="terminal" x="161" y="65">RELAY_LOG_FILE</text>
+   <rect x="313" y="47" width="30" height="32" rx="10"/>
+   <rect x="311"
          y="45"
          width="30"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="239" y="65">=</text>
+   <text class="terminal" x="321" y="65">=</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#log_name"
       xlink:title="log_name">
-      <rect x="281" y="47" width="82" height="32"/>
-      <rect x="279" y="45" width="82" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="289" y="65">log_name</text>
+      <rect x="363" y="47" width="82" height="32"/>
+      <rect x="361" y="45" width="82" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="371" y="65">log_name</text>
    </a>
-   <rect x="383" y="47" width="24" height="32" rx="10"/>
-   <rect x="381"
+   <rect x="465" y="47" width="24" height="32" rx="10"/>
+   <rect x="463"
          y="45"
          width="24"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="391" y="65">,</text>
-   <rect x="427" y="47" width="138" height="32" rx="10"/>
-   <rect x="425"
+   <text class="terminal" x="473" y="65">,</text>
+   <rect x="509" y="47" width="138" height="32" rx="10"/>
+   <rect x="507"
          y="45"
          width="138"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="435" y="65">RELAY_LOG_POS</text>
-   <rect x="629" y="3" width="30" height="32" rx="10"/>
-   <rect x="627"
+   <text class="terminal" x="517" y="65">RELAY_LOG_POS</text>
+   <rect x="711" y="3" width="30" height="32" rx="10"/>
+   <rect x="709"
          y="1"
          width="30"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="637" y="21">=</text>
+   <text class="terminal" x="719" y="21">=</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#log_pos"
       xlink:title="log_pos">
-      <rect x="679" y="3" width="70" height="32"/>
-      <rect x="677" y="1" width="70" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="687" y="21">log_pos</text>
+      <rect x="761" y="3" width="70" height="32"/>
+      <rect x="759" y="1" width="70" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="769" y="21">log_pos</text>
    </a>
-   <rect x="51" y="91" width="156" height="32" rx="10"/>
-   <rect x="49"
+   <rect x="133" y="91" width="156" height="32" rx="10"/>
+   <rect x="131"
          y="89"
          width="156"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="59" y="109">MASTER_GTID_POS</text>
-   <rect x="227" y="91" width="30" height="32" rx="10"/>
-   <rect x="225"
+   <text class="terminal" x="141" y="109">MASTER_GTID_POS</text>
+   <rect x="309" y="91" width="30" height="32" rx="10"/>
+   <rect x="307"
          y="89"
          width="30"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="235" y="109">=</text>
+   <text class="terminal" x="317" y="109">=</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#gtid_position"
       xlink:title="gtid_position">
-      <rect x="277" y="91" width="102" height="32"/>
-      <rect x="275" y="89" width="102" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="285" y="109">gtid_position</text>
+      <rect x="359" y="91" width="102" height="32"/>
+      <rect x="357" y="89" width="102" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="367" y="109">gtid_position</text>
+   </a>
+   <rect x="153" y="135" width="162" height="32" rx="10"/>
+   <rect x="151"
+         y="133"
+         width="162"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="161" y="153">SQL_BEFORE_GTIDS</text>
+   <rect x="153" y="179" width="152" height="32" rx="10"/>
+   <rect x="151"
+         y="177"
+         width="152"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="161" y="197">SQL_AFTER_GTIDS</text>
+   <rect x="355" y="135" width="30" height="32" rx="10"/>
+   <rect x="353"
+         y="133"
+         width="30"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="363" y="153">=</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#gtid_list"
+      xlink:title="gtid_list">
+      <rect x="405" y="135" width="70" height="32"/>
+      <rect x="403" y="133" width="70" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="413" y="153">gtid_list</text>
    </a>
    <path class="line"
-         d="m17 17 h2 m40 0 h10 m152 0 h10 m0 0 h10 m30 0 h10 m0 0 h10 m82 0 h10 m0 0 h10 m24 0 h10 m0 0 h10 m150 0 h10 m-558 0 h20 m538 0 h20 m-578 0 q10 0 10 10 m558 0 q0 -10 10 -10 m-568 10 v24 m558 0 v-24 m-558 24 q0 10 10 10 m538 0 q10 0 10 -10 m-548 10 h10 m140 0 h10 m0 0 h10 m30 0 h10 m0 0 h10 m82 0 h10 m0 0 h10 m24 0 h10 m0 0 h10 m138 0 h10 m0 0 h24 m20 -44 h10 m30 0 h10 m0 0 h10 m70 0 h10 m-738 0 h20 m718 0 h20 m-758 0 q10 0 10 10 m738 0 q0 -10 10 -10 m-748 10 v68 m738 0 v-68 m-738 68 q0 10 10 10 m718 0 q10 0 10 -10 m-728 10 h10 m156 0 h10 m0 0 h10 m30 0 h10 m0 0 h10 m102 0 h10 m0 0 h370 m23 -88 h-3"/>
-   <polygon points="787 17 795 13 795 21"/>
-   <polygon points="787 17 779 13 779 21"/>
+         d="m17 17 h2 m0 0 h10 m62 0 h10 m40 0 h10 m152 0 h10 m0 0 h10 m30 0 h10 m0 0 h10 m82 0 h10 m0 0 h10 m24 0 h10 m0 0 h10 m150 0 h10 m-558 0 h20 m538 0 h20 m-578 0 q10 0 10 10 m558 0 q0 -10 10 -10 m-568 10 v24 m558 0 v-24 m-558 24 q0 10 10 10 m538 0 q10 0 10 -10 m-548 10 h10 m140 0 h10 m0 0 h10 m30 0 h10 m0 0 h10 m82 0 h10 m0 0 h10 m24 0 h10 m0 0 h10 m138 0 h10 m0 0 h24 m20 -44 h10 m30 0 h10 m0 0 h10 m70 0 h10 m-738 0 h20 m718 0 h20 m-758 0 q10 0 10 10 m738 0 q0 -10 10 -10 m-748 10 v68 m738 0 v-68 m-738 68 q0 10 10 10 m718 0 q10 0 10 -10 m-728 10 h10 m156 0 h10 m0 0 h10 m30 0 h10 m0 0 h10 m102 0 h10 m0 0 h370 m-728 -10 v20 m738 0 v-20 m-738 20 v24 m738 0 v-24 m-738 24 q0 10 10 10 m718 0 q10 0 10 -10 m-708 10 h10 m162 0 h10 m-202 0 h20 m182 0 h20 m-222 0 q10 0 10 10 m202 0 q0 -10 10 -10 m-212 10 v24 m202 0 v-24 m-202 24 q0 10 10 10 m182 0 q10 0 10 -10 m-192 10 h10 m152 0 h10 m0 0 h10 m20 -44 h10 m30 0 h10 m0 0 h10 m70 0 h10 m0 0 h356 m23 -132 h-3"/>
+   <polygon points="869 17 877 13 877 21"/>
+   <polygon points="869 17 861 13 861 21"/>
    </g>
 </svg>

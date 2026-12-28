@@ -105,13 +105,25 @@ Stops the MariaDB server process. Allows a client with the SHUTDOWN privilege to
 
 {% columns %}
 {% column %}
+{% content-ref url="use-database.md" %}
+[use-database.md](use-database.md)
+{% endcontent-ref %}
+{% endcolumn %}
+
+{% column %}
+Selects the default database for the current session. Subsequent queries execute against this database unless explicitly qualified by name.
+{% endcolumn %}
+{% endcolumns %}
+
+{% columns %}
+{% column %}
 {% content-ref url="analyze-and-explain-statements/" %}
 [analyze-and-explain-statements](analyze-and-explain-statements/)
 {% endcontent-ref %}
 {% endcolumn %}
 
 {% column %}
-Learn commands for query analysis. This section covers ANALYZE TABLE and EXPLAIN, used to view execution plans and optimize query performance.
+Learn commands for query analysis. This section covers the ANALYZE and EXPLAIN statements, used to view execution plans and optimize query performance.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -147,7 +159,7 @@ Explore commands to clear internal caches. Learn to use FLUSH to reload privileg
 {% endcolumn %}
 
 {% column %}
-Manage server plugins. This section covers INSTALL PLUGIN, UNINSTALL PLUGIN, and SHOW PLUGINS for extending server functionality.
+Manage server plugins. This section covers INSTALL PLUGIN, INSTALL SONAME, UNINSTALL PLUGIN, and UNINSTALL SONAME for extending server functionality.
 {% endcolumn %}
 {% endcolumns %}
 

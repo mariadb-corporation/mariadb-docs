@@ -9,8 +9,8 @@ description: >-
 ## Syntax
 
 ```bnf
-SET NAMES {'charset_name'
-    [COLLATE 'collation_name'] | DEFAULT}
+SET NAMES {'charset_name' | DEFAULT}
+    [COLLATE {'collation_name' | DEFAULT}]
 ```
 
 ## Description
@@ -21,7 +21,9 @@ This determines which [character set](../../../data-types/string-data-types/char
 
 `ucs2`, `utf16`, `utf16le` and `utf32` are not valid character sets for `SET NAMES`, as they cannot be used as client character sets.
 
-The collation clause is optional. If not defined (or if `DEFAULT` is specified), the [default collation for the character set](../../../data-types/string-data-types/character-sets/supported-character-sets-and-collations.md) will be used.
+`SET NAMES DEFAULT` uses the global value of [character\_set\_client](../../../../server-management/variables-and-modes/server-system-variables.md#character_set_client) as the character set.
+
+The collation clause is optional. If it is not specified (or if `COLLATE DEFAULT` is specified), the [default collation for the character set](../../../data-types/string-data-types/character-sets/supported-character-sets-and-collations.md) will be used.
 
 Quotes are optional for the character set or collation clauses.
 

@@ -11,8 +11,8 @@ layout:
   pagination:
     visible: false
 description: >-
-  Manage server plugins. This section covers INSTALL PLUGIN, UNINSTALL PLUGIN,
-  and SHOW PLUGINS for extending server functionality.
+  Manage server plugins. This section covers INSTALL PLUGIN, INSTALL SONAME,
+  UNINSTALL PLUGIN, and UNINSTALL SONAME for extending server functionality.
 ---
 
 # Plugin Statements

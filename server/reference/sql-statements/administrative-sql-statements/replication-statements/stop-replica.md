@@ -8,7 +8,8 @@ The terms _master_ and _slave_ have historically been used in replication, and M
 
 ```bnf
 STOP { SLAVE | REPLICA } ["connection_name"] [thread_type [, thread_type] ... ]
-    [FOR CHANNEL "connection_name"]
+
+STOP { SLAVE | REPLICA } [thread_type [, thread_type] ... ] FOR CHANNEL "connection_name"
 
 STOP ALL { SLAVES | REPLICAS } [thread_type [, thread_type]]
 
@@ -21,13 +22,13 @@ thread_type: IO_THREAD | SQL_THREAD
 
 ## Description
 
-Stops the replica threads. `STOP SLAVE` requires the [SUPER](../../account-management-sql-statements/grant.md#super) privilege, or the [REPLICATION SLAVE ADMIN](../../account-management-sql-statements/grant.md#replication-slave-admin) privilege.
+Stops the replica threads. `STOP SLAVE` requires the [REPLICATION SLAVE ADMIN](../../account-management-sql-statements/grant.md#replication-slave-admin) privilege. Before MariaDB 11.0, the [SUPER](../../account-management-sql-statements/grant.md#super) privilege is also sufficient.
 
-Like [START REPLICA](start-replica.md), this statement may be used with the `IO_THREAD` and`SQL_THREAD` options to name the thread or threads to be stopped. In almost all cases, one never need to use the `thread_type` options.
+Like [START REPLICA](start-replica.md), this statement may be used with the `IO_THREAD` and `SQL_THREAD` options to name the thread or threads to be stopped. In almost all cases, one never need to use the `thread_type` options.
 
 `STOP SLAVE` waits until any current replication event group affecting one or more non-transactional tables has finished executing (if there is any such replication group), or until the user issues a [KILL QUERY](../kill.md) or [KILL CONNECTION](../kill.md) statement.
 
-Note that `STOP SLAVE` doesn't delete the connection permanently. Next time you execute [START REPLICA](start-replica.md) or the MariaDB server restarts, the replica connection is restored with it's [original arguments](change-master-to.md). If you want to delete a connection, you should execute [RESET REPLICA](reset-replica.md).
+Note that `STOP SLAVE` doesn't delete the connection permanently. Next time you execute [START REPLICA](start-replica.md) or the MariaDB server restarts, the replica connection is restored with its [original arguments](change-master-to.md). If you want to delete a connection, you should execute [RESET REPLICA](reset-replica.md).
 
 #### STOP ALL REPLICAS
 

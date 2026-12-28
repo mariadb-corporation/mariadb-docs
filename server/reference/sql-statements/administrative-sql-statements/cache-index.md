@@ -9,12 +9,15 @@ description: >-
 ## Syntax
 
 ```bnf
-CACHE INDEX                      
-  tbl_index_list [, tbl_index_list] ...
-  IN key_cache_name                    
+CACHE INDEX
+  {tbl_index_list [, tbl_index_list] ... | tbl_name PARTITION ({partition_list | ALL}) [index_list]}
+  IN {key_cache_name | DEFAULT}
 
 tbl_index_list:
-  tbl_name [[INDEX|KEY] (index_name[, index_name] ...)]
+  tbl_name [index_list]
+
+index_list:
+  [INDEX|KEY] (index_name [, index_name] ...)
 ```
 
 ## Description
@@ -22,7 +25,15 @@ tbl_index_list:
 The `CACHE INDEX` statement assigns table indexes to a specific key
 cache. It is used only for [MyISAM](../../../server-usage/storage-engines/myisam-storage-engine/) tables.
 
-A default key cache exists and cannot be destroyed. To create more key caches, the [key\_buffer\_size](../../../server-usage/storage-engines/myisam-storage-engine/myisam-system-variables.md#key_buffer_size) server system variable.
+A default key cache exists and cannot be destroyed. To create another key cache, set the [key\_buffer\_size](../../../server-usage/storage-engines/myisam-storage-engine/myisam-system-variables.md#key_buffer_size) system variable for it, using the name of the new key cache as a prefix:
+
+```sql
+SET GLOBAL hot_cache.key_buffer_size = 1048576;
+```
+
+The key cache must exist before you assign indexes to it. Otherwise, `CACHE INDEX` fails with error 1284 (`Unknown key cache`). To assign indexes to the default key cache again, use `IN DEFAULT`.
+
+With the `PARTITION` clause, the statement assigns only the indexes of the listed partitions, or of all partitions with `PARTITION (ALL)`. In this form, you can specify only one table.
 
 The associations between tables indexes and key caches are lost on server restart. To recreate them automatically, it is necessary to configure caches in a [configuration file](../../../server-management/install-and-upgrade-mariadb/configuring-mariadb/configuring-mariadb-with-option-files.md) and include some `CACHE INDEX` (and optionally [LOAD INDEX](../data-manipulation/inserting-loading-data/load-data-into-tables-or-index/load-index.md)) statements in the init file.
 

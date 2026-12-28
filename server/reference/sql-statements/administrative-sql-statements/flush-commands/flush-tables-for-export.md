@@ -47,11 +47,7 @@ If a table does not exist, an error like the following will be produced:
 ERROR 1146 (42S02): Table 'test.xxx' doesn't exist
 ```
 
-If a table is a view, an error like the following will be produced:
-
-```
-ERROR 1347 (HY000): 'test.v' is not BASE TABLE
-```
+If a table is a view, no error is produced. Instead, the tables that the view uses are flushed and locked.
 
 ## Example
 

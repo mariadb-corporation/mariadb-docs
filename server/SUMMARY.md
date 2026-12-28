@@ -1358,7 +1358,7 @@
       * [PURGE BINARY LOGS](reference/sql-statements/administrative-sql-statements/purge-binary-logs.md)
       * [RESET](reference/sql-statements/administrative-sql-statements/reset.md)
       * [SHUTDOWN](reference/sql-statements/administrative-sql-statements/shutdown.md)
-      * [USE \[DATABASE\]](reference/sql-statements/administrative-sql-statements/use-database.md)
+      * [USE](reference/sql-statements/administrative-sql-statements/use-database.md)
       * [ANALYZE and EXPLAIN Statements](reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/README.md)
         * [ANALYZE FORMAT=JSON](reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/analyze-format-json.md)
         * [ANALYZE FORMAT=JSON Examples](reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/analyze-formatjson-examples.md)
