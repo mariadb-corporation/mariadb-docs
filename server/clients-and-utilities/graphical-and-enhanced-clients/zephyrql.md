@@ -19,7 +19,7 @@ Some notable features:
 * Copy tables between MariaDB, MySQL, PostgreSQL, ClickHouse, SQL Server, Firebird, and SQLite. Before the copy starts, a preview shows the type of every column and the `CREATE TABLE` statement.
 * Export a database as an SQL script, and import SQL and CSV files.
 * A log of every SQL statement that the application runs.
-* An optional MCP server for AI clients. Access is off until you turn it on for a connection, and the read-only level uses a read-only transaction.
+* An optional MCP server for AI clients. Access is off until you turn it on for a connection. On MariaDB, the read-only level uses a read-only transaction.
 
 ZephyrQL is available for Windows x64, and for Linux x64 as a preview. It is commercial software with a free 7-day trial. See the [ZephyrQL website](https://zephyrql.com/pricing/) for prices.
 
