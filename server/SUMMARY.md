@@ -922,6 +922,7 @@
     * [phpMyAdmin](clients-and-utilities/graphical-and-enhanced-clients/phpmyadmin.md)
     * [Querious](clients-and-utilities/graphical-and-enhanced-clients/querious.md)
     * [Querithm](clients-and-utilities/graphical-and-enhanced-clients/querithm.md)
+    * [Redbrix](clients-and-utilities/graphical-and-enhanced-clients/redbrix.md)
     * [SB Data Generator](clients-and-utilities/graphical-and-enhanced-clients/sb-data-generator.md)
     * [Seqora](clients-and-utilities/graphical-and-enhanced-clients/seqora.md)
     * [SQL Client](clients-and-utilities/graphical-and-enhanced-clients/sql-client.md)
