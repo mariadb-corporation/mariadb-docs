@@ -34,6 +34,7 @@ error_property_name:
   | TABLE_NAME
   | COLUMN_NAME
   | CURSOR_NAME
+  | ROW_NUMBER -- from MariaDB 10.7
 ```
 
 ## Description

@@ -34,6 +34,7 @@ error_property_name:
   | TABLE_NAME
   | COLUMN_NAME
   | CURSOR_NAME
+  | ROW_NUMBER -- from MariaDB 10.7
 ```
 
 `SIGNAL` empties the [diagnostics area](programmatic-compound-statements-diagnostics/diagnostics-area.md) and produces a custom error. This statement can be used anywhere but is generally useful when used inside a [stored program](../../../server-usage/stored-routines/). When the error is produced, it can be caught by a [HANDLER](../../sql-structure/nosql/handler/). If not, the current stored program, or the current statement, will terminate with the specified error.

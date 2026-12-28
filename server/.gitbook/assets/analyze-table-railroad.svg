@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1093" height="359">
+<svg xmlns="http://www.w3.org/2000/svg" width="1173" height="403">
    <defs>
       <style type="text/css">
     @namespace "http://www.w3.org/2000/svg";
@@ -104,87 +104,103 @@
          class="terminal"
          rx="10"/>
    <text class="terminal" x="267" y="207">ALL</text>
-   <rect x="259" y="277" width="88" height="32" rx="10"/>
+   <rect x="259" y="233" width="88" height="32" rx="10"/>
    <rect x="257"
-         y="275"
+         y="231"
          width="88"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="267" y="295">COLUMNS</text>
-   <rect x="367" y="277" width="26" height="32" rx="10"/>
-   <rect x="365"
-         y="275"
+   <text class="terminal" x="267" y="251">COLUMNS</text>
+   <rect x="387" y="233" width="44" height="32" rx="10"/>
+   <rect x="385"
+         y="231"
+         width="44"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="395" y="251">ALL</text>
+   <rect x="387" y="321" width="26" height="32" rx="10"/>
+   <rect x="385"
+         y="319"
          width="26"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="375" y="295">(</text>
+   <text class="terminal" x="395" y="339">(</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#col_name"
       xlink:title="col_name">
-      <rect x="453" y="277" width="80" height="32"/>
-      <rect x="451" y="275" width="80" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="461" y="295">col_name</text>
+      <rect x="473" y="321" width="80" height="32"/>
+      <rect x="471" y="319" width="80" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="481" y="339">col_name</text>
    </a>
-   <rect x="453" y="233" width="24" height="32" rx="10"/>
-   <rect x="451"
-         y="231"
+   <rect x="473" y="277" width="24" height="32" rx="10"/>
+   <rect x="471"
+         y="275"
          width="24"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="461" y="251">,</text>
-   <rect x="593" y="277" width="26" height="32" rx="10"/>
-   <rect x="591"
-         y="275"
+   <text class="terminal" x="481" y="295">,</text>
+   <rect x="613" y="321" width="26" height="32" rx="10"/>
+   <rect x="611"
+         y="319"
          width="26"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="601" y="295">)</text>
-   <rect x="639" y="277" width="80" height="32" rx="10"/>
-   <rect x="637"
-         y="275"
+   <text class="terminal" x="621" y="339">)</text>
+   <rect x="679" y="233" width="80" height="32" rx="10"/>
+   <rect x="677"
+         y="231"
          width="80"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="647" y="295">INDEXES</text>
-   <rect x="739" y="277" width="26" height="32" rx="10"/>
-   <rect x="737"
-         y="275"
+   <text class="terminal" x="687" y="251">INDEXES</text>
+   <rect x="799" y="233" width="44" height="32" rx="10"/>
+   <rect x="797"
+         y="231"
+         width="44"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="807" y="251">ALL</text>
+   <rect x="799" y="321" width="26" height="32" rx="10"/>
+   <rect x="797"
+         y="319"
          width="26"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="747" y="295">(</text>
+   <text class="terminal" x="807" y="339">(</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#index_name"
       xlink:title="index_name">
-      <rect x="825" y="277" width="98" height="32"/>
-      <rect x="823" y="275" width="98" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="833" y="295">index_name</text>
+      <rect x="885" y="321" width="98" height="32"/>
+      <rect x="883" y="319" width="98" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="893" y="339">index_name</text>
    </a>
-   <rect x="825" y="233" width="24" height="32" rx="10"/>
-   <rect x="823"
-         y="231"
+   <rect x="885" y="277" width="24" height="32" rx="10"/>
+   <rect x="883"
+         y="275"
          width="24"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="833" y="251">,</text>
-   <rect x="983" y="277" width="26" height="32" rx="10"/>
-   <rect x="981"
-         y="275"
+   <text class="terminal" x="893" y="295">,</text>
+   <rect x="1043" y="321" width="26" height="32" rx="10"/>
+   <rect x="1041"
+         y="319"
          width="26"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="991" y="295">)</text>
+   <text class="terminal" x="1051" y="339">)</text>
    <path class="line"
-         d="m19 61 h2 m0 0 h10 m82 0 h10 m20 0 h10 m0 0 h198 m-228 0 h20 m208 0 h20 m-248 0 q10 0 10 10 m228 0 q0 -10 10 -10 m-238 10 v12 m228 0 v-12 m-228 12 q0 10 10 10 m208 0 q10 0 10 -10 m-218 10 h10 m188 0 h10 m-218 -10 v20 m228 0 v-20 m-228 20 v24 m228 0 v-24 m-228 24 q0 10 10 10 m208 0 q10 0 10 -10 m-218 10 h10 m64 0 h10 m0 0 h124 m20 -76 h10 m62 0 h10 m20 0 h10 m80 0 h10 m-120 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m100 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-100 0 h10 m24 0 h10 m0 0 h56 m22 44 l2 0 m2 0 l2 0 m2 0 l2 0 m-604 142 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m106 0 h10 m0 0 h10 m48 0 h10 m20 0 h10 m44 0 h10 m0 0 h706 m-790 0 h20 m770 0 h20 m-810 0 q10 0 10 10 m790 0 q0 -10 10 -10 m-800 10 v68 m790 0 v-68 m-790 68 q0 10 10 10 m770 0 q10 0 10 -10 m-780 10 h10 m88 0 h10 m0 0 h10 m26 0 h10 m40 0 h10 m80 0 h10 m-120 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m100 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-100 0 h10 m24 0 h10 m0 0 h56 m-140 44 h20 m140 0 h20 m-180 0 q10 0 10 10 m160 0 q0 -10 10 -10 m-170 10 v14 m160 0 v-14 m-160 14 q0 10 10 10 m140 0 q10 0 10 -10 m-150 10 h10 m0 0 h130 m20 -34 h10 m26 0 h10 m0 0 h10 m80 0 h10 m0 0 h10 m26 0 h10 m40 0 h10 m98 0 h10 m-138 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m118 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-118 0 h10 m24 0 h10 m0 0 h74 m-158 44 h20 m158 0 h20 m-198 0 q10 0 10 10 m178 0 q0 -10 10 -10 m-188 10 v14 m178 0 v-14 m-178 14 q0 10 10 10 m158 0 q10 0 10 -10 m-168 10 h10 m0 0 h148 m20 -34 h10 m26 0 h10 m-1004 -88 h20 m1004 0 h20 m-1044 0 q10 0 10 10 m1024 0 q0 -10 10 -10 m-1034 10 v118 m1024 0 v-118 m-1024 118 q0 10 10 10 m1004 0 q10 0 10 -10 m-1014 10 h10 m0 0 h994 m23 -138 h-3"/>
-   <polygon points="1067 203 1075 199 1075 207"/>
-   <polygon points="1067 203 1059 199 1059 207"/>
+         d="m19 61 h2 m0 0 h10 m82 0 h10 m20 0 h10 m0 0 h198 m-228 0 h20 m208 0 h20 m-248 0 q10 0 10 10 m228 0 q0 -10 10 -10 m-238 10 v12 m228 0 v-12 m-228 12 q0 10 10 10 m208 0 q10 0 10 -10 m-218 10 h10 m188 0 h10 m-218 -10 v20 m228 0 v-20 m-228 20 v24 m228 0 v-24 m-228 24 q0 10 10 10 m208 0 q10 0 10 -10 m-218 10 h10 m64 0 h10 m0 0 h124 m20 -76 h10 m62 0 h10 m20 0 h10 m80 0 h10 m-120 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m100 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-100 0 h10 m24 0 h10 m0 0 h56 m22 44 l2 0 m2 0 l2 0 m2 0 l2 0 m-604 142 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m106 0 h10 m0 0 h10 m48 0 h10 m20 0 h10 m44 0 h10 m0 0 h786 m-870 0 h20 m850 0 h20 m-890 0 q10 0 10 10 m870 0 q0 -10 10 -10 m-880 10 v24 m870 0 v-24 m-870 24 q0 10 10 10 m850 0 q10 0 10 -10 m-860 10 h10 m88 0 h10 m20 0 h10 m44 0 h10 m0 0 h208 m-292 0 h20 m272 0 h20 m-312 0 q10 0 10 10 m292 0 q0 -10 10 -10 m-302 10 v68 m292 0 v-68 m-292 68 q0 10 10 10 m272 0 q10 0 10 -10 m-282 10 h10 m26 0 h10 m40 0 h10 m80 0 h10 m-120 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m100 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-100 0 h10 m24 0 h10 m0 0 h56 m-140 44 h20 m140 0 h20 m-180 0 q10 0 10 10 m160 0 q0 -10 10 -10 m-170 10 v14 m160 0 v-14 m-160 14 q0 10 10 10 m140 0 q10 0 10 -10 m-150 10 h10 m0 0 h130 m20 -34 h10 m26 0 h10 m20 -88 h10 m80 0 h10 m20 0 h10 m44 0 h10 m0 0 h226 m-310 0 h20 m290 0 h20 m-330 0 q10 0 10 10 m310 0 q0 -10 10 -10 m-320 10 v68 m310 0 v-68 m-310 68 q0 10 10 10 m290 0 q10 0 10 -10 m-300 10 h10 m26 0 h10 m40 0 h10 m98 0 h10 m-138 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m118 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-118 0 h10 m24 0 h10 m0 0 h74 m-158 44 h20 m158 0 h20 m-198 0 q10 0 10 10 m178 0 q0 -10 10 -10 m-188 10 v14 m178 0 v-14 m-178 14 q0 10 10 10 m158 0 q10 0 10 -10 m-168 10 h10 m0 0 h148 m20 -34 h10 m26 0 h10 m-1064 -132 h20 m1084 0 h20 m-1124 0 q10 0 10 10 m1104 0 q0 -10 10 -10 m-1114 10 v162 m1104 0 v-162 m-1104 162 q0 10 10 10 m1084 0 q10 0 10 -10 m-1094 10 h10 m0 0 h1074 m23 -182 h-3"/>
+   <polygon points="1147 203 1155 199 1155 207"/>
+   <polygon points="1147 203 1139 199 1139 207"/>
    </g>
 </svg>

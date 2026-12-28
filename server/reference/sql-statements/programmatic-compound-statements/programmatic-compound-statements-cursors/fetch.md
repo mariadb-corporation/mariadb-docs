@@ -3,7 +3,7 @@
 ## Syntax
 
 ```bnf
-FETCH cursor_name INTO var_name [, var_name] ...
+FETCH [[NEXT] FROM] cursor_name INTO var_name [, var_name] ...
 ```
 
 ## Description
@@ -12,7 +12,7 @@ This statement fetches the next row (if a row exists) using the specified [open]
 
 `var_name` can be a [local variable](../declare-variable.md), but _not_ a [user-defined variable](../../../sql-structure/sql-language-structure/user-defined-variables.md).
 
-If no more rows are available, a No Data condition occurs with`SQLSTATE` value `02000`. To detect this condition, you can set up a handler for it (or for a `NOT FOUND` condition).
+If no more rows are available, a No Data condition occurs with `SQLSTATE` value `02000`. To detect this condition, you can set up a handler for it (or for a `NOT FOUND` condition).
 
 See [Cursor Overview](cursor-overview.md) for an example.
 

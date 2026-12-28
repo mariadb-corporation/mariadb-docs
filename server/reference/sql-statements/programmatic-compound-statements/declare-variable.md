@@ -9,7 +9,13 @@ description: >-
 ## Syntax
 
 ```bnf
-DECLARE var_name [, var_name] ... [[ROW] TYPE OF]] type [DEFAULT value]
+DECLARE var_name [, var_name] ... data_type [DEFAULT value]
+
+data_type:
+    type
+  | TYPE OF [db_name.]tbl_name.col_name
+  | ROW TYPE OF {[db_name.]tbl_name | cursor_name}
+  | ROW (field_name type [, field_name type] ...)
 ```
 
 ## Description
@@ -53,11 +59,11 @@ DECLARE name VARCHAR(5) DEFAULT 'monty';
 `TYPE OF` and `ROW TYPE OF` :
 
 ```sql
-DECLARE tmp TYPE OF t1.a; -- Get the data type from the column {{a}} in the table {{t1}}
+DECLARE tmp TYPE OF t1.a; -- Get the data type from the column a in the table t1
 
-DECLARE rec1 ROW TYPE OF t1; -- Get the row data type from the table {{t1}}
+DECLARE rec1 ROW TYPE OF t1; -- Get the row data type from the table t1
 
-DECLARE rec2 ROW TYPE OF cur1; -- Get the row data type from the cursor {{cur1}}
+DECLARE rec2 ROW TYPE OF cur1; -- Get the row data type from the cursor cur1
 ```
 
 ## See Also

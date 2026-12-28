@@ -37,7 +37,7 @@ END;
 
 //
 
-DELIMITER 
+DELIMITER ;
 
 CALL p1();
 +---+

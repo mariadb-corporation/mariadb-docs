@@ -1,8 +1,8 @@
 ---
 description: >-
   Restart the current loop. This statement jumps back to the beginning of a
-  LOOP, REPEAT, or WHILE block, skipping any remaining statements in the current
-  iteration.
+  FOR, LOOP, REPEAT, or WHILE block, skipping any remaining statements in the
+  current iteration.
 ---
 
 # ITERATE
@@ -13,7 +13,7 @@ description: >-
 ITERATE label
 ```
 
-`ITERATE` can appear only within [LOOP](loop.md), [REPEAT](repeat-loop.md), and [WHILE](while.md) statements.`ITERATE` means "do the loop again", and uses the statement's [label](labels.md) to determine which statements to repeat. The label must be in the same stored program, not in a caller procedure.
+`ITERATE` can appear only within [FOR](for.md), [LOOP](loop.md), [REPEAT](repeat-loop.md), and [WHILE](while.md) statements. `ITERATE` means "do the loop again", and uses the statement's [label](labels.md) to determine which statements to repeat. The label must be in the same stored program, not in a caller procedure.
 
 If you try to use `ITERATE` with a non-existing label, or if the label is associated to a construct which is not a loop, the following error will be produced:
 

@@ -29,6 +29,12 @@ A condition\_value for `DECLARE ... CONDITION` can be an [SQLSTATE](programmatic
 ERROR 1407 (42000): Bad SQLSTATE: '00000'
 ```
 
+Error code 0 causes a different error:
+
+```sql
+ERROR 1525 (HY000): Incorrect CONDITION value: '0'
+```
+
 For a list of `SQLSTATE` values and MariaDB error codes, see [MariaDB Error Codes](../../error-codes/mariadb-error-code-reference.md).
 
 <sub>_This page is licensed: GPLv2, originally from_</sub> [<sub>_fill\_help\_tables.sql_</sub>](https://github.com/MariaDB/server/blob/main/scripts/fill_help_tables.sql)

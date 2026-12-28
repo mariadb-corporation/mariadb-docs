@@ -15,8 +15,7 @@ DECLARE handler_type HANDLER
 
 handler_type:
     CONTINUE
-  | EXIT 
-  | UNDO
+  | EXIT
 
 condition_value:
     SQLSTATE [VALUE] sqlstate_value

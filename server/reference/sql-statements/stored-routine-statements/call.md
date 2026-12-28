@@ -17,7 +17,7 @@ CALL sp_name[()]
 
 The `CALL` statement invokes a [stored procedure](../../../server-usage/stored-routines/stored-procedures/) that was defined previously with [CREATE PROCEDURE](../../../server-usage/stored-routines/stored-procedures/create-procedure.md).
 
-Stored procedure names can be specified as `database_name.procedure_name`. Procedure names and database names can be quoted with backticks (). This is necessary if they are reserved words, or contain special characters. See [identifier qualifiers](../../sql-structure/sql-language-structure/identifier-qualifiers.md) for details.
+Stored procedure names can be specified as `database_name.procedure_name`. For a procedure in a [package](../data-definition/create/create-package.md), you can use `database_name.package_name.procedure_name`. Procedure names and database names can be quoted with backticks (`` ` ``). This is necessary if they are reserved words, or contain special characters. See [identifier qualifiers](../../sql-structure/sql-language-structure/identifier-qualifiers.md) for details.
 
 `CALL p()` and `CALL p` are equivalent.
 

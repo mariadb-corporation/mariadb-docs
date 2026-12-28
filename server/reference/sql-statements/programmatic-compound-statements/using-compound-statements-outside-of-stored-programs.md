@@ -28,7 +28,7 @@ Query OK, 0 rows affected, 2 warnings (0.00 sec)
 
 Using compound statements this way is subject to following limitations:
 
-* Only [BEGIN](begin-end.md), [IF](if.md), [CASE](case-statement.md), [LOOP](loop.md), [WHILE](while.md), [REPEAT](repeat-loop.md) statements may start a compound statement outside of stored programs.
+* Only [BEGIN](begin-end.md), [IF](if.md), [CASE](case-statement.md), [FOR](for.md), [LOOP](loop.md), [WHILE](while.md), [REPEAT](repeat-loop.md) statements may start a compound statement outside of stored programs.
 * [BEGIN](begin-end.md) must use the `BEGIN NOT ATOMIC` syntax (otherwise it'll be confused with [BEGIN](../transactions/start-transaction.md) that starts a transaction).
 * A compound statement might not start with a label.
 * A compound statement is parsed completely—note "2 warnings" in the above example, even if the condition was false (InnoDB was, indeed, disabled), and the [CREATE TABLE](../data-definition/create/create-table.md) statement was not executed, it was still parsed and the parser produced "Unknown storage engine" warning.
@@ -39,8 +39,8 @@ Inside a compound block first three limitations do not apply, one can use anythi
 BEGIN NOT ATOMIC
     DECLARE foo CONDITION FOR 1146;
     DECLARE x INT DEFAULT 0;
-    DECLARE CONTINUE HANDLER FOR SET x=1;
-    INSERT INTO test.t1 VALUES ("hndlr1", val, 2);
+    DECLARE CONTINUE HANDLER FOR foo SET x=1;
+    INSERT INTO test.t1 VALUES ("hndlr1", x, 2);
     END|
 ```
 

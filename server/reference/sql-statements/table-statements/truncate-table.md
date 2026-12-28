@@ -28,6 +28,7 @@ Logically, `TRUNCATE TABLE` is equivalent to a [DELETE](../data-manipulation/cha
 
 ```sql
 ERROR 1701 (42000): Cannot truncate a table referenced in a foreign key constraint
+  (`test`.`child`, CONSTRAINT `1` FOREIGN KEY (`id`) REFERENCES `test`.`parent` (`id`))
 ```
 
 Foreign Key constraints between columns in the same table are permitted.
@@ -36,7 +37,7 @@ For an InnoDB table, if there are no `FOREIGN KEY` constraints, InnoDB performs 
 
 The count of rows affected by `TRUNCATE TABLE` is accurate only when it is mapped to a `DELETE` statement.
 
-For other storage engines, `TRUNCATE TABLE` differs from`DELETE` in the following ways:
+For other storage engines, `TRUNCATE TABLE` differs from `DELETE` in the following ways:
 
 * Truncate operations drop and re-create the table, which is much faster than deleting rows one by one, particularly for large tables.
 * Truncate operations cause an implicit commit.
@@ -68,7 +69,7 @@ Set the lock wait timeout. See [WAIT and NOWAIT](../transactions/wait-and-nowait
 [Oracle-mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md) permits the optional keywords `REUSE STORAGE` or `DROP STORAGE` to be used.
 
 ```sql
-TRUNCATE [TABLE] tbl_name [{DROP | REUSE} STORAGE] [WAIT n | NOWAIT]
+TRUNCATE [TABLE] tbl_name [WAIT n | NOWAIT] [{DROP | REUSE} STORAGE]
 ```
 
 These have no effect on the operation.

@@ -15,7 +15,7 @@ description: >-
 {% endcolumn %}
 
 {% column %}
-Introduces cursors in MariaDB stored programs, which are non-scrollable, read-only, and asensitive, and are declared, opened, fetched from, and closed to process result rows sequentially.
+Introduces cursors in MariaDB stored programs, which are non-scrollable, read-only, and insensitive, and are declared, opened, fetched from, and closed to process result rows sequentially.
 {% endcolumn %}
 {% endcolumns %}
 

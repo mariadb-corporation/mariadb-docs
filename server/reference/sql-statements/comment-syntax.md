@@ -17,7 +17,7 @@ SELECT * FROM users;
 
 ```
 
-1. From a double dash (`--`) to the end of a line. The space after the two dashes is required (as in MySQL).
+1. From a double dash (`--`) to the end of a line. The two dashes must be followed by a space, or by another whitespace or control character, such as a tab or newline (as in MySQL).
 
 ```sql
 SELECT * FROM users; -- This is a comment
@@ -54,7 +54,7 @@ Code that should be executed only starting from a specific MySQL or MariaDB vers
 /*!##### MySQL or MariaDB-specific code */
 ```
 
-The numbers, represented by '`######`' in the syntax examples above specify the specific the minimum versions of MySQL and MariaDB that should execute the comment. The first number is the major version, the second 2 numbers are the minor version and the last 2 is the patch level.
+The numbers, represented by '`######`' in the syntax examples above specify the minimum version of MySQL or MariaDB that should execute the comment. The version number has 5 or 6 digits. The last 2 digits are the patch level, the 2 digits before them are the minor version, and the first 1 or 2 digits are the major version. For example, `50100` is 5.1.0, and `101100` is 10.11.0.
 
 For example, if you want to embed some code that should only execute on MySQL or MariaDB starting from 5.1.0, you would do the following:
 

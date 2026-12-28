@@ -38,7 +38,7 @@ EXECUTE IMMEDIATE supports complex expressions as prepare source and parameters:
 EXECUTE IMMEDIATE CONCAT('SELECT COUNT(*) FROM ', 't1', ' WHERE a=?') USING 5+5;
 ```
 
-Limitations: subselects and stored function calls are not supported as a prepare source.
+Limitations: subqueries and stored function calls are not supported as a prepare source or as a parameter in the `USING` clause.
 
 The following examples return an error:
 
@@ -48,18 +48,14 @@ EXECUTE IMMEDIATE f1();
 ERROR 1970 (42000): EXECUTE IMMEDIATE does not support subqueries or stored functions
 
 EXECUTE IMMEDIATE (SELECT 'SELECT * FROM t1');
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that 
-  corresponds to your MariaDB server version for the right syntax to use near 
-  'SELECT 'SELECT * FROM t1')' at line 1
+ERROR 1970 (42000): EXECUTE IMMEDIATE does not support subqueries or stored functions
 
 CREATE OR REPLACE FUNCTION f1() RETURNS INT RETURN 10;
 EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a=?' USING f1();
-ERROR 1970 (42000): EXECUTE..USING does not support subqueries or stored functions
+ERROR 1970 (42000): EXECUTE IMMEDIATE does not support subqueries or stored functions
 
 EXECUTE IMMEDIATE 'SELECT * FROM t1 WHERE a=?' USING (SELECT 10);
-ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that 
-  corresponds to your MariaDB server version for the right syntax to use near 
-  'SELECT 10)' at line 1
+ERROR 1970 (42000): EXECUTE..USING does not support subqueries or stored functions
 ```
 
 One can use a user or an SP variable as a workaround:
