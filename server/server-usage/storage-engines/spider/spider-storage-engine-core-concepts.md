@@ -349,8 +349,24 @@ In the following instances, `CONNECTION=` is used directly as the ODBC connectio
 * The value of `CONNECTION=` follows the ODBC connection string format (`param1=val1;param2=val2;...`)
 
 In previous ES versions, the chosen `COMMENT=`, `CONNECTION=`, and
-`OPTIONS` fields were used to create the ODBC connection string. See
-[MENT-2076 comment](https://jira.mariadb.org/browse/MENT-2076?focusedCommentId=312663&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-312663) for a complete list of fields used.
+`OPTIONS` fields were used to create the ODBC connection string. Spider
+adds each parameter that is set, under the following keyword:
+
+| Spider Parameter | ODBC Connection String Keyword |
+| ---------------- | ------------------------------ |
+| `filedsn`        | `filedsn`                      |
+| `dsn`            | `dsn`                          |
+| `driver`         | `driver`                       |
+| `host`           | `server`                       |
+| `socket`         | `socket`                       |
+| `port`           | `port`                         |
+| `database`       | `database`                     |
+| `user`           | `uid`                          |
+| `password`       | `pwd` (only if `user` is set)  |
+
+Before MariaDB Enterprise Server 10.6.24-20 and 11.4.9-6, Spider also added
+the values of `ssl_ca`, `ssl_capath`, `ssl_cert`, `ssl_cipher`, and `ssl_key`,
+but without a keyword, so the ODBC driver ignored them.
 
 **CREATE SERVER with FOREIGN DATA WRAPPER ODBC**
 

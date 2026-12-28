@@ -1647,7 +1647,7 @@ The revision number links will take you to the revision's page on GitHub. On [Gi
   * FIX errors and some gcc warnings modified: storage/connect/array.cpp storage/connect/array.h storage/connect/blkfil.cpp storage/connect/blkfil.h storage/connect/filter.cpp storage/connect/filter.h storage/connect/ha\_connect.cc storage/connect/tabdos.cpp
 * [Revision #e3ac16d](https://github.com/MariaDB/server/commit/e3ac16d)\
   2014-07-20 20:55:44 +0300
-  * Add executable bit to scripts that are supposed to have it. More info at: [MDEV-6153?focusedCommentId=55397\&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-55397](https://jira.mariadb.org/browse/MDEV-6153?focusedCommentId=55397\&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-55397)
+  * Add executable bit to scripts that are supposed to have it. More info at: [MDEV-6153 comment](https://jira.mariadb.org/browse/MDEV-6153?focusedCommentId=165739)
 * [Revision #4b2092e](https://github.com/MariaDB/server/commit/4b2092e)\
   2014-07-20 12:31:42 +0200
   * This is a new version of the CONNECT storage engine. It was developed in a sub-branch of this one and merged by pushing all the changes from it. This version adds the following to CONNECT:
