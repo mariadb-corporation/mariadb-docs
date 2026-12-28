@@ -11,8 +11,8 @@ Gunther Rademacher, version 2.6, default theme. The generator isn't committed to
 1. Download the generator. It runs on any JDK from 11 on:
 
    ```bash
-   curl -fsSL -o rr.zip https://bottlecaps.de/rr/download/rr-2.6-java11.zip
-   unzip rr.zip -d rr
+   mkdir -p rr
+   curl -fsSL -o rr/rr.war https://repo1.maven.org/maven2/de/bottlecaps/rr/rr-webapp/2.6/rr-webapp-2.6.war
    ```
 
 2. Write the grammar in W3C-style EBNF. Quoted literals (`'DELETE'`) render as keywords, and

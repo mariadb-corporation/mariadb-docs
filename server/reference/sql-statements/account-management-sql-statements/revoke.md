@@ -30,15 +30,15 @@ REVOKE DENY
     FROM account_or_role [, account_or_role] ...
 
 /* 4. Revoking Proxy Access */
-REVOKE PROXY ON user_or_role
-    FROM account_or_role [, account_or_role] ...
+REVOKE PROXY ON username
+    FROM username [, username] ...
 
 /* 5. Revoking Roles */
-REVOKE role [, role] ...
+REVOKE role
     FROM account_or_role [, account_or_role] ...
 
 /* 6. Revoking Admin Option for Roles */
-REVOKE ADMIN OPTION FOR role [, role] ...
+REVOKE ADMIN OPTION FOR role
     FROM account_or_role [, account_or_role] ...
 
 /* Variable Definitions */
@@ -57,10 +57,11 @@ priv_type:
   | CREATE TEMPORARY TABLES | CREATE USER | CREATE VIEW 
   | DELETE | DELETE HISTORY | DROP | EVENT | EXECUTE | FEDERATED ADMIN 
   | FILE | GRANT OPTION | INDEX | INSERT | LOCK TABLES | PROCESS 
-  | READ ONLY ADMIN | RELOAD | REPLICATION CLIENT | REPLICATION MASTER ADMIN 
-  | REPLICATION SLAVE | REPLICATION SLAVE ADMIN | REFERENCES 
+  | {READ_ONLY | READ ONLY} ADMIN | REFERENCES | RELOAD
+  | {REPLICA | SLAVE} MONITOR | REPLICATION CLIENT | REPLICATION MASTER ADMIN
+  | REPLICATION {REPLICA | SLAVE} | REPLICATION {REPLICA | SLAVE} ADMIN
   | SELECT | SET USER | SHOW CREATE ROUTINE | SHOW DATABASES | SHOW VIEW 
-  | SHUTDOWN | SLAVE MONITOR | SUPER | TRIGGER | UPDATE | USAGE
+  | SHUTDOWN | SUPER | TRIGGER | UPDATE | USAGE
 
 object_type:
     TABLE
@@ -141,15 +142,16 @@ The privileges, object type, and privilege level must match the deny that is bei
 ### Syntax
 
 ```sql
-REVOKE role  [, role ...]
-    FROM grantee [, grantee2 ... ]
+REVOKE role
+    FROM grantee [, grantee] ...
 
-REVOKE ADMIN OPTION FOR role FROM grantee [, grantee2]
+REVOKE ADMIN OPTION FOR role
+    FROM grantee [, grantee] ...
 ```
 
 ### Description
 
-`REVOKE` is also used to remove a [role](../../../security/user-account-management/roles/) from a user or another role that it's previously been assigned to. If a role has previously been set as a [default role](set-default-role.md), `REVOKE` does not remove the record of the default role from the [mysql.user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) table. If the role is subsequently granted again, it will again be the user's default. Use [SET DEFAULT ROLE NONE](set-default-role.md) to explicitly remove this.
+`REVOKE` is also used to remove a [role](../../../security/user-account-management/roles/) from a user or another role that it's previously been assigned to. Each statement revokes one role. If a role has previously been set as a [default role](set-default-role.md), `REVOKE` does not remove the record of the default role from the [mysql.user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) table. If the role is subsequently granted again, it will again be the user's default. Use [SET DEFAULT ROLE NONE](set-default-role.md) to explicitly remove this.
 
 `REVOKE role` is also permitted in [prepared statements](../prepared-statements/).
 

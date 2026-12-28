@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-CREATE [OR REPLACE] ROLE [IF NOT EXISTS] role 
+CREATE [OR REPLACE] ROLE [IF NOT EXISTS] role [, role] ...
   [WITH ADMIN 
     {CURRENT_USER | CURRENT_ROLE | user | role}]
 ```
@@ -18,7 +18,7 @@ CREATE [OR REPLACE] ROLE [IF NOT EXISTS] role
 
 ## Description
 
-The `CREATE ROLE` statement creates one or more MariaDB [roles](../../../security/user-account-management/roles/). To use it, you must have the global [CREATE USER](grant.md#create-user) privilege or the [INSERT](grant.md#table-privileges) privilege for the mysql database. For each account, `CREATE ROLE` creates a new row in the [mysql.user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) table that has no privileges, and with the corresponding `is_role` field set to `Y`. It also creates a record in the [mysql.roles\_mapping](../../system-tables/the-mysql-database-tables/mysql-roles_mapping-table.md) table.
+The `CREATE ROLE` statement creates one or more MariaDB [roles](../../../security/user-account-management/roles/). To use it, you must have the global [CREATE USER](grant.md#create-user) privilege or the [INSERT](grant.md#table-privileges) privilege for the mysql database. With `OR REPLACE`, the [DELETE](grant.md#table-privileges) privilege for the mysql database is needed as well if you don't have the global `CREATE USER` privilege. For each role, `CREATE ROLE` creates a new row in the [mysql.user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) table that has no privileges, and with the corresponding `is_role` field set to `Y`. It also creates a record in the [mysql.roles\_mapping](../../system-tables/the-mysql-database-tables/mysql-roles_mapping-table.md) table.
 
 If any of the specified roles already exist, `ERROR 1396 (HY000)` results. If an error occurs, `CREATE ROLE` will still create the roles that do not result in an error. The maximum length for a role is 128 characters. Role names can be quoted, as explained in the [Identifier names](../../sql-structure/sql-language-structure/identifier-names.md) page. Only one error is produced for all roles which have not been created:
 
@@ -32,10 +32,11 @@ Failed `CREATE` or `DROP` operations, for both users and roles, produce the same
 
 For valid identifiers to use as role names, see [Identifier Names](../../sql-structure/sql-language-structure/identifier-names.md).
 
-#### WITH ADMIN
+### WITH ADMIN
 
 The optional `WITH ADMIN` clause determines whether the current user, the current role or another user or role has use of the newly created role. If the clause is omitted, `WITH ADMIN CURRENT_USER` is treated as the default, which means that the current user will be able to [GRANT](grant.md#roles) this role to users.
-### Example: Using WITH ADMIN
+
+#### Example: Using WITH ADMIN
 
 The WITH ADMIN option allows a specific user or role to manage (grant or revoke) the newly created role. For example:
 
@@ -58,7 +59,7 @@ However, when executed by `lorinda@localhost`, the operation succeeds:
 GRANT developer TO ian@localhost;
 ```
 
-#### OR REPLACE
+### OR REPLACE
 
 If the optional `OR REPLACE` clause is used, it acts as a shortcut for:
 
@@ -67,7 +68,7 @@ DROP ROLE IF EXISTS name;
 CREATE ROLE name ...;
 ```
 
-#### IF NOT EXISTS
+### IF NOT EXISTS
 
 When the `IF NOT EXISTS` clause is used, MariaDB will return a warning instead of an error if the specified role already exists. Cannot be used together with the `OR REPLACE` clause.
 
@@ -115,7 +116,7 @@ SELECT USER();
 ```
 
 ```sql
-GRANT m_role TO ian@localhost;
+GRANT developer TO ian@localhost;
 ```
 
 The `OR REPLACE` and `IF NOT EXISTS` clauses. The `journalist` role already exists:

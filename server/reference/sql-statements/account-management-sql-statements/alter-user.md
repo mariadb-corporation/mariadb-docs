@@ -1,8 +1,7 @@
 ---
 description: >-
-  Complete ALTER USER guide for MariaDB. Complete syntax for modifying
-  authentication, passwords, and account security settings with comprehensive
-  examples and.
+  Change existing MariaDB accounts with ALTER USER: authentication, passwords,
+  TLS requirements, resource limits, password expiry, and account locking.
 ---
 
 # ALTER USER
@@ -12,7 +11,7 @@ description: >-
 ```bnf
 ALTER USER [IF EXISTS] 
  user_specification [,user_specification] ...
-  [REQUIRE {NONE | tls_option [[AND] tls_option] ...}]
+  [REQUIRE {NONE | SSL | X509 | tls_option [[AND] tls_option] ...}]
   [WITH resource_option [resource_option] ...]
   [lock_option] [password_option] 
 
@@ -30,9 +29,7 @@ authentication_rule:
   | authentication_plugin {USING|AS} PASSWORD('password')
 
 tls_option:
-  SSL 
-  | X509
-  | CIPHER 'cipher'
+  CIPHER 'cipher'
   | ISSUER 'issuer'
   | SUBJECT 'subject'
 
@@ -150,7 +147,7 @@ The only [authentication plugins](../../plugins/authentication-plugins/) that th
 
 ### IDENTIFIED BY PASSWORD 'password\_hash'
 
-The optional `IDENTIFIED BY PASSWORD` clause can be used to provide an account with a password that has already been hashed. The password should be specified as a hash that was provided by the [PASSWORD](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/password.md)#function. It will be stored in the [mysql.user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) view as-is.
+The optional `IDENTIFIED BY PASSWORD` clause can be used to provide an account with a password that has already been hashed. The password should be specified as a hash that was provided by the [PASSWORD](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/password.md) function. It will be stored in the [mysql.user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) view as-is.
 
 For example, if our password is `mariadb`, then we can find the hash with:
 
@@ -261,7 +258,7 @@ ALTER USER 'someone'@'localhost' WITH
 
 The resources are tracked per account, which means `'user'@'server'`; not per user name or per connection.
 
-The count can be reset for all users using [FLUSH USER\_RESOURCES](../administrative-sql-statements/flush-commands/flush.md), [FLUSH PRIVILEGES](../administrative-sql-statements/flush-commands/flush.md) or [mysqladmin reload](../../../clients-and-utilities/administrative-tools/mariadb-admin.md).
+The count can be reset for all users using [FLUSH USER\_RESOURCES](../administrative-sql-statements/flush-commands/flush.md), [FLUSH PRIVILEGES](../administrative-sql-statements/flush-commands/flush.md) or [mariadb-admin reload](../../../clients-and-utilities/administrative-tools/mariadb-admin.md).
 
 Per account resource limits are stored in the [user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) table, in the [mysql](../../system-tables/the-mysql-database-tables/) database. Columns used for resources limits are named `max_questions`, `max_updates`, `max_connections` (for `MAX_CONNECTIONS_PER_HOUR`), and `max_user_connections` (for `MAX_USER_CONNECTIONS`).
 
@@ -288,6 +285,8 @@ ALTER USER 'marijn'@'localhost' ACCOUNT LOCK;
 See [Account Locking](../../../security/user-account-management/account-locking.md) for more details.
 
 The _lock\_option_ and _password\_option_ clauses can occur in either order.
+
+## See Also
 
 * [Authentication](../../../security/user-account-management/authentication-from-mariadb-10-4.md)
 * [GRANT](grant.md)

@@ -20,7 +20,7 @@ The `DROP ROLE` statement removes one or more MariaDB [roles](../../../security/
 
 If any of the specified user accounts do not exist, `ERROR 1396 (HY000)`results. If an error occurs, `DROP ROLE` will still drop the roles that do not result in an error. Only one error is produced for all roles which have not been dropped:
 
-```bnf
+```
 ERROR 1396 (HY000): Operation DROP ROLE failed for 'a','b','c'
 ```
 
@@ -45,7 +45,7 @@ ERROR 1396 (HY000): Operation DROP ROLE failed for 'journalist'
 DROP ROLE IF EXISTS journalist;
 Query OK, 0 rows affected, 1 warning (0.00 sec)
 
-Note (Code 1975): Can't drop role 'journalist'; it doesn't exist
+Note (Code 1976): Can't drop role 'journalist'; it doesn't exist
 ```
 
 ## See Also

@@ -1,8 +1,7 @@
 ---
 description: >-
-  Complete privilege management guide for MariaDB. Complete GRANT syntax for
-  database, table, and column permissions with roles with comprehensive examples
-  and.
+  Give privileges, proxy access, and roles to accounts with GRANT. Covers all
+  privilege levels, authentication options, resource limits, and TLS options.
 ---
 
 # GRANT
@@ -16,16 +15,17 @@ GRANT
       [, priv_type [(column_list)]] ...
     ON [object_type] priv_level
     TO account_or_role [, account_or_role] ...
-    [REQUIRE {NONE | tls_option [[AND] tls_option] ...}]
+    [REQUIRE {NONE | SSL | X509 | tls_option [[AND] tls_option] ...}]
     [WITH grant_option_list]
 
 /* 2. Granting Proxy Access */
-GRANT PROXY ON user_or_role
-    TO account_or_role [, account_or_role] ...
+GRANT PROXY ON username
+    TO username [authentication_option]
+      [, username [authentication_option]] ...
     [WITH GRANT OPTION]
 
 /* 3. Granting Roles */
-GRANT role [, role] ...
+GRANT role
     TO account_or_role [, account_or_role] ...
     [WITH ADMIN OPTION]
 
@@ -54,10 +54,11 @@ priv_type:
   | CREATE TEMPORARY TABLES | CREATE USER | CREATE VIEW 
   | DELETE | DELETE HISTORY | DROP | EVENT | EXECUTE | FEDERATED ADMIN 
   | FILE | GRANT OPTION | INDEX | INSERT | LOCK TABLES | PROCESS 
-  | READ ONLY ADMIN | RELOAD | REPLICATION CLIENT | REPLICATION MASTER ADMIN 
-  | REPLICATION SLAVE | REPLICATION SLAVE ADMIN | REFERENCES 
+  | {READ_ONLY | READ ONLY} ADMIN | REFERENCES | RELOAD
+  | {REPLICA | SLAVE} MONITOR | REPLICATION CLIENT | REPLICATION MASTER ADMIN
+  | REPLICATION {REPLICA | SLAVE} | REPLICATION {REPLICA | SLAVE} ADMIN
   | SELECT | SET USER | SHOW CREATE ROUTINE | SHOW DATABASES | SHOW VIEW 
-  | SHUTDOWN | SLAVE MONITOR | SUPER | TRIGGER | UPDATE | USAGE
+  | SHUTDOWN | SUPER | TRIGGER | UPDATE | USAGE
 
 object_type:
     TABLE
@@ -89,9 +90,7 @@ resource_option:
   | MAX_STATEMENT_TIME time
 
 tls_option:
-    SSL 
-  | X509
-  | CIPHER 'cipher'
+    CIPHER 'cipher'
   | ISSUER 'issuer'
   | SUBJECT 'subject'
 ```
@@ -294,6 +293,10 @@ Enables administration of the [binary log](../../../server-management/server-mon
 * [binlog\_expire\_logs\_seconds](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_expire_logs_seconds)
 * [binlog\_file\_cache\_size](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_file_cache_size)
 * [binlog\_format](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_format)
+* [binlog\_gtid\_index](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_gtid_index) (from MariaDB 11.4)
+* [binlog\_gtid\_index\_page\_size](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_gtid_index_page_size) (from MariaDB 11.4)
+* [binlog\_gtid\_index\_span\_min](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_gtid_index_span_min) (from MariaDB 11.4)
+* [binlog\_legacy\_event\_pos](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_legacy_event_pos) (from MariaDB 11.4)
 * [binlog\_row\_image](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_image)
 * [binlog\_row\_metadata](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_row_metadata)
 * [binlog\_stmt\_cache\_size](../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#binlog_stmt_cache_size)
@@ -336,7 +339,7 @@ The statements specified in [init\_connect](../../../server-management/variables
 * [max\_connect\_errors](../../../server-management/variables-and-modes/server-system-variables.md#max_connect_errors)
 * [max\_password\_errors](../../../server-management/variables-and-modes/server-system-variables.md#max_password_errors)
 * [proxy\_protocol\_networks](../../../server-management/variables-and-modes/server-system-variables.md#proxy_protocol_networks)
-* [secure\_auth](../../../server-management/variables-and-modes/server-system-variables.md#secure_auth)
+* [secure\_auth](../../../server-management/variables-and-modes/server-system-variables.md#secure_auth) (removed in MariaDB 13.0)
 * [slow\_launch\_time](../../../server-management/variables-and-modes/server-system-variables.md#slow_launch_time)
 * [thread\_pool\_exact\_stats](../../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#thread_pool_exact_stats)
 * [thread\_pool\_dedicated\_listener](../../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-pool/thread-pool-system-status-variables.md#thread_pool_dedicated_listener)
@@ -425,7 +428,7 @@ Accounts used by replica servers on the primary need this privilege. This is nee
 
 #### **REPLICATION SLAVE ADMIN**
 
-Permits administering replica servers, including [START REPLICA/SLAVE](../administrative-sql-statements/replication-statements/start-replica.md), [STOP REPLICA/SLAVE](../administrative-sql-statements/replication-statements/stop-replica.md), [CHANGE MASTER](../administrative-sql-statements/replication-statements/change-master-to.md), [SHOW REPLICA/SLAVE STATUS](../administrative-sql-statements/show/show-replica-status.md), [SHOW RELAYLOG EVENTS](../administrative-sql-statements/show/show-relaylog-events.md) statements, replaying the binary log with the [BINLOG](../administrative-sql-statements/binlog.md) statement (generated by [mariadb-binlog](../../../clients-and-utilities/logging-tools/mariadb-binlog/)), and setting the system variables:
+Permits administering replica servers, including [START REPLICA/SLAVE](../administrative-sql-statements/replication-statements/start-replica.md), [STOP REPLICA/SLAVE](../administrative-sql-statements/replication-statements/stop-replica.md), and [CHANGE MASTER](../administrative-sql-statements/replication-statements/change-master-to.md) statements, and setting the system variables listed below. It doesn't permit `SHOW REPLICA STATUS` and `SHOW RELAYLOG EVENTS`, which need [REPLICA MONITOR](grant.md#replica-monitor), or the `BINLOG` statement, which needs [BINLOG REPLAY](grant.md#binlog-replay).
 
 * [gtid\_cleanup\_batch\_size](../../../ha-and-performance/standard-replication/gtid/gtid-system-variables.md#gtid_cleanup_batch_size)
 * [gtid\_ignore\_duplicates](../../../ha-and-performance/standard-replication/gtid/gtid-system-variables.md#gtid_ignore_duplicates)
@@ -475,7 +478,9 @@ Shut down the server using [SHUTDOWN](../administrative-sql-statements/shutdown.
 
 #### **SUPER**
 
-Execute superuser statements: [CHANGE MASTER TO](../administrative-sql-statements/replication-statements/change-master-to.md), [KILL](../administrative-sql-statements/kill.md) (users who do not have this privilege can only `KILL` their own threads), [PURGE LOGS](../administrative-sql-statements/purge-binary-logs.md), [SET global system variables](../administrative-sql-statements/set-commands/set.md), or the [mariadb-admin debug](../../../clients-and-utilities/administrative-tools/mariadb-admin.md) command. Also, this permission allows the user to write data even if the [read\_only](../../../server-management/variables-and-modes/server-system-variables.md#read_only) startup option is set, enable or disable logging, enable or disable replication on replica, specify a `DEFINER` for statements that support that clause, connect once reaching the `MAX_CONNECTIONS`. If a statement has been specified for the [init-connect](../../../server-management/variables-and-modes/server-system-variables.md#init_connect) [mariadbd](../../../server-management/starting-and-stopping-mariadb/mariadbd-options.md) option, that command will not be executed when a user with `SUPER` privileges connects to the server.
+Permits [setting global system variables](../administrative-sql-statements/set-commands/set.md) and restricted session system variables that aren't covered by a more specific privilege, and running the [mariadb-admin debug](../../../clients-and-utilities/administrative-tools/mariadb-admin.md) command.
+
+`SUPER` used to cover many more actions. It has been split into multiple smaller privileges to allow for more fine-grained control ([MDEV-21743](https://jira.mariadb.org/browse/MDEV-21743)). Whether `SUPER` still includes those privileges depends on the release series.
 
 {% tabs %}
 {% tab title="Current" %}
@@ -483,7 +488,7 @@ Execute superuser statements: [CHANGE MASTER TO](../administrative-sql-statement
 From MariaDB 11.0:
 {% endhint %}
 
-The SUPER privilege has been split into multiple smaller privileges to allow for more fine-grained privileges ([MDEV-21743](https://jira.mariadb.org/browse/MDEV-21743)). The privileges are:
+The following privileges are not part of `SUPER` and need to be granted separately:
 
 * [SET USER](grant.md#set-user)
 * [FEDERATED ADMIN](grant.md#federated-admin)
@@ -494,11 +499,15 @@ The SUPER privilege has been split into multiple smaller privileges to allow for
 * [REPLICA MONITOR](grant.md#replica-monitor)
 * [BINLOG MONITOR](grant.md#binlog-monitor)
 * [REPLICATION MASTER ADMIN](grant.md#replication-master-admin)
-* [READ\_ONLY ADMIN](grant.md#read_only-admin)
+* [READ\_ONLY ADMIN](grant.md#read_only-admin) (already removed from `SUPER` in MariaDB 10.11)
 
-These grants are no longer a part of SUPER and need to be granted separately.
+`SUPER` alone therefore no longer permits these actions:
 
-The [READ\_ONLY ADMIN](grant.md#read_only-admin) privilege has been removed from `SUPER`. The benefit of this is that one can remove the READ\_ONLY ADMIN privilege from all users and ensure that no one can make any changes on any non-temporary tables. This is useful on replicas when one wants to ensure that the replica is kept identical to the primary ([MDEV-29596](https://jira.mariadb.org/browse/MDEV-29596)).
+* Running [CHANGE MASTER TO](../administrative-sql-statements/replication-statements/change-master-to.md), [START REPLICA](../administrative-sql-statements/replication-statements/start-replica.md), and [STOP REPLICA](../administrative-sql-statements/replication-statements/stop-replica.md) (`REPLICATION SLAVE ADMIN`).
+* Running [PURGE BINARY LOGS](../administrative-sql-statements/purge-binary-logs.md) (`BINLOG ADMIN`).
+* Using [KILL](../administrative-sql-statements/kill.md) on connections and queries of other users, connecting once `max_connections` is reached, and skipping the [init\_connect](../../../server-management/variables-and-modes/server-system-variables.md#init_connect) statements (`CONNECTION ADMIN`).
+* Specifying another account as the `DEFINER` in statements that support that clause (`SET USER`).
+* Writing data while [read\_only](../../../server-management/variables-and-modes/server-system-variables.md#read_only) is enabled (`READ_ONLY ADMIN`).
 {% endtab %}
 
 {% tab title="< 11.0" %}
@@ -506,7 +515,7 @@ The [READ\_ONLY ADMIN](grant.md#read_only-admin) privilege has been removed from
 Before MariaDB 11.0:
 {% endhint %}
 
-The SUPER privilege has been split into multiple smaller privileges to allow for more fine-grained privileges ([MDEV-21743](https://jira.mariadb.org/browse/MDEV-21743)). The privileges are:
+The following privileges are part of `SUPER` and don't need to be granted separately:
 
 * [SET USER](grant.md#set-user)
 * [FEDERATED ADMIN](grant.md#federated-admin)
@@ -517,11 +526,19 @@ The SUPER privilege has been split into multiple smaller privileges to allow for
 * [REPLICA MONITOR](grant.md#replica-monitor)
 * [BINLOG MONITOR](grant.md#binlog-monitor)
 * [REPLICATION MASTER ADMIN](grant.md#replication-master-admin)
-* [READ\_ONLY ADMIN](grant.md#read_only-admin)
+* [READ\_ONLY ADMIN](grant.md#read_only-admin) (before MariaDB 10.11 only)
 
-These grants are part of SUPER and don't need to be granted separately.
+`SUPER` therefore also permits these actions:
+
+* Running [CHANGE MASTER TO](../administrative-sql-statements/replication-statements/change-master-to.md), [START REPLICA](../administrative-sql-statements/replication-statements/start-replica.md), [STOP REPLICA](../administrative-sql-statements/replication-statements/stop-replica.md), and [PURGE BINARY LOGS](../administrative-sql-statements/purge-binary-logs.md).
+* Using [KILL](../administrative-sql-statements/kill.md) on connections and queries of other users. Users without this privilege can only `KILL` their own.
+* Connecting once `max_connections` is reached, and skipping the [init\_connect](../../../server-management/variables-and-modes/server-system-variables.md#init_connect) statements.
+* Specifying another account as the `DEFINER` in statements that support that clause.
+* Before MariaDB 10.11, writing data while [read\_only](../../../server-management/variables-and-modes/server-system-variables.md#read_only) is enabled.
 {% endtab %}
 {% endtabs %}
+
+From MariaDB 10.11, you can remove the `READ_ONLY ADMIN` privilege from all users and ensure that no one can make any changes on any non-temporary tables. This is useful on replicas when you want to ensure that the replica is kept identical to the primary ([MDEV-29596](https://jira.mariadb.org/browse/MDEV-29596)).
 
 ### Database Privileges
 
@@ -850,7 +867,7 @@ The resources are tracked per account, which means `'user'@'server'`; not per us
 
 The count can be reset for all users using [FLUSH USER\_RESOURCES](../administrative-sql-statements/flush-commands/flush.md), [FLUSH PRIVILEGES](../administrative-sql-statements/flush-commands/flush.md) or [mariadb-admin reload](../../../clients-and-utilities/administrative-tools/mariadb-admin.md).
 
-Users with the `CONNECTION ADMIN` privilege or the `SUPER` privilege are not restricted by `max_user_connections` or `max_password_errors` , and they are allowed one additional connection when `max_connections` is reached.
+Users with the `CONNECTION ADMIN` privilege (before MariaDB 11.0, also users with the `SUPER` privilege) are not restricted by `max_user_connections` or `max_password_errors`, and they are allowed one additional connection when `max_connections` is reached.
 
 Per account resource limits are stored in the [user](../../system-tables/the-mysql-database-tables/mysql-user-table.md) table, in the [mysql](../../system-tables/the-mysql-database-tables/) database. Columns used for resources limits are named `max_questions`, `max_updates`, `max_connections` (for `MAX_CONNECTIONS_PER_HOUR`), and `max_user_connections` (for `MAX_USER_CONNECTIONS`).
 

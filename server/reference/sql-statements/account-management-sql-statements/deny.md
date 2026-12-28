@@ -62,6 +62,10 @@ exception — see [Removing a Deny on PUBLIC](#removing-a-deny-on-public).
 `DENY` applies to privileges only. It cannot be used to deny a role or proxy access, so there is
 no `DENY role` or `DENY PROXY` form.
 
+A `DENY` statement can also end with the `REQUIRE` and `WITH` clauses of [GRANT](grant.md#syntax).
+`REQUIRE` and the resource limit options change the account, just as they do in a `GRANT`
+statement. `WITH GRANT OPTION` is accepted, but has no effect.
+
 ## Deny Levels
 
 A deny is recorded at the level named by `priv_level`, matching the [privilege
@@ -312,19 +316,19 @@ Each array element carries the level in `type`, the object names, and the denied
 ```sql
 SELECT User, Host, JSON_PRETTY(JSON_EXTRACT(Priv, '$.denies')) AS denies
   FROM mysql.global_priv WHERE User = 'alice';
-+-------+------+---------------------------+
-| User  | Host | denies                    |
-+-------+------+---------------------------+
-| alice | %    | [                         |
-|       |      |     {                     |
-|       |      |         "type": "column", |
-|       |      |         "db": "hr",       |
-|       |      |         "table": "staff", |
-|       |      |         "column": "salary",|
-|       |      |         "bits": 1         |
-|       |      |     }                     |
-|       |      | ]                         |
-+-------+------+---------------------------+
++-------+------+-----------------------------+
+| User  | Host | denies                      |
++-------+------+-----------------------------+
+| alice | %    | [                           |
+|       |      |     {                       |
+|       |      |         "type": "column",   |
+|       |      |         "db": "hr",         |
+|       |      |         "table": "staff",   |
+|       |      |         "column": "salary", |
+|       |      |         "bits": 1           |
+|       |      |     }                       |
+|       |      | ]                           |
++-------+------+-----------------------------+
 ```
 
 `type` is one of `global`, `db`, `table`, `column`, `function`, `procedure`, `package`, or
