@@ -55,6 +55,35 @@ The read view for session 1 is created at T5, by the `SELECT`. Session 2 committ
 
 The read view for session 1 is created at T1. Session 2 commits at T4, but the `SELECT` at T5 still reads through the read view from T1, so it sees the old balance, `1000.00`.
 
+### Conflicting UPDATE Statements
+
+The read view also decides whether InnoDB detects a write-write conflict. This example starts with a balance of `1000.00` again. Session 1 now withdraws money instead of reading the balance, and [innodb\_snapshot\_isolation](../../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_snapshot_isolation) is `ON` in session 1. That is the default from MariaDB 11.6.2.
+
+| Timeline | Session 1 (Withdrawal)                                           | Session 2 (An external deposit)                                  |
+| -------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| T1       | `START TRANSACTION WITH CONSISTENT SNAPSHOT;`                    |                                                                  |
+| T2       |                                                                  | `START TRANSACTION;`                                             |
+| T3       |                                                                  | `UPDATE accounts SET balance = balance + 500 WHERE id = 1;` |
+| T4       |                                                                  | `COMMIT;`                                                        |
+| T5       | `UPDATE accounts SET balance = balance - 200 WHERE id = 1;` |                                                                  |
+
+The `UPDATE` at T5 fails with [ER\_CHECKREAD](../../error-codes/mariadb-error-codes-1000-to-1099/e1020.md), because session 2 changed the row after the read view of session 1 was created:
+
+```sql
+ERROR 1020 (HY000): Record has changed since last read in table 'accounts'; try restarting transaction
+```
+
+InnoDB rolls back the whole transaction of session 1, as it does after a deadlock. The balance is `1500.00`. If the application runs the transaction again, it gets a new read view, the `UPDATE` succeeds, and the balance is `1300.00`.
+
+If session 2 hasn't committed yet when session 1 runs its `UPDATE`, the `UPDATE` waits for the row lock. It fails with the same error when session 2 commits.
+
+The `UPDATE` at T5 succeeds, without an error, in these cases:
+
+* Session 1 starts with a plain `START TRANSACTION`. It has no read view at T5, so the `UPDATE` works on the latest committed version of the row.
+* `innodb_snapshot_isolation` is `OFF` in session 1. The `UPDATE` changes the latest committed version of the row, even though a `SELECT` just before it would still return the old balance, `1000.00`.
+
+In both cases, the balance is `1300.00` after session 1 commits. That is correct here, because the `UPDATE` calculates the new balance from the current one. If the application had read `1000.00` and then written `800.00`, the deposit would be lost.
+
 ## Other Storage Engines and the Binary Log
 
 `WITH CONSISTENT SNAPSHOT` takes the snapshot in every storage engine that supports it, and in the binary log, at the same moment. A query then sees the same committed transactions in all those engines, and the binary log position of the snapshot can be read. See [Consistent Snapshots and the Binary Log](../../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md).
