@@ -74,7 +74,7 @@ Where `rank` is the position of a document in a list, and `k` is a tuning consta
 The k parameter is the primary tuning knob for the RRF algorithm, acting as a smoothing factor that controls how results are weighted. A low k gives immense power to a top-ranked result, while a high k is more skeptical of a single top pick and rewards items found by multiple systems (consensus). A value of k=60 is a robust and effective baseline for general use.
 {% endhint %}
 
-A key advantage of RRF is that it ignores the raw scores from the search systems and uses only the rank. The table below shows the partial RRF score for the top items in our "sustainable coffee pods" search, calculated with k=60.
+A key advantage of RRF is that it ignores the raw scores from the search systems and uses only the rank. The table in [Final Calculation for "Sustainable Coffee Pods"](#final-calculation-for-sustainable-coffee-pods) shows the partial RRF scores for the top items in our search, calculated with k=60.
 
 ## Building the Hybrid Query Optimization model with CTEs
 
@@ -151,12 +151,14 @@ fulltext_limit_search AS (
   ORDER BY match_score DESC LIMIT 10
 ),
 -- STEP 2: Calculate partial RRF scores for each list.
+-- 1e0 makes this a floating-point division. With 1, the scores would be
+-- rounded to four decimals, and different scores could become equal.
 vector_score AS (
-  SELECT id, title, 1 / (@k + RANK() OVER (ORDER BY dist ASC)) AS partial_rrf
+  SELECT id, title, 1e0 / (@k + RANK() OVER (ORDER BY dist ASC)) AS partial_rrf
   FROM vector_limit_search
 ),
 fulltext_score AS (
-  SELECT id, title, 1 / (@k + RANK() OVER (ORDER BY match_score DESC)) AS partial_rrf
+  SELECT id, title, 1e0 / (@k + RANK() OVER (ORDER BY match_score DESC)) AS partial_rrf
   FROM fulltext_limit_search
 ),
 -- STEP 3: Merge the two lists and sum the scores.
@@ -236,31 +238,51 @@ You need: Multiple Ranked Lists, a "Ground Truth" Set, and an Evaluation Metric 
 | C      | 'Avocado Toast'        | 2 (Medium) |
 | D      | 'Bacon and Eggs'       | 1 (Low)    |
 | E      | 'Cinnamon Roll'        | 0 (None)   |
+| F      | 'Greek Yogurt Parfait' | 2 (Medium) |
+| G      | 'Pancakes with Syrup'  | 1 (Low)    |
+| H      | 'Glazed Doughnut'      | 0 (None)   |
 
 And your raw ranked lists might be:
 
-* Full-Text Results: \[D, A, E]
-* Vector Results: \[B, C, A]
+* Full-Text Results: \[D, E, A, G, B, H, C]
+* Vector Results: \[F, C, B, A, G, H, D]
 
 2. **Run the Experiment**
 
-You iterate through k values, applying the RRF formula to the raw lists to generate a final ranking for each k.
+You iterate through k values, applying the RRF formula to the raw lists to generate a final ranking for each k. The following table compares k=10 and k=60:
 
-* Final ranked lists (k=10 and k=60):
+| ID | Full-Text Rank | Vector Rank | RRF Score (k=10) | Final Rank (k=10) | RRF Score (k=60) | Final Rank (k=60) |
+| -- | -------------- | ----------- | ---------------- | ----------------- | ---------------- | ----------------- |
+| A  | 3              | 4           | 0.14835          | 2                 | 0.03150          | 1                 |
+| D  | 1              | 7           | 0.14973          | 1                 | 0.03132          | 2                 |
+| B  | 5              | 3           | 0.14359          | 3                 | 0.03126          | 3                 |
+| C  | 7              | 2           | 0.14216          | 4                 | 0.03105          | 4                 |
+| G  | 4              | 5           | 0.13810          | 5                 | 0.03101          | 5                 |
+| H  | 6              | 6           | 0.12500          | 6                 | 0.03030          | 6                 |
+| F  | -              | 1           | 0.09091          | 7                 | 0.01639          | 7                 |
+| E  | 2              | -           | 0.08333          | 8                 | 0.01613          | 8                 |
 
-| Rank | ID | Title                  | RRF score (k=10)  | RRF score (k=60)  |
-| ---- | -- | ---------------------- | ----------------- | ----------------- |
-| 1    | A  | 'Oatmeal with Berries' | 1/12 + 1/13 = 0.1603 | 1/62 + 1/63 = 0.0320 |
-| 2    | B  | 'Green Smoothie'       | 1/11 = 0.0909     | 1/61 = 0.0164     |
-| 2    | D  | 'Bacon and Eggs'       | 1/11 = 0.0909     | 1/61 = 0.0164     |
-| 4    | C  | 'Avocado Toast'        | 1/12 = 0.0833     | 1/62 = 0.0161     |
-| 5    | E  | 'Cinnamon Roll'        | 1/13 = 0.0769     | 1/63 = 0.0159     |
+For example, document `D` ranks 1st and 7th. With k=10, its score is 1/11 + 1/17 = 0.14973. Document `A` ranks 3rd and 4th, so its score is 1/13 + 1/14 = 0.14835.
+
+The two k values produce different winners:
+
+* With k=10, `D` ranks first. Its top position in the full-text list outweighs its poor position in the vector list.
+* With k=60, `A` ranks first. It isn't at the top of either list, but both systems rank it fairly high.
 
 3. **Analyze and Select**
 
-You use your metric to "grade" each list against the Ground Truth and choose the k with the highest score. In this small example, both k values produce the same order, so they get the same score: `A` appears in both raw lists, so RRF ranks it first whatever the value of k. With longer lists from real systems, the rankings for different k values diverge, and the metric tells you which k works best for your data.
+You use your metric to "grade" each list against the Ground Truth and choose the k with the highest score. This example uses NDCG@3, which grades the first three results. Each result contributes (2<sup>relevance</sup> - 1) / log<sub>2</sub>(rank + 1), and the sum is divided by the sum for the best possible order. A score of 1 is a perfect result.
 
-A key advantage of RRF is that its performance is "not critically sensitive to the choice of k, making it a robust and reliable method" for improving search relevance.
+| k  | Top 3   | NDCG@3 |
+| -- | ------- | ------ |
+| 10 | D, A, B | 0.69   |
+| 60 | A, D, B | 0.86   |
+
+For this query, k=60 is the better choice, because it ranks a highly relevant document first instead of one with low relevance. With these lists, `D` ranks first for every whole-number k up to 13, and `A` ranks first from k=14 on.
+
+A single query isn't enough to choose k. Repeat the experiment with many representative queries, and compare the average score for each k.
+
+In practice, the exact value of k often matters little. The original research paper found that k=60 was near-optimal, but that the choice of k wasn't critical.
 
 #### Further Reading
 
