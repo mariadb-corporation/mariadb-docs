@@ -417,7 +417,7 @@ ignite {
         threads=10
     }
     replication {
-        idleSafeTimePropagationDurationMillis=1000
+        idleSafeTimePropagationDurationMillis=0
         leaseExpirationIntervalMillis=5000
         rpcTimeoutMillis=60000
     }
