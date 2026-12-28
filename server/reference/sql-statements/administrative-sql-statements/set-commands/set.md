@@ -47,7 +47,7 @@ A global variable change affects all new sessions. It does not affect any curren
 
 A session variable change affects the current session only.
 
-If the variable has a session value, not specifying either GLOBAL or SESSION will be the same as specifying SESSION. If the variable only has a global value, not specifying GLOBAL or SESSION will apply to the change to the global value.
+If the variable has a session value, not specifying either GLOBAL or SESSION will be the same as specifying SESSION. If the variable only has a global value, you must specify GLOBAL. Otherwise, the statement fails with error 1229 (see the [examples](set.md#examples)).
 
 ### DEFAULT
 
@@ -75,9 +75,11 @@ SELECT VARIABLE_NAME, SESSION_VALUE, GLOBAL_VALUE FROM
 Setting the session values:
 
 ```sql
-SET max_error_count=128;Query OK, 0 rows affected (0.000 sec)
+SET max_error_count=128;
+Query OK, 0 rows affected (0.000 sec)
 
-SET skip_parallel_replication=ON;Query OK, 0 rows affected (0.000 sec)
+SET skip_parallel_replication=ON;
+Query OK, 0 rows affected (0.000 sec)
 
 SET innodb_sync_spin_loops=60;
 ERROR 1229 (HY000): Variable 'innodb_sync_spin_loops' is a GLOBAL variable 

@@ -18,12 +18,11 @@ The `CHANGE MASTER TO` statement sets up a replication replica server to connect
 ## Syntax
 
 ```bnf
-CHANGE MASTER ['connection_name'] TO master_def  [, master_def] ... 
-  [FOR CHANNEL 'channel_name']
+CHANGE MASTER ['connection_name'] TO master_def [, master_def] ...
+CHANGE MASTER TO master_def [, master_def] ... FOR CHANNEL 'channel_name'
 
 master_def:
-    MASTER_BIND = 'interface_name'
-  | MASTER_HOST = 'host_name'
+    MASTER_HOST = 'host_name'
   | MASTER_USER = 'user_name'
   | MASTER_PASSWORD = 'password'
   | MASTER_PORT = port_num
@@ -308,7 +307,7 @@ The maximum value is 18446744073709551615 (64-bit). Before MariaDB 12.3, the max
 The `MASTER_BIND` option for `CHANGE MASTER` is only supported by MySQL 5.6.2 and later and by MySQL NDB Cluster 7.3.1 and later. This option is not supported by MariaDB. See [MDEV-19248](https://jira.mariadb.org/browse/MDEV-19248) for more information.
 {% endhint %}
 
-The `MASTER_BIND` option for `CHANGE MASTER` can be used on replicas that have multiple network interfaces to choose which network interface the replica will use to connect to the primary.
+In MySQL, the `MASTER_BIND` option for `CHANGE MASTER` can be used on replicas that have multiple network interfaces to choose which network interface the replica will use to connect to the primary.
 
 #### MASTER\_HEARTBEAT\_PERIOD
 
@@ -317,7 +316,7 @@ The `MASTER_HEARTBEAT_PERIOD` option for `CHANGE MASTER` can be used to set the 
 This option's _interval_ argument has the following characteristics:
 
 * It is a decimal value with a range of `0` to `4294967.295` seconds.
-* It has a resolution of hundredths of a second.
+* It has a resolution of milliseconds.
 * Its smallest valid non-zero value is `0.001`.
 * Its default value is the value of the [slave\_net\_timeout](../../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md) system variable divided by 2.
 * If it's set to `0`, then heartbeats are disabled.
@@ -391,7 +390,7 @@ CHANGE MASTER TO
 START SLAVE;
 ```
 
-See [Secure Connections Overview: Certificate Authorities (CAs)](../../../../security/encryption/data-in-transit-encryption/secure-connections-overview.md#certificate-authorities-cas) for more information. The maximum length of `MASTER_SSL_CA_PATH` string is 511 characters.
+See [Secure Connections Overview: Certificate Authorities (CAs)](../../../../security/encryption/data-in-transit-encryption/secure-connections-overview.md#certificate-authorities-cas) for more information. The maximum length of `MASTER_SSL_CAPATH` string is 511 characters.
 
 > Starting with MariaDB 12.3, this option accepts a path or `DEFAULT` keyword. If `DEFAULT` is used, the value is taken from the corresponding server option (for example, `--master-ssl-capath`).
 
@@ -457,7 +456,7 @@ CHANGE MASTER TO
 START SLAVE;
 ```
 
-See [Secure Connections Overview: Certificate Revocation Lists (CRLs)](../../../../security/encryption/data-in-transit-encryption/secure-connections-overview.md#certificate-revocation-lists-crls) for more information. The maximum length of `MASTER_SSL_CRL_PATH` string is 511 characters.
+See [Secure Connections Overview: Certificate Revocation Lists (CRLs)](../../../../security/encryption/data-in-transit-encryption/secure-connections-overview.md#certificate-revocation-lists-crls) for more information. The maximum length of `MASTER_SSL_CRLPATH` string is 511 characters.
 
 > Starting with MariaDB 12.3, this option also accepts the `DEFAULT` keyword. When set to `DEFAULT`, the value is taken from the corresponding server option (for example, `--master-ssl-crlpath`).
 
@@ -561,10 +560,6 @@ START SLAVE;
 ```
 
 {% hint style="info" %}
-The [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options cannot be specified if the [RELAY\_LOG\_FILE](change-master-to.md#relay_log_file) and [RELAY\_LOG\_POS](change-master-to.md#relay_log_pos) options were also specified.
-{% endhint %}
-
-{% hint style="info" %}
 The [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options are effectively ignored if you enable [GTID](../../../../ha-and-performance/standard-replication/gtid/README.md) mode for replication by setting the [MASTER\_USE\_GTID](change-master-to.md#master_use_gtid) option to some value other than `no` in the statement.
 {% endhint %}
 
@@ -583,10 +578,6 @@ START SLAVE;
 ```
 
 {% hint style="info" %}
-The [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options cannot be specified if the [RELAY\_LOG\_FILE](change-master-to.md#relay_log_file) and [RELAY\_LOG\_POS](change-master-to.md#relay_log_pos) options were also specified.
-{% endhint %}
-
-{% hint style="info" %}
 The [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options are effectively ignored if you enable [GTID](../../../../ha-and-performance/standard-replication/gtid/README.md) mode for replication by setting the [MASTER\_USE\_GTID](change-master-to.md#master_use_gtid) option to some value other than `no` in the statement.
 {% endhint %}
 
@@ -600,20 +591,20 @@ The `RELAY_LOG_FILE` option for `CHANGE MASTER` can be used along with the [RELA
 
 The `CHANGE MASTER` statement usually deletes all [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) files. However, if the `RELAY_LOG_FILE` and/or `RELAY_LOG_POS` options are specified, then existing [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) files are kept.
 
-When you want to change the [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) position, you only need to stop the [replica's SQL thread](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-sql-thread). The [replica's I/O thread](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-i-o-thread) can continue running. The [STOP REPLICA](stop-replica.md) and [START REPLICA](start-replica.md) statements support the `SQL_THREAD` option for this scenario. For example:
+To change the [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) position, stop both replica threads first. If either thread is running, `CHANGE MASTER` fails with error 1198. For example:
 
 ```sql
-STOP SLAVE SQL_THREAD;
+STOP SLAVE;
 CHANGE MASTER TO
    RELAY_LOG_FILE='slave-relay-bin.006',
    RELAY_LOG_POS=4025;
-START SLAVE SQL_THREAD;
+START SLAVE;
 ```
 
 When the value of this option is changed, the metadata about the [replica's SQL thread's](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-sql-thread) position in the [relay logs](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) will also be changed in the `relay-log.info` file or the file that is configured by the [relay\_log\_info\_file](../../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#relay_log_info_file) system variable.
 
 {% hint style="info" %}
-The [RELAY\_LOG\_FILE](change-master-to.md#relay_log_file) and [RELAY\_LOG\_POS](change-master-to.md#relay_log_pos) options cannot be specified if the [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options were also specified.
+Unlike MySQL, MariaDB allows you to specify the [RELAY\_LOG\_FILE](change-master-to.md#relay_log_file) and [RELAY\_LOG\_POS](change-master-to.md#relay_log_pos) options together with the [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options in the same statement.
 {% endhint %}
 
 #### RELAY\_LOG\_POS
@@ -622,20 +613,20 @@ The `RELAY_LOG_POS` option for `CHANGE MASTER` can be used along with the [RELAY
 
 The `CHANGE MASTER` statement usually deletes all [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) files. However, if the `RELAY_LOG_FILE` and/or `RELAY_LOG_POS` options are specified, then existing [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) files are kept.
 
-When you want to change the [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) position, you only need to stop the [replica's SQL thread](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-sql-thread). The [replica's I/O thread](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-i-o-thread) can continue running. The [STOP REPLICA](stop-replica.md) and [START REPLICA](start-replica.md) statements support the `SQL_THREAD` option for this scenario. For example:
+To change the [relay log](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) position, stop both replica threads first. If either thread is running, `CHANGE MASTER` fails with error 1198. For example:
 
 ```sql
-STOP SLAVE SQL_THREAD;
+STOP SLAVE;
 CHANGE MASTER TO
    RELAY_LOG_FILE='slave-relay-bin.006',
    RELAY_LOG_POS=4025;
-START SLAVE SQL_THREAD;
+START SLAVE;
 ```
 
 When the value of this option is changed, the metadata about the [replica's SQL thread's](../../../../ha-and-performance/standard-replication/replication-threads.md#replica-sql-thread) position in the [relay logs](../../../../server-management/server-monitoring-logs/binary-log/relay-log.md) will also be changed in the `relay-log.info` file or the file that is configured by the [relay\_log\_info\_file](../../../../ha-and-performance/standard-replication/replication-and-binary-log-system-variables.md#relay_log_info_file) system variable.
 
 {% hint style="info" %}
-The [RELAY\_LOG\_FILE](change-master-to.md#relay_log_file) and [RELAY\_LOG\_POS](change-master-to.md#relay_log_pos) options cannot be specified if the [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options were also specified.
+Unlike MySQL, MariaDB allows you to specify the [RELAY\_LOG\_FILE](change-master-to.md#relay_log_file) and [RELAY\_LOG\_POS](change-master-to.md#relay_log_pos) options together with the [MASTER\_LOG\_FILE](change-master-to.md#master_log_file) and [MASTER\_LOG\_POS](change-master-to.md#master_log_pos) options in the same statement.
 {% endhint %}
 
 ### GTID Options

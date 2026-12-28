@@ -14,9 +14,9 @@ UNINSTALL PLUGIN [IF EXISTS] plugin_name
 
 ## Description
 
-This statement removes a single installed [plugin](../../../plugins/). To uninstall the whole library which contains the plugin, use [UNINSTALL SONAME](uninstall-soname.md). You cannot uninstall a plugin if any table that uses it is open.
+This statement removes a single installed [plugin](../../../plugins/). To uninstall the whole library which contains the plugin, use [UNINSTALL SONAME](uninstall-soname.md). If the plugin is in use, for example, because a table that uses it is open, the statement succeeds with warning 1620 (`Plugin is busy and will be uninstalled on shutdown`), and unloading the plugin is deferred.
 
-`plugin_name` must be the name of some plugin that is listedin the [mysql.plugin](../../../system-tables/the-mysql-database-tables/mysql-plugin-table.md) table. The server executes the plugin's deinitializationfunction and removes the row for the plugin from the `mysql.plugin`table, so that subsequent server restarts will not load and initializethe plugin. `UNINSTALL PLUGIN` does not remove the plugin'sshared library file.
+`plugin_name` must be the name of a plugin that is loaded, or that is listed in the [mysql.plugin](../../../system-tables/the-mysql-database-tables/mysql-plugin-table.md) table. The server executes the plugin's deinitialization function and removes the row for the plugin, if there is one, from the `mysql.plugin` table, so that subsequent server restarts will not load and initialize the plugin. `UNINSTALL PLUGIN` does not remove the plugin's shared library file.
 
 To use `UNINSTALL PLUGIN`, you must have the [DELETE](../../account-management-sql-statements/grant.md) privilege for the [mysql.plugin](../../../system-tables/the-mysql-database-tables/mysql-plugin-table.md) table.
 

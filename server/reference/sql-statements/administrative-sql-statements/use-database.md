@@ -4,7 +4,7 @@ description: >-
   execute against this database unless explicitly qualified by name.
 ---
 
-# USE \[DATABASE]
+# USE
 
 ## Syntax
 

@@ -73,7 +73,35 @@ The output of MariaDB's `EXPLAIN FORMAT=JSON` is different from `EXPLAIN FORMAT=
 
 ## Output Format
 
-TODO: MariaDB's output format description.
+The top-level object has one member, `query_block`, which describes a `SELECT` (or the whole statement, for `INSERT`, `REPLACE`, `UPDATE`, and `DELETE`). A query block can contain the following members:
+
+| Member | Description |
+| --- | --- |
+| `select_id` | Number of the `SELECT`, as in the `id` column of the tabular output. |
+| `cost` | Estimated cost of the query block. Available from MariaDB 11.0. |
+| `nested_loop` | Array of the tables that are joined, in join order. Available from MariaDB 10.8. Before that, the `table` objects are direct members of the query block. |
+| `filesort`, `temporary_table` | Sorting and temporary table steps. The operations whose result they process are nested inside them. |
+| `subqueries` | Array of the subqueries that belong to the query block. Each one has a `query_block` of its own. |
+| `union_result` | Result of a `UNION`, `EXCEPT`, or `INTERSECT`. Its `query_specifications` array holds a `query_block` for each `SELECT`. |
+
+A `table` object can contain the following members. Members that don't apply to the table are left out:
+
+| Member | Column in the tabular output | Description |
+| --- | --- | --- |
+| `table_name` | `table` | Name or alias of the table. |
+| `partitions` | `partitions` | Array of the partitions that are read. |
+| `access_type` | `type` | How rows are found in the table. See [Type Column](explain.md#type-column). |
+| `possible_keys` | `possible_keys` | Array of the indexes that could be used. |
+| `key`, `key_length` | `key`, `key_len` | The index that is used, and how many bytes of it. |
+| `used_key_parts` | | Array of the index columns that are used. |
+| `ref` | `ref` | Array of the values that the index is compared with. |
+| `loops` | | Estimated number of times the table is accessed. Available from MariaDB 11.0. |
+| `rows` | `rows` | Estimated number of rows that are read each time the table is accessed. |
+| `cost` | | Estimated cost of accessing the table. Available from MariaDB 11.0. |
+| `filtered` | `filtered` | Estimated percentage of rows that are left after checking the condition. |
+| `attached_condition` | `Using where` in `Extra` | The condition that is checked for each row. |
+| `index_condition` | `Using index condition` in `Extra` | The condition that is pushed down to the index. |
+| `using_index` | `Using index` in `Extra` | `true` if only the index is read. |
 
 ## See Also
 

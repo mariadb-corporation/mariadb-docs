@@ -9,14 +9,15 @@ description: >-
 ## Syntax
 
 ```bnf
-KILL [HARD | SOFT] { {CONNECTION|QUERY} thread_id | QUERY ID query_id | USER user_name }
+KILL [HARD | SOFT] [CONNECTION | QUERY] {thread_id | USER user_name}
+KILL [HARD | SOFT] QUERY ID query_id
 ```
 
 ## Description
 
-Each connection to mariadbd runs in a separate thread. You can see which threads are running with the `SHOW PROCESSLIST` statement and kill a thread with the `KILL thread_id` statement.`KILL` allows the optional `CONNECTION` or`QUERY` modifier:
+Each connection to mariadbd runs in a separate thread. You can see which threads are running with the `SHOW PROCESSLIST` statement and kill a thread with the `KILL thread_id` statement. `KILL` allows the optional `CONNECTION` or `QUERY` modifier:
 
-* `KILL CONNECTION` is the same as `KILL` with no modifier: It terminates the connection associated with the given thread or query id.
+* `KILL CONNECTION` is the same as `KILL` with no modifier: It terminates the connection associated with the given thread id.
 * `KILL QUERY` terminates the statement that the connection `thread_id` is currently executing, but leaves the connection itself intact.
 * `KILL QUERY ID` terminates the query by `query_id`, leaving the connection intact.
 
@@ -30,9 +31,9 @@ If you have the [CONNECTION ADMIN](../account-management-sql-statements/grant.md
 Killing queries that repair or create indexes on MyISAM and Aria tables may result in corrupted tables. Use the `SOFT` option to avoid this.
 {% endhint %}
 
-The `HARD` option (default) kills a statement as soon as possible. If you use`SOFT`,  critical operations that may leave a table in an inconsistent state are not interrupted. Such operations include `REPAIR` and `INDEX` creation for [MyISAM](../../../server-usage/storage-engines/myisam-storage-engine/) and [Aria](../../../server-usage/storage-engines/aria/) tables ([REPAIR TABLE](../table-statements/repair-table.md), [OPTIMIZE TABLE](../../../ha-and-performance/optimization-and-tuning/optimizing-tables/optimize-table.md)).
+The `HARD` option (default) kills a statement as soon as possible. If you use `SOFT`, critical operations that may leave a table in an inconsistent state are not interrupted. Such operations include `REPAIR` and `INDEX` creation for [MyISAM](../../../server-usage/storage-engines/myisam-storage-engine/) and [Aria](../../../server-usage/storage-engines/aria/) tables ([REPAIR TABLE](../table-statements/repair-table.md), [OPTIMIZE TABLE](../../../ha-and-performance/optimization-and-tuning/optimizing-tables/optimize-table.md)).
 
-`KILL ... USER username` kills all connections and queries for a given user. `USER` can be specified in one of the following ways:
+`KILL [CONNECTION] USER username` kills all connections of a given user. `KILL QUERY USER username` kills only the statements that the user is currently executing. `USER` can be specified in one of the following ways:
 
 * username (kill without regard to hostname)
 * username@hostname
@@ -64,7 +65,7 @@ To obtain a list of existing sessions, use the [SHOW PROCESSLIST](show/show-proc
 You cannot use `KILL` with the Embedded MariaDB Server library because the embedded server merely runs inside the threads of the host application. It does not create any connection threads of its own.
 {% endhint %}
 
-**Note:** You can also use `mariadb-admin kill thread_id [,thread_id...]` to kill connections. To get a list of running queries,use `mariadb-admin processlist`. See [mariadb-admin](../../../clients-and-utilities/administrative-tools/mariadb-admin.md).
+**Note:** You can also use `mariadb-admin kill thread_id [,thread_id...]` to kill connections. To get a list of running queries, use `mariadb-admin processlist`. See [mariadb-admin](../../../clients-and-utilities/administrative-tools/mariadb-admin.md).
 
 ## See Also
 

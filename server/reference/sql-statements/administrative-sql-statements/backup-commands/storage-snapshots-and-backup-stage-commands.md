@@ -16,15 +16,15 @@ A tool that backs up MariaDB by taking a snapshot of a file system, SAN, or some
 * First, execute the following:
 
 ```sql
-BACKUP STAGE START
-BACKUP STAGE BLOCK_COMMIT
+BACKUP STAGE START;
+BACKUP STAGE BLOCK_COMMIT;
 ```
 
 * Then, take the snapshot.
 * Then, execute the following:
 
 ```sql
-BACKUP STAGE END
+BACKUP STAGE END;
 ```
 
 The above ensures that all non-transactional tables are properly flushed to disk before the snapshot is done. Using `BACKUP STAGE` commands is also more efficient than using the [FLUSH TABLES WITH READ LOCK](../flush-commands/flush.md) command as the above set of commands will not block or be blocked by write operations to transactional tables.

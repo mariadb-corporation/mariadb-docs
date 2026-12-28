@@ -12,7 +12,7 @@ The `BACKUP STAGE` commands are a set of commands to make it possible to make an
 ## Syntax
 
 ```bnf
-BACKUP STAGE [START | FLUSH | BLOCK_DDL | BLOCK_COMMIT | END ]
+BACKUP STAGE {START | FLUSH | BLOCK_DDL | BLOCK_COMMIT | END}
 ```
 
 In the following text, a transactional table means InnoDB, or specifically an InnoDB-like engine with redo log that can lock redo purges and can be copied without locks by an outside process.
@@ -63,7 +63,7 @@ The `BLOCK_COMMIT` stage is designed for the following tasks:
 
 When the `BLOCK_COMMIT`'s stages return, this is the 'backup time'. Everything committed will be in the backup and everything not committed will roll back.
 
-Transactional engines will continue to do changes to the redo log during the `BLOCK COMMIT` stage, but this is not important as all of these will roll back later as the changes will not be committed.
+Transactional engines will continue to do changes to the redo log during the `BLOCK_COMMIT` stage, but this is not important as all of these will roll back later as the changes will not be committed.
 
 ### `BACKUP STAGE END`
 
@@ -117,7 +117,6 @@ The `BACKUP STAGE` commands are a set of commands to make it possible to make an
 * Only one connection can run `BACKUP STAGE START`. If a second connection tries, it will wait until the first one has executed `BACKUP STAGE END`.
 * If the user skips a `BACKUP STAGE`, then all intermediate backup stages will automatically be run. This will allow us to add new stages within the `BACKUP STAGE` hierarchy in the future with even more precise locks without causing problems for tools using an earlier version of the `BACKUP STAGE` implementation.
 * One can use the [max\_statement\_time](../../../../server-management/variables-and-modes/server-system-variables.md#max_statement_time) or [lock\_wait\_timeout](../../../../server-management/variables-and-modes/server-system-variables.md#lock_wait_timeout) system variables to ensure that a `BACKUP STAGE` command doesn't block the server too long.
-* DDL logging is available from [MariaDB 10.11.8](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/10.11/10.11.8), [MariaDB 11.0.6](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.0/11.0.6), [MariaDB 11.1.5](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.1/11.1.5) and [MariaDB 11.2.4](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/11.2/11.2.4), and in MariaDB Enterprise Server.
 * A disconnect automatically releases backup stages.
 * There is no easy way to see what the current stage is.
 
