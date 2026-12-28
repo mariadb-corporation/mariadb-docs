@@ -50,13 +50,21 @@ The API Reference has the built-in help of [`util.load_dump()`](../../api-refere
 
 ## Requirements
 
+### Server Version
+
+The target must be MariaDB Server 11.4 or later, or MySQL Server 5.7 or later. An older server is refused before anything is loaded:
+
+```text
+mysqlsh.Error: (53043) Loading dumps is only supported into MariaDB 11.4 or newer, the target is 10.11.20.
+```
+
 ### Local Data Loading
 
 Table data is loaded with `LOAD DATA LOCAL INFILE`, so the target server must have `local_infile` enabled. It is `ON` by default in MariaDB Server. When it is off, the load stops before changing anything:
 
 ```text
 ERROR: The 'local_infile' global system variable must be set to ON in the target server, after the server is verified to be trusted.
-mysqlsh.Error: Shell Error (53025): local_infile disabled in server
+mysqlsh.Error: (53025) local_infile disabled in server
 ```
 
 Enable it with `SET GLOBAL local_infile = ON;` for the duration of the load.
@@ -125,7 +133,7 @@ Checking for pre-existing objects...
 ERROR: Schema `shop_restored` already contains a table named `orders`
 ERROR: Schema `shop_restored` already contains a sequence named `order_seq`
 ERROR: One or more objects in the dump already exist in the destination database. You must either exclude these objects from the load, enable the 'dropExistingObjects' option to drop them automatically, or enable the 'ignoreExistingObjects' option to ignore them.
-mysqlsh.Error: Shell Error (53021): While 'Checking for pre-existing objects': Duplicate objects found in destination database
+mysqlsh.Error: (53021) While 'Checking for pre-existing objects': Duplicate objects found in destination database
 ```
 
 | Option | Type | Default | Description |

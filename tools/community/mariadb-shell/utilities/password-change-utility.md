@@ -71,8 +71,8 @@ NOTE: Password has been successfully updated.
 For another account, the utility runs `SET PASSWORD FOR ... = PASSWORD(...)`, which also keeps the authentication plugin of the account. You need the `CREATE USER` privilege or the `UPDATE` privilege on the `mysql` schema. Before it prompts, the utility reads the account definition with `SHOW CREATE USER`, so you also need to be allowed to read account definitions. Without these privileges, or if the account doesn't exist, the utility stops before it prompts:
 
 ```text
-mysqlsh.DBError: MySQL Error (1044): Access denied for user 'app'@'%' to database 'mysql'
-mysqlsh.DBError: MySQL Error (1133): Can't find any matching row in the user table
+mysqlsh.DBError: (1044) Access denied for user 'app'@'%' to database 'mysql'
+mysqlsh.DBError: (1133) Can't find any matching row in the user table
 ```
 
 ## Password Validation

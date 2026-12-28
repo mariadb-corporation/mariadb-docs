@@ -14,7 +14,7 @@ The options object acts as a dictionary, it may contain the following attributes
 * `credentialStore.helper`: name of the credential helper to use to fetch/store passwords; a special value "default" is supported to use platform default helper; a special value "&lt;disabled&gt;" is supported to disable the credential store
 * `credentialStore.savePasswords`: controls automatic password storage, allowed values: "always", "prompt" or "never"
 * `defaultCompress`: Enable compression in client/server protocol by default in global shell sessions.
-* `defaultMode`: shell mode to use when shell is started, allowed values: "js", "py" or "sql"
+* `defaultMode`: shell mode to use when shell is started, allowed values: "py" or "sql"; without a value, the shell starts in SQL mode
 * `history.autoSave`: true to save command history when exiting the shell
 * `history.maxSize`: number of entries to keep in command history
 * `history.sql.ignorePattern`: colon separated list of glob patterns to filter out of the command history in SQL mode

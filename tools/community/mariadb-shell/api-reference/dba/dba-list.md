@@ -31,4 +31,4 @@ dba.list.vendors([feature_set])
 
 ### Returns
 
-One dict per vendor with its name, display\_name, feature\_sets, object\_types and api\_key\_projects (the projects an API key is stored for).
+One dict per vendor with its name, display\_name, feature\_sets, object\_types, api\_key\_projects (the projects an API key is stored for) and supports\_organization; a vendor that supports organizations also has api\_key\_organizations, the organization stored with each project's key that has one.

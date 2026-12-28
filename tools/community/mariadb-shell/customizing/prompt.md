@@ -26,7 +26,7 @@ The shell ships a set of themes and picks one automatically. You can select a di
 
 At startup, the shell uses the first of the following that applies:
 
-1. The `MARIADB_SHELL_PROMPT_THEME` environment variable, if it's set. Its value is the path to a theme file. If the file doesn't exist, the shell prints a note and uses its plain built-in prompt. An empty value also selects the plain built-in prompt, which shows the mode and the default schema without colors.
+1. The `MARIADB_SHELL_PROMPT_THEME` environment variable, if it's set. Its value is the path to a theme file. If the file doesn't exist, the shell prints a note and uses its plain built-in prompt. An empty value also selects the plain built-in prompt, which shows the mode and, when connected, the default schema without colors, such as `mariadb-sql [shop]>` or `mariadb-py>`.
 2. `prompt.json` in the user configuration directory: `~/.mariadb-shell/prompt.json` on Linux and macOS, `%AppData%\MariaDB\mariadb-shell\prompt.json` on Windows.
 3. A shipped theme that matches the color capability of the terminal: `prompt_256.json` for terminals with 256 or more colors, `prompt_16.json` for 16-color terminals, and `prompt_nocolor.json` for terminals without color.
 

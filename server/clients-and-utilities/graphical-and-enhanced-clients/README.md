@@ -31,6 +31,10 @@ The third-party tools described in this section are not developed or maintained 
 [database-workbench.md](database-workbench.md)
 {% endcontent-ref %}
 
+{% content-ref url="datapup.md" %}
+[datapup.md](datapup.md)
+{% endcontent-ref %}
+
 {% content-ref url="dbforge-data-compare.md" %}
 [dbforge-data-compare.md](dbforge-data-compare.md)
 {% endcontent-ref %}
@@ -135,6 +139,10 @@ The third-party tools described in this section are not developed or maintained 
 [querious.md](querious.md)
 {% endcontent-ref %}
 
+{% content-ref url="querithm.md" %}
+[querithm.md](querithm.md)
+{% endcontent-ref %}
+
 {% content-ref url="redbrix.md" %}
 [redbrix.md](redbrix.md)
 {% endcontent-ref %}
@@ -145,6 +153,10 @@ The third-party tools described in this section are not developed or maintained 
 
 {% content-ref url="seqora.md" %}
 [seqora.md](seqora.md)
+{% endcontent-ref %}
+
+{% content-ref url="sql-client.md" %}
+[sql-client.md](sql-client.md)
 {% endcontent-ref %}
 
 {% content-ref url="sql-diagnostic-manager-and-sqlyog.md" %}
@@ -177,6 +189,10 @@ The third-party tools described in this section are not developed or maintained 
 
 {% content-ref url="visualeaf.md" %}
 [visualeaf.md](visualeaf.md)
+{% endcontent-ref %}
+
+{% content-ref url="zephyrql.md" %}
+[zephyrql.md](zephyrql.md)
 {% endcontent-ref %}
 
 {% content-ref url="mariadb-direct-query-adapter-for-microsoft-power-bi.md" %}

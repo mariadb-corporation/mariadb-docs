@@ -443,6 +443,7 @@
           * [dba.vendor.hetzner](community/mariadb-shell/api-reference/dba/dba-vendor/dba-vendor-hetzner.md)
           * [dba.vendor.mariadb\_cloud](community/mariadb-shell/api-reference/dba/dba-vendor/dba-vendor-mariadb-cloud.md)
           * [dba.vendor.upcloud](community/mariadb-shell/api-reference/dba/dba-vendor/dba-vendor-upcloud.md)
+      * [msmCoreExt](community/mariadb-shell/api-reference/msm-core-ext.md)
       * [rest](community/mariadb-shell/api-reference/rest.md)
         * [rest.dump](community/mariadb-shell/api-reference/rest/rest-dump.md)
         * [rest.get](community/mariadb-shell/api-reference/rest/rest-get.md)

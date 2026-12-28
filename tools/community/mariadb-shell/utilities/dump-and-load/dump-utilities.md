@@ -64,7 +64,7 @@ The API Reference has the built-in help of [`util.dump_instance()`](../../api-re
 
 ## Requirements
 
-* MariaDB Server 10.11 or later as the source.
+* A MariaDB or MySQL server as the source. A server older than the oldest supported target, MariaDB 11.4 or MySQL 5.7, can still be dumped, so that its data can be loaded into a supported one.
 * An open global session to the source server.
 * Schema object names in the `latin1` or `utf8` character set.
 * Data is guaranteed consistent only for transactional tables (InnoDB, and Aria with `TRANSACTIONAL=1`). See [How Dump and Load Work](how-dump-and-load-work.md).

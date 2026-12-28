@@ -48,14 +48,14 @@ msm.set.project_settings(settings[, kwargs])
 
 | Parameter | Description |
 | --- | --- |
-| `settings` | Dictionary - The settings to change: copyrights (a list of {holder, yearOfCreation, yearOfLastUpdate, tracksUpdates}), license (BSD, GPL-2.0, MIT, None or CUSTOM), customLicense (the text of a CUSTOM license; placeholders ${copyright\_notices}, ${copyright\_holder}, ${year}), onlineAlter, substitutions, maxInlineSectionSize, schemaDependencies. schemaName and schemaFileName cannot be changed here; msm.renameSchema renames the schema. |
+| `settings` | Dictionary - The settings to change: copyrights (a list of {holder, yearOfCreation, yearOfLastUpdate, tracksUpdates}), license (BSD, GPL-2.0, MIT, None or CUSTOM), customLicense (the text of a CUSTOM license; placeholders ${copyright\_notices}, ${copyright\_holder}, ${year}), onlineAlter, substitutions, maxInlineSectionSize, schemaDependencies (the schemas the project's objects reference, each a schema name, whose objects are stored in development/references, or {schema, project} linking another MSM project by its relative path), checkReferences (true: msm.deploySchema checks the referenced schemas' tables and columns before it runs the scripts), checkDrift (true makes msm.deploySchema refuse an upgrade of a schema that is no longer what its release deployed). schemaName and schemaFileName cannot be changed here; msm.renameSchema renames the schema. |
 | `kwargs` | Dictionary - Additional options. |
 
-Only the keys given change; null removes an optional one (customLicense, onlineAlter, substitutions, maxInlineSectionSize, schemaDependencies). A value replaces the stored one as a whole. Everything is checked first, and nothing is written when anything is refused. Changed copyright years, holders or a changed license are brought into the notices and license blocks of the development files; released files stay as released.
+Only the keys given change; null removes an optional one (customLicense, onlineAlter, substitutions, maxInlineSectionSize, schemaDependencies, checkReferences, checkDrift). A value replaces the stored one as a whole. Everything is checked first, and nothing is written when anything is refused. Changed copyright years, holders or a changed license are brought into the notices and license blocks of the development files; released files stay as released. A schema no longer in schemaDependencies loses its figures on the diagrams, and a stored reference that goes (or becomes a linked project) loses its file in development/references.
 
 ### Returns
 
-The files written.
+The files written or deleted. With preview, removed\_schemas (each with schema, origin, project, file (the stored reference's file that is deleted), diagrams (name, figures, connections: what each loses), foreign\_keys and views (the project's own that use the schema)) and warnings (also for a schema read from a new source, a stored reference becoming a linked project or a link to another folder, naming the diagrams whose figures of it follow the new source's objects).
 
 The settings parameter accepts any key/value pair.
 
@@ -63,6 +63,7 @@ The kwargs parameter accepts the following options:
 
 * schema\_project\_path: String - The path to the schema project. Defaults to the working directory.
 * lsp\_path: String - The MariaDB SQL language server binary to make the schema snapshot again with. Defaults to looking for it.
+* preview: Bool - Check the settings and write nothing; tell what removing referenced schemas would do instead.
 
 ## schema_diagram()
 
@@ -109,6 +110,8 @@ Each statement is one CREATE or DROP of a table, sequence, view, procedure, func
 
 An object the project lacks is added (a table or sequence in MSM Section 140, the others in Section 150, written to be run again). A view, routine, trigger or event the project has is replaced where it stands; one whose definition is unchanged is left as it is. A table the project has is changed to the definition given: its columns, keys, checks and options are changed where the script defines them, and once the project has a release, the ALTER TABLE a deployed server needs is kept for the next update script. A sequence the project has is refused. A DROP removes the object's statements (DROP TABLE t, u both; with IF EXISTS, one the project lacks is left out); once released, the DROP is kept for the update script.
 
+A CREATE or DROP of a table, sequence or view qualified with a schema the project refers to as a stored reference (CREATE TABLE sakila.film ...) goes into that reference's file, development/references/&lt;schema&gt;.sql, and keeps nothing for an update script. A schema the project links is changed in the linked project. A foreign key of the project's own table into a schema the project refers to (REFERENCES sakila.film) is checked against that schema's tables; one into a schema it does not refer to is refused.
+
 REST statements go into MSM Section 180: a REST schema names its service (ON SERVICE /svc), an object its service and schema (ON SERVICE /svc SCHEMA /schema, FROM for a DROP). A CREATE is written as CREATE OR REPLACE and replaces an item the section has where it stands; a DROP removes every statement of the item and of what is on it.
 
 All statements are one change: everything is written, or nothing, and the schema snapshot is made again once.
@@ -123,12 +126,12 @@ What msm.editSchema returns (rows, files, migration, migration\_file, notes), re
 
 ` unchanged, dropped, or skipped for a DROP IF EXISTS of nothing) and what it is about:`
 
-kind and name, file, line (1-based), replaced and changed for a CREATE of a schema object; kind, names and skipped for a DROP of schema objects; kind, service, schema, object (and file, line, replaced for a CREATE) for a REST item.
+kind and name, file, line (1-based), replaced and changed for a CREATE of a schema object; kind, names and skipped for a DROP of schema objects (both with schema for a stored reference's); kind, service, schema, object (and file, line, replaced for a CREATE) for a REST item.
 
 The kwargs parameter accepts the following options:
 
 * statements\_file: String - A JSON file holding the statements, instead of statements.
-* expect: Array - One {kind, name, table} or null per statement. A CREATE of a schema object that creates another object (a trigger on another table) is refused before anything is written.
+* expect: Array - One {kind, name, table, schema} or null per statement. A CREATE of a schema object that creates another object (a trigger on another table, an object of another schema than schema, by default the project's) is refused before anything is written.
 * renames: Dictionary - {table: {old column: new column}}: the columns renamed in the new definitions of tables the project has.
 * dropped\_columns: Dictionary - {table: \[column\]}: the columns whose drop is meant where a dropped and an added column look like a rename.
 * replaces: Dictionary - {kind: "object", service, schema, object}: the REST object the one CREATE of a REST object renames. Its statements go, and the renamed one takes its place.
