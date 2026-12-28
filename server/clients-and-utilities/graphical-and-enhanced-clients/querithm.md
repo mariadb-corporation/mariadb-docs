@@ -21,7 +21,7 @@ Querithm is third-party software, not developed or maintained by MariaDB and not
 * Estimated and actual query plans, drawn as a graph.
 * Entity-relationship (ER) diagrams.
 * Schema compare and data compare between databases.
-* Connections marked as production ask for confirmation before a statement writes data.
+* Connections marked as production ask for confirmation before destructive statements, grid edits, and imports. You can make this stricter or turn it off in the settings.
 * Passwords are stored in the credential store of the operating system.
 
 ## MariaDB Support
