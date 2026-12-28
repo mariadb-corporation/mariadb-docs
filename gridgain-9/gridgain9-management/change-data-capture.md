@@ -92,6 +92,23 @@ When you no longer need the CDC sink, you can delete it with the `cdc sink delet
 cdc sink delete --name gridgain_source
 ```
 
+## Connector Credentials
+
+Source and sink parameters can carry credentials: the `password` of a database account, a password inside a `jdbcUrl`, or catalog and storage secrets such as `s3.secret-access-key`. GridGain stores these values with the connector definition so that it can reconnect to the external system without being given them again.
+
+GridGain recognizes such parameters by name and never returns their values. They appear as `********` in:
+
+* the output of the `cdc source list`, `cdc source status`, `cdc sink list` and `cdc sink status` commands, and of the REST endpoints behind them;
+* the failure details reported for a replication that failed, both in `cdc replication status` and in the error returned when a replication fails to start.
+
+GridGain also redacts configured secrets from a replication failure before it stores the failure reason. A user who has the `MANAGE_CDC` [privilege](../security/user-permissions-and-roles.md) can therefore administer connectors without reading back the credentials that someone else configured.
+
+{% hint style="info" %}
+`********` is a placeholder, not a value you can store. A `cdc source create` or `cdc sink create` command that passes `********` as a parameter value fails validation, and the corresponding REST request returns 400.
+{% endhint %}
+
+A credential stored under a parameter name that GridGain does not recognize is returned as it is. Treat connector definitions as sensitive, and grant `MANAGE_CDC` only to users who are allowed to configure the external systems involved.
+
 ## Running CDC
 
 ### Creating Replication
@@ -225,6 +242,8 @@ Configuration parameters:
 
 Additional parameters support [Iceberg table properties](https://iceberg.apache.org/docs/latest/configuration/#table-properties).
 
+The `s3.access-key-id` and `s3.secret-access-key` parameters, and the other catalog and storage secrets, are shown as `********` once the sink is created. See [Connector Credentials](#connector-credentials).
+
 #### Create and Start Replication
 
 Create the replication connecting source and sink:
@@ -304,7 +323,7 @@ When the JDBC URL is built from `host`, `database`, and `port`, GridGain sets `e
 {% endhint %}
 
 {% hint style="info" %}
-The `password` is stored in plain text as part of the source definition; treat source definitions as sensitive.
+GridGain stores the `password`, and any password inside `jdbcUrl`, as part of the source definition, and shows them as `********` in CLI and REST output. See [Connector Credentials](#connector-credentials).
 {% endhint %}
 
 ### Create the GridGain 9 Sink
@@ -464,7 +483,7 @@ Source parameters:
 | serverId | Random value between 1000000 and 3999999999 | Replica server ID used for the binary log connection. Each replicated table uses its own connection with the next consecutive ID. The IDs must not clash with other replicas of the same MariaDB server. |
 
 {% hint style="info" %}
-The `password` is stored in plain text as part of the source definition; treat source definitions as sensitive.
+GridGain stores the `password` as part of the source definition and shows it as `********` in CLI and REST output. See [Connector Credentials](#connector-credentials).
 {% endhint %}
 
 ### Create the Sink and Start Replication
