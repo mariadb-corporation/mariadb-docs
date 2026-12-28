@@ -1,6 +1,6 @@
 ---
 description: >-
-  Synonym for ST_MultiPointFromText. Constructs a MultiPoint value from its WKT
+  Synonym for ST_GeomFromText. Constructs a MultiPolygon value from its WKT
   representation and an optional SRID.
 ---
 

@@ -13,7 +13,7 @@ PointFromText(wkt[,srid])
 
 ## Description
 
-Constructs a [POINT](../geometry-constructors/point.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [POINT](../geometry-constructors/point.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKT representation of any other geometry type, and returns a geometry of that type.
 
 `ST_PointFromText()` and `PointFromText()` are synonyms.
 

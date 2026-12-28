@@ -17,7 +17,7 @@ GeometryCollectionFromWKB(wkb[,srid])
 
 ## Description
 
-Constructs a GEOMETRYCOLLECTION value using its [WKB](well-known-binary-wkb-format.md) representation and SRID.
+Constructs a GEOMETRYCOLLECTION value using its [WKB](well-known-binary-wkb-format.md) representation and SRID. The function also accepts the WKB representation of any other geometry type, and returns a geometry of that type.
 
 `ST_GeomCollFromWKB()`, `ST_GeometryCollectionFromWKB()`, `GeomCollFromWKB()` and `GeometryCollectionFromWKB()` are synonyms.
 

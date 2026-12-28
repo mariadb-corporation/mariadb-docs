@@ -16,19 +16,23 @@ ST\_GeoHash is available from [MariaDB 12.0](https://app.gitbook.com/s/aEnK0ZXmU
 ```bnf
 ST_GeoHash(longitude, latitude, max_length)
 ST_GeoHash(point, max_length)
+GeoHash(longitude, latitude, max_length)
+GeoHash(point, max_length)
 ```
 
 ## Description
 
 Returns the geohash corresponding to the input values, or NULL if any argument is NULL. Geohashes encode latitude and longitude coordinates into a text string made up only of numeric and lowercase latin letter characters.
 
-The `longitude` parameter is a numeric value in the interval \[180, -180]. `latitude` is a numeric value in the interval \[90, -90].
+The `longitude` parameter is a numeric value in the interval \[-180, 180]. `latitude` is a numeric value in the interval \[-90, 90].
 
 In the case of `point`, the x coordinate is treated as the longitude and the y coordinate is treated as the latitude. The same constraints apply.
 
 The `max_length` parameter is the upper limit on the resulting string size and cannot exceed 100.
 
 The [ST\_LatFromGeoHash](st_latfromgeohash.md) function decodes a given geohash and returns the latitude.
+
+`ST_GeoHash()` and `GeoHash()` are synonyms.
 
 ## Examples
 

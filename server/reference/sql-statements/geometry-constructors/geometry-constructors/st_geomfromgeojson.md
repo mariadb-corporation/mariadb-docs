@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-ST_GeomFromGeoJSON(g[, option])
+ST_GeomFromGeoJSON(g[, option[, srid]])
 ```
 
 ## Description
@@ -18,8 +18,12 @@ Given a GeoJSON input _g_, returns a geometry object. The _option_ specifies wha
 
 | Option | Description                                                                                      |
 | ------ | ------------------------------------------------------------------------------------------------ |
-| 1      | Return an error (the default)                                                                    |
+| 1      | Return an error                                                                                  |
 | 2 - 4  | The document is accepted, but the coordinates for higher coordinate dimensions are stripped off. |
+
+If _option_ is not specified, higher coordinate dimensions are stripped off, too.
+
+The _srid_ argument sets the [SRID](../geometry-properties/st_srid.md) of the returned geometry. The default is 0.
 
 ## Examples
 

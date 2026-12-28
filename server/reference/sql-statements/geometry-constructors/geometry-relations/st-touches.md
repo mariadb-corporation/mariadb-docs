@@ -16,7 +16,7 @@ ST_TOUCHES(g1,g2)
 
 Returns `1` or `0` to indicate whether geometry _`g1`_ spatially touches geometry _`g2`_. Two geometries spatially touch if the interiors of the geometries do not intersect, but the boundary of one of the geometries intersects either the boundary or the interior of the other.
 
-ST\_TOUCHES() uses object shapes, while [TOUCHES()](touches.md), based on the original MySQL implementation, uses object bounding rectangles.
+`ST_TOUCHES()` uses object shapes. [TOUCHES()](touches.md) is a synonym. [MBRTouches()](../mbr-minimum-bounding-rectangle/mbrtouches.md) is another synonym.
 
 ## Examples
 

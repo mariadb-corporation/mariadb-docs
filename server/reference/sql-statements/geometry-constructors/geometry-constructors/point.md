@@ -1,7 +1,7 @@
 ---
 description: >-
   Constructs a Point value using its coordinates. This basic constructor creates
-  a point geometry from given X and Y (and optionally Z/M) values.
+  a point geometry from the given X and Y values.
 ---
 
 # POINT

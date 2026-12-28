@@ -16,6 +16,8 @@ ST_LENGTH(ls)
 
 Returns as a double-precision number the length of the [LineString](../geometry-constructors/linestring.md) value _`ls`_ in its associated spatial reference.
 
+[GLENGTH()](../linestring-properties/glength.md) is a synonym.
+
 ## Examples
 
 ```sql

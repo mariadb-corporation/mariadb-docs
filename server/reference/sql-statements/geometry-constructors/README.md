@@ -99,7 +99,7 @@ Learn about POINT properties in MariaDB Server. This section details SQL functio
 {% endcolumn %}
 
 {% column %}
-Learn about POLYGON properties in MariaDB Server. This section details SQL functions for retrieving attributes of polygonal spatial objects, such as area, perimeter, and the number of rings.
+Learn about POLYGON properties in MariaDB Server. This section details SQL functions for retrieving attributes of polygonal spatial objects, such as area, centroid, and the number of rings.
 {% endcolumn %}
 {% endcolumns %}
 

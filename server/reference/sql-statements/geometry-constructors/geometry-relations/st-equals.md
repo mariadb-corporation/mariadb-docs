@@ -1,7 +1,7 @@
 ---
 description: >-
-  Returns a geometry representing the difference between two geometries. The
-  result contains points from the first geometry that are not in the second.
+  Checks if two geometries are spatially equal, meaning they contain exactly the
+  same point set. Returns 1 if they are equal, 0 otherwise.
 ---
 
 # ST\_EQUALS
@@ -16,7 +16,7 @@ ST_EQUALS(g1,g2)
 
 Returns `1` or `0` to indicate whether geometry _`g1`_ is spatially equal to geometry _`g2`_.
 
-`ST_EQUALS()` uses object shapes, while [EQUALS()](equals.md), based on the original MySQL implementation, uses object bounding rectangles.
+`ST_EQUALS()` uses object shapes. [EQUALS()](equals.md) is a synonym. To compare the bounding rectangles of the geometries, use [MBREqual()](../mbr-minimum-bounding-rectangle/mbrequal.md).
 
 ## Examples
 
@@ -36,7 +36,7 @@ SELECT ST_EQUALS(@g1,@g2);
 ```sql
 SET @g1 = ST_GEOMFROMTEXT('POINT(0 2)');
 
-SET @g1 = ST_GEOMFROMTEXT('POINT(2 0)');
+SET @g2 = ST_GEOMFROMTEXT('POINT(2 0)');
 
 SELECT ST_EQUALS(@g1,@g2);
 +--------------------+

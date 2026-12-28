@@ -18,13 +18,15 @@ ST_MultiLineStringFromText(wkt[,srid])
 ST_MLineFromText(wkt[,srid])
 ST_MPointFromText(wkt[,srid])
 ST_MultiPointFromText(wkt[,srid])
+ST_MPolyFromText(wkt[,srid])
+ST_MultiPolygonFromText(wkt[,srid])
 ```
 
 ## Description
 
 Constructs a geometry value of any type using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md).
 
-`GeomFromText()`, `GeometryFromText()`, `ST_GeomFromText()`, `ST_GeometryFromText()`, `ST_MultiLineStringFromText`, `ST_MLineFromText`, `ST_MultiPolyFromText` and `ST_MPolygonFromText` are all synonyms.
+`GeomFromText()`, `GeometryFromText()`, `ST_GeomFromText()`, `ST_GeometryFromText()`, `ST_MultiLineStringFromText()`, `ST_MLineFromText()`, `ST_MPointFromText()`, `ST_MultiPointFromText()`, `ST_MPolyFromText()`, and `ST_MultiPolygonFromText()` are all synonyms.
 
 ## Example
 

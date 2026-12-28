@@ -1,7 +1,7 @@
 ---
 description: >-
-  Check if two MBRs touch. Returns 1 if the MBRs intersect only at their
-  boundaries and do not share any interior points.
+  Synonym for ST_TOUCHES. Checks if two geometries touch. Despite its name, this
+  function uses the exact shapes, not the bounding rectangles.
 ---
 
 # MBRTouches
@@ -14,7 +14,9 @@ MBRTouches(g1,g2)
 
 ## Description
 
-Returns 1 or 0 to indicate whether the [Minimum Bounding Rectangles](mbr-definition.md) of the two geometries `g1` and `g2` touch. Two geometries spatially touch if the interiors of the geometries do not intersect, but the boundary of one of the geometries intersects either the boundary or the interior of the other.
+Returns 1 or 0 to indicate whether the two geometries `g1` and `g2` touch. Two geometries spatially touch if the interiors of the geometries do not intersect, but the boundary of one of the geometries intersects either the boundary or the interior of the other.
+
+Despite its name, `MBRTouches()` uses the exact shapes of the geometries, not their [Minimum Bounding Rectangles](mbr-definition.md). It is a synonym for [ST\_TOUCHES()](../geometry-relations/st-touches.md).
 
 ## Examples
 

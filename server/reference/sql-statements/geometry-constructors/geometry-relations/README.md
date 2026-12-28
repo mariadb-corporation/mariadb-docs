@@ -14,6 +14,7 @@ description: >-
 - [INTERSECTS](intersects.md)
 - [OVERLAPS](overlaps.md)
 - [ST\_CONTAINS](st-contains.md)
+- [ST\_COVEREDBY](st_coveredby.md)
 - [ST\_CROSSES](st-crosses.md)
 - [ST\_DIFFERENCE](st_difference.md)
 - [ST\_DISJOINT](st_disjoint.md)

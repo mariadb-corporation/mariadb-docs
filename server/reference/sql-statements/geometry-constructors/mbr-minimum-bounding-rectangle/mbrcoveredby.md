@@ -20,7 +20,7 @@ MBRCoveredBy(g1, g2)
 
 Returns 1 if the [minimum bounding rectangle](mbr-definition.md) of `g1` is covered by the minimum bounding rectangle of `g2`, otherwise 0.
 
-Returns `NULL` If any argument is `NULL`, or an argument is an empty geometry.
+Returns `NULL` if any argument is `NULL`, or an argument is an empty geometry.
 
 ## Examples
 
@@ -38,6 +38,9 @@ SELECT MBRCoveredby(@g1a,@g2), MBRCoveredby(@g1b,@g2);
 ```
 
 ## See Also
+
+* [ST\_CoveredBy](../geometry-relations/st_coveredby.md)
+* [MBRWithin](mbrwithin.md)
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

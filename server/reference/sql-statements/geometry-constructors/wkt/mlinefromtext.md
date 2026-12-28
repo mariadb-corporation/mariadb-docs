@@ -15,7 +15,7 @@ MultiLineStringFromText(wkt[,srid])
 
 ## Description
 
-Constructs a [MULTILINESTRING](../geometry-constructors/multilinestring.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [MULTILINESTRING](../geometry-constructors/multilinestring.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKT representation of any other geometry type, and returns a geometry of that type.
 
 `MLineFromText()` and `MultiLineStringFromText()` are synonyms.
 

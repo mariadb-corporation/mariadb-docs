@@ -15,7 +15,7 @@ ConvexHull(g)
 
 ## Description
 
-Given a geometry, returns a geometry that is the minimum convex geometry enclosing all geometries within the set. Returns NULL if the geometry value is NULL or an empty value.
+Given a geometry, returns a geometry that is the minimum convex geometry enclosing all geometries within the set. Returns `NULL` if the geometry value is `NULL`. For an empty geometry, returns an empty geometry collection.
 
 ST\_ConvexHull() and ConvexHull() are synonyms.
 

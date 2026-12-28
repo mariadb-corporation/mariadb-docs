@@ -20,14 +20,14 @@ Take the following example, a sequence of 21 bytes each represented by two hex d
 000000000140000000000000004010000000000000
 ```
 
-* It's big endian
-  * 000000000140000000000000004010000000000000
-* It's a POINT
-  * 000000000140000000000000004010000000000000
-* The X coordinate is 2.0
-  * 000000000140000000000000004010000000000000
-* The Y-coordinate is 4.0
-  * 000000000140000000000000004010000000000000
+It consists of the following parts:
+
+| Bytes | Hex digits | Meaning |
+| --- | --- | --- |
+| 1 | `00` | It's big endian. |
+| 2 - 5 | `00000001` | It's a POINT. |
+| 6 - 13 | `4000000000000000` | The X coordinate is 2.0. |
+| 14 - 21 | `4010000000000000` | The Y coordinate is 4.0. |
 
 <sub>_This page is licensed: CC BY-SA / Gnu FDL_</sub>
 

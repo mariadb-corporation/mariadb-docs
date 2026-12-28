@@ -23,7 +23,7 @@ The term spatially crosses denotes a spatial relation between two given geometri
 * Their intersection results in a geometry that has a dimension that is one less than the maximum dimension of the two given geometries.
 * Their intersection is not equal to either of the two given geometries.
 
-`ST_CROSSES()` uses object shapes, while [CROSSES()](crosses.md), based on the original MySQL implementation, uses object bounding rectangles.
+`ST_CROSSES()` uses object shapes. [CROSSES()](crosses.md) is a synonym.
 
 ## Examples
 

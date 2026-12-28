@@ -15,9 +15,9 @@ PolygonFromText(wkt[,srid])
 
 ## Description
 
-Constructs a [POLYGON](../geometry-constructors/polygon.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [POLYGON](../geometry-constructors/polygon.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKT representation of any other geometry type, and returns a geometry of that type.
 
-`ST_PolyFromText()`, `ST_PolygonFromText()`, `PolyFromText()` and `ST_PolygonFromText()` are all synonyms.
+`ST_PolyFromText()`, `ST_PolygonFromText()`, `PolyFromText()`, and `PolygonFromText()` are all synonyms.
 
 ## Examples
 

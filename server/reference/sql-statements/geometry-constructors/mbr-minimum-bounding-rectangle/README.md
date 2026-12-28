@@ -99,7 +99,7 @@ Check if two MBRs overlap. Returns 1 if the MBRs intersect but neither completel
 {% endcolumn %}
 
 {% column %}
-Check if two MBRs touch. Returns 1 if the MBRs intersect only at their boundaries and do not share any interior points.
+Check if two geometries touch. Despite its name, this function uses the exact shapes, not the MBRs. It's a synonym for ST_TOUCHES.
 {% endcolumn %}
 {% endcolumns %}
 

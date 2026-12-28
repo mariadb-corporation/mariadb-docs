@@ -16,6 +16,8 @@ MBROverlaps(g1,g2)
 
 Returns 1 or 0 to indicate whether the [Minimum Bounding Rectangles](mbr-definition.md) of the two geometries `g1` and `g2` overlap. The term spatially overlaps is used if two geometries intersect and their intersection results in a geometry of the same dimension but not equal to either of the given geometries.
 
+[OVERLAPS()](../geometry-relations/overlaps.md) is a synonym. To compare the exact shapes of the geometries, use [ST\_OVERLAPS()](../geometry-relations/st-overlaps.md).
+
 ## Examples
 
 ```sql

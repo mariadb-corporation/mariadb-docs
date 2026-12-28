@@ -15,6 +15,7 @@ ST\_Simplify is available from [MariaDB 12.0](https://app.gitbook.com/s/aEnK0ZXm
 
 ```bnf
 ST_Simplify(g, max_distance)
+Simplify(g, max_distance)
 ```
 
 ## Description
@@ -25,7 +26,9 @@ The goal of the Douglas-Peucker algorithm is to provide generalized simplificati
 
 The algorithm may produce self-intersections and therefore result in invalid geometries. [ST\_IsValid](st_isvalid.md) can be used to test validity of the result.
 
-If the max\_distance is not positive or is `NULL`, an `ER_WRONG_ARGUMENT` will occur.
+If an argument is `NULL`, the return value is `NULL`. If `max_distance` is not positive, an `ER_WRONG_ARGUMENTS` error (1210) is returned. If the [SRID](../geometry-properties/st_srid.md) of `g` is not 0, an `ER_NOT_IMPLEMENTED_FOR_GEOGRAPHIC_SRS` error (4212) is returned.
+
+`ST_Simplify()` and `Simplify()` are synonyms.
 
 ## Examples
 

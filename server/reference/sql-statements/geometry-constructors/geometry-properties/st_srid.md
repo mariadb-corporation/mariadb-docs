@@ -17,7 +17,7 @@ SRID(g)
 
 Returns an integer indicating the Spatial Reference System ID for the geometry value g.
 
-In MariaDB, the SRID value is just an integer associated with the geometry value. All calculations are done assuming Euclidean (planar) geometry.
+In MariaDB, the SRID value is just an integer associated with the geometry value. Calculations are done assuming Euclidean (planar) geometry, except in [ST\_DISTANCE\_SPHERE()](../geometry-relations/st_distance_sphere.md).
 
 `ST_SRID()` and `SRID()` are synonyms.
 

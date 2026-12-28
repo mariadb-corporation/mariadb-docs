@@ -15,7 +15,7 @@ IsSimple(g)
 
 ## Description
 
-Returns 1 if the geometry `g` is simple, 0 if it is not, and `NULL` if `g` is `NULL`.
+Returns 1 if the geometry `g` is simple, 0 if it is not, and `NULL` if `g` is `NULL`. Before MariaDB 12.0, the function returns -1 if `g` is `NULL`.
 
 A geometry is simple if it has no anomalous geometric points, such as self-intersections or self-tangency:
 

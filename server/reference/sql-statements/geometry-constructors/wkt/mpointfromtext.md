@@ -15,7 +15,7 @@ MultiPointFromText(wkt[,srid])
 
 ## Description
 
-Constructs a [MULTIPOINT](../geometry-constructors/multipoint.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [MULTIPOINT](../geometry-constructors/multipoint.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKT representation of any other geometry type, and returns a geometry of that type.
 
 `MPointFromText()` and `MultiPointFromText()` are synonyms.
 

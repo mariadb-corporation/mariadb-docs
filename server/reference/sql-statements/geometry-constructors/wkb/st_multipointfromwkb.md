@@ -1,7 +1,7 @@
 ---
 description: >-
-  Constructs a MultiLineString value using its WKB representation and an
-  optional SRID.
+  Constructs a MultiPoint value using its WKB representation and an optional
+  SRID.
 ---
 
 # ST\_MultiPointFromWKB

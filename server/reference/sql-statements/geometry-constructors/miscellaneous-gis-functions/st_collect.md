@@ -14,14 +14,14 @@ ST\_Collect is available from [MariaDB 12.0](https://app.gitbook.com/s/aEnK0ZXmU
 ## Syntax
 
 ```bnf
-ST_Collect(g)
+ST_Collect([DISTINCT] g) [OVER ([PARTITION BY ...] [ORDER BY ...])]
 ```
 
 ## Description
 
 ST\_Collect is an aggregate function that can also be used as a window function.
 
-Given multiple geometries, returns the aggregation of the distinct geometry arguments. This function also supports the DISTINCT option. If DISTINCT is used, it returns the aggregation of the distinct geometry arguments.
+Given multiple geometries, returns the aggregation of the geometry arguments, including duplicates. If `DISTINCT` is used, it returns the aggregation of the distinct geometry arguments.
 
 The resulting value type is chosen using the following policy:
 
@@ -31,6 +31,8 @@ The resulting value type is chosen using the following policy:
 * Otherwise, the result is a GeometryCollection value.
 
 If there are multiple geometry arguments and those arguments are in the same spatial reference system (SRS), the return value is in that SRS. If those arguments are not in the same SRS, an `ER_GIS_DIFFERENT_SRIDS_AGGREGATION` error occurs.
+
+The size of the result is limited by the [group\_concat\_max\_len](../../../../server-management/variables-and-modes/server-system-variables.md#group_concat_max_len) system variable. If the result exceeds this limit, the return value is `NULL`, and warning 1260 is issued.
 
 ## Examples
 
