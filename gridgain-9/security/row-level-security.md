@@ -319,6 +319,22 @@ ALTER POLICY developers_own TO DEV_ROLE, QA_ROLE;
 ALTER POLICY developers_own USING (LOWER(CURRENT_USER) = LOWER(username));
 ```
 
+### Renaming Policies
+
+Use [ALTER POLICY ... RENAME TO](../reference/sql/access-control-functions.md#alter-policy-rename-to) to rename a policy.
+Nothing else changes: the policy keeps its ID, the table it protects, its roles, and its predicate.
+
+```sql
+ALTER POLICY developers_own RENAME TO engineers_own;
+```
+
+The new name cannot be schema-qualified, and it must not already belong to another object in the schema.
+
+A rename leaves row filtering on the table exactly as it was, so read-write transactions that are
+already open on the protected table commit normally. Changing a policy's roles or predicate, or adding
+or dropping a policy, makes them fail at commit with
+`The composition of row-level security policies was changed`.
+
 ### Removing Policies
 
 Use [DROP POLICY](../reference/sql/access-control-functions.md#create-policy) to remove a policy. If the dropped policy was
