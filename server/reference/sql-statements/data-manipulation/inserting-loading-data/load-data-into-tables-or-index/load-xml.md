@@ -12,6 +12,7 @@ description: >-
 LOAD XML [LOW_PRIORITY | CONCURRENT] [LOCAL] INFILE 'file_name'
     [REPLACE | IGNORE]
     INTO TABLE [db_name.]tbl_name
+    [PARTITION (partition_name, ...)]
     [CHARACTER SET charset_name]
     [ROWS IDENTIFIED BY '<tagname>']
     [IGNORE number {LINES | ROWS}]
@@ -21,7 +22,7 @@ LOAD XML [LOW_PRIORITY | CONCURRENT] [LOCAL] INFILE 'file_name'
 
 ## Description
 
-The LOAD XML statement reads data from an XML file into a table. The`file_name` must be given as a literal string. The `tagname` in the optional `ROWS IDENTIFIED BY` clause must also be given as a literal
+The LOAD XML statement reads data from an XML file into a table. The `file_name` must be given as a literal string. The `tagname` in the optional `ROWS IDENTIFIED BY` clause must also be given as a literal
 string, and must be surrounded by angle brackets (< and >).
 
 LOAD XML acts as the complement of running the [mariadb client](../../../../../clients-and-utilities/mariadb-client/mariadb-command-line-client.md) in XML output mode (that is, starting the client with the --xml option). To write data from a table to an XML file, use a command such as the

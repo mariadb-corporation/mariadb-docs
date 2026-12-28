@@ -21,11 +21,13 @@ If a `NOT NULL` column that has a `DEFAULT` value is not referenced, its declare
 
 If a `NULL` column having a `DEFAULT` value is not referenced, its default value will be inserted. It is also possible to explicitly assign the default value using the `DEFAULT` keyword or the [DEFAULT()](../../../sql-functions/secondary-functions/information-functions/default.md) function.
 
-If the `DEFAULT` keyword is used but the column does not have a `DEFAULT` value, an error like this is produced:
+If the `DEFAULT` keyword is used but the column does not have a `DEFAULT` value, the result depends on the `SQL_MODE` in the same way. In strict mode, an error like this is produced:
 
 ```
 ERROR 1364 (HY000): Field 'col' doesn't have a default value
 ```
+
+Otherwise, a warning with the same code and text is produced, and an empty value is inserted.
 
 ## Duplicate Values
 

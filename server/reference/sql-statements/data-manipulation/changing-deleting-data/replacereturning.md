@@ -61,7 +61,7 @@ Using stored functions in `RETURNING`:
 
 ```sql
 DELIMITER |
-CREATE FUNCTION f(arg INT) RETURNS INT
+CREATE FUNCTION f2(arg INT) RETURNS INT
     BEGIN
       RETURN (SELECT arg+arg);
     END|
@@ -93,7 +93,7 @@ id2 IN (SELECT id2 FROM t2 WHERE id2=1)) AS new_id;
 +--------+
 ```
 
-Subqueries in the `RETURNING` clause that return more than one row or column cannot be used..
+Subqueries in the `RETURNING` clause that return more than one row or column cannot be used.
 
 Aggregate functions cannot be used in the `RETURNING` clause. Since aggregate functions work on a set of values and if the purpose is to get the row count, `ROW_COUNT()` with `SELECT` can be used, or it can be used in `REPLACE...SELECT...RETURNING` if the table in the `RETURNING` clause is not the same as the `REPLACE` table.
 

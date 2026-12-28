@@ -29,7 +29,9 @@ export_options:
 
 ## Description
 
-`SELECT INTO OUTFILE` writes the resulting rows to a file, and allows the use of column and row terminators to specify a particular output format. The default is to terminate fields with tabs () and lines with newlines ().
+`SELECT INTO OUTFILE` writes the resulting rows to a file, and allows the use of column and row terminators to specify a particular output format. The default is to terminate fields with tabs (`\t`) and lines with newlines (`\n`).
+
+_file\_name_ can be an absolute path or a relative path. A relative path that includes a directory starts from the [data directory](../../../../server-management/variables-and-modes/server-system-variables.md#datadir). A file name without a directory is written to the directory of the current database, inside the data directory.
 
 The file must not exist. It cannot be overwritten. A user needs the [FILE](../../account-management-sql-statements/grant.md#global-privileges) privilege to run this statement. Also, MariaDB needs permission to write files in the specified location. If the [secure\_file\_priv](../../../../server-management/variables-and-modes/server-system-variables.md#secure_file_priv) system variable is set to a non-empty directory name, the file can only be written to that directory or one of its subdirectories.
 

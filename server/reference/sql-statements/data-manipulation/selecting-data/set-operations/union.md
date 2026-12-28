@@ -14,8 +14,11 @@ description: >-
 SELECT ...
 UNION [ALL | DISTINCT] SELECT ...
 [UNION [ALL | DISTINCT] SELECT ...]
-[ORDER BY [column [, column ...]]]
-[LIMIT {[offset,] row_count | row_count OFFSET offset}]
+[ORDER BY {col_name | expr | position} [ASC | DESC]
+  [, {col_name | expr | position} [ASC | DESC]] ...]
+[LIMIT {[offset,] row_count | row_count OFFSET offset}
+| [OFFSET start { ROW | ROWS }]
+  [FETCH { FIRST | NEXT } [ count ] { ROW | ROWS } { ONLY | WITH TIES }]]
 ```
 
 ## Description

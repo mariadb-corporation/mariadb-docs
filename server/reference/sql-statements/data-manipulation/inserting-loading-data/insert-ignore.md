@@ -14,7 +14,7 @@ By using the [IGNORE](ignore.md) keyword all errors are converted to warnings, w
 
 Invalid values are changed to the closest valid value and inserted, with a warning produced.
 
-The IGNORE and DELAYED options are ignored when you use [ON DUPLICATE KEY UPDATE](insert-on-duplicate-key-update.md).
+The `DELAYED` option is ignored when you use [ON DUPLICATE KEY UPDATE](insert-on-duplicate-key-update.md). `IGNORE` still applies: errors in the `UPDATE` part, such as a duplicate key, become warnings.
 
 Warnings are issued for duplicate key errors when using `IGNORE`. You can get the old behavior if you set [OLD\_MODE](../../../../server-management/variables-and-modes/old_mode.md) to `NO_DUP_KEY_WARNINGS_WITH_IGNORE`.
 

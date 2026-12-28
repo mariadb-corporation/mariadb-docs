@@ -42,7 +42,7 @@ There are some limitations on the use of `DELAYED`:
 * `DELAYED` is ignored on slave replication servers, so that`INSERT DELAYED` is treated as a normal `INSERT` on slaves. This is because`DELAYED` could cause the slave to have different data than
   the master. `INSERT DELAYED` statements are not [safe for replication](../../../../ha-and-performance/standard-replication/unsafe-statements-for-statement-based-replication.md).
 * Pending `INSERT DELAYED` statements are lost if a table is write locked and ALTER TABLE is used to modify the table structure.
-* `INSERT DELAYED` is not supported for views. If you try, you will get an error like this: `ERROR 1347 (HY000): 'view_name' is not BASE TABLE`
+* `INSERT DELAYED` is not supported for views. If you try, you will get an error like this: `ERROR 1347 (HY000): 'db_name.view_name' is not of type 'BASE TABLE'`
 * `INSERT DELAYED` is not supported for [partitioned tables](../../../../server-usage/partitioning-tables/).
 * `INSERT DELAYED` is not supported within [stored programs](../../../../server-usage/stored-routines/).
 * `INSERT DELAYED` does not work with [triggers](../../../../server-usage/triggers-events/triggers/).

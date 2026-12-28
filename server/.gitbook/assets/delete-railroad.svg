@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1001" height="423">
+<svg xmlns="http://www.w3.org/2000/svg" width="1001" height="625">
    <defs>
       <style type="text/css">
     @namespace "http://www.w3.org/2000/svg";
@@ -95,177 +95,280 @@
       <rect x="865" y="33" width="50" height="32" class="nonterminal"/>
       <text class="nonterminal" x="875" y="53">alias</text>
    </a>
-   <rect x="339" y="149" width="98" height="32" rx="10"/>
-   <rect x="337"
+   <rect x="132" y="149" width="46" height="32" rx="10"/>
+   <rect x="130"
          y="147"
-         width="98"
+         width="46"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="347" y="167">PARTITION</text>
-   <rect x="457" y="149" width="26" height="32" rx="10"/>
-   <rect x="455"
-         y="147"
-         width="26"
+   <text class="terminal" x="140" y="167">USE</text>
+   <rect x="132" y="193" width="66" height="32" rx="10"/>
+   <rect x="130"
+         y="191"
+         width="66"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="465" y="167">(</text>
-   <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#partition_list"
-      xlink:title="partition_list">
-      <rect x="503" y="149" width="100" height="32"/>
-      <rect x="501" y="147" width="100" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="511" y="167">partition_list</text>
-   </a>
-   <rect x="623" y="149" width="26" height="32" rx="10"/>
-   <rect x="621"
-         y="147"
-         width="26"
+   <text class="terminal" x="140" y="211">FORCE</text>
+   <rect x="132" y="237" width="74" height="32" rx="10"/>
+   <rect x="130"
+         y="235"
+         width="74"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="631" y="167">)</text>
-   <rect x="45" y="231" width="48" height="32" rx="10"/>
-   <rect x="43"
-         y="229"
+   <text class="terminal" x="140" y="255">IGNORE</text>
+   <rect x="266" y="149" width="64" height="32" rx="10"/>
+   <rect x="264"
+         y="147"
+         width="64"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="274" y="167">INDEX</text>
+   <rect x="266" y="193" width="46" height="32" rx="10"/>
+   <rect x="264"
+         y="191"
+         width="46"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="274" y="211">KEY</text>
+   <rect x="390" y="181" width="48" height="32" rx="10"/>
+   <rect x="388"
+         y="179"
          width="48"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="53" y="249">FOR</text>
-   <rect x="113" y="231" width="84" height="32" rx="10"/>
-   <rect x="111"
-         y="229"
-         width="84"
+   <text class="terminal" x="398" y="199">FOR</text>
+   <rect x="478" y="181" width="54" height="32" rx="10"/>
+   <rect x="476"
+         y="179"
+         width="54"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="121" y="249">PORTION</text>
-   <rect x="217" y="231" width="38" height="32" rx="10"/>
-   <rect x="215"
-         y="229"
-         width="38"
-         height="32"
-         class="terminal"
-         rx="10"/>
-   <text class="terminal" x="225" y="249">OF</text>
-   <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#period_name"
-      xlink:title="period_name">
-      <rect x="275" y="231" width="104" height="32"/>
-      <rect x="273" y="229" width="104" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="283" y="249">period_name</text>
-   </a>
-   <rect x="399" y="231" width="60" height="32" rx="10"/>
-   <rect x="397"
-         y="229"
-         width="60"
-         height="32"
-         class="terminal"
-         rx="10"/>
-   <text class="terminal" x="407" y="249">FROM</text>
-   <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#expr1"
-      xlink:title="expr1">
-      <rect x="479" y="231" width="56" height="32"/>
-      <rect x="477" y="229" width="56" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="487" y="249">expr1</text>
-   </a>
-   <rect x="555" y="231" width="38" height="32" rx="10"/>
-   <rect x="553"
-         y="229"
-         width="38"
-         height="32"
-         class="terminal"
-         rx="10"/>
-   <text class="terminal" x="563" y="249">TO</text>
-   <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#expr2"
-      xlink:title="expr2">
-      <rect x="613" y="231" width="56" height="32"/>
-      <rect x="611" y="229" width="56" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="621" y="249">expr2</text>
-   </a>
-   <rect x="729" y="231" width="70" height="32" rx="10"/>
-   <rect x="727"
-         y="229"
-         width="70"
-         height="32"
-         class="terminal"
-         rx="10"/>
-   <text class="terminal" x="737" y="249">WHERE</text>
-   <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#where_condition"
-      xlink:title="where_condition">
-      <rect x="819" y="231" width="124" height="32"/>
-      <rect x="817" y="229" width="124" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="827" y="249">where_condition</text>
-   </a>
-   <rect x="87" y="373" width="68" height="32" rx="10"/>
-   <rect x="85"
-         y="371"
+   <text class="terminal" x="486" y="199">JOIN</text>
+   <rect x="498" y="225" width="68" height="32" rx="10"/>
+   <rect x="496"
+         y="223"
          width="68"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="95" y="391">ORDER</text>
-   <rect x="175" y="373" width="38" height="32" rx="10"/>
-   <rect x="173"
-         y="371"
+   <text class="terminal" x="506" y="243">ORDER</text>
+   <rect x="498" y="269" width="68" height="32" rx="10"/>
+   <rect x="496"
+         y="267"
+         width="68"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="506" y="287">GROUP</text>
+   <rect x="606" y="225" width="38" height="32" rx="10"/>
+   <rect x="604"
+         y="223"
          width="38"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="183" y="391">BY</text>
+   <text class="terminal" x="614" y="243">BY</text>
+   <rect x="704" y="149" width="26" height="32" rx="10"/>
+   <rect x="702"
+         y="147"
+         width="26"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="712" y="167">(</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#order_by_specification"
-      xlink:title="order_by_specification">
-      <rect x="233" y="373" width="164" height="32"/>
-      <rect x="231" y="371" width="164" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="241" y="391">order_by_specification</text>
+      xlink:href="#index_list"
+      xlink:title="index_list">
+      <rect x="750" y="149" width="80" height="32"/>
+      <rect x="748" y="147" width="80" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="758" y="167">index_list</text>
    </a>
-   <rect x="457" y="373" width="60" height="32" rx="10"/>
+   <rect x="850" y="149" width="26" height="32" rx="10"/>
+   <rect x="848"
+         y="147"
+         width="26"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="858" y="167">)</text>
+   <rect x="339" y="351" width="98" height="32" rx="10"/>
+   <rect x="337"
+         y="349"
+         width="98"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="347" y="369">PARTITION</text>
+   <rect x="457" y="351" width="26" height="32" rx="10"/>
    <rect x="455"
-         y="371"
+         y="349"
+         width="26"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="465" y="369">(</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#partition_list"
+      xlink:title="partition_list">
+      <rect x="503" y="351" width="100" height="32"/>
+      <rect x="501" y="349" width="100" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="511" y="369">partition_list</text>
+   </a>
+   <rect x="623" y="351" width="26" height="32" rx="10"/>
+   <rect x="621"
+         y="349"
+         width="26"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="631" y="369">)</text>
+   <rect x="45" y="433" width="48" height="32" rx="10"/>
+   <rect x="43"
+         y="431"
+         width="48"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="53" y="451">FOR</text>
+   <rect x="113" y="433" width="84" height="32" rx="10"/>
+   <rect x="111"
+         y="431"
+         width="84"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="121" y="451">PORTION</text>
+   <rect x="217" y="433" width="38" height="32" rx="10"/>
+   <rect x="215"
+         y="431"
+         width="38"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="225" y="451">OF</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#period_name"
+      xlink:title="period_name">
+      <rect x="275" y="433" width="104" height="32"/>
+      <rect x="273" y="431" width="104" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="283" y="451">period_name</text>
+   </a>
+   <rect x="399" y="433" width="60" height="32" rx="10"/>
+   <rect x="397"
+         y="431"
          width="60"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="465" y="391">LIMIT</text>
+   <text class="terminal" x="407" y="451">FROM</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#expr1"
+      xlink:title="expr1">
+      <rect x="479" y="433" width="56" height="32"/>
+      <rect x="477" y="431" width="56" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="487" y="451">expr1</text>
+   </a>
+   <rect x="555" y="433" width="38" height="32" rx="10"/>
+   <rect x="553"
+         y="431"
+         width="38"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="563" y="451">TO</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#expr2"
+      xlink:title="expr2">
+      <rect x="613" y="433" width="56" height="32"/>
+      <rect x="611" y="431" width="56" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="621" y="451">expr2</text>
+   </a>
+   <rect x="729" y="433" width="70" height="32" rx="10"/>
+   <rect x="727"
+         y="431"
+         width="70"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="737" y="451">WHERE</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#where_condition"
+      xlink:title="where_condition">
+      <rect x="819" y="433" width="124" height="32"/>
+      <rect x="817" y="431" width="124" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="827" y="451">where_condition</text>
+   </a>
+   <rect x="87" y="575" width="68" height="32" rx="10"/>
+   <rect x="85"
+         y="573"
+         width="68"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="95" y="593">ORDER</text>
+   <rect x="175" y="575" width="38" height="32" rx="10"/>
+   <rect x="173"
+         y="573"
+         width="38"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="183" y="593">BY</text>
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#order_by_specification"
+      xlink:title="order_by_specification">
+      <rect x="233" y="575" width="164" height="32"/>
+      <rect x="231" y="573" width="164" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="241" y="593">order_by_specification</text>
+   </a>
+   <rect x="457" y="575" width="60" height="32" rx="10"/>
+   <rect x="455"
+         y="573"
+         width="60"
+         height="32"
+         class="terminal"
+         rx="10"/>
+   <text class="terminal" x="465" y="593">LIMIT</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#row_count"
       xlink:title="row_count">
-      <rect x="537" y="373" width="86" height="32"/>
-      <rect x="535" y="371" width="86" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="545" y="391">row_count</text>
+      <rect x="537" y="575" width="86" height="32"/>
+      <rect x="535" y="573" width="86" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="545" y="593">row_count</text>
    </a>
-   <rect x="683" y="341" width="100" height="32" rx="10"/>
+   <rect x="683" y="543" width="100" height="32" rx="10"/>
    <rect x="681"
-         y="339"
+         y="541"
          width="100"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="691" y="359">RETURNING</text>
+   <text class="terminal" x="691" y="561">RETURNING</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
       xlink:href="#select_expr"
       xlink:title="select_expr">
-      <rect x="823" y="341" width="94" height="32"/>
-      <rect x="821" y="339" width="94" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="831" y="359">select_expr</text>
+      <rect x="823" y="543" width="94" height="32"/>
+      <rect x="821" y="541" width="94" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="831" y="561">select_expr</text>
    </a>
-   <rect x="823" y="297" width="24" height="32" rx="10"/>
+   <rect x="823" y="499" width="24" height="32" rx="10"/>
    <rect x="821"
-         y="295"
+         y="497"
          width="24"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="831" y="315">,</text>
+   <text class="terminal" x="831" y="517">,</text>
    <path class="line"
-         d="m17 17 h2 m0 0 h10 m70 0 h10 m20 0 h10 m0 0 h140 m-170 0 h20 m150 0 h20 m-190 0 q10 0 10 10 m170 0 q0 -10 10 -10 m-180 10 v12 m170 0 v-12 m-170 12 q0 10 10 10 m150 0 q10 0 10 -10 m-160 10 h10 m130 0 h10 m40 -32 h10 m0 0 h74 m-104 0 h20 m84 0 h20 m-124 0 q10 0 10 10 m104 0 q0 -10 10 -10 m-114 10 v12 m104 0 v-12 m-104 12 q0 10 10 10 m84 0 q10 0 10 -10 m-94 10 h10 m64 0 h10 m40 -32 h10 m0 0 h84 m-114 0 h20 m94 0 h20 m-134 0 q10 0 10 10 m114 0 q0 -10 10 -10 m-124 10 v12 m114 0 v-12 m-114 12 q0 10 10 10 m94 0 q10 0 10 -10 m-104 10 h10 m74 0 h10 m20 -32 h10 m60 0 h10 m0 0 h10 m80 0 h10 m20 0 h10 m0 0 h158 m-188 0 h20 m168 0 h20 m-208 0 q10 0 10 10 m188 0 q0 -10 10 -10 m-198 10 v12 m188 0 v-12 m-188 12 q0 10 10 10 m168 0 q10 0 10 -10 m-158 10 h10 m0 0 h48 m-78 0 h20 m58 0 h20 m-98 0 q10 0 10 10 m78 0 q0 -10 10 -10 m-88 10 v12 m78 0 v-12 m-78 12 q0 10 10 10 m58 0 q10 0 10 -10 m-68 10 h10 m38 0 h10 m20 -32 h10 m50 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-662 114 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h320 m-350 0 h20 m330 0 h20 m-370 0 q10 0 10 10 m350 0 q0 -10 10 -10 m-360 10 v12 m350 0 v-12 m-350 12 q0 10 10 10 m330 0 q10 0 10 -10 m-340 10 h10 m98 0 h10 m0 0 h10 m26 0 h10 m0 0 h10 m100 0 h10 m0 0 h10 m26 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-688 82 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h634 m-664 0 h20 m644 0 h20 m-684 0 q10 0 10 10 m664 0 q0 -10 10 -10 m-674 10 v12 m664 0 v-12 m-664 12 q0 10 10 10 m644 0 q10 0 10 -10 m-654 10 h10 m48 0 h10 m0 0 h10 m84 0 h10 m0 0 h10 m38 0 h10 m0 0 h10 m104 0 h10 m0 0 h10 m60 0 h10 m0 0 h10 m56 0 h10 m0 0 h10 m38 0 h10 m0 0 h10 m56 0 h10 m40 -32 h10 m0 0 h224 m-254 0 h20 m234 0 h20 m-274 0 q10 0 10 10 m254 0 q0 -10 10 -10 m-264 10 v12 m254 0 v-12 m-254 12 q0 10 10 10 m234 0 q10 0 10 -10 m-244 10 h10 m70 0 h10 m0 0 h10 m124 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-940 142 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h320 m-350 0 h20 m330 0 h20 m-370 0 q10 0 10 10 m350 0 q0 -10 10 -10 m-360 10 v12 m350 0 v-12 m-350 12 q0 10 10 10 m330 0 q10 0 10 -10 m-340 10 h10 m68 0 h10 m0 0 h10 m38 0 h10 m0 0 h10 m164 0 h10 m40 -32 h10 m0 0 h176 m-206 0 h20 m186 0 h20 m-226 0 q10 0 10 10 m206 0 q0 -10 10 -10 m-216 10 v12 m206 0 v-12 m-206 12 q0 10 10 10 m186 0 q10 0 10 -10 m-196 10 h10 m60 0 h10 m0 0 h10 m86 0 h10 m40 -32 h10 m100 0 h10 m20 0 h10 m94 0 h10 m-134 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m114 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-114 0 h10 m24 0 h10 m0 0 h70 m-274 44 h20 m274 0 h20 m-314 0 q10 0 10 10 m294 0 q0 -10 10 -10 m-304 10 v14 m294 0 v-14 m-294 14 q0 10 10 10 m274 0 q10 0 10 -10 m-284 10 h10 m0 0 h264 m23 -34 h-3"/>
-   <polygon points="975 355 983 351 983 359"/>
-   <polygon points="975 355 967 351 967 359"/>
+         d="m17 17 h2 m0 0 h10 m70 0 h10 m20 0 h10 m0 0 h140 m-170 0 h20 m150 0 h20 m-190 0 q10 0 10 10 m170 0 q0 -10 10 -10 m-180 10 v12 m170 0 v-12 m-170 12 q0 10 10 10 m150 0 q10 0 10 -10 m-160 10 h10 m130 0 h10 m40 -32 h10 m0 0 h74 m-104 0 h20 m84 0 h20 m-124 0 q10 0 10 10 m104 0 q0 -10 10 -10 m-114 10 v12 m104 0 v-12 m-104 12 q0 10 10 10 m84 0 q10 0 10 -10 m-94 10 h10 m64 0 h10 m40 -32 h10 m0 0 h84 m-114 0 h20 m94 0 h20 m-134 0 q10 0 10 10 m114 0 q0 -10 10 -10 m-124 10 v12 m114 0 v-12 m-114 12 q0 10 10 10 m94 0 q10 0 10 -10 m-104 10 h10 m74 0 h10 m20 -32 h10 m60 0 h10 m0 0 h10 m80 0 h10 m20 0 h10 m0 0 h158 m-188 0 h20 m168 0 h20 m-208 0 q10 0 10 10 m188 0 q0 -10 10 -10 m-198 10 v12 m188 0 v-12 m-188 12 q0 10 10 10 m168 0 q10 0 10 -10 m-158 10 h10 m0 0 h48 m-78 0 h20 m58 0 h20 m-98 0 q10 0 10 10 m78 0 q0 -10 10 -10 m-88 10 v12 m78 0 v-12 m-78 12 q0 10 10 10 m58 0 q10 0 10 -10 m-68 10 h10 m38 0 h10 m20 -32 h10 m50 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-889 114 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h774 m-804 0 h20 m784 0 h20 m-824 0 q10 0 10 10 m804 0 q0 -10 10 -10 m-814 10 v12 m804 0 v-12 m-804 12 q0 10 10 10 m784 0 q10 0 10 -10 m-774 10 h10 m46 0 h10 m0 0 h28 m-114 0 h20 m94 0 h20 m-134 0 q10 0 10 10 m114 0 q0 -10 10 -10 m-124 10 v24 m114 0 v-24 m-114 24 q0 10 10 10 m94 0 q10 0 10 -10 m-104 10 h10 m66 0 h10 m0 0 h8 m-104 -10 v20 m114 0 v-20 m-114 20 v24 m114 0 v-24 m-114 24 q0 10 10 10 m94 0 q10 0 10 -10 m-104 10 h10 m74 0 h10 m40 -88 h10 m64 0 h10 m-104 0 h20 m84 0 h20 m-124 0 q10 0 10 10 m104 0 q0 -10 10 -10 m-114 10 v24 m104 0 v-24 m-104 24 q0 10 10 10 m84 0 q10 0 10 -10 m-94 10 h10 m46 0 h10 m0 0 h18 m40 -44 h10 m0 0 h284 m-314 0 h20 m294 0 h20 m-334 0 q10 0 10 10 m314 0 q0 -10 10 -10 m-324 10 v12 m314 0 v-12 m-314 12 q0 10 10 10 m294 0 q10 0 10 -10 m-304 10 h10 m48 0 h10 m20 0 h10 m54 0 h10 m0 0 h112 m-206 0 h20 m186 0 h20 m-226 0 q10 0 10 10 m206 0 q0 -10 10 -10 m-216 10 v24 m206 0 v-24 m-206 24 q0 10 10 10 m186 0 q10 0 10 -10 m-176 10 h10 m68 0 h10 m-108 0 h20 m88 0 h20 m-128 0 q10 0 10 10 m108 0 q0 -10 10 -10 m-118 10 v24 m108 0 v-24 m-108 24 q0 10 10 10 m88 0 q10 0 10 -10 m-98 10 h10 m68 0 h10 m20 -44 h10 m38 0 h10 m40 -76 h10 m26 0 h10 m0 0 h10 m80 0 h10 m0 0 h10 m26 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-621 202 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h320 m-350 0 h20 m330 0 h20 m-370 0 q10 0 10 10 m350 0 q0 -10 10 -10 m-360 10 v12 m350 0 v-12 m-350 12 q0 10 10 10 m330 0 q10 0 10 -10 m-340 10 h10 m98 0 h10 m0 0 h10 m26 0 h10 m0 0 h10 m100 0 h10 m0 0 h10 m26 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-688 82 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h634 m-664 0 h20 m644 0 h20 m-684 0 q10 0 10 10 m664 0 q0 -10 10 -10 m-674 10 v12 m664 0 v-12 m-664 12 q0 10 10 10 m644 0 q10 0 10 -10 m-654 10 h10 m48 0 h10 m0 0 h10 m84 0 h10 m0 0 h10 m38 0 h10 m0 0 h10 m104 0 h10 m0 0 h10 m60 0 h10 m0 0 h10 m56 0 h10 m0 0 h10 m38 0 h10 m0 0 h10 m56 0 h10 m40 -32 h10 m0 0 h224 m-254 0 h20 m234 0 h20 m-274 0 q10 0 10 10 m254 0 q0 -10 10 -10 m-264 10 v12 m254 0 v-12 m-254 12 q0 10 10 10 m234 0 q10 0 10 -10 m-244 10 h10 m70 0 h10 m0 0 h10 m124 0 h10 m22 -32 l2 0 m2 0 l2 0 m2 0 l2 0 m-940 142 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h320 m-350 0 h20 m330 0 h20 m-370 0 q10 0 10 10 m350 0 q0 -10 10 -10 m-360 10 v12 m350 0 v-12 m-350 12 q0 10 10 10 m330 0 q10 0 10 -10 m-340 10 h10 m68 0 h10 m0 0 h10 m38 0 h10 m0 0 h10 m164 0 h10 m40 -32 h10 m0 0 h176 m-206 0 h20 m186 0 h20 m-226 0 q10 0 10 10 m206 0 q0 -10 10 -10 m-216 10 v12 m206 0 v-12 m-206 12 q0 10 10 10 m186 0 q10 0 10 -10 m-196 10 h10 m60 0 h10 m0 0 h10 m86 0 h10 m40 -32 h10 m100 0 h10 m20 0 h10 m94 0 h10 m-134 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m114 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-114 0 h10 m24 0 h10 m0 0 h70 m-274 44 h20 m274 0 h20 m-314 0 q10 0 10 10 m294 0 q0 -10 10 -10 m-304 10 v14 m294 0 v-14 m-294 14 q0 10 10 10 m274 0 q10 0 10 -10 m-284 10 h10 m0 0 h264 m23 -34 h-3"/>
+   <polygon points="975 557 983 553 983 561"/>
+   <polygon points="975 557 967 553 967 561"/>
    </g>
 </svg>

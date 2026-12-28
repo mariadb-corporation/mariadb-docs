@@ -76,7 +76,7 @@ GROUP BY product, year )
 
 SELECT *
 FROM sales_product_year CUR,
-sales_product_year PREV,
+sales_product_year PREV
 WHERE CUR.product=PREV.product 
 AND  CUR.year=PREV.year + 1 
 AND CUR.total_amt > PREV.total_amt

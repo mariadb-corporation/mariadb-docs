@@ -64,11 +64,11 @@ index_hint_list:
 
 index_hint:
     USE {INDEX|KEY}
-      [{FOR {JOIN|ORDER BY|GROUP BY}] ([index_list])
+      [FOR {JOIN|ORDER BY|GROUP BY}] ([index_list])
   | IGNORE {INDEX|KEY}
-      [{FOR {JOIN|ORDER BY|GROUP BY}] (index_list)
+      [FOR {JOIN|ORDER BY|GROUP BY}] (index_list)
   | FORCE {INDEX|KEY}
-      [{FOR {JOIN|ORDER BY|GROUP BY}] (index_list)
+      [FOR {JOIN|ORDER BY|GROUP BY}] (index_list)
 
 index_list:
     index_name [, index_name] ...

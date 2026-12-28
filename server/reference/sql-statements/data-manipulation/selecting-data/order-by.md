@@ -153,7 +153,7 @@ SELECT * FROM store;
 * [UPDATE](../changing-deleting-data/update.md)
 * [DELETE](../changing-deleting-data/delete.md)
 * [Improvements to ORDER BY Optimization](../../../../ha-and-performance/optimization-and-tuning/query-optimizations/optimization-strategies/improvements-to-order-by.md)
-* [Joins and Subqueries](set-operations/)
+* [Joins and Subqueries](../../../sql-structure/joins-subqueries-set.md)
 * [LIMIT](limit.md)
 * [GROUP BY](group-by.md)
 * [Common Table Expressions](common-table-expressions/)

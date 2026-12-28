@@ -87,7 +87,7 @@ Complete INSERT IGNORE reference: ignore insert errors and warnings, duplicate k
 {% endcolumn %}
 
 {% column %}
-Complete guide to inserting data in MariaDB. Complete INSERT syntax for single rows, bulk operations, and ON DUPLICATE KEY handling for production use.
+Update the existing row instead of inserting a new one when an INSERT hits a duplicate value in a primary key or unique index.
 {% endcolumn %}
 {% endcolumns %}
 
