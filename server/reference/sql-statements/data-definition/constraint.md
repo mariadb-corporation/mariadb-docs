@@ -34,9 +34,7 @@ index_col_name:
 index_option:
   | KEY_BLOCK_SIZE [=] value
   | index_type
-  | WITH PARSER parser_name
   | COMMENT 'string'
-  | CLUSTERING={YES|NO}
 
 reference_option:
   RESTRICT | CASCADE | SET NULL | NO ACTION | SET DEFAULT
@@ -68,7 +66,7 @@ There are four types of table constraints:
 * UNIQUE – Requires values in column or columns only occur once in the table.&#x20;
   * This constraint is documented [here](../../../architecture/server-constraints/unique-constraints-with-mariadb-enterprise-server.md).
 * CHECK – Checks whether the data meets the given condition.&#x20;
-  * This constraint is documented [here](constraint.md#check-constraints) and, in more detail, [here](constraint.md#check-constraints).
+  * This constraint is documented [here](constraint.md#check-constraints).
 
 The [Information Schema TABLE\_CONSTRAINTS Table](../../system-tables/information-schema/information-schema-tables/information-schema-table_constraints-table.md) contains information about tables that have constraints:
 
@@ -99,7 +97,7 @@ SELECT CONSTRAINT_SCHEMA, CONSTRAINT_NAME, TABLE_NAME, CONSTRAINT_TYPE  FROM inf
     [ON UPDATE reference_option]
 
 reference_option:
-    RESTRICT | CASCADE | SET NULL | NO ACTION
+    RESTRICT | CASCADE | SET NULL | NO ACTION | SET DEFAULT
 ```
 
 {% hint style="info" %}
@@ -218,10 +216,10 @@ CREATE TABLE product_order (NO INT NOT NULL AUTO_INCREMENT,
 CREATE TABLE t1 (a INT CHECK (a>2), b INT CHECK (b>2), CONSTRAINT a_greater CHECK (a>b));
 
 INSERT INTO t1(a) VALUES (1);
-ERROR 4022 (23000): CONSTRAINT `a` failed for `test`.`t1`
+ERROR 4025 (23000): CONSTRAINT `t1.a` failed for `test`.`t1`
 
 INSERT INTO t1(a,b) VALUES (3,4);
-ERROR 4022 (23000): CONSTRAINT `a_greater` failed for `test`.`t1`
+ERROR 4025 (23000): CONSTRAINT `a_greater` failed for `test`.`t1`
 
 INSERT INTO t1(a,b) VALUES (4,3);
 Query OK, 1 row affected (0.04 sec)
@@ -249,13 +247,13 @@ INSERT INTO t2(name, start_date, end_date) VALUES('Ione', '2003-12-15', '2014-11
 Query OK, 1 row affected (0.04 sec)
 
 INSERT INTO t2(name, start_date, end_date) VALUES('Io', '2003-12-15', '2014-11-09');
-ERROR 4022 (23000): CONSTRAINT `name` failed for `test`.`t2`
+ERROR 4025 (23000): CONSTRAINT `t2.name` failed for `test`.`t2`
 
 INSERT INTO t2(name, start_date, end_date) VALUES('Ione', NULL, '2014-11-09');
 Query OK, 1 row affected (0.04 sec)
 
 INSERT INTO t2(name, start_date, end_date) VALUES('Ione', '2015-12-15', '2014-11-09');
-ERROR 4022 (23000): CONSTRAINT `end_date` failed for `test`.`t2`
+ERROR 4025 (23000): CONSTRAINT `t2.end_date` failed for `test`.`t2`
 ```
 
 ### Misplaced Parenthesis

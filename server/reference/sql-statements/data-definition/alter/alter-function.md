@@ -12,7 +12,8 @@ description: >-
 ALTER FUNCTION func_name [characteristic ...]
 
 characteristic:
-    { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
+    LANGUAGE SQL
+  | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
   | SQL SECURITY { DEFINER | INVOKER }
   | COMMENT 'string'
 ```

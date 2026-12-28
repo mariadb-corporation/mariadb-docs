@@ -51,7 +51,7 @@ Remove an existing index from a table. This command deletes the index structure,
 {% endcolumn %}
 
 {% column %}
-Remove a log file group. This statement, primarily for NDB Cluster, deletes the undo log files associated with the specified log file group.
+The `DROP LOGFILE GROUP` statement is not supported by MariaDB. It was inherited from MySQL NDB Cluster.
 {% endcolumn %}
 {% endcolumns %}
 
@@ -111,7 +111,7 @@ Complete DROP TABLE syntax: TEMPORARY, IF EXISTS, WAIT/NOWAIT, RESTRICT/CASCADE 
 {% endcolumn %}
 
 {% column %}
-Delete a tablespace. This command removes the physical file container used for storing table data, applicable to engines like InnoDB or NDB.
+The `DROP TABLESPACE` statement is not supported by MariaDB. It was inherited from MySQL NDB Cluster.
 {% endcolumn %}
 {% endcolumns %}
 

@@ -59,19 +59,19 @@ variable_declaration:
     DECLARE variable_name[,...] type [ DEFAULT expr ]
 
 package_implementation_routine_definition:
-    FUNCTION func_name [ ( func_param [, func_param]... ) ]
+    FUNCTION func_name ( [ func_param [, func_param]... ] )
       RETURNS type
       [ package_routine_characteristic... ]
       [ statement ] ;
-  | PROCEDURE proc_name [ ( proc_param [, proc_param]... ) ]
+  | PROCEDURE proc_name ( [ proc_param [, proc_param]... ] )
       [ package_routine_characteristic... ]
       [ statement ] ;
 
 func_param:
-    [ IN | OUT | INOUT ] param_name type
+    [ IN | OUT | INOUT ] param_name type [ DEFAULT expr ]  -- DEFAULT from MariaDB 11.8
 
 proc_param:
-    [ IN | OUT | INOUT ] param_name type
+    [ IN | OUT | INOUT ] param_name type [ DEFAULT expr ]  -- DEFAULT from MariaDB 11.8
 
 type:
     Any valid MariaDB explicit or anchored data type
@@ -80,6 +80,7 @@ type:
 package_routine_characteristic:
       COMMENT  'string'
     | LANGUAGE SQL
+    | [ NOT ] DETERMINISTIC
     | { CONTAINS SQL | NO SQL | READS SQL DATA | MODIFIES SQL DATA }
     | SQL SECURITY { DEFINER | INVOKER }
 ```
@@ -188,7 +189,7 @@ A package body provides implementations of the package public routines and can o
 
 If the `OR REPLACE` clause is used and the package body exists, it is replaced. Existing privileges on the package body are kept, unlike with [DROP PACKAGE BODY](../drop/drop-package-body.md) followed by `CREATE PACKAGE BODY`. See [Stored Routine Privileges](../../../../server-usage/stored-routines/stored-functions/stored-routine-privileges.md#dropping-stored-routines).
 
-> Starting with MariaDB 13.0.1, package bodies can define `RECORD` and `REF CURSOR` types that can be used as:
+> In Oracle mode, starting with MariaDB 13.0.1, package bodies can define `RECORD` and `REF CURSOR` types that can be used as:
 >
 > * Parameters (IN, OUT, INOUT) for procedures and functions defined in the package
 > * RETURN clause data types for package functions

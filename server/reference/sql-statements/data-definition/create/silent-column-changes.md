@@ -11,7 +11,7 @@ When a [CREATE TABLE](create-table.md) or [ALTER TABLE](../alter/alter-table/) c
 
 * [PRIMARY KEY](../../../../mariadb-quickstart-guides/mariadb-indexes-guide.md#primary-key) columns are always NOT NULL.
 * Any trailing spaces from [SET](../../../data-types/string-data-types/set-data-type.md) and [ENUM](../../../data-types/string-data-types/enum.md) values are discarded.
-* [TIMESTAMP](../../../data-types/date-and-time-data-types/timestamp.md) columns are always NOT NULL, and display sizes are discarded.
+* If [explicit\_defaults\_for\_timestamp](../../../../server-management/variables-and-modes/server-system-variables.md#explicit_defaults_for_timestamp) is `OFF` (the default before MariaDB 10.10), [TIMESTAMP](../../../data-types/date-and-time-data-types/timestamp.md) columns that are not explicitly declared `NULL` are `NOT NULL`.
 * A row-size limit of 65535 bytes applies.
 * If [strict SQL mode](../../../../server-management/variables-and-modes/sql_mode.md#strict-mode) is not enabled (by default, it is), a [VARCHAR](../../../data-types/string-data-types/varchar.md) column longer than 65535 become [TEXT](../../../data-types/string-data-types/text.md), and a [VARBINARY](../../../data-types/string-data-types/varbinary.md) columns longer than 65535 becomes a [BLOB](../../../data-types/string-data-types/blob.md). If strict mode is enabled the silent changes will not be made, and an error will occur.
 * If a USING clause specifies an index that's not permitted by the storage engine, the engine will instead use another available index type that can be applied without affecting results.
@@ -44,9 +44,11 @@ All MySQL types are supported in MariaDB.
 
 ## Example
 
-Silent changes in action:
+Silent changes in action. Strict SQL mode has to be disabled, because `f5` and `f6` cause an error otherwise:
 
 ```sql
+SET sql_mode='';
+
 CREATE TABLE SilenceIsGolden
    (
     f1 TEXT CHARACTER SET BINARY,

@@ -26,7 +26,7 @@ CREATE TABLE t (x INT INVISIBLE);
 ERROR 1113 (42000): A table must have at least 1 column
 
 CREATE TABLE t (x INT, y INT INVISIBLE, z INT INVISIBLE NOT NULL);
-ERROR 4106 (HY000): Invisible column `z` must have a default value
+ERROR 4108 (HY000): Invisible column `z` must have a default value
 
 CREATE TABLE t (x INT, y INT INVISIBLE, z INT INVISIBLE NOT NULL DEFAULT 4);
 

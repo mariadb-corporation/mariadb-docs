@@ -48,7 +48,7 @@ ALTER DATABASE `#mysql50#a-b-c` UPGRADE DATA DIRECTORY NAME;
 
 After executing this statement, you can refer to the database as a-b-c without the special `#mysql50` prefix.
 
-It is possible to add a comment of a maximum of 1024 bytes. If the comment length exceeds this length, a error/warning code 4144 is thrown. The database comment is also added to the db.opt file, as well as to the [information\_schema.schemata table](../../../system-tables/information-schema/information-schema-tables/information-schema-schemata-table.md).
+It is possible to add a comment of a maximum of 1024 bytes. If the comment length exceeds this length, an error or warning with code 4160 is thrown. The database comment is also added to the db.opt file, as well as to the [information\_schema.schemata table](../../../system-tables/information-schema/information-schema-tables/information-schema-schemata-table.md).
 
 ## Examples
 

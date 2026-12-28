@@ -1,7 +1,7 @@
 ---
 description: >-
-  Remove a log file group. This statement, primarily for NDB Cluster, deletes
-  the undo log files associated with the specified log file group.
+  The DROP LOGFILE GROUP statement is not supported by MariaDB. It was inherited
+  from MySQL NDB Cluster.
 ---
 
 # DROP LOGFILE GROUP

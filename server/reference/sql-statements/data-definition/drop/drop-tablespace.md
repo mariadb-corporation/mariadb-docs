@@ -1,7 +1,7 @@
 ---
 description: >-
-  Delete a tablespace. This command removes the physical file container used for
-  storing table data, applicable to engines like InnoDB or NDB.
+  The DROP TABLESPACE statement is not supported by MariaDB. It was inherited
+  from MySQL NDB Cluster.
 ---
 
 # DROP TABLESPACE

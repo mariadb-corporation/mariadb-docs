@@ -111,7 +111,7 @@ Intervals consist of a quantity and a time unit. The time units are the same use
 
 The `ON COMPLETION` clause can be used to specify if the event must be deleted after its last execution (that is, after its `AT` or `ENDS` timestamp is past). By default, events are dropped when they are expired. To explicitly state that this is the desired behaviour, you can use `ON COMPLETION NOT PRESERVE`. Instead, if you want the event to be preserved, you can use `ON COMPLETION PRESERVE`.
 
-In you specify `ON COMPLETION NOT PRESERVE`, and you specify a timestamp in the past for `AT` or `ENDS` clause, the event will be immediately dropped. In such cases, you will get a Note 1558: "Event execution time is in the past and ON COMPLETION NOT PRESERVE is set. The event was dropped immediately after creation".
+If you specify `ON COMPLETION NOT PRESERVE`, and you specify a timestamp in the past for `AT` or `ENDS` clause, the event will be immediately dropped. In such cases, you will get a Note 1588: "Event execution time is in the past and ON COMPLETION NOT PRESERVE is set. The event was dropped immediately after creation".
 
 #### ENABLE/DISABLE/DISABLE ON SLAVE
 
@@ -162,7 +162,7 @@ ERROR 1537 (HY000): Event 'myevent' already exists
 CREATE OR REPLACE EVENT myevent
     ON SCHEDULE AT CURRENT_TIMESTAMP + INTERVAL 1 HOUR
     DO
-      UPDATE myschema.mytable SET mycol = mycol + 1;;
+      UPDATE myschema.mytable SET mycol = mycol + 1;
 Query OK, 0 rows affected (0.00 sec)
 
 CREATE EVENT IF NOT EXISTS myevent
