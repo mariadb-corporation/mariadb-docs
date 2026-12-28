@@ -5,11 +5,24 @@
 {% tabs %}
 {% tab title="Current" %}
 {% hint style="info" %}
-From MariaDB 10.8:
+From MariaDB 12.3:
 {% endhint %}
 
 ```bnf
 DECLARE cursor_name CURSOR [(cursor_formal_parameter[,...])] FOR {select_statement | prepared_statement_name}
+
+cursor_formal_parameter:
+    [IN] name type [collate clause]
+```
+{% endtab %}
+
+{% tab title="10.8 - 12.2" %}
+{% hint style="info" %}
+From MariaDB 10.8 to MariaDB 12.2:
+{% endhint %}
+
+```bnf
+DECLARE cursor_name CURSOR [(cursor_formal_parameter[,...])] FOR select_statement
 
 cursor_formal_parameter:
     [IN] name type [collate clause]
@@ -21,7 +34,7 @@ cursor_formal_parameter:
 Before MariaDB 10.8:
 {% endhint %}
 
-```sql
+```bnf
 DECLARE cursor_name CURSOR [(cursor_formal_parameter[,...])] FOR select_statement
 
 cursor_formal_parameter:
@@ -53,6 +66,8 @@ Cursors must be declared before [HANDLERs](../declare-handler.md), but after loc
 Starting with MariaDB 12.3, a cursor can be declared for a prepared statement. This allows the use of Dynamic SQL within stored routines. The cursor is bound to a prepared statement name, which must be defined using the `PREPARE` statement before the cursor is opened.
 
 ```sql
+DELIMITER $$
+
 CREATE OR REPLACE PROCEDURE p1(tab VARCHAR(64), min_id INTEGER)
 BEGIN
   DECLARE v_id INT;

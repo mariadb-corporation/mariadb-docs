@@ -5,7 +5,10 @@
 {% tabs %}
 {% tab title="Current" %}
 ```bnf
-OPEN cursor_name [[USING variable[,...]] | [expression[,...]]];
+OPEN cursor_name [(expression [, expression] ...)]
+
+-- For a cursor on a prepared statement, from MariaDB 12.3
+OPEN cursor_name USING expression [, expression] ...
 ```
 {% endtab %}
 

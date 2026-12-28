@@ -63,23 +63,7 @@ The `EXTENDED` option is ignored by InnoDB.
 {% endtab %}
 {% endtabs %}
 
-{% tabs %}
-{% tab title="Current" %}
-{% hint style="info" %}
-From MariaDB 11.8:
-{% endhint %}
-
-When the `EXTENDED` option is given, MariaDB also checks for referential integrity.
-{% endtab %}
-
-{% tab title="< 11.8" %}
-{% hint style="info" %}
-Before MariaDB 11.8:
-{% endhint %}
-
-MariaDB does not check for referential integrity, even if the `EXTENDED` option is given.
-{% endtab %}
-{% endtabs %}
+`CHECK TABLE` does not check for referential integrity, even if the `EXTENDED` option is given.
 
 For most cases, running `CHECK TABLE` without options or `MEDIUM` should be good enough.
 
@@ -104,27 +88,6 @@ CHECK TABLE y EXTENDED;
 +--------+-------+----------+----------+
 | test.y | check | status   | OK       |
 +--------+-------+----------+----------+
-```
-
-In newer MariaDB versions, the `EXTENDED` clause provides more information:
-
-```sql
-CHECK TABLE t1 EXTENDED;
-+---------+-------+----------+----------------------------------------------------------------------+
-| Table   | Op    | Msg_type | Msg_text                                                             |
-+---------+-------+----------+----------------------------------------------------------------------+
-| test.t1 | check | Warning  | No suitable key found for foreign key t2_ibfk_1 in table test.t1    |
-+---------+-------+----------+----------------------------------------------------------------------+
-
-CHECK TABLE t2 EXTENDED;
-+---------+-------+----------+--------------------------------------------------------------------------------------------------+
-| Table   | Op    | Msg_type | Msg_text                                                                                         |
-+---------+-------+----------+--------------------------------------------------------------------------------------------------+
-| test.t2 | check | status   | Cannot add or update a child row: a foreign key constraint fails (Key: t2_ibfk_1, record: '2')  |
-| test.t2 | check | status   | Cannot add or update a child row: a foreign key constraint fails (Key: t2_ibfk_1, record: '2')  |
-| test.t2 | check | status   | Cannot add or update a child row: a foreign key constraint fails (Key: t2_ibfk_1, record: '3')  |
-| test.t2 | check | error    | Corrupt                                                                                          |
-+---------+-------+----------+--------------------------------------------------------------------------------------------------+
 ```
 
 <sub>_This page is licensed: GPLv2, originally from_</sub> [<sub>_fill\_help\_tables.sql_</sub>](https://github.com/MariaDB/server/blob/main/scripts/fill_help_tables.sql)

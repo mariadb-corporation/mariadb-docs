@@ -4,11 +4,11 @@
 
 A cursor is a structure that allows you to go over records sequentially, and perform processing based on the result.
 
-MariaDB permits cursors inside [stored programs](../../../../server-usage/stored-routines/), and MariaDB cursors are non-scrollable, read-only and case-insensitive.
+MariaDB permits cursors inside [stored programs](../../../../server-usage/stored-routines/), and MariaDB cursors are non-scrollable, read-only and insensitive.
 
 * Non-scrollable means that the rows can only be fetched in the order specified by the `SELECT` statement. Rows cannot be skipped, you cannot jump to a specific row, and you cannot fetch rows in reverse order.
 * Read-only means that data cannot be updated through the cursor.
-* Assensitive means that the cursor points to the actual underlying data. This kind of cursor is quicker than the alternative, an insensitive cursor, as no data is copied to a temporary table. However, changes to the data being used by the cursor will affect the cursor data.
+* Insensitive means that the cursor works on a copy of the data. When the cursor is opened, the result set is stored in a temporary table. Changes made to the underlying tables after that don't affect the rows that the cursor returns.
 
 Cursors are created with a [DECLARE CURSOR](declare-cursor.md) statement and opened with an [OPEN](open.md) statement. Rows are read with a [FETCH](fetch.md) statement before the cursor is finally closed with a [CLOSE](close.md) statement.
 
@@ -18,7 +18,7 @@ When FETCH is issued and there are no more rows to extract, the following error 
 ERROR 1329 (02000): No data - zero rows fetched, selected, or processed
 ```
 
-To avoid problems, a [DECLARE HANDLER](../declare-handler.md) statement is generally used. The `HANDLER` should handler the 1329 error, or the '02000' [SQLSTATE](../programmatic-compound-statements-diagnostics/sqlstate.md), or the `NOT FOUND` error class.
+To avoid problems, a [DECLARE HANDLER](../declare-handler.md) statement is generally used. The `HANDLER` should handle the 1329 error, or the '02000' [SQLSTATE](../programmatic-compound-statements-diagnostics/sqlstate.md), or the `NOT FOUND` error class.
 
 {% tabs %}
 {% tab title="Current" %}

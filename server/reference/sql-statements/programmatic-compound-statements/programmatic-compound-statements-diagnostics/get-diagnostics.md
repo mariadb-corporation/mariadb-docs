@@ -65,7 +65,7 @@ The type for all the condition properties is `VARCHAR`(64), except for `MYSQL_ER
 From MariaDB 10.7:
 {% endhint %}
 
-You can use the `ROW_NUMBER` property to retrieve the row number, too, even if the error text does not mention it. This property is named `ERROR_INDEX` . `ROW_NUMBER` is a [reserved word](../../../sql-structure/sql-language-structure/reserved-words.md).
+You can use the `ROW_NUMBER` property to retrieve the row number, too, even if the error text does not mention it. Before MariaDB 10.11.20, 11.4.14, 11.8.10, 12.3.4, and 13.1.2, `ROW_NUMBER` is a [reserved word](../../../sql-structure/sql-language-structure/reserved-words.md).
 {% endtab %}
 
 {% tab title="< 10.7" %}

@@ -103,7 +103,7 @@ The following statements read contents from the diagnostics area:
 
 [DECLARE CONDITION](../declare-condition.md) can be used to associate an `SQLSTATE` or an error code to a name. That name can be referenced in `DECLARE HANDLER`, `SIGNAL` and `RESIGNAL` statements.
 
-All these statements can also be executed inside a stored routine. However, only `SHOW WARNINGS` and `SHOW ERRORS` can be executed as a prepared statement. After an [EXECUTE](../../prepared-statements/execute-statement.md) statement, the diagnostics area contains information about the prepared statement, if it produces error conditions.
+All these statements can also be executed inside a stored routine. They can also be executed as prepared statements. After an [EXECUTE](../../prepared-statements/execute-statement.md) statement, the diagnostics area contains information about the prepared statement, if it produces error conditions.
 
 ## See Also
 

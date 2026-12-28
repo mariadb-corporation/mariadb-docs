@@ -10,7 +10,10 @@ description: >-
 
 ```bnf
 EXECUTE [LOCAL] stmt_name
-    [USING expression[, expression] ...]
+    [USING param[, param] ...]
+
+param:
+    expression | IGNORE | DEFAULT
 ```
 
 ## Description
@@ -25,7 +28,7 @@ If the specified statement has not been PREPAREd, an error similar to the follow
 ERROR 1243 (HY000): Unknown prepared statement handler (stmt_name) given to EXECUTE
 ```
 
-`EXECUTE` with arbitrary expression as parameters can be used, not just user variables (@var\_name).
+Parameters can be arbitrary expressions, not just user variables (@var\_name). Subqueries and stored function calls are not supported. `IGNORE` and `DEFAULT` can be used for parameters that supply column values, for example in an [INSERT](../data-manipulation/inserting-loading-data/insert.md) statement.
 
 ### LOCAL Statement Names
 

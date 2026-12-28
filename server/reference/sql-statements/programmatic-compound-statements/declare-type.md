@@ -11,7 +11,7 @@ description: >-
 The type declarations on this page were introduced in different releases:
 
 * `TYPE ... IS RECORD` — from MariaDB 11.8.1
-* `TYPE ... IS TABLE OF ... INDEX BY` (associative arrays) — from MariaDB 12.0.1
+* `TYPE ... IS TABLE OF ... INDEX BY` (associative arrays) — from MariaDB 12.1, and from MariaDB Enterprise Server 11.8.3-1
 * `TYPE ... IS REF CURSOR` — from MariaDB 13.0.1
 * `TYPE` in a package specification (public, referenced by qualified name) — from MariaDB 13.1
 {% endhint %}
@@ -344,7 +344,7 @@ BEGIN
 END;
 ```
 
-#### RETURN `record_type%ROWTYPE`
+#### RETURN `record_type` with Anchored Fields
 
 The declared `RECORD` type can include anchored field types, such as `t1.b%TYPE`. This enables the record and therefore the cursor to automatically modify in the event that the underlying table column type changes.
 

@@ -1,7 +1,7 @@
 ---
 description: >-
-  Complete reference for CASE Statement in MariaDB. Complete syntax guide with
-  all options, clauses, and practical examples with comprehensive examples and.
+  Run different statements in a stored program depending on a value or a
+  condition. Covers both forms of the CASE statement and the ELSE clause.
 ---
 
 # CASE Statement
@@ -34,9 +34,7 @@ The text on this page describes the `CASE` statement for [stored programs](../..
 
 The `CASE` statement for [stored programs](../../../server-usage/stored-routines/) implements a complex conditional construct. If a `search_condition` evaluates to true, the corresponding SQL statement list is executed. If no search condition matches, the statement list in the `ELSE` clause is executed. Each `statement_list` consists of one or more statements.
 
-The `CASE` statement cannot have an `ELSE NULL` clause, and it is terminated with `END CASE` instead of `END`. implements a complex conditional construct. If a `search_condition` evaluates to true, the corresponding SQL statement list is executed. If no search condition matches, the statement list in the `ELSE` clause is executed. Each `statement_list` consists of one or more statements.
-
-If no when\_value or search\_condition matches the value tested and the `CASE` statement contains no `ELSE` clause, a Case not found for `CASE` statement error results.
+If no when\_value or search\_condition matches the value tested and the `CASE` statement contains no `ELSE` clause, a `Case not found for CASE statement` error results.
 
 Each statement\_list consists of one or more statements; an empty `statement_list` is not allowed. To handle situations where no value is matched by any `WHEN` clause, use an `ELSE` containing an empty [BEGIN ... END](begin-end.md) block, as shown in this example:
 

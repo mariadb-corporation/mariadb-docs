@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-CHECK VIEW view_name
+CHECK VIEW view_name [, view_name] ... [FOR UPGRADE]
 ```
 
 ## Description
