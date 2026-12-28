@@ -15,7 +15,7 @@ PolygonFromWKB(wkb[,srid])
 
 ## Description
 
-Constructs a [POLYGON](../geometry-constructors/polygon.md) value using its [WKB](well-known-binary-wkb-format.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [POLYGON](../geometry-constructors/polygon.md) value using its [WKB](well-known-binary-wkb-format.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKB representation of any other geometry type, and returns a geometry of that type.
 
 `ST_PolyFromWKB()`, `ST_PolygonFromWKB()`, `PolyFromWKB()` and `PolygonFromWKB()` are synonyms.
 

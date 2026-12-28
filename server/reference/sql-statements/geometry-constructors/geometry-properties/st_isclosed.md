@@ -1,7 +1,7 @@
 ---
 description: >-
   Returns 1 if the LineString is closed (start and end points are the same), 0
-  if not, and NULL if the argument is NULL.
+  if not, and -1 if the argument is NULL or not a LineString.
 ---
 
 # ST\_ISCLOSED
@@ -15,7 +15,7 @@ IsClosed(g)
 
 ## Description
 
-Returns 1 if a given [LINESTRING's](../geometry-constructors/linestring.md) start and end points are the same, or 0 if they are not the same.
+Returns 1 if a given [LINESTRING's](../geometry-constructors/linestring.md) start and end points are the same, or 0 if they are not the same. Returns -1 if the argument is `NULL` or not a LineString.
 
 `ST_IsClosed()` and `IsClosed()` are synonyms.
 

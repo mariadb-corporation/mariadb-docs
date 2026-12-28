@@ -1,7 +1,7 @@
 ---
 description: >-
-  Synonym for ST_ISEMPTY. Checks if a geometry is empty (contains no point
-  sets). Returns 1 if empty, 0 otherwise.
+  Synonym for ST_ISEMPTY. Returns 0 for any valid geometry value, and NULL for a
+  NULL or invalid value.
 ---
 
 # IsEmpty

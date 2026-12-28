@@ -14,7 +14,9 @@ Contains(g1,g2)
 
 ## Description
 
-Returns `1` or `0` to indicate whether a geometry `g1` completely contains geometry `g2`. CONTAINS() is based on the original MySQL implementation and uses object bounding rectangles, while [ST\_CONTAINS()](st-contains.md) uses object shapes.
+Returns `1` or `0` to indicate whether a geometry `g1` completely contains geometry `g2`.
+
+`CONTAINS()` is a synonym for [ST\_CONTAINS()](st-contains.md). Both functions use object shapes. To compare the bounding rectangles of the geometries, use [MBRContains()](../mbr-minimum-bounding-rectangle/mbrcontains.md).
 
 This tests the opposite relationship to [Within()](within.md).
 

@@ -1625,6 +1625,7 @@
         * [INTERSECTS](reference/sql-statements/geometry-constructors/geometry-relations/intersects.md)
         * [OVERLAPS](reference/sql-statements/geometry-constructors/geometry-relations/overlaps.md)
         * [ST\_CONTAINS](reference/sql-statements/geometry-constructors/geometry-relations/st-contains.md)
+        * [ST\_COVEREDBY](reference/sql-statements/geometry-constructors/geometry-relations/st_coveredby.md)
         * [ST\_CROSSES](reference/sql-statements/geometry-constructors/geometry-relations/st-crosses.md)
         * [ST\_DIFFERENCE](reference/sql-statements/geometry-constructors/geometry-relations/st_difference.md)
         * [ST\_DISJOINT](reference/sql-statements/geometry-constructors/geometry-relations/st_disjoint.md)

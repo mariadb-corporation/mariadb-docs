@@ -15,15 +15,15 @@ Dimension(g)
 
 ## Description
 
-Returns the inherent dimension of the geometry value _`g`_. The result can
-be
+Returns the inherent dimension of the geometry value _`g`_. The result can be:
 
 | Dimension | Definition                               |
 | --------- | ---------------------------------------- |
-| -1        | empty geometry                           |
 | 0         | geometry with no length or area          |
 | 1         | geometry with no area but nonzero length |
 | 2         | geometry with nonzero area               |
+
+For an empty geometry collection, the result is `0`.
 
 `ST_Dimension()` and `Dimension()` are synonyms.
 

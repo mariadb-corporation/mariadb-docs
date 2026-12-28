@@ -44,13 +44,6 @@ INSERT INTO multipoint_example VALUES
 ```
 
 ```sql
-INSERT INTO multipoint_example VALUES
-  (MultiPointFromText('MULTIPOINT(0 0, 1 0, 1 1, 0 1)')),
-  (MPointFromText('MULTIPOINT(1 1, 2 2, 3 3, 4 4)')),
-  (MultiPoint(Point(0, 0), Point(1, 1)));
-```
-
-```sql
 SELECT ST_AsWKT(m) FROM multipoint_example;
 ```
 

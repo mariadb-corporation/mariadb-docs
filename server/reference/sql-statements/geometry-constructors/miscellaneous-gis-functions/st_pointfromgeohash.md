@@ -14,13 +14,18 @@ ST\_PointFromGeoHash is available from [MariaDB 12.0](https://app.gitbook.com/s/
 
 ```bnf
 ST_PointFromGeoHash(geohash, srid)
+PointFromGeoHash(geohash, srid)
 ```
 
 ## Description
 
 Takes a given `geohash` string and returns a point where the x is the longitude and the y is the latitude.
 
-The latitude is returned as a numeric value in the interval \[180, -180]. The longitude is returned as a numeric value in the interval \[90, -90]. If the argument is NULL, the return value is NULL. If the argument is invalid, an ER\_GIS\_INVALID\_DATA is thrown.
+The latitude is returned as a numeric value in the interval \[-90, 90]. The longitude is returned as a numeric value in the interval \[-180, 180].
+
+If an argument is NULL, the return value is NULL. If `geohash` is not a valid geohash string, an `ER_WRONG_VALUE_FOR_TYPE` error (1411) is returned. If an argument has the wrong data type, an `ER_GIS_INVALID_DATA` error (3037) is returned.
+
+`ST_PointFromGeoHash()` and `PointFromGeoHash()` are synonyms.
 
 ## Examples
 

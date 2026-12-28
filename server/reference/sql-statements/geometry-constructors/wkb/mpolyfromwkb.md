@@ -15,7 +15,7 @@ MultiPolygonFromWKB(wkb[,srid])
 
 ## Description
 
-Constructs a [MULTIPOLYGON](../geometry-constructors/multipolygon.md) value using its [WKB](well-known-binary-wkb-format.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [MULTIPOLYGON](../geometry-constructors/multipolygon.md) value using its [WKB](well-known-binary-wkb-format.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKB representation of any other geometry type, and returns a geometry of that type.
 
 `MPolyFromWKB()` and `MultiPolygonFromWKB()` are synonyms.
 

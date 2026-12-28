@@ -21,6 +21,8 @@ The Well-Known Text (WKT) representation of Geometry is designed to exchange geo
 | [GEOMETRYCOLLECTION](../geometry-constructors/geometrycollection.md) |
 | [GEOMETRY](../../../sql-structure/geometry/geometry-types.md)        |
 
+`GEOMETRY` is the general type for all of the others. It has no WKT representation of its own.
+
 ## See Also
 
 * [Geometry Types](../../../sql-structure/geometry/geometry-types.md)

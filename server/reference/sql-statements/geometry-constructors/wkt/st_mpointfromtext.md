@@ -1,7 +1,7 @@
 ---
 description: >-
-  Synonym for ST_MultiLineStringFromText. Constructs a MultiLineString value
-  from its WKT representation and an optional SRID.
+  Synonym for ST_GeomFromText. Constructs a MultiPoint value from its WKT
+  representation and an optional SRID.
 ---
 
 # ST\_MPointFromText

@@ -1,7 +1,7 @@
 ---
 description: >-
-  Checks if a geometry is empty. Returns 1 if the geometry contains no points,
-  and 0 otherwise.
+  Returns 0 for any valid geometry value, including an empty geometry
+  collection, and NULL for a NULL or invalid value.
 ---
 
 # ST\_ISEMPTY
@@ -17,7 +17,7 @@ IsEmpty(g)
 
 IsEmpty is a function defined by the OpenGIS specification, but is not fully implemented by MariaDB or MySQL.
 
-Since MariaDB and MySQL do not support GIS EMPTY values such as POINT EMPTY, as implemented it simply returns `1` if the geometry value _`g`_ is invalid, `0` if it is valid, and `NULL` if the argument is `NULL`.
+Since MariaDB and MySQL do not support GIS EMPTY values such as POINT EMPTY, as implemented it simply returns `0` if the geometry value _`g`_ is valid (including `GEOMETRYCOLLECTION EMPTY`), and `NULL` if it is `NULL` or invalid. It never returns `1`.
 
 `ST_IsEmpty()` and `IsEmpty()` are synonyms.
 

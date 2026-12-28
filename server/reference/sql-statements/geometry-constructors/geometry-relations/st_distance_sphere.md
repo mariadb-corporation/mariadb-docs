@@ -9,12 +9,12 @@ description: >-
 ## Syntax
 
 ```bnf
-ST_DISTANCE_SPHERE(g1,g2,[r])
+ST_DISTANCE_SPHERE(g1,g2[,r])
 ```
 
 ## Description
 
-Returns the spherical distance in meters between two geometries (point or multipoint) on a sphere. The optional radius _r_ is in meters, must be positive, and defaults to the Earth's radius (6370986 meters) if not specified. If either of the two geometries are not valid, `NULL` is returned.
+Returns the spherical distance in meters between two geometries (point or multipoint) on a sphere. The optional radius _r_ is in meters, must be positive, and defaults to the Earth's radius (6370986 meters) if not specified. If an argument is `NULL`, `NULL` is returned. If an argument is not valid geometry data, error 3037 (`ER_GIS_INVALID_DATA`) is returned. If a geometry is not a Point or MultiPoint, error 3034 (`ER_GIS_UNSUPPORTED_ARGUMENT`) is returned.
 
 ## Example
 

@@ -1,6 +1,6 @@
 ---
 description: >-
-  Constructs a GeometryCollection value from its WKB representation and an
+  Constructs a GeometryCollection value from its WKT representation and an
   optional SRID.
 ---
 
@@ -17,7 +17,7 @@ GeometryCollectionFromText(wkt[,srid])
 
 ## Description
 
-Constructs a [GEOMETRYCOLLECTION](../geometry-constructors/geometrycollection.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [GEOMETRYCOLLECTION](../geometry-constructors/geometrycollection.md) value using its [WKT](wkt-definition.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKT representation of any other geometry type, and returns a geometry of that type.
 
 `ST_GeomCollFromText()`, `ST_GeometryCollectionFromText()`, `GeomCollFromText()` and `GeometryCollectionFromText()` are all synonyms.
 

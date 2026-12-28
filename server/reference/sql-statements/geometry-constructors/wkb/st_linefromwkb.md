@@ -17,7 +17,7 @@ LineStringFromWKB(wkb[,srid])
 
 ## Description
 
-Constructs a LINESTRING value using its [WKB](well-known-binary-wkb-format.md) representation and SRID.
+Constructs a LINESTRING value using its [WKB](well-known-binary-wkb-format.md) representation and SRID. The function also accepts the WKB representation of any other geometry type, and returns a geometry of that type.
 
 `ST_LineFromWKB()`, `LineFromWKB()`, `ST_LineStringFromWKB()`, and `LineStringFromWKB()` are synonyms.
 

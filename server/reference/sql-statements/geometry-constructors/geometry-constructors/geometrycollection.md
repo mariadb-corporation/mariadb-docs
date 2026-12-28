@@ -14,7 +14,7 @@ GeometryCollection(g1,g2,...)
 
 ## Description
 
-Constructs a [WKB](../wkb/) GeometryCollection. If any argument is not a well-formed WKB representation of a geometry, the return value is `NULL`.
+Constructs a [WKB](../wkb/) GeometryCollection. If any argument is not a geometry value, error 1367 is returned. This includes the binary result of functions like [ST\_AsWKB()](../wkb/st_asbinary.md) and a literal `NULL`. If an argument is a geometry expression that evaluates to `NULL`, the return value is `NULL`.
 
 ## Examples
 

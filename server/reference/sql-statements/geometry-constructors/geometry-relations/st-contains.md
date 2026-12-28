@@ -16,7 +16,7 @@ ST_CONTAINS(g1,g2)
 
 Returns `1` or `0` to indicate whether a geometry `g1` completely contains geometry `g2`.
 
-ST\_CONTAINS() uses object shapes, while [CONTAINS()](contains.md), based on the original MySQL implementation, uses object bounding rectangles.
+`ST_CONTAINS()` uses object shapes. [CONTAINS()](contains.md) is a synonym. To compare the bounding rectangles of the geometries, use [MBRContains()](../mbr-minimum-bounding-rectangle/mbrcontains.md).
 
 ST\_CONTAINS tests the opposite relationship to [ST\_WITHIN()](st-within.md).
 

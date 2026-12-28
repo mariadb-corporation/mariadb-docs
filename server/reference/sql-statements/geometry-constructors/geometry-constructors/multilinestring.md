@@ -14,7 +14,7 @@ MultiLineString(ls1,ls2,...)
 
 ## Description
 
-Constructs a WKB MultiLineString value using [WKB](../wkb/) [LineString](linestring.md) arguments. If any argument is not a WKB LineString, the return value is`NULL`.
+Constructs a WKB MultiLineString value using [WKB](../wkb/) [LineString](linestring.md) arguments. If any argument is not a WKB LineString, the return value is `NULL`.
 
 ## Example
 
@@ -41,17 +41,6 @@ INSERT INTO mlstr_example VALUES
     'MULTILINESTRING((0 40, 0 20, 6 30, 12 20, 12 40),
     (15 40, 15 20, 25 20, 30 25, 30 35, 25 40, 15 40))')),
   (ST_MLineFromText('MULTILINESTRING((0 0, 1 1, 2 2))')),
-  (MultiLineString(
-    LineString(Point(0, 40), Point(0, 20)),
-    LineString(Point(6, 30), Point(12, 20), Point(12, 40))));
-```
-
-```sql
-INSERT INTO mlstr_example VALUES
-  (MultiLineStringFromText(
-    'MULTILINESTRING((0 40, 0 20, 6 30, 12 20, 12 40),
-    (15 40, 15 20, 25 20, 30 25, 30 35, 25 40, 15 40))')),
-  (MLineFromText('MULTILINESTRING((0 0, 1 1, 2 2))')),
   (MultiLineString(
     LineString(Point(0, 40), Point(0, 20)),
     LineString(Point(6, 30), Point(12, 20), Point(12, 40))));

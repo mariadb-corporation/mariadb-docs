@@ -16,7 +16,7 @@ PointOnSurface(g)
 
 ## Description
 
-Given a geometry, returns a [POINT](point.md) guaranteed to intersect a surface. However, see [MDEV-7514](https://jira.mariadb.org/browse/MDEV-7514).
+Given a geometry, returns a [POINT](point.md) guaranteed to intersect a surface. If the geometry has no area, for example, a Point or a LineString, the return value is `NULL`. Also see [MDEV-7514](https://jira.mariadb.org/browse/MDEV-7514).
 
 ST\_PointOnSurface() and PointOnSurface() are synonyms.
 

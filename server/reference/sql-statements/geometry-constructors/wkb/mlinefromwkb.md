@@ -11,13 +11,15 @@ description: >-
 ```bnf
 MLineFromWKB(wkb[,srid])
 MultiLineStringFromWKB(wkb[,srid])
+ST_MLineFromWKB(wkb[,srid])
+ST_MultiLineStringFromWKB(wkb[,srid])
 ```
 
 ## Description
 
-Constructs a [MULTILINESTRING](../geometry-constructors/multilinestring.md) value using its [WKB](well-known-binary-wkb-format.md) representation and [SRID](../geometry-properties/st_srid.md).
+Constructs a [MULTILINESTRING](../geometry-constructors/multilinestring.md) value using its [WKB](well-known-binary-wkb-format.md) representation and [SRID](../geometry-properties/st_srid.md). The function also accepts the WKB representation of any other geometry type, and returns a geometry of that type.
 
-`MLineFromWKB()` and `MultiLineStringFromWKB()` are synonyms.
+`MLineFromWKB()`, `MultiLineStringFromWKB()`, `ST_MLineFromWKB()`, and `ST_MultiLineStringFromWKB()` are synonyms.
 
 ## Examples
 

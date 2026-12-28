@@ -14,15 +14,18 @@ ST\_LongFromGeoHash is available from [MariaDB 12.0](https://app.gitbook.com/s/a
 
 ```bnf
 ST_LongFromGeoHash(geohash)
+LongFromGeoHash(geohash)
 ```
 
 ## Description
 
-Decodes a given `geohash` string and returns the longitude in the interval \[180, -180].
+Decodes a given `geohash` string and returns the longitude in the interval \[-180, 180].
 
-If the argument is NULL, the return value is NULL. If the argument is invalid, an ER\_INCORRECT\_TYPE error is thrown.
+If the argument is NULL, the return value is NULL. If the argument is not a valid geohash string, an `ER_WRONG_VALUE_FOR_TYPE` error (1411) is returned. If the argument is not a string, an `ER_GIS_INVALID_DATA` error (3037) is returned.
 
 The [ST\_GeoHash](st_geohash.md) function can be used to generate geohashes.
+
+`ST_LongFromGeoHash()` and `LongFromGeoHash()` are synonyms.
 
 ## Examples
 

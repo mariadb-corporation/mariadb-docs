@@ -17,7 +17,7 @@ NumInteriorRings(poly)
 
 Returns an integer containing the number of interior rings in the Polygon value `poly`.
 
-Note that according the OpenGIS standard, a [POLYGON](../geometry-constructors/polygon.md) should have exactly one ExteriorRing and all other rings should lie within that ExteriorRing and thus be the InteriorRings. Practically, however, some systems, including MariaDB's, permit polygons to have several 'ExteriorRings'. In the case of there being multiple, non-overlapping exterior rings ST\_NumInteriorRings() will return `1`.
+Note that according to the OpenGIS standard, a [POLYGON](../geometry-constructors/polygon.md) should have exactly one ExteriorRing and all other rings should lie within that ExteriorRing and thus be the InteriorRings. Practically, however, some systems, including MariaDB's, permit polygons to have several 'ExteriorRings'. `ST_NumInteriorRings()` returns the total number of rings minus one, so it counts additional exterior rings as interior rings.
 
 `ST_NumInteriorRings()` and `NumInteriorRings()` are synonyms.
 

@@ -16,6 +16,8 @@ MBRIntersects(g1,g2)
 
 Returns 1 or 0 to indicate whether the [Minimum Bounding Rectangles](mbr-definition.md) of the two geometries g1 and g2 intersect.
 
+[INTERSECTS()](../geometry-relations/intersects.md) is a synonym. To compare the exact shapes of the geometries, use [ST\_INTERSECTS()](../geometry-relations/st-intersects.md).
+
 ## Examples
 
 ```sql

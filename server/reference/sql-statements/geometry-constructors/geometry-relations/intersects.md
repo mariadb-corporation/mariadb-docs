@@ -1,6 +1,6 @@
 ---
 description: >-
-  Synonym for ST_INTERSECTS. Checks if two geometries intersect, meaning they
+  Synonym for MBRIntersects. Checks if the bounding rectangles of two geometries
   share at least one common point.
 ---
 
@@ -16,7 +16,7 @@ INTERSECTS(g1,g2)
 
 Returns `1` or `0` to indicate whether geometry _`g1`_ spatially intersects geometry _`g2`_.
 
-INTERSECTS() is based on the original MySQL implementation and uses object bounding rectangles, while [ST\_INTERSECTS()](st-intersects.md) uses object shapes.
+`INTERSECTS()` is a synonym for [MBRIntersects()](../mbr-minimum-bounding-rectangle/mbrintersects.md). It uses object bounding rectangles, while [ST\_INTERSECTS()](st-intersects.md) uses object shapes.
 
 `INTERSECTS()` tests the opposite relationship to [DISJOINT()](disjoint.md).
 

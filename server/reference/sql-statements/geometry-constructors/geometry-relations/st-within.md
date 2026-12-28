@@ -18,7 +18,7 @@ Returns `1` or `0` to indicate whether geometry _`g1`_ is spatially within geome
 
 This tests the opposite relationship as [ST\_CONTAINS()](st-contains.md).
 
-`ST_WITHIN()` uses object shapes, while [WITHIN()](within.md), based on the original MySQL implementation, uses object bounding rectangles.
+`ST_WITHIN()` uses object shapes. [WITHIN()](within.md) is a synonym. To compare the bounding rectangles of the geometries, use [MBRWithin()](../mbr-minimum-bounding-rectangle/mbrwithin.md).
 
 ## Examples
 
