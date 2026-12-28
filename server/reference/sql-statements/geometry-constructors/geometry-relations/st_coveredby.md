@@ -26,7 +26,7 @@ Returns `1` or `0` to indicate whether geometry _`g1`_ is covered by geometry _`
 `ST_CoveredBy()` and `CoveredBy()` are synonyms.
 
 {% hint style="warning" %}
-The function returns `0` if _`g1`_ reaches the border of the bounding rectangle of _`g2`_, even if _`g1`_ is covered by _`g2`_. For example, it returns `0` for two identical geometries. In this case, use [ST\_WITHIN()](st-within.md).
+The function returns `0` if _`g1`_ reaches the border of the bounding rectangle of _`g2`_, even if _`g1`_ is covered by _`g2`_. For example, it returns `0` for two identical geometries. In this case, use [ST\_WITHIN()](st-within.md). See [MDEV-44601](https://jira.mariadb.org/browse/MDEV-44601).
 {% endhint %}
 
 ## Examples
