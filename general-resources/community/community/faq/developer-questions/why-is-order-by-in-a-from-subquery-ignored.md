@@ -13,7 +13,7 @@ A "table" (and subquery in the `FROM` clause too) is - according to the SQL stan
 
 You need to treat the subquery in the `FROM` clause, as a set of rows in some unspecified and undefined order, and put the `ORDER BY` on the top-level `SELECT`.
 
-Source: [MDEV-3926, Comment by Sergei Golubchik](https://jira.mariadb.org/browse/MDEV-3926?focusedCommentId=28800\&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-28800)
+Source: [MDEV-3926, Comment by Sergei Golubchik](https://jira.mariadb.org/browse/MDEV-3926?focusedCommentId=158310)
 
 ## See also
 
