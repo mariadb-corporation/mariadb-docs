@@ -14,13 +14,13 @@ SHOW [STORAGE] ENGINES
 
 ## Description
 
-`SHOW ENGINES` displays status information about the server's storage engines. This is particularly useful for checking whether a storage engine is supported, or to see what the default engine is.`SHOW TABLE TYPES` is a deprecated synonym.
+`SHOW ENGINES` displays status information about the server's storage engines. This is particularly useful for checking whether a storage engine is supported, or to see what the default engine is.
 
 The [information\_schema.ENGINES](../../../system-tables/information-schema/information-schema-tables/information-schema-engines-table.md) table provides the same information.
 
 Since storage engines are plugins, different information about them is also shown in the [information\_schema.PLUGINS](../../../system-tables/information-schema/information-schema-tables/plugins-table-information-schema.md) table and by the [SHOW PLUGINS](show-plugins.md) statement.
 
-Note that both MySQL's InnoDB and Percona's XtraDB replacement are labeled as `InnoDB`. However, if XtraDB is in use, it will be specified in the `COMMENT` field. See [XtraDB and InnoDB](../../../../server-usage/storage-engines/innodb/). The same applies to [FederatedX](../../../../server-usage/storage-engines/federatedx-storage-engine/).
+The [FederatedX](../../../../server-usage/storage-engines/federatedx-storage-engine/) storage engine is shown as `FEDERATED`.
 
 The output consists of the following columns:
 

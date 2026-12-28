@@ -9,13 +9,13 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW TRIGGERS [FROM db_name]
+SHOW [FULL] TRIGGERS [{FROM | IN} db_name]
     [LIKE 'pattern' | WHERE expr]
 ```
 
 ## Description
 
-`SHOW TRIGGERS` lists the triggers currently defined for tables in a database (the default database unless a `FROM` clause is given). This statement requires the [TRIGGER](show-privileges.md) privilege.
+`SHOW TRIGGERS` lists the triggers currently defined for tables in a database (the default database unless a `FROM` clause is given). The statement lists only the triggers of tables for which you have the [TRIGGER, INSERT, UPDATE, or DELETE](../../account-management-sql-statements/grant.md#table-privileges) privilege.
 
 The `LIKE` clause, if present on its own, indicates which table names to match and causes the statement to display triggers for those tables. The `WHERE` and `LIKE` clauses can be given to select rows using more general conditions, as discussed in [Extended SHOW](extended-show.md).
 

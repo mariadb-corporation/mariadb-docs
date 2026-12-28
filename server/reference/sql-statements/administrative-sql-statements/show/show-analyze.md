@@ -39,7 +39,7 @@ You're trying to troubleshoot a query that never finishes. Since it doesn't fini
 Consider the tables `orders` and `customer` and a join query finding the total amount of orders from customers with Gold status:
 
 ```sql
-EXPLAIN format=json
+EXPLAIN
 SELECT sum(orders.amount)
 FROM
   customer JOIN orders ON customer.cust_id=orders.cust_id

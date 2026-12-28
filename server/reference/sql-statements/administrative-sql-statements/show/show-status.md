@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW [GLOBAL | SESSION] STATUS
+SHOW [GLOBAL | SESSION | LOCAL] STATUS
     [LIKE 'pattern' | WHERE expr]
 ```
 
@@ -17,7 +17,7 @@ SHOW [GLOBAL | SESSION] STATUS
 
 `SHOW STATUS` provides server status information. This information also can be obtained using the [mariadb-admin extended-status](../../../../clients-and-utilities/administrative-tools/mariadb-admin.md) command, or by querying the [Information Schema GLOBAL\_STATUS and SESSION\_STATUS](../../../system-tables/information-schema/information-schema-tables/information-schema-global_status-and-session_status-tables.md) tables. The `LIKE` clause, if present, indicates which variable names to match. The `WHERE` clause can be given to select rows using more general conditions.
 
-With the `GLOBAL` modifier, `SHOW STATUS` displays the status values for all connections to MariaDB. With`SESSION`, it displays the status values for the current connection. If no modifier is present, the default is`SESSION`. `LOCAL` is a synonym for`SESSION`. If you see a lot of 0 values, the reason is probably that you have used `SHOW STATUS` with a new connection instead of `SHOW GLOBAL STATUS`.
+With the `GLOBAL` modifier, `SHOW STATUS` displays the status values for all connections to MariaDB. With `SESSION`, it displays the status values for the current connection. If no modifier is present, the default is `SESSION`. `LOCAL` is a synonym for `SESSION`. If you see a lot of 0 values, the reason is probably that you have used `SHOW STATUS` with a new connection instead of `SHOW GLOBAL STATUS`.
 
 Some status variables have only a global value. For these, you get the same value for both `GLOBAL` and `SESSION`.
 

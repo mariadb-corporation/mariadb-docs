@@ -16,7 +16,7 @@ SHOW INDEX_STATISTICS
 
 The [information\_schema.INDEX\_STATISTICS](../../../system-tables/information-schema/information-schema-tables/information-schema-index_statistics-table.md) table shows statistics on index usage and makes it possible to do such things as locating unused indexes and generating the commands to remove them.
 
-`SHOW INDEX_STATISTICS` is replaced by the generic [SHOW TABLE STATISTICS](show-table-statistics.md) statement.
+For statistics on table usage, see [SHOW TABLE\_STATISTICS](show-table-statistics.md).
 
 The [userstat](../../../../ha-and-performance/optimization-and-tuning/query-optimizations/statistics-for-optimizing-queries/user-statistics.md#userstat) system variable must be set to 1 to activate this feature. See the [User Statistics](../../../../ha-and-performance/optimization-and-tuning/query-optimizations/statistics-for-optimizing-queries/user-statistics.md) and [information\_schema.INDEX\_STATISTICS](../../../system-tables/information-schema/information-schema-tables/information-schema-index_statistics-table.md) table for more information.
 

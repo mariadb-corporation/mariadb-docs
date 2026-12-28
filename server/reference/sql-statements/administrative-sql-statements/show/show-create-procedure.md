@@ -14,7 +14,7 @@ SHOW CREATE PROCEDURE proc_name
 
 ## Description
 
-This statement is a MariaDB extension. It returns the exact string that can be used to re-create the named [stored procedure](../../../../server-usage/stored-routines/stored-procedures/), as well as the [SQL\_MODE](../../../../server-management/variables-and-modes/sql_mode.md) that was used when the trigger has been created and the character set used by the connection.. A similar statement, [SHOW CREATE FUNCTION](show-create-function.md), displays information about [stored functions](../../../../server-usage/stored-routines/stored-functions/).
+This statement is a MariaDB extension. It returns the exact string that can be used to re-create the named [stored procedure](../../../../server-usage/stored-routines/stored-procedures/), as well as the [SQL\_MODE](../../../../server-management/variables-and-modes/sql_mode.md) that was used when the procedure was created, and the character set used by the connection. A similar statement, [SHOW CREATE FUNCTION](show-create-function.md), displays information about [stored functions](../../../../server-usage/stored-routines/stored-functions/).
 
 Both statements require that:
 
@@ -25,7 +25,7 @@ Both statements require that:
 When none of the above statements are true, the statements display `NULL` for the `Create Procedure` or `Create Function` field.
 
 {% hint style="danger" %}
-Users with `SELECT` privileges on [mysql.proc](../../../system-tables/the-mysql-database-tables/mysql-proc-table.md) or `USAGE` privileges on `*.*` can view the text of routines, even when they do not have privileges for the function or procedure itself.
+Users with `SELECT` privileges on [mysql.proc](../../../system-tables/the-mysql-database-tables/mysql-proc-table.md) can view the text of routines, even when they do not have privileges for the function or procedure itself.
 {% endhint %}
 
 {% tabs %}
@@ -80,13 +80,13 @@ When the user issuing the statement does not have privileges on the routine, att
 ```bash
 CALL test.prc1();
 Error 1370 (42000): execute command denied to 
-  user 'test_user'@'localhost' for routine 'test'.'prc1'
+  user 'test_user'@'localhost' for routine 'test.prc1'
 ```
 
 If the user neither has privilege to the routine nor the [SELECT](../../account-management-sql-statements/grant.md) privilege on [mysql.proc](../../../system-tables/the-mysql-database-tables/mysql-proc-table.md) table, it raises Error 1305, informing them that the procedure does not exist.
 
 ```sql
-SHOW CREATE TABLES test.prc1\G
+SHOW CREATE PROCEDURE test.prc1\G
 Error 1305 (42000): PROCEDURE prc1 does not exist
 ```
 

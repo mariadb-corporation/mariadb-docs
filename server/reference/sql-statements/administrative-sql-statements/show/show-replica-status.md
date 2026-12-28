@@ -33,7 +33,7 @@ The `ALL` and `"connection_name"` options allow you to connect to [many primarie
 
 The rows are sorted according to `Connection_name`.
 
-If you specify a `connection_name`, you only get the information about that connection. If `connection_name` is not used, then the name set by `default_master_connection` is used. If the connection name doesn't exist you will get an error:`There is no master connection for 'xxx'`.
+If you specify a `connection_name`, you only get the information about that connection. If `connection_name` is not used, then the name set by `default_master_connection` is used. If the connection name doesn't exist you will get an error: `There is no master connection 'xxx'`.
 
 **MariaDB starting with** [**10.7.0**](https://app.gitbook.com/s/aEnK0ZXmUbJzqQrTjFyb/community-server/old-releases/10.7/10.7.0)
 
@@ -63,7 +63,9 @@ These columns cannot be viewed/extracted from the [INFORMATION\_SCHEMA.SLAVE\_ST
 
 **Connection\_name:** Name of the primary connection. Returned with SHOW ALL SLAVES/REPLICAS STATUS only.
 
-**Slave\_SQL\_State:** State of SQL thread. Returned with SHOW ALL SLAVES/REPLICAS STATUS only. See [Replica SQL Thread States](../../../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-states/slave-sql-thread-states.md). Slave\_IO\_State: State of I/O thread. See [Replica I/O Thread States](../../../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-states/replica-io-thread-states.md).
+**Slave\_SQL\_State:** State of SQL thread. Returned with SHOW ALL SLAVES/REPLICAS STATUS only. See [Replica SQL Thread States](../../../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-states/slave-sql-thread-states.md).
+
+**Slave\_IO\_State:** State of I/O thread. See [Replica I/O Thread States](../../../../ha-and-performance/optimization-and-tuning/buffers-caches-and-threads/thread-states/replica-io-thread-states.md).
 
 **Master\_host:** Primary host that the replica is connected to.
 
@@ -83,7 +85,7 @@ These columns cannot be viewed/extracted from the [INFORMATION\_SCHEMA.SLAVE\_ST
 
 **Relay\_Master\_Log\_File:** Name of the primary [binary log](../../../../server-management/server-monitoring-logs/binary-log/) file that contains the most recent event executed by the SQL thread.
 
-**Slave\_IO\_Running:** Whether the replica I/O thread is running and connected (Yes), running but not connected to a primary (Connecting) or not running (No).
+**Slave\_IO\_Running:** Whether the replica I/O thread is running and connected (Yes), running but not connected to a primary (Connecting), connected but not yet reading events (Preparing), or not running (No).
 
 **Slave\_SQL\_Running:** Whether or not the SQL thread is running.
 
@@ -109,7 +111,7 @@ These columns cannot be viewed/extracted from the [INFORMATION\_SCHEMA.SLAVE\_ST
 
 **Relay\_Log\_Space:** Total size of all relay log files combined.
 
-**Until\_Condition:** One of four possible values: None, Primary, Relay, or Gtid, depending on the respective [START REPLICA UNTIL](../replication-statements/start-replica.md) condition.
+**Until\_Condition:** One of four possible values: None, Master, Relay, or Gtid, depending on the respective [START REPLICA UNTIL](../replication-statements/start-replica.md) condition.
 
 **Until\_Log\_File:** The MASTER\_LOG\_FILE value of the [START REPLICA UNTIL](../replication-statements/start-replica.md) condition.
 
@@ -191,7 +193,7 @@ Additional behavior to be aware of:
 
 **SQL\_Remaining\_Delay:** When the replica is delaying the execution of an event due to `MASTER_DELAY`, this is the number of seconds of delay remaining before the event will be applied. Otherwise, the value is NULL.
 
-**Slave\_SQL\_Running\_State:** The state of the SQL driver threads, same as in [SHOW PROCESSLIST](show-processlist.md). When the replica is delaying the execution of an event due to MASTER\_DELAY, this field displays: "Waiting until `MASTER_DELAY` seconds after primary executed event".
+**Slave\_SQL\_Running\_State:** The state of the SQL driver threads, same as in [SHOW PROCESSLIST](show-processlist.md). When the replica is delaying the execution of an event due to MASTER\_DELAY, this field displays: "Waiting until `MASTER_DELAY` seconds after master executed event".
 
 **Slave\_DDL\_Groups:** This status variable counts the occurrence of DDL statements. This is a slave-side counter for optimistic parallel replication.
 

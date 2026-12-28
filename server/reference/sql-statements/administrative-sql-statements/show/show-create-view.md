@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW CREATE VIEW [view-name]
+SHOW CREATE VIEW view_name
 ```
 
 ## Description

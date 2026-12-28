@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW CHARACTER SET
+SHOW {CHARACTER SET | CHARSET}
     [LIKE 'pattern' | WHERE expr]
 ```
 

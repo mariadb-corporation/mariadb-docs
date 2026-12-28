@@ -9,7 +9,7 @@ description: >-
 ## Syntax
 
 ```bnf
-SHOW [FULL] TABLES [FROM db_name]
+SHOW [FULL] TABLES [{FROM | IN} db_name]
     [LIKE 'pattern' | WHERE expr]
 ```
 
@@ -37,7 +37,7 @@ Before MariaDB 11.2:
 
 The `LIKE` clause, if present on its own, indicates which table names to match. The `WHERE` and `LIKE` clauses can be given to select rows using more general conditions, as discussed in [Extended SHOW](extended-show.md). For example, when searching for tables in the `test` database, the column name for use in the `WHERE` and `LIKE` clauses will be `Tables_in_test`
 
-The `FULL` modifier is supported such that `SHOW FULL TABLES` displays a second output column. Values for the second column, `Table_type`, are `BASE TABLE` for a table, `VIEW` for a [view](../../../../server-usage/views/) and `SEQUENCE` for a [sequence](../../../sql-structure/sequences/).
+The `FULL` modifier is supported such that `SHOW FULL TABLES` displays a second output column. Values for the second column, `Table_type`, are `BASE TABLE` for a table, `VIEW` for a [view](../../../../server-usage/views/) and `SEQUENCE` for a [sequence](../../../sql-structure/sequences/). From MariaDB 11.2, temporary objects are shown as `TEMPORARY TABLE` and `TEMPORARY SEQUENCE`.
 
 You can also get this information using:
 
