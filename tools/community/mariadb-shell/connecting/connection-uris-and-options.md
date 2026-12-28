@@ -270,7 +270,9 @@ To stop MariaDB Shell from sending its own attributes, set `connection-attribute
 
 ### Local Data Loading
 
-The `local-infile` option controls whether the client lets the server read files from your machine for `LOAD DATA LOCAL INFILE`. MariaDB Connector/C allows this by default, so the statement works as long as the server's `local_infile` system variable is `ON`. To refuse such requests, set the option to `false` or `0`:
+The `local-infile` option controls whether the client lets the server read files from your machine for `LOAD DATA LOCAL INFILE`. Without it, MariaDB Shell does what the `mariadb` client does: MariaDB Connector/C allows the statement, as long as the server's `local_infile` system variable is `ON`, but sends a file only when the server asks for it right after a statement that starts with `LOAD`. A server that asks for a file at any other time is refused, which protects you from a server that tries to read your files. A statement that starts with a comment isn't recognized as a `LOAD` statement, and fails with error 2000, `Load data local infile forbidden`.
+
+Setting the option to `true` or `1` allows every file request, as `--local-infile` does for the `mariadb` client, so use it only with servers you trust. To refuse all such requests, set it to `false` or `0`:
 
 ```sh
 mariadb-shell 'mariadb://dba@db1/shop?local-infile=0'
@@ -309,7 +311,7 @@ If a client plugin is missing, the login fails with `Plugin <name> could not be 
 * A `mariadb://` connection, or one without a scheme, behaves like the `mariadb` client. It allows them when the server certificate is verified (with `ssl-ca`), over a socket or named pipe, to `127.0.0.1` or `::1`, and with `ssl-mode` `REQUIRED` or `DISABLED`, which you choose deliberately. Against a self-signed certificate that the login can't prove through the password, the connection fails:
 
   ```text
-  MySQL Error 2026 (HY000): TLS/SSL error: Failed to verify the server certificate. The login uses an authentication plugin that cannot prove the server's self-signed certificate through the password, such as dialog (PAM), mysql_clear_password, caching_sha2_password or auth_gssapi_client. Give ssl-ca to verify the certificate, connect through a socket, or use ssl-mode=REQUIRED to skip the check.
+  DBError 2026 (HY000): TLS/SSL error: Failed to verify the server certificate. The login uses an authentication plugin that cannot prove the server's self-signed certificate through the password, such as dialog (PAM), mysql_clear_password, caching_sha2_password or auth_gssapi_client. Give ssl-ca to verify the certificate, connect through a socket, or use ssl-mode=REQUIRED to skip the check.
   ```
 
 * A `mysql://` connection behaves like MySQL Shell. It allows them only when you ask for them: with `auth-method` naming the plugin and `ssl-mode` `REQUIRED` or stricter, or a socket, or for `mysql_clear_password`, with `enable-cleartext-plugin`:

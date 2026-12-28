@@ -25,7 +25,7 @@ MariaDB Schema Management (MSM) manages a database schema as a versioned project
 
 | Skills | Tools |
 | --- | --- |
-| `mariadb-schema-management`, `mariadb-schema-management-create`, `mariadb-schema-management-develop`, `mariadb-schema-management-release`, `mariadb-schema-management-deploy` | [`msm.*`](../mcp-tool-reference/msm-tools.md), `db.connect` |
+| `mariadb-schema-management`, `mariadb-schema-management-create`, `mariadb-schema-management-develop`, `mariadb-schema-management-diagrams`, `mariadb-schema-management-referenced-schemas`, `mariadb-schema-management-release`, `mariadb-schema-management-deploy` | [`msm.*`](../mcp-tool-reference/msm-tools.md), `db.connect` |
 
 ## Create a Project
 

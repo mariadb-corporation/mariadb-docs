@@ -61,6 +61,7 @@ The API Reference has the built-in help of [`util.copy_instance()`](../../api-re
 ## Requirements
 
 * A global session to the source server. Without one, the copy raises an error.
+* A target of MariaDB 11.4 or later, or MySQL 5.7 or later. An older target is refused before anything is copied (error 53043 for MariaDB). The source can be older.
 * **Same vendor on both ends.** A MariaDB source copies only to a MariaDB target. A mismatch is refused before anything is read:
 
   ```text

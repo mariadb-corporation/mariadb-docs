@@ -319,7 +319,7 @@ Creating a Result using an empty Dictionary is the same as creating an OK result
 A column is defined either as a string with its name, or as a dictionary with the following elements:
 
 * `"name"` - the name of the column, mandatory.
-* `"type"` - one of: string, integer, float, double, json, date, time, datetime, bytes.
+* `"type"` - one of: string, integer, float, double, decimal, json, date, time, datetime, bytes. A decimal value is a number, or a string with its exact digits, such as "1234.50".
 * `"flags"` - a string with a list of flags, separated by commas or spaces: blob, timestamp, unsigned, zerofill, binary, enum, set.
 * `"length"` - the length of the column.
 
@@ -395,7 +395,7 @@ URL needs to be in the following form: `user@(host[:port]|socket)`.
 
 **Errors:**
 
-* Throws ArgumentError if URL has invalid form.
+* Throws ValueError if URL has invalid form.
 * Throws RuntimeError in the following scenarios:
 * - if configured credential helper is invalid.
 * - if deleting the credential fails.
@@ -829,11 +829,11 @@ The `name` of the report must be unique and a valid scripting identifier. A case
 
 The `type` of the report must be one of: 'list', 'report' or 'print'. This option specifies the expected result of calling this report as well as the output format if it is invoked using `\show` or `\watch` commands.
 
-The `report` function must have the following signature: `Dict report(Session session, List argv, Dict options)`, where:
+The `report` function is called as `Dict report(Session session, List argv, Dict options)`, without the arguments the report does not use, so give `argv` and `options` default values, such as None, for a function that works either way. The arguments are:
 
 * session - Session object used by the report to obtain the data.
-* argv (optional) - Array of strings representing additional arguments.
-* options (optional) - Dictionary with values for various report-specific options.
+* argv - Array of strings representing additional arguments, passed only if the report accepts arguments or defines options (`argc` or `options` in the `description`).
+* options - Dictionary with values for the report-specific options, passed only if the report defines options.
 
 Each report returns a dictionary with the following keys:
 
@@ -888,7 +888,7 @@ All reports registered in those files using the register\_report() method will b
 
 **Errors:**
 
-* Throws ArgumentError in the following scenarios:
+* Throws ValueError in the following scenarios:
 * - if a report with the same name is already registered.
 * - if 'name' of a report is not a valid scripting identifier.
 * - if 'type' is not one of: 'list', 'report' or 'print'.
@@ -989,7 +989,7 @@ The URL must have the form `user@(host[:port]|socket)`. A password dictionary ma
 
 **Errors:**
 
-* Throws ArgumentError if URL has invalid form.
+* Throws ValueError if URL has invalid form.
 * Throws RuntimeError in the following scenarios:
 * - if configured credential helper is invalid.
 * - if storing the credential fails.

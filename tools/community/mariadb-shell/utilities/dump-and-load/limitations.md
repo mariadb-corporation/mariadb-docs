@@ -53,6 +53,7 @@ Without the engine-independent statistics, the optimizer on the target can choos
 | A consistent dump blocks writes to MyISAM tables for its whole length. | `BACKUP STAGE BLOCK_DDL` blocks DML on non-transactional tables. Writes to InnoDB tables continue. |
 | An unknown column type stops the dump and names the column. | Guessing how to carry an unknown type could corrupt data. Exclude the table to dump the rest. |
 | Selecting partitions of a system-versioned table is refused. | MariaDB does not allow partition selection on such a table, which is always dumped whole. |
+| Options for MySQL-only features (`libraries`, `includeLibraries`, `excludeLibraries`, and `allowDataMasking`) are accepted with a MariaDB source and have no effect. | They apply to MySQL sources, which MariaDB Shell also dumps. A MariaDB server has no JavaScript libraries or data masking for them to act on, as a MySQL server without those features doesn't. |
 | `updateGtidSet` on a Galera node sets the position on that node only. | MariaDB keeps `gtid_slave_pos` per node. Start the replica on the node that was loaded. |
 | A sequence restarts at `next_not_cached_value`, ahead of the last value handed out. | Values reserved by the sequence cache are skipped rather than reused, as after a server restart. |
 | S3 tables are dumped like other tables. | `mariadb-dump` skips them unless `--copy-s3-tables` is given. |
