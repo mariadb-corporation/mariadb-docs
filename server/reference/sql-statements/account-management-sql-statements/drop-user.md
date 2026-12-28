@@ -1,35 +1,16 @@
 ---
 description: >-
-  Complete DROP statement reference for MariaDB. Complete guide for safely
-  removing database objects with CASCADE options with comprehensive examples and
-  best.
+  Remove MariaDB accounts and their privileges with DROP USER. Covers IF EXISTS
+  and what happens to accounts that still have active connections.
 ---
 
 # DROP USER
 
 ## Syntax
 
-{% tabs %}
-{% tab title="Current" %}
-{% hint style="info" %}
-From MariaDB 12.1:
-{% endhint %}
-
 ```bnf
-DROP USER [IF EXISTS] user_name [, user_name] ... [FORCE]
-```
-{% endtab %}
-
-{% tab title="< 12.1" %}
-{% hint style="info" %}
-Before MariaDB 12.1:
-{% endhint %}
-
-```sql
 DROP USER [IF EXISTS] user_name [, user_name] ...
 ```
-{% endtab %}
-{% endtabs %}
 
 ## Description
 
@@ -49,7 +30,7 @@ Dropped users 'user'@'host[,...]' have active connections. Use KILL CONNECTION i
 ```
 {% endcode %}
 
-This means that the user account with all its privileges is still active until the connection is terminated. As the warning implies, use a `KILL CONNECTION` statement to terminate a connection, or (more proactively) use the `FORCE` clause to forcibly close connections of the users named in the `DROP USER` statement. This ends connections, and immediately deletes the users.
+This means that existing connections of the account stay open, with all its privileges, until they are terminated. As the warning implies, use a [KILL CONNECTION](../administrative-sql-statements/kill.md) statement to terminate a connection.
 
 In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-databases/sql_modeoracle.md), if a user is connected, the `DROP USER` statement fails with an error:
 
@@ -57,11 +38,7 @@ In [Oracle mode](../../../editions-and-compatibility/comparisons-with-other-data
 Operation DROP USER failed for 'foo'@'localhost'.
 ```
 
-Again, use the `FORCE` clause to prevent that error.
-
-{% hint style="warning" %}
-The `FORCE` clause is not available in MariaDB Community Server. In Community Server, use a `KILL CONNECTION` statement to end the live sessions of a dropped account.
-{% endhint %}
+To prevent that error, terminate the connections of the user before you run `DROP USER`.
 {% endtab %}
 
 {% tab title="< 12.1" %}
@@ -77,17 +54,13 @@ However, a deleted user cannot initiate new connections any more.
 
 If any of the specified user accounts do not exist, `ERROR 1396 (HY000)` results. If an error occurs, `DROP USER` still drops the accounts that do not result in an error. Only one error is produced for all users which have not been dropped:
 
-```bnf
+```
 ERROR 1396 (HY000): Operation DROP USER failed for 'u1'@'%','u2'@'%'
 ```
 
 Failed `CREATE` or `DROP` operations, for both users and roles, produce the same error.
 
 #### IF EXISTS
-
-If the `IF EXISTS` clause is used, MariaDB returns a note instead of an error if the user does not exist.
-
-The `CREATE USER` statement creates new MariaDB accounts. To use it, you must have the global [CREATE USER](grant.md#create-user) privilege or the [INSERT](grant.md#table-privileges) privilege for the [mysql](../../system-tables/the-mysql-database-tables/) database.
 
 If the `IF EXISTS` clause is used, MariaDB returns a note instead of an error if the user does not exist.
 

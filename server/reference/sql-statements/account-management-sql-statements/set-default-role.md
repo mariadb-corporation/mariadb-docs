@@ -43,7 +43,7 @@ CREATE ROLE journalist;
 CREATE USER taniel;
 
 SET DEFAULT ROLE journalist FOR taniel;
-ERROR 1959 (OP000): Invalid role specification `journalist`
+ERROR 1959 (OP000): User `taniel`@`%` has not been granted role `journalist`
 
 GRANT journalist TO taniel;
 SET DEFAULT ROLE journalist FOR taniel;

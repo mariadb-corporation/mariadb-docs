@@ -1,7 +1,7 @@
 ---
 description: >-
-  Complete reference for SET PASSWORD in MariaDB. Complete syntax guide with all
-  options, clauses, and practical examples with comprehensive examples and best.
+  Assign a password to an existing MariaDB account with SET PASSWORD, and learn
+  which authentication plugins support it.
 ---
 
 # SET PASSWORD
@@ -26,7 +26,7 @@ The `SET PASSWORD` statement assigns a password to an existing MariaDB user acco
 If the password is specified using the [PASSWORD()](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/password.md) or [OLD\_PASSWORD()](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/old_password.md) function, the literal text of the password should be given. If the password is specified without using either function, the password should be the already-encrypted password value as returned by [PASSWORD()](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/password.md).
 
 {% hint style="info" %}
-[OLD\_PASSWORD()](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/old_password.md) should only be used if your MariaDB/MySQL clients are very old (< 4.0.0).
+[OLD\_PASSWORD()](../../sql-functions/secondary-functions/encryption-hashing-and-compression-functions/old_password.md) should only be used if your MariaDB/MySQL clients are very old (< 4.0.0). From MariaDB 13.0, using it in `SET PASSWORD` is deprecated and causes a warning. Use `PASSWORD()` instead.
 {% endhint %}
 
 With no `FOR` clause, this statement sets the password for the current user. Any client that has connected to the server using a non-anonymous account can change the password for that account.
@@ -48,7 +48,7 @@ The [unix\_socket](../../plugins/authentication-plugins/authentication-plugin-un
 If you attempt to run `SET PASSWORD` on an account that authenticates with one of these authentication plugins that doesn't store a password in the [mysql.global\_priv](../../system-tables/the-mysql-database-tables/mysql-global_priv-table.md) table, then MariaDB Server will issue an error like the following:
 
 ```
-SET PASSWORD IS ignored FOR users authenticating via unix_socket plugin
+SET PASSWORD is not applicable for users authenticating via unix_socket plugin
 ```
 
 {% hint style="info" %}

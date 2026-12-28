@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="949" height="129">
+<svg xmlns="http://www.w3.org/2000/svg" width="807" height="215">
    <defs>
       <style type="text/css">
     @namespace "http://www.w3.org/2000/svg";
@@ -58,62 +58,69 @@
          rx="10"/>
    <text class="terminal" x="211" y="65">ON</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#user_or_role"
-      xlink:title="user_or_role">
-      <rect x="263" y="47" width="102" height="32"/>
-      <rect x="261" y="45" width="102" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="271" y="65">user_or_role</text>
+      xlink:href="#username"
+      xlink:title="username">
+      <rect x="263" y="47" width="84" height="32"/>
+      <rect x="261" y="45" width="84" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="271" y="65">username</text>
    </a>
-   <rect x="385" y="47" width="38" height="32" rx="10"/>
-   <rect x="383"
+   <rect x="367" y="47" width="38" height="32" rx="10"/>
+   <rect x="365"
          y="45"
          width="38"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="393" y="65">TO</text>
+   <text class="terminal" x="375" y="65">TO</text>
    <a xmlns:xlink="http://www.w3.org/1999/xlink"
-      xlink:href="#account_or_role"
-      xlink:title="account_or_role">
-      <rect x="463" y="47" width="122" height="32"/>
-      <rect x="461" y="45" width="122" height="32" class="nonterminal"/>
-      <text class="nonterminal" x="471" y="65">account_or_role</text>
+      xlink:href="#username"
+      xlink:title="username">
+      <rect x="445" y="47" width="84" height="32"/>
+      <rect x="443" y="45" width="84" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="453" y="65">username</text>
    </a>
-   <rect x="463" y="3" width="24" height="32" rx="10"/>
-   <rect x="461"
+   <a xmlns:xlink="http://www.w3.org/1999/xlink"
+      xlink:href="#authentication_option"
+      xlink:title="authentication_option">
+      <rect x="569" y="79" width="160" height="32"/>
+      <rect x="567" y="77" width="160" height="32" class="nonterminal"/>
+      <text class="nonterminal" x="577" y="97">authentication_option</text>
+   </a>
+   <rect x="445" y="3" width="24" height="32" rx="10"/>
+   <rect x="443"
          y="1"
          width="24"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="471" y="21">,</text>
-   <rect x="645" y="79" width="58" height="32" rx="10"/>
-   <rect x="643"
-         y="77"
+   <text class="terminal" x="453" y="21">,</text>
+   <rect x="503" y="165" width="58" height="32" rx="10"/>
+   <rect x="501"
+         y="163"
          width="58"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="653" y="97">WITH</text>
-   <rect x="723" y="79" width="66" height="32" rx="10"/>
-   <rect x="721"
-         y="77"
+   <text class="terminal" x="511" y="183">WITH</text>
+   <rect x="581" y="165" width="66" height="32" rx="10"/>
+   <rect x="579"
+         y="163"
          width="66"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="731" y="97">GRANT</text>
-   <rect x="809" y="79" width="76" height="32" rx="10"/>
-   <rect x="807"
-         y="77"
+   <text class="terminal" x="589" y="183">GRANT</text>
+   <rect x="667" y="165" width="76" height="32" rx="10"/>
+   <rect x="665"
+         y="163"
          width="76"
          height="32"
          class="terminal"
          rx="10"/>
-   <text class="terminal" x="817" y="97">OPTION</text>
+   <text class="terminal" x="675" y="183">OPTION</text>
    <path class="line"
-         d="m17 61 h2 m0 0 h10 m66 0 h10 m0 0 h10 m66 0 h10 m0 0 h10 m40 0 h10 m0 0 h10 m102 0 h10 m0 0 h10 m38 0 h10 m20 0 h10 m122 0 h10 m-162 0 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m142 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-142 0 h10 m24 0 h10 m0 0 h98 m40 44 h10 m0 0 h250 m-280 0 h20 m260 0 h20 m-300 0 q10 0 10 10 m280 0 q0 -10 10 -10 m-290 10 v12 m280 0 v-12 m-280 12 q0 10 10 10 m260 0 q10 0 10 -10 m-270 10 h10 m58 0 h10 m0 0 h10 m66 0 h10 m0 0 h10 m76 0 h10 m23 -32 h-3"/>
-   <polygon points="923 61 931 57 931 65"/>
-   <polygon points="923 61 915 57 915 65"/>
+         d="m17 61 h2 m0 0 h10 m66 0 h10 m0 0 h10 m66 0 h10 m0 0 h10 m40 0 h10 m0 0 h10 m84 0 h10 m0 0 h10 m38 0 h10 m20 0 h10 m84 0 h10 m20 0 h10 m0 0 h170 m-200 0 h20 m180 0 h20 m-220 0 q10 0 10 10 m200 0 q0 -10 10 -10 m-210 10 v12 m200 0 v-12 m-200 12 q0 10 10 10 m180 0 q10 0 10 -10 m-190 10 h10 m160 0 h10 m-324 -32 l20 0 m-1 0 q-9 0 -9 -10 l0 -24 q0 -10 10 -10 m324 44 l20 0 m-20 0 q10 0 10 -10 l0 -24 q0 -10 -10 -10 m-324 0 h10 m24 0 h10 m0 0 h280 m22 44 l2 0 m2 0 l2 0 m2 0 l2 0 m-330 86 l2 0 m2 0 l2 0 m2 0 l2 0 m22 0 h10 m0 0 h250 m-280 0 h20 m260 0 h20 m-300 0 q10 0 10 10 m280 0 q0 -10 10 -10 m-290 10 v12 m280 0 v-12 m-280 12 q0 10 10 10 m260 0 q10 0 10 -10 m-270 10 h10 m58 0 h10 m0 0 h10 m66 0 h10 m0 0 h10 m76 0 h10 m23 -32 h-3"/>
+   <polygon points="781 147 789 143 789 151"/>
+   <polygon points="781 147 773 143 773 151"/>
    </g>
 </svg>

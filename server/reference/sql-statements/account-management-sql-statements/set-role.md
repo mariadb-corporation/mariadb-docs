@@ -22,7 +22,10 @@ The `SET ROLE` statement switches the current role for the session, enabling its
 
 Being [granted](grant.md#roles) a role does not give a user the role's privileges. They apply only while the role is the current role of the session, which means after `SET ROLE` names it, or from the start of the session if it is the user's default role.
 
-If a role that doesn't exist, or to which the user has not been assigned, is specified, an `ERROR 1959 (OP000): Invalid role specification` error occurs.
+If you specify a role that doesn't exist, or that you haven't been granted, `ERROR 1959 (OP000)` occurs. The message depends on whether you are allowed to know that the role exists:
+
+* The role doesn't exist, or it exists and you can't see it: ``Invalid role specification `staff` ``
+* The role exists, and you can see it, for example because you have the `SELECT` privilege for the `mysql` database: ``User `alice`@`localhost` has not been granted role `staff` ``
 
 An automatic SET ROLE is implicitly performed when a user connects if that user has been assigned a default role. See [SET DEFAULT ROLE](set-default-role.md).
 
