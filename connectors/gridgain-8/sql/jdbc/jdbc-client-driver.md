@@ -46,7 +46,7 @@ Connection conn = DriverManager.getConnection("jdbc:ignite:cfg://config/ignite-j
 {% hint style="info" %}
 **Securing Connection**
 
-For information on how to secure the JDBC client driver connection, you can refer to the [Security documentation](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/ssl-tls).
+For information on how to secure the JDBC client driver connection, see [SSL/TLS]({gridgain8}/security/encryption-and-transport/ssl-tls).
 {% endhint %}
 
 ### Supported Parameters
