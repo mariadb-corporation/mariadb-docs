@@ -13,7 +13,7 @@ This guide illustrates, step by step, how to update to `26.10.5` from `26.10.4`.
 {% endhint %}
 
 {% hint style="warning" %}
-**Check that there are no unfinished point-in-time recoveries before updating.** In the replication topology, the `MariaDB` and `MaxScale` `Services` managed by the operator now have no endpoints until the binary logs have been replayed. If a `MariaDB` was bootstrapped from a `PointInTimeRecovery` and the replay never completed, its `Services` will stop routing traffic after the update.
+**Before updating, check that all your point-in-time recoveries have finished.** This applies to the replication topology. From this version, the operator blocks new connections through the `MariaDB` and `MaxScale` `Services` until the binary logs have been replayed. If a `MariaDB` was bootstrapped from a `PointInTimeRecovery` and the replay never completed, clients will no longer be able to connect to it through those `Services` after the update.
 {% endhint %}
 
 - List the `MariaDB` resources with an unfinished point-in-time recovery:
@@ -72,9 +72,9 @@ spec:
 
 Take into account the following when performing a [point-in-time restoration](../backup-and-restore/pitr.md#point-in-time-restoration) in the replication topology:
 
-- Clients cannot connect through the `MariaDB` and `MaxScale` `Services` managed by the operator until the binary logs have been replayed. `Services` that you have defined yourself are not affected, so make sure that clients do not write through them during the replay.
+- Clients cannot connect through the `MariaDB` and `MaxScale` `Services` managed by the operator until the binary logs have been replayed.
 - If you recreate a `MariaDB` and keep its `MaxScale`, restart MaxScale right after recreating the `MariaDB`. Otherwise, the client sessions that are already established can still write during the replay. Refer to the [MaxScale documentation](../topologies/maxscale.md#point-in-time-recovery).
-- Instances restored with a previous version are not repaired by this update. If their binary logs contain duplicate GTIDs, perform the restoration again after updating.
+- This update does not repair instances that were restored with a previous version. If the binary logs of one of them contain duplicate GTIDs, recreate it after updating: delete the `MariaDB` resource along with its `PVCs`, and create it again, bootstrapping it from the `PointInTimeRecovery`. Data written to the instance after the original restoration is lost when doing so, so back it up first.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
