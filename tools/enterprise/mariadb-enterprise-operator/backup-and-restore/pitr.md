@@ -879,7 +879,7 @@ kubectl exec mariadb-repl-1 -c mariadb -- mariadb -u root -p<password> -e "SHOW 
 Last_IO_Error: error connecting to master 'repl@mariadb-repl-0.mariadb-repl-internal.default.svc.cluster.local:3306' - retry-time: 60  maximum-retries: 100000  message: Access denied for user 'repl'@'10.244.0.39' (using password: YES)
 ```
 
-The replicas connect again once the binary logs have been replayed and the replication user has been reconciled. However, if semi-synchronous replication is enabled, the primary waits for an acknowledgement that the replicas cannot send while the binary logs are being replayed: with the default `semiSyncAckTimeout`, the primary falls back to asynchronous replication after the timeout, and with a very large one the replay will not progress. To avoid this, reference the same `replPasswordSecretKeyRef` as the source `MariaDB`. See [point-in-time restoration](pitr.md#point-in-time-restoration).
+The replicas connect again once the binary logs have been replayed and the replication user has been reconciled. Semi-synchronous replication, which is enabled by default, can also slow down or block the replay, as the primary waits for an acknowledgement that the replicas cannot send yet. With the default `semiSyncAckTimeout`, the primary falls back to asynchronous replication once the timeout expires, but with a very large timeout the replay will not progress. To avoid these problems, reference the same `replPasswordSecretKeyRef` as the source `MariaDB`. See [point-in-time restoration](pitr.md#point-in-time-restoration).
 
 **`Services` without endpoints during point-in-time restoration**
 

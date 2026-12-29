@@ -708,7 +708,7 @@ mysql.user view is invalid: it does not contain any user
 * The `mariadb.sys@localhost` user, which the view depends on, is missing:
 
 ```
-Error 1446 (HY000): The user specified as a definer ('mariadb.sys'@'localhost') does not exist
+Error 1449 (HY000): The user specified as a definer ('mariadb.sys'@'localhost') does not exist
 ```
 
 In both cases, follow these steps to recover:
