@@ -655,7 +655,7 @@ The following properties are used here:
 - `sslTrustCertificateKeyStoreUrl` - URL of the trust store file
 - `sslTrustCertificateKeyStorePassword` - trust store password
 
-For the other JDBC parameters, see [JDBC Driver]({connectors}/gridgain-8/sql/jdbc/jdbc-driver#parameters).
+For the other JDBC parameters, see [JDBC Driver](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/sql/jdbc/jdbc-driver#parameters).
 
 ### Thin ODBC Client
 
@@ -682,7 +682,7 @@ DRIVER={Apache Ignite};ADDRESS=127.0.0.1:11110;SCHEMA=PUBLIC;SSL_MODE=require;SS
 
 The driver verifies the node's certificate against `SSL_CA_FILE` and closes the connection if the chain does not validate.
 
-For the full connection string reference, see [Connection String and DSN]({connectors}/gridgain-8/sql/odbc/connection-string-dsn#supported-arguments).
+For the full connection string reference, see [Connection String and DSN](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/sql/odbc/connection-string-dsn#supported-arguments).
 
 ## HTTPS for REST
 
@@ -857,9 +857,9 @@ REST can also use a secured connection to the cluster. Configure the Jetty HTTPS
 ## Related
 
 - [SSL/TLS](../../security/encryption-and-transport/ssl-tls.md) - Configuration reference for `SslContextFactory` and client certificate authentication.
-- [JDBC Driver]({connectors}/gridgain-8/sql/jdbc/jdbc-driver) - Additional thin JDBC driver parameters, including the full SSL parameter table.
-- [Connection String and DSN]({connectors}/gridgain-8/sql/odbc/connection-string-dsn) - Full ODBC connection string reference.
-- [ODBC Driver]({connectors}/gridgain-8/sql/odbc/odbc-driver) - Building and installing the ODBC driver.
+- [JDBC Driver](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/sql/jdbc/jdbc-driver) - Additional thin JDBC driver parameters, including the full SSL parameter table.
+- [Connection String and DSN](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/sql/odbc/connection-string-dsn) - Full ODBC connection string reference.
+- [ODBC Driver](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/CjGYMsT2MVP4nd3IyW2L/gridgain-8/sql/odbc/odbc-driver) - Building and installing the ODBC driver.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 

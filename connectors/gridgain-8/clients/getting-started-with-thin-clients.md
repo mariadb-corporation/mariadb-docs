@@ -149,7 +149,7 @@ In addition to the node-level connector parameters above, you can cap the number
 
 ### Enabling SSL/TLS for Thin Clients
 
-Refer to the [SSL/TLS for Thin Clients and JDBC/ODBC]({gridgain8}/security/encryption-and-transport/ssl-tls#ssl-tls-for-thin-clients-and-jdbc-odbc) section.
+Refer to the [SSL/TLS for Thin Clients and JDBC/ODBC](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/security/encryption-and-transport/ssl-tls#ssl-tls-for-thin-clients-and-jdbc-odbc) section.
 
 ## Distributed Computing on Thin Clients
 
