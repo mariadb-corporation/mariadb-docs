@@ -48,7 +48,7 @@ The package installs `/etc/mysql/mariadb.conf.d/duckdb.cnf`, which loads the plu
 
 {% tab title="RPM Packages" %}
 ```sh
-sudo dnf install MariaDB-duckdb-engine
+sudo dnf install MariaDB-plugin-duckdb
 sudo systemctl restart mariadb
 ```
 
