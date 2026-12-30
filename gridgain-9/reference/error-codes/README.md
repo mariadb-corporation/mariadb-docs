@@ -40,6 +40,7 @@ When the exception happens, GridGain 9 provides a UUID of the specific exception
 | `IGN-CATALOG-1` | Command to the catalog has not passed the validation. | See the exception message for details. Typically, this is either caused by incorrect DDL query (same as IGN-SQL-4) or an internal GridGain 9 error. |
 | `IGN-CATALOG-2` | The catalog version used by the client does not match the one the server operates at. The error carries the expected catalog version. | Retry the operation. The client refreshes its schema information and uses the current catalog version. |
 | `IGN-CATALOG-3` | A catalog update could not be applied because the underlying storage is temporarily unavailable or overloaded. | Retry the operation. If the error persists, check the cluster load and the Metastorage group availability. |
+| `IGN-CATALOG-4` | A catalog object is not in the state that a precondition of the update expects, so the whole update is rejected. | Read the current state of the object and retry the update. The error means that another writer changed the object after it was read and before the update was applied. |
 
 ## CDC Exceptions
 
