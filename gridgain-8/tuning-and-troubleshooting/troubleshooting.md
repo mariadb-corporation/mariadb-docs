@@ -59,9 +59,7 @@ The `meta` command is not intended for normal cluster operation and the user is 
 - No other operations should be performed with the type. For example, you should not delete metadata while creating a new object.
 
 You can also, _in development_, go into the
-file system and remove the following directories: `marshaller/`, `db/`, and `wal/`
-located in the GridGain working directory (`db` and `wal` might be located in other
-places if you have redefined their location). This achieves a similar result to performing a `meta` command, but is less targeted.
+file system and remove the `db` folder of the GridGain work directory. It holds the data, the WAL, and the type metadata (`db/marshaller` and `db/binary_meta`). If you set `storagePath`, `walPath`, or `walArchivePath`, also remove the folders they point to. This achieves a similar result to performing a `meta` command, but is less targeted.
 
 _In production_, we still recommend adding a
 new field with a different name to your object model and removing the old one. This operation is fully
@@ -96,6 +94,49 @@ The normal way to deal with data corruption is to use [maintenance mode](../grid
 {% hint style="warning" %}
 This property will create a copy of all wal files written since the last [checkpoint](../architecture/storage/native-persistence.md#checkpointing) plus related partition files. Make sure you have sufficient space on the drive to create a data dump before enabling the property.
 {% endhint %}
+
+## Cleaning Up the Persistence of a Node
+
+If the persistent data of a node is corrupted or cannot be used, you can remove it and let the node load the data again from the other nodes of the cluster.
+
+If the node is in maintenance mode because of corrupted data files, use the `--persistence clean corrupted` command first. It removes only the files that might be corrupted. See [Maintenance Mode](../gridgain8-management/maintenance-mode.md#possible-data-corruption).
+
+### What Is in the Persistence Folders
+
+By default, all persistence folders are in the `db` folder of the node work directory. The `{nodeFolder}` part is the consistent ID of the node with every character other than letters and digits replaced by `_`, or `node{NN}-{UUID}` if the consistent ID is generated. See [Configuring Persistent Storage Directory](../architecture/storage/native-persistence.md#configuring-persistent-storage-directory).
+
+If you set `storagePath`, `walPath`, or `walArchivePath`, the property sets the parent folder, and the folder of the node is inside it: `{storagePath}/{nodeFolder}`, `{walPath}/{nodeFolder}`, and `{walArchivePath}/{nodeFolder}`. The parent folder holds the folders of all nodes that use it.
+
+| Default location | Contents | Remove to clean up the node |
+|---|---|---|
+| `db/{nodeFolder}` (or `{storagePath}/{nodeFolder}`) | Cache data and indexes: a `cache-{cacheName}` or `cacheGroup-{groupName}` folder for each cache or cache group, with `part-{N}.bin` and `index.bin` files and the cache configuration (`cache_data.dat`). Also the local metastorage (`metastorage`), checkpoint markers (`cp`), and the lock file of the running node. | Yes |
+| `db/wal/{nodeFolder}` (or `{walPath}/{nodeFolder}`) | Write-ahead log segments. | Yes |
+| `db/wal/archive/{nodeFolder}` (or `{walArchivePath}/{nodeFolder}`) | WAL archive. | Yes |
+| `db/binary_meta/{nodeFolder}` | Binary type metadata of the node. When the node joins, the cluster checks its metadata against the cluster metadata and rejects the node if they conflict, so remove it together with the data. | Yes |
+| `db/marshaller` | Mappings of class names to type IDs, shared by all nodes that use this work directory. | No |
+| `snapshot` (in the work directory) | GridGain snapshots, if you did not set `snapshotsPath`. Snapshots taken before the cleanup keep the data of that time. | No |
+
+The data of data center replication is not in these folders, and this procedure does not cover it.
+
+### Removing the Data of a Node
+
+Before you start, check that:
+
+- Every cache on the node has at least one backup copy (`backups` is 1 or more). Data that has no copy on another node is lost when you remove it.
+- All other baseline nodes are running and the cluster is active.
+- The node is still in the baseline topology. Check it with the [`--baseline`](../reference/cli-tool/README.md#baseline) command. If [baseline autoadjustment for scale-down](../architecture/baseline-topology.md#separate-autoadjustment-for-scale-up-and-scale-down) is enabled, it can remove the node from the baseline while the node is stopped. The node then joins without data. Disable it while you clean up the node, or add the node back to the baseline afterwards.
+- You clean up only one node at a time. If you clean up more nodes than the number of backups before the rebalancing finishes, data can be lost.
+
+To remove the data of a node:
+
+1. Stop the node.
+2. Optionally, copy the folders that you remove to a location outside the work directory, so that you can investigate the problem later.
+3. Remove the folders of the node: `db/{nodeFolder}`, `db/wal/{nodeFolder}`, `db/wal/archive/{nodeFolder}`, and `db/binary_meta/{nodeFolder}`. If you set `storagePath`, `walPath`, or `walArchivePath`, remove `{storagePath}/{nodeFolder}`, `{walPath}/{nodeFolder}`, and `{walArchivePath}/{nodeFolder}` instead of the default ones. Do not remove the parent folders, and do not remove the folders of other nodes.
+4. Start the node with the same consistent ID. The node joins the baseline topology again and loads its partitions from the other nodes.
+5. Wait until the rebalancing finishes before you clean up another node. See [Monitoring Rebalance Progress](monitoring-rebalance.md).
+6. If any partitions were lost before or during the cleanup, reset them with `control.sh --cache reset_lost_partitions`. See [Handling Partition Loss](../architecture/rebalancing/partition-loss-policy.md#handling-partition-loss).
+
+If the node does not have a consistent ID in its configuration, it gets a new consistent ID after the cleanup and joins as a new node. To avoid this, see [Restoring Node with Generated Consistent ID](#restoring-node-with-generated-consistent-id). If several nodes without a consistent ID share the work directory, the cleaned node takes the first free `node{NN}-{UUID}` folder it finds, which can be the folder of another node that is stopped. Start the cleaned node only when the other nodes are running, or set a consistent ID.
 
 ## Debugging GC Issues
 
