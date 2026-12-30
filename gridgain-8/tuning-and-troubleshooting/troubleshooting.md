@@ -37,7 +37,11 @@ object’s field. For instance, let’s say you have object `A` with field `A.ra
  the source code. When you do this, the cluster or the application will fail to
  restart because GridGain doesn't support field/column type changes.
 
-You can use the _experimental_ `meta` command to remove metadata that normally stores type affinity from the cluster. If you are not sure what to remove specifically, use the `list` subcommand to list all metadata types. You can specify the type to remove by ID or by name, and also specify the output folder to store a backup in. After you do so, GridGain will treat the column as a new type and continue to operate normally.
+You can use the `meta` command to remove the binary metadata of the type from the cluster. If you are not sure which type to remove, use the `list` subcommand to list all types. Specify the type by ID or by name, and use `--out` to set the file that stores the removed metadata. Before you write objects of the type again, restart the server and client nodes that used its Java class. A running node does not register the type again, and the rows it writes cannot be read.
+
+{% hint style="warning" %}
+Removing the metadata of a type makes its stored rows unreadable. Operations that read these rows fail. This affects every cache that uses the type, including caches whose type names differ only in case. If you removed the wrong type, see [Restore Removed Binary Metadata](#restore-removed-binary-metadata).
+{% endhint %}
 
 {% tabs %}
 {% tab title="Unix" %}
@@ -55,7 +59,7 @@ control.bat --meta remove [--typeId <typeId>] [--typeName <typeName>] [--out <fi
 
 The `meta` command is not intended for normal cluster operation and the user is responsible for fulfilling conditions for proper execution:
 
-- Data of the removed type must not be stored in caches;
+- Data of the removed type must not be stored in any cache;
 - No other operations should be performed with the type. For example, you should not delete metadata while creating a new object.
 
 You can also, _in development_, go into the
@@ -81,13 +85,80 @@ The error message names both fields and their types. To fix the issue, change th
 - Use one spelling of the field name everywhere: in the POJO, the binary object builder, `QueryEntity`, and SQL.
 - Give the new field a name that differs by more than case, or the same type as the existing field.
 
-The type of an existing field cannot be changed. If you must reuse the field name with another type, back up the binary metadata folder of every node (`<work dir>/db/binary_meta/<node folder>` by default). Then delete the data that uses the old field type and remove the type metadata with the `--meta remove` command [described above](#cluster-does-not-start-after-field-type-changes). Use the `typeId` from the error message.
+The type of an existing field cannot be changed. If you must reuse the field name with another type, delete all data of the type from every cache that uses it. Then remove the type metadata with the `--meta remove` command [described above](#cluster-does-not-start-after-field-type-changes). Use the `typeId` from the error message.
 
 {% hint style="warning" %}
-Removing metadata cannot be undone. If you remove the wrong type, the stored data cannot be read until you restore the metadata folders from the backup.
+If you remove the wrong type, its stored data cannot be read until you [restore the removed metadata](#restore-removed-binary-metadata). Keep the file that the `--meta remove` command saves.
 {% endhint %}
 
 As a temporary workaround, you can set the `IGNITE_BINARY_METADATA_MERGE_BY_FIELD_ID_FEATURE` system property to `false` on one of the cluster nodes (this requires a node restart).  While any node has this property set to `false`, the whole cluster merges by field name, as in earlier versions. The same applies while the cluster has a node of an earlier version, for example during a rolling upgrade from GridGain 8.9.39 to 8.9.40.
+
+## Restore Removed Binary Metadata
+
+The `--meta remove` command saves the removed metadata to the file set with `--out`, or to `<typeId>.bin` by default. To make the stored rows readable again, pass this file to the `--meta update` command:
+
+{% tabs %}
+{% tab title="Unix" %}
+```bash
+control.sh --meta update --in <fileName>
+```
+{% endtab %}
+
+{% tab title="Windows" %}
+```bash
+control.bat --meta update --in <fileName>
+```
+{% endtab %}
+{% endtabs %}
+
+The command merges the file with the current metadata of the type. Rows written before the removal and rows written after it are both readable.
+
+If you do not have this file, use the `<typeId>.bin` file from a backup of the binary metadata folder of any node (`<work dir>/db/binary_meta/<node folder>` by default).
+
+{% hint style="warning" %}
+Do not copy a backup folder over the current binary metadata folder. This drops the schemas written since the backup, and the rows that use them become unreadable.
+{% endhint %}
+
+### Field Type Changed After the Removal
+
+The `--meta update` command fails if a field has one type in the file and another type in the current metadata. The cluster cannot store both field types, so you must choose which rows to keep. To restore the rows written before the removal:
+
+1. Delete the rows written after the removal.
+2. Remove the current metadata of the type with the `--meta remove` command. Set `--out` to a new file, so that you do not overwrite the file you are restoring from.
+3. Run the `--meta update` command with the original file.
+
+### Rows Cannot Be Read as Java Objects
+
+The `--meta remove` command also removes the mapping between the type ID and the Java class name. The `--meta update` command does not restore this mapping. Binary objects and SQL queries work after the update, but reading rows as Java objects fails with the `Failed to resolve class name` error.
+
+To restore the mapping:
+
+1. Restart the server and client nodes that used the class before the removal.
+2. Write an object of the class to any cache, or call `ignite.binary().registerClass(MyClass.class)`.
+
+### Node Stays in Maintenance Mode
+
+If a node cannot read a stored row during an index update, the node fails. On the next restart, it enters [maintenance mode](../gridgain8-management/cluster-maintenance/maintenance-mode.md) to rebuild the index. The rebuild reads the same row, so it also fails, and the node stays in maintenance mode. The node log contains the `Rebuilding index ... failed` message.
+
+A node in maintenance mode is isolated from the cluster, so you must update its metadata separately. Perform these steps on every node that is in this state:
+
+1. Restore the metadata on the node. Set the host and port of this node:
+
+   {% tabs %}
+   {% tab title="Unix" %}
+   ```bash
+   control.sh --host <host> --port <port> --meta update --in <fileName>
+   ```
+   {% endtab %}
+
+   {% tab title="Windows" %}
+   ```bash
+   control.bat --host <host> --port <port> --meta update --in <fileName>
+   ```
+   {% endtab %}
+   {% endtabs %}
+2. Restart the node. It enters maintenance mode again and completes the index rebuild.
+3. Restart the node again. It leaves maintenance mode and joins the cluster.
 
 ## Saving WAL Data to Disk on Corruption
 
