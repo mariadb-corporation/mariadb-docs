@@ -454,9 +454,14 @@ CREATE POLICY policy3 ON employees
 
 ## ALTER POLICY
 
-Changes the roles and/or the predicate of an existing policy. At least one of
-the `TO` and `USING` clauses must be specified; only the clauses you provide
-are changed.
+Changes an existing policy. One form changes the roles and the predicate, the other renames the
+policy; they cannot be combined. Both require the `MANAGE_RLS` privilege on the table the policy
+protects.
+
+### ALTER POLICY TO / USING
+
+Changes the roles a policy applies to, its predicate, or both. At least one of the `TO` and `USING`
+clauses must be specified; only the clauses you provide are changed.
 
 ```bnf
 ALTER POLICY [IF EXISTS] policy_name
@@ -506,6 +511,47 @@ ALTER POLICY developers_own
 
 -- Does nothing if the policy does not exist.
 ALTER POLICY IF EXISTS developers_own USING (TRUE);
+```
+
+### ALTER POLICY RENAME TO
+
+Renames a policy. Nothing else changes: the policy keeps its ID, the table it protects, its roles,
+and its predicate.
+
+A rename leaves row filtering on the table exactly as it was, so read-write transactions that are
+already open on the table commit normally. Changing a policy's roles or predicate makes those
+transactions fail at commit instead.
+
+```bnf
+ALTER POLICY [IF EXISTS] policy_name RENAME TO new_policy_name
+```
+
+<!-- Diagram(
+  Terminal('ALTER POLICY'),
+  Optional(Terminal('IF EXISTS')),
+  NonTerminal('policy_name'),
+  Terminal('RENAME TO'),
+  NonTerminal('new_policy_name')
+) -->
+
+Parameters:
+
+- `policy_name` - the name of the policy to rename. May be schema-qualified.
+- `new_policy_name` - the new name of the policy. Cannot be schema-qualified, so a rename cannot move
+the policy to another schema. The name must not already belong to a policy, table, cache, index,
+sequence, map, or system view in the schema.
+
+Examples:
+
+```sql
+-- Rename a policy.
+ALTER POLICY developers_own RENAME TO engineers_own;
+
+-- The old name can be schema-qualified. The new name cannot.
+ALTER POLICY my_schema.developers_own RENAME TO engineers_own;
+
+-- Does nothing if the policy does not exist.
+ALTER POLICY IF EXISTS developers_own RENAME TO engineers_own;
 ```
 
 ## DROP POLICY
