@@ -22,7 +22,7 @@ If you are doing a backup on the server and all your tables are [MyISAM](../../s
 
 `mariadb-dump` dumps trigger along with tables, as these are part of the table definition. However, [stored procedures](../../server-usage/stored-routines/stored-procedures/), [views](../../server-usage/views/), and [events](../../server-usage/triggers-events/event-scheduler/events.md) are not dumped, and need extra parameters to be recreated explicitly (for example, `--routines` and `--events`). [Procedures](../../server-usage/stored-routines/stored-procedures/) and [functions](../../server-usage/stored-routines/stored-functions/) are also part of the system tables (for example, [mysql.proc](../../reference/system-tables/the-mysql-database-tables/mysql-proc-table.md)).
 
-`mariadb-dump` supports the [enhancements for START TRANSACTION WITH CONSISTENT SNAPSHOT](../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md).
+With `--single-transaction --master-data`, `mariadb-dump` gets the binary log position of its snapshot without blocking the server. See [Consistent Snapshots and the Binary Log](../../ha-and-performance/standard-replication/enhancements-for-start-transaction-with-consistent-snapshot.md).
 
 ## Performance
 
@@ -469,6 +469,10 @@ CHANGE MASTER TO
 The `CHANGE MASTER TO` statement might also need other parameters, such as `MASTER_HOST` to point the replica to the correct primary server host. Add any such parameters as necessary.
 {% endstep %}
 {% endstepper %}
+
+{% hint style="warning" %}
+With the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md), `--single-transaction --master-data` fails with error 4247, `BINLOG_GTID_POS() is not available when --binlog-storage-engine is enabled`. The dump contains neither the `CHANGE MASTER TO` statement nor any table data ([MDEV-43235](https://jira.mariadb.org/browse/MDEV-43235)). Without `--single-transaction`, the dump completes, but `--master-data` then turns on `--lock-all-tables`, which locks all tables for the whole dump. To provision a replica without blocking the primary, use [mariadb-backup](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md#setting-up-a-replica-from-backup).
+{% endhint %}
 
 #### --max-allowed-packet=\#
 

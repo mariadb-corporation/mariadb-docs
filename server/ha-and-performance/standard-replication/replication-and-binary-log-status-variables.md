@@ -86,13 +86,13 @@ See also the [Full list of MariaDB options, system and status variables](../../s
 
 #### `Binlog_snapshot_file`
 
-* Description: The binary log file. Unlike [SHOW MASTER STATUS](../../reference/sql-statements/administrative-sql-statements/show/show-binlog-status.md), can be queried in a transactionally consistent way, irrespective of which other transactions have been committed since the snapshot was taken. See [Enhancements for START TRANSACTION WITH CONSISTENT SNAPSHOT](enhancements-for-start-transaction-with-consistent-snapshot.md).
+* Description: The binary log file. Unlike [SHOW MASTER STATUS](../../reference/sql-statements/administrative-sql-statements/show/show-binlog-status.md), can be queried in a transactionally consistent way, irrespective of which other transactions have been committed since the snapshot was taken. See [Consistent Snapshots and the Binary Log](enhancements-for-start-transaction-with-consistent-snapshot.md).
 * Scope: Global
 * Data Type: `string`
 
 #### `Binlog_snapshot_position`
 
-* Description: The binary log position. Unlike [SHOW MASTER STATUS](../../reference/sql-statements/administrative-sql-statements/show/show-binlog-status.md), can be queried in a transactionally consistent way, irrespective of which other transactions have been committed since the snapshot was taken. See [Enhancements for START TRANSACTION WITH CONSISTENT SNAPSHOT](enhancements-for-start-transaction-with-consistent-snapshot.md).
+* Description: The binary log position. Unlike [SHOW MASTER STATUS](../../reference/sql-statements/administrative-sql-statements/show/show-binlog-status.md), can be queried in a transactionally consistent way, irrespective of which other transactions have been committed since the snapshot was taken. See [Consistent Snapshots and the Binary Log](enhancements-for-start-transaction-with-consistent-snapshot.md).
 * Scope: Global
 * Data Type: `numeric`
 
