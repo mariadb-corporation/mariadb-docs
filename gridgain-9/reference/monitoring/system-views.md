@@ -276,7 +276,7 @@ A node system view that lists the current value of every metric on the node, one
 | METRIC_NAME | STRING | The name of the metric. |
 | METRIC_DESCRIPTION | STRING | The description of the metric. |
 | METRIC_UNIT | STRING | The unit of the metric value, for example `bytes` or `milliseconds`. The value is `NULL` for a metric that has no unit, and for a composite metric such as a distribution, because its value holds bucket counters rather than values in the unit of the metric. |
-| METRIC_VALUE | STRING | The value of the metric. Values of every type are returned as strings. |
+| METRIC_VALUE | STRING | The value of the metric. Values of every type are returned as strings. The value is `NULL` if the metric has no value, or if its value could not be read. |
 
 ### POLICIES
 
