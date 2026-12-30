@@ -194,7 +194,8 @@ This section adapts the writing rules in the `mariadb-qa` Claude writing kit
 did not adopt them:
 
 - **ASCII only, no em dashes.** Our docs use em dashes, and Google style allows them.
-- **Jira wiki markup.** DOCS Jira is Jira Cloud. Wiki markup applies only on jira.mariadb.org.
+- **Jira wiki markup.** Both DOCS Jira and the MariaDB Jira (MDEV, MENT) are Jira Cloud,
+  whose editor takes Markdown, not wiki markup.
 - **No version lines.** Docs carry version notes.
 - **No line numbers.** Fact-check reports cite `file:line`.
 

@@ -8,15 +8,13 @@ description: >-
 
 Jira is the tool that is used for bug reporting, project planning and tracking in MariaDB development. It replaced the previous tool called [WorkLog](worklog.md). Jira is also where you can find the [MariaDB roadmap](https://jira.mariadb.org).
 
-The MariaDB Jira is located at [jira.mariadb.org](https://jira.mariadb.org)
+The MariaDB Jira is located at [home.jira.mariadb.org](https://home.jira.mariadb.org). Links to its previous address, `jira.mariadb.org`, redirect there. You can search and read the public projects without an account.
 
-Everyone is welcome to sign up for a free account and submit issues, post new tasks or ideas, or to comment on existing issues. The sign up can be found next to the log in boxes on the front page or directly through [this link](https://jira.mariadb.org/secure/Signup!default.jspa).
-
-After filling out the sign up form you can log in.
+Everyone is welcome to sign up for a free account and submit issues, post new tasks or ideas, or to comment on existing issues. To sign up, go to [join.jira.mariadb.org](https://join.jira.mariadb.org). If you had an account in the previous MariaDB Jira, use the same email address.
 
 ### Links to Jira Tasks
 
-You can easily create links to Jira tasks in the documentation using their "MDEV" number. For example, the text '`mdev-191`', when entered into the documentation becomes: [MDEV-191](https://jira.mariadb.org/browse/MDEV-191).
+To link to a Jira task in the documentation, use its "MDEV" number in a Markdown link. For example, `[MDEV-191](https://jira.mariadb.org/browse/MDEV-191)` becomes: [MDEV-191](https://jira.mariadb.org/browse/MDEV-191).
 
 ### See Also
 
