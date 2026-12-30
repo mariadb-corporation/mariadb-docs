@@ -33,6 +33,8 @@ If the above criteria are met, then the following limitations apply:
 * [Triggers](../triggers-events/triggers/) can also update data. The slave uses the DEFINER attribute to determine which user is taken to have created the trigger.
 * Note that the above limitations do no apply to [stored procedures](stored-procedures/) or to [events](../triggers-events/event-scheduler/events.md).
 
+The declared characteristics are not checked against the function body, so declaring a non-deterministic function as `DETERMINISTIC` bypasses the error but does not make the function safe for statement-based replication. Statements in the body that MariaDB detects as [unsafe](../../ha-and-performance/standard-replication/unsafe-statements-for-statement-based-replication.md) still make the statement that calls the function unsafe, whatever the function is declared as.
+
 ### Examples
 
 A deterministic function:
