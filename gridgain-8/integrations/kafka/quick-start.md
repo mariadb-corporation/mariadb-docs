@@ -39,10 +39,6 @@ If your cluster runs GridGain Ultimate Edition, also copy `libs/gridgain-ultimat
 You can also install the component on each Kafka Connect worker with the Confluent Hub client: `confluent-hub install gridgain/gridgain-kafka-connect:{gg-version}`. On Ultimate Edition clusters, copy the Ultimate Edition JARs into the installed component's `lib` directory.
 {% endhint %}
 
-Alternatively, download the component archive from the [Confluent Hub listing](https://www.confluent.io/hub/gridgain/gridgain-kafka-connect) and unzip it under a directory on your Kafka Connect workers' `plugin.path`, then restart the workers.
-
-If your cluster runs GridGain Ultimate, the component carries only the Enterprise jars. Copy the `libs/gridgain-ultimate/*.jar` files from the GridGain server package into the component's `lib/` directory on every Kafka Connect worker.
-
 ### Step 2: Register GridGain Connector with Kafka
 
 For every Kafka Connect Worker:
@@ -60,14 +56,11 @@ For every Kafka Connect Worker:
 
 This step is needed only for a source connector with `failoverPolicy=BACKLOG`. That connector deploys its backlog service as a cluster singleton, so the connector classes must be on the classpath of every GridGain server node. Other failover policies need nothing on the server nodes.
 
-- `gridgain-kafka-connect-{gg-version}.jar` from the component's `lib` directory
-- `connect-api-{kafka-version}.jar` and `kafka-clients-{kafka-version}.jar` from the `$KAFKA_HOME/libs` directory on a Kafka Connect worker (or a later version, if you choose to use it). The component does not include them.
-- Copy the `ignite-slf4j` module from `libs/optional` to `libs`
-- If Kafka Connect runs on JDK 17 or later, the following JVM properties must be added to your Kafka Connect configuration:
+On every GridGain server node, add the following to the `libs` directory, then restart the node:
 
-- `gridgain-kafka-connect-{gg-version}.jar` (located in the `lib` directory of the connector component)
-- `connect-api-{kafka-version}.jar` and `kafka-clients-{kafka-version}.jar`, located on Kafka Connect workers in the `$KAFKA_HOME/libs` directory (or a later version, if you choose to use it). The component does not carry them, because the Connect runtime provides them on the workers.
-- The `ignite-slf4j` module, copied from `libs/optional` to `libs`
+- `gridgain-kafka-connect-{gg-version}.jar` from the component's `lib` directory.
+- `connect-api-{kafka-version}.jar` and `kafka-clients-{kafka-version}.jar` from the `$KAFKA_HOME/libs` directory on a Kafka Connect worker (or a later version, if you choose to use it). The component does not include them, because the Kafka Connect runtime provides them on the workers.
+- The `ignite-slf4j` module, copied from `libs/optional`.
 
 If Kafka Connect runs on JDK 17 or later, the following JVM properties must be added to your Kafka Connect configuration:
 
@@ -118,15 +111,21 @@ See [Sink Connector Configuration](configuration.md#sink-connector) for the full
 
 See [Installing and Configuring Kafka Connect](https://docs.confluent.io/current/connect/userguide.html#installing-and-configuring-kconnect-long) for detailed documentation. As a summary, you need to:
 
-1. Configure and Install Kafka Connectors
-2. Configure and start Zookeeper
-3. Configure and start Kafka brokers
-4. Configure and start Kafka Connect workers
+1. Configure and install Kafka connectors.
+2. If your Kafka cluster runs in ZooKeeper mode, configure and start ZooKeeper.
+3. Configure and start Kafka brokers.
+4. Configure and start Kafka Connect workers.
 
-We already reviewed how to configure and install Kafka connectors. Below are shell commands to run Kafka Connect ecosystem on the same host using default zookeeper, broker, and connect worker configuration files (normally you would run each node on a separate host):
+{% hint style="info" %}
+A separate ZooKeeper installation is not required in KRaft mode. KRaft mode is available from Kafka 3.3, and it is the only mode in Kafka 4.0 and later, which removed ZooKeeper. Before you start a KRaft broker for the first time, format its storage directory as described in the [Apache Kafka quickstart](https://kafka.apache.org/quickstart). In Kafka 3.x, the default KRaft broker configuration file is `$KAFKA_HOME/config/kraft/server.properties`.
+{% endhint %}
+
+We already reviewed how to configure and install Kafka connectors. Below are shell commands to run the Kafka Connect ecosystem on the same host using the default broker and Connect worker configuration files (normally you would run each node on a separate host). Run the `zookeeper-server-start.sh` command only if your Kafka cluster runs in ZooKeeper mode:
 
 ```bash
+# ZooKeeper mode only
 $KAFKA_HOME/bin/zookeeper-server-start.sh $KAFKA_HOME/config/zookeeper.properties
+
 $KAFKA_HOME/bin/kafka-server-start.sh $KAFKA_HOME/config/server.properties
 $KAFKA_HOME/bin/connect-standalone.sh \
 	$KAFKA_HOME/config/connect-standalone.properties \
