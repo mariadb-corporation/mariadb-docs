@@ -129,6 +129,33 @@ By default, the data is flushed when either a connection is closed or `streaming
 
 ```
 
+### Thread Safety
+
+The JDBC objects `Connection`, `Statement`, and `ResultSet` are not thread safe. Do not use them from several threads at the same time. Use one connection per thread or per request.
+
+Unlike the [JDBC Thin Driver](jdbc-driver.md), the JDBC Client Driver does not detect concurrent access and does not report it. Concurrent use can corrupt the internal state of the connection. In some cases, the threads that use the connection then loop at full CPU until the application is restarted.
+
+Wrappers that share one connection between threads, such as Spring `SingleConnectionDataSource`, are not supported in multi-threaded applications.
+
+### Connection Pooling
+
+The JDBC Client Driver has no built-in connection pool and no `DataSource` implementation. To use the driver from many threads, manage the connections with a general-purpose connection pool, and give each thread its own connection from the pool.
+
+When you configure the pool, take into account how the driver works:
+
+- All connections with the same `<config_url>` share one client node. Only the part of the connection URL after `@` is compared, as an exact string, so connections with different parameters share the node, but `config/ignite-jdbc.xml` and `file:///etc/config/ignite-jdbc.xml` start two nodes. The client node starts when the first connection opens and stops when the last connection closes.
+- Starting the client node takes time, because the node joins the cluster. Allow for this in the pool's connection timeout, especially for the first connection.
+- Configure the pool so that it never closes all connections at once, for example by keeping a minimum number of idle connections. Settings that retire connections, such as a maximum connection lifetime, can also close the last connection. When that happens, the client node stops, and the next connection starts it again and rejoins the cluster.
+- The following `Connection` methods are not supported. Do not configure the pool to call them:
+  - `getNetworkTimeout`, `setNetworkTimeout`, `setCatalog`, `getTypeMap`, and `setTypeMap` throw `SQLFeatureNotSupportedException`.
+  - Unless `transactionsAllowed=true`, `getTransactionIsolation`, `setTransactionIsolation`, `setAutoCommit(false)`, `commit`, and `rollback` throw `SQLFeatureNotSupportedException`. So does `setHoldability` with any value other than `HOLD_CURSORS_OVER_COMMIT`. Some pools read the transaction isolation when they create a connection; with such a pool, set `transactionsAllowed=true` or turn off that behavior in the pool.
+  - `setClientInfo` throws `UnsupportedOperationException`. This is not an `SQLException`, so a pool that handles only `SQLException` does not catch it.
+- `getAutoCommit()` always returns `true`.
+- If neither the `cache` nor the `nodeId` parameter is set, `isValid()` returns `true` without contacting the cluster, even while the client node is disconnected. A pool that validates connections with `isValid()` does not detect a lost cluster connection in this case. If `cache` or `nodeId` is set, `isValid()` throws an `SQLException` while the client node is disconnected.
+- Close every statement that you create. Statements stay registered on the connection until they are closed, and a pooled connection is not closed between uses.
+- Do not use connections with `streaming=true` from a pool. Streamed data is flushed when the connection closes, and a pool does not close its connections. With the default `streamingFlushFrequency` of `0`, the data might never be flushed.
+- The configuration URL is resolved each time the client node starts. A relative path is looked up in `IGNITE_HOME`, then in the working directory, and then in the classpath, under `META-INF/` and then from the root, through the context class loader of the thread that opens the connection. Pools often open connections on their own threads, so use an absolute path or a `file:` URL, for example `jdbc:ignite:cfg://file:///etc/config/ignite-jdbc.xml`.
+
 ## Example
 
 To start processing the data located in the cluster, you need to create a JDBC `Connection` object using one of the methods below:
