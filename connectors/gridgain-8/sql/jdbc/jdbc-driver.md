@@ -199,7 +199,7 @@ The following parameters are supported:
 | `sslEnabled` | If SSL is enabled, only SSL client connections are allowed. The node allows only one mode of connection: `SSL` or `plain`. A node cannot receive both types of client connections. But this option can be different for different nodes in the cluster. | `false` |
 | `useIgniteSslContextFactory` | Whether to use SSL context factory from the node's configuration (see `IgniteConfiguration.sslContextFactory`). | `true` |
 | `sslClientAuth` | Whether client authentication is required. | `false` |
-| `sslContextFactory` | The class name that implements `Factory<SSLContext>` to provide node-side SSL. See [this](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/ssl-tls) for more information. | `null` |
+| `sslContextFactory` | The class name that implements `Factory<SSLContext>` to provide node-side SSL. See [SSL/TLS](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/security/encryption-and-transport/ssl-tls) for more information. | `null` |
 
 {% hint style="danger" %}
 **JDBC Thin Driver is not thread safe**
@@ -217,7 +217,7 @@ SQLSTATE="08006"
 
 ### Using SSL
 
-You can configure the JDBC Thin Driver to use SSL to secure communication with the cluster. SSL must be configured both on the cluster side and in the JDBC Driver. Refer to the [SSL for Thin Clients and JDBC/ODBC](https://www.gridgain.com/docs/gridgain8/latest/administrators-guide/security/ssl-tls#ssl-for-clients) section for the information about cluster configuration.
+You can configure the JDBC Thin Driver to use SSL to secure communication with the cluster. SSL must be configured both on the cluster side and in the JDBC Driver. Refer to the [SSL/TLS for Thin Clients and JDBC/ODBC](https://app.gitbook.com/o/diTpXxF5WsbHqTReoBsS/s/ArQLGGUSG0VzKl1t2Y53/security/encryption-and-transport/ssl-tls#ssl-tls-for-thin-clients-and-jdbc-odbc) section for the information about cluster configuration.
 
 To enable SSL in the JDBC Driver, pass the `sslMode=require` parameter in the connection string and provide the key store and trust store parameters:
 

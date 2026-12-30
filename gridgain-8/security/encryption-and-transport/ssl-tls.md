@@ -10,17 +10,28 @@ This page explains how to configure SSL/TLS encryption between cluster nodes (bo
 
 ## Considerations
 
-To ensure a sufficient level of security, we recommend that each node (server or client) has its own unique certificate in the node's keystore (including the private key).
+To ensure a sufficient level of security, give each node (server or client) its own unique certificate in the node's key store, including the private key.
 This certificate must be trusted by all other server nodes.
 
-Refer to Security Guide: Configuring SSL/TLS/HTTPS, which contains detailed instructions and scripts for generating private key and certificates.
+For step-by-step instructions and a script that generates the private keys and certificates, see [How to Configure SSL/TLS/HTTPS Security](../../gridgain8-get-started/how-to-guides/ssl-tls-step-by-step.md).
+
+## Certificates from a Certificate Authority
+
+A certificate you buy from a commercial CA is signed by an intermediate CA, not by the CA's root, so it comes with a chain of intermediate certificates that link it to that root.
+
+- The **key store** holds the node's private key, the signed certificate, and every intermediate certificate above it. GridGain presents the whole chain during the handshake. A key store that holds the node certificate alone lets the node start, and then fails every client with `No trusted certificate found`.
+- The **trust store** holds only the root certificate of the CA. Clients build the rest of the chain from the certificates the node sends them.
+- If your CA is publicly trusted, leave `trustStoreFilePath` unset. GridGain then falls back to the JDK trust store, `$JAVA_HOME/lib/security/cacerts`, which already holds the public root certificates. Client authentication against a private CA still needs a trust store of its own.
+- `keyStoreType` and `trustStoreType` both default to `JKS`. Set them to `PKCS12` for `.p12` stores, which is what OpenSSL produces.
+
+For the commands that create the request, import the signed reply with its chain, and build the trust store, see [Using Certificates from a Certificate Authority](../../gridgain8-get-started/how-to-guides/ssl-tls-step-by-step.md#using-certificates-from-a-certificate-authority).
 
 ## SSL/TLS for Nodes
 
 To enable SSL/TLS for cluster nodes, configure an `SSLContext` factory in the node configuration.
-You can use the `org.apache.ignite.ssl.SslContextFactory`, which is the default factory that uses a configurable keystore to initialize the SSL context.
+Use `org.apache.ignite.ssl.SslContextFactory`, the default factory, which initializes the SSL context from a configurable key store.
 
-Below is an example of `SslContextFactory` configuration:
+The following example configures `SslContextFactory`:
 
 {% tabs %}
 {% tab title="XML" %}
@@ -77,16 +88,16 @@ Ignition.Start(cfg);
 {% endtab %}
 
 {% tab title="C++" %}
-Not supported.
+The C++ API has no `SslContextFactory`. A C++ node reads its SSL configuration from the Spring XML file you pass to `IgniteConfiguration::springCfgPath`, so use the XML form above.
 {% endtab %}
 {% endtabs %}
 
-The keystore must contain the node's certificate, including its private key.
+The key store must contain the node's certificate, including its private key.
 The trust store must contain the trusted certificates for all other cluster nodes.
 
-You can define other properties, such as key algorithm, key store type, or trust manager. See the description of the properties in the [SslContextFactory Properties](#sslcontextfactory-properties) section.
+You can set other properties, such as the key algorithm, the key store type, or the trust manager. For the full list, see [SslContextFactory Properties](#sslcontextfactory-properties).
 
-After starting the node, you should see the following messages in the logs:
+After the node starts, the log shows the following message:
 
 ```text
 Security status [authentication=off, tls/ssl=on]
@@ -94,17 +105,20 @@ Security status [authentication=off, tls/ssl=on]
 
 ## SSL/TLS for Thin Clients and JDBC/ODBC
 
-GridGain uses the same SSL/TLS properties for all clients, including thin clients and JDBC/ODBC connections. The properties are configured within the client connector configuration.
-The client connector configuration is defined via the `IgniteConfiguration.clientConnectorConfiguration` property.
+GridGain uses the same SSL/TLS properties for all clients, including thin clients and JDBC/ODBC connections. You set these properties in the client connector configuration, which is the `IgniteConfiguration.clientConnectorConfiguration` property.
 
-To enable SSL/TLS for client connections, set the `sslEnabled` property to `true` and provide an `SslContextFactory` in the client connector configuration.
-You can configure an SSLContext factory that will be used for client connections only, or you can reuse the [SSLContextFactory configured for nodes](#ssl-tls-for-nodes).
-Reusing the node factory for the client connector is not recommended. A single truststore guarding both the client
-connector and the discovery ports can allow a server node to join the cluster using a client certificate.
+To enable SSL/TLS for client connections, set the `sslEnabled` property to `true` in the client connector configuration.
+The connector can use its own `SslContextFactory`, or reuse the [factory configured for nodes](#ssl-tls-for-nodes).
 
-Then, configure SSL on the client side in the same way. Refer to the specific client documentation for details.
+Give the client connector its own factory where you can. A single trust store guarding both the client connector and the discovery ports lets a server node join the cluster with a client certificate.
 
-Here is an example configuration that sets `SslContextFactory` for client connection:
+{% hint style="warning" %}
+`useIgniteSslContextFactory` chooses between the two factories, and it defaults to `true`. Set it to `false` whenever you configure `ClientConnectorConfiguration.sslContextFactory`. At the default, the connector ignores that factory and looks for one on `IgniteConfiguration`. If there is none, the node fails to start with `Failed to create client listener (SSL is enabled but factory is null)`.
+{% endhint %}
+
+Then configure SSL on the client side the same way. See the documentation of the client you use for details.
+
+The following example sets an `SslContextFactory` for client connections:
 
 {% tabs %}
 {% tab title="XML" %}
@@ -148,6 +162,10 @@ igniteCfg.setClientConnectorConfiguration(clientCfg);
 {% endtab %}
 
 {% tab title="C#/.NET" %}
+The .NET `ClientConnectorConfiguration` exposes no SSL properties. Configure the client connector in the node's Spring XML configuration or in Java.
+
+A .NET thin client then connects to it like this:
+
 ```csharp
 var cfg = new IgniteClientConfiguration
 {
@@ -166,11 +184,13 @@ using (var client = Ignition.StartClient(cfg))
 {% endtab %}
 
 {% tab title="C++" %}
-Not supported.
+The C++ API has no client connector configuration. Configure the client connector in the node's Spring XML configuration or in Java.
+
+A C++ thin client then connects to it over SSL through `IgniteClientConfiguration::SetSslMode`, `SetSslCertFile`, `SetSslKeyFile`, and `SetSslCaFile`.
 {% endtab %}
 {% endtabs %}
 
-If you want to reuse the SSLContext factory configured for nodes, you only need to set the `sslEnabled` property to `true`, and `ClientConnectorConfiguration` will look for the SSLContext configured in `IgniteConfiguration`:
+To reuse the SSLContext factory configured for nodes, set the `sslEnabled` property to `true` and leave `useIgniteSslContextFactory` at its default. `ClientConnectorConfiguration` then uses the SSLContext configured in `IgniteConfiguration`:
 
 {% tabs %}
 {% tab title="XML" %}
@@ -201,30 +221,29 @@ Not supported.
 
 ## Configuring Client SSL/TLS Authentication
 
-In most cases, it is sufficient to only have SSL/TLS certificates on the server nodes. However, sometimes security policies require
-client certificates validation (also referred to as "client SSL/TLS authentication", "mutual authentication", or "two-way SSL") to be enabled. This behavior can be configured for all types of GridGain clients.
+In most cases, SSL/TLS certificates on the server nodes are enough. Some security policies also require the server to validate client certificates, which is known as client SSL/TLS authentication, mutual authentication, or two-way SSL. You can configure it for every type of GridGain client.
 
-### Thick Clients SSL/TLS Authentication
+### Thick Client SSL/TLS Authentication
 
 By default, thick clients have certificate validation enabled.
 
 To disable it, set `SslContextFactory.needClientAuth=false` on the server nodes.
 
-### Thin Clients SSL/TLS Authentication
+### Thin Client SSL/TLS Authentication
 
 By default, thin clients are not required to have client certificates.
 
-To enable client certificate validation, set `ClientConnectorConfiguration.sslClientAuth=true` on the server nodes.
+To enable client certificate validation, set `ClientConnectorConfiguration.sslClientAuth=true` on the server nodes. This setting overrides `needClientAuth` on the factory that the client connector uses.
 
-### Management Tools SSL/TLS Authentication
+### Management Tool SSL/TLS Authentication
 
 By default, management scripts such as `control.sh|bat`, `management.sh|bat`, and `snapshot-utility.sh|bat` are not required to have client certificates.
 
-To enable client certificate validation, set `ConnectorConfiguration.sslClientAuth=true` on the server nodes.
+To enable client certificate validation, set `ConnectorConfiguration.sslClientAuth=true` on the server nodes. This setting applies to the TCP connector on port `11211`, which the management scripts use, and overrides `needClientAuth` on the factory.
 
 ### REST SSL/TLS Authentication
 
-By default, REST does not require client certificate validation. This behavior is controlled by the Jetty configuration.
+By default, REST does not require client certificate validation. The Jetty configuration controls this behavior, and `ConnectorConfiguration.sslClientAuth` has no effect on it.
 
 To enable client certificate validation, use the following Jetty `SslContextFactory` configuration on the server nodes:
 
@@ -244,8 +263,8 @@ To enable client certificate validation, use the following Jetty `SslContextFact
 
 ## Disabling Certificate Validation Completely
 
-In some cases, it is useful to disable certificate validation, for example when connecting to a server with a self-signed certificate.
-This can be achieved by using a disabled trust manager, which can be obtained by calling the `SslContextFactory.getDisabledTrustManager()` method.
+Disabling certificate validation is useful when you connect to a server that has a self-signed certificate.
+To do so, pass the trust manager returned by `SslContextFactory.getDisabledTrustManager()` to the factory.
 
 {% tabs %}
 {% tab title="XML" %}
@@ -282,23 +301,23 @@ igniteCfg.setSslContextFactory(factory);
 {% endtab %}
 {% endtabs %}
 
-Note that there is a difference between using `SslContextFactory.getDisabledTrustManager()` and disabling client authentication.
-With `SslContextFactory.getDisabledTrustManager()`, all nodes are still required to have a certificate but its validity will not be checked.
-If client authentication is disabled, clients are not required to have certificates at all.
+A disabled trust manager is not the same as disabled client authentication.
+With `SslContextFactory.getDisabledTrustManager()`, every node still needs a certificate, but its validity is not checked.
+With client authentication disabled, clients need no certificate at all.
 
 ## Upgrading Certificates
 
 If your SSL certificates are about to expire or have been compromised, you can install new certificates without shutting down the whole cluster.
 
-The following is a procedure for updating certificate.
+`SslContextFactory` caches the SSL context after it first creates one, so a node picks up a new certificate only when it restarts.
 
 ### Trusted Certificate
 
-If the new certificate is trusted by all cluster nodes, you can import the new certificate (including the private key) to the key store of the corresponding node and remove the old certificate. Then, gracefully restart the node. Repeat this procedure for all certificates you want to update.
+If all cluster nodes trust the new certificate, import it, including the private key, into the key store of the corresponding node, and remove the old certificate. Then gracefully restart the node. Repeat this procedure for every certificate you want to update.
 
 ### Untrusted Certificate
 
-This approach is required if a new certificate is issued by the same certificate authority, but may or may not be trusted.
+Use this approach when the new certificate is issued by the same certificate authority but is not yet trusted by every node.
 
 Repeat the following procedure for the nodes where the certificate is not trusted:
 
@@ -308,14 +327,15 @@ Repeat the following procedure for the nodes where the certificate is not truste
 
 ### Certificate from a New Certificate Authority
 
-If the certificate is issues from a different certificate authority (CA) than the previous one, rolling restart is not possible for the cluster, as the running cluster cannot have certificates from different authorities active at the same time.
+Nodes can hold certificates from different authorities at the same time, provided every node trusts both. Move to a new CA in two passes, each one a rolling restart:
 
-To change the certificate in this case:
+1. Import the root certificate of the new CA into the trust store of every node, then restart the nodes one at a time. Update the trust stores of your clients and tools in this pass as well.
+2. Replace the key store of each node with its new certificate, then restart the nodes one at a time again.
+3. Optionally, in a third pass, remove the old root certificate from the trust stores once no node presents a certificate from the old CA.
 
-1. Deactivate the cluster.
-2. Shut down the cluster nodes.
-3. Update certificate on all nodes in the cluster.
-4. Restart the nodes and reactivate the cluster.
+Keep the order. A node whose certificate the others do not yet trust fails to start with `Unable to establish secure connection. Was remote cluster configured with SSL?`, caused by `Received fatal alert: bad_certificate`. The running nodes log the misleading `Failed to initialize connection (missing SSL configuration on remote node?)`.
+
+If a maintenance window is simpler, deactivate the cluster, stop the nodes, update every certificate, and restart instead.
 
 ## SslContextFactory Properties
 
@@ -323,16 +343,18 @@ To change the certificate in this case:
 
 | Property | Description | Default |
 |---|---|---|
-|`keyAlgorithm`|The key manager algorithm that will be used to create a key manager.|`SunX509`|
-|`keyStoreFilePath`|The path to the key store file. This is a mandatory parameter since the SSL context can not be initialized without a key manager.|`N/A`|
+|`cipherSuites`|The cipher suites to enable. When unset, the JDK defaults apply.|`N/A`|
+|`keyAlgorithm`|The key manager algorithm used to create a key manager. Specifying a different trust manager algorithm is not supported.|The value of the `ssl.KeyManagerFactory.algorithm` system property, or `SunX509`|
+|`keyStoreFilePath`|The path to the key store file. This is a mandatory parameter, because the SSL context cannot be initialized without a key manager.|`N/A`|
 |`keyStorePassword`|The key store password.|`N/A`|
 |`keyStoreType`|The key store type.|`JKS`, or the value of the `javax.net.ssl.keyStoreType` system property|
-|`needClientAuth`|Whether the connecting clients are required to have a trusted SSL/TLS certificate.|`true`|
-|`protocol`|The protocol for secure transport. [Supported algorithms](https://docs.oracle.com/en/java/javase/11/docs/specs/security/standard-names.html#sslcontext-algorithms).|`TLS`|
-|`trustStoreFilePath`|The path to the trust store file.|`N/A`|
+|`needClientAuth`|Whether the connecting clients are required to have a trusted SSL/TLS certificate. For thin clients and management tools, `ClientConnectorConfiguration.sslClientAuth` and `ConnectorConfiguration.sslClientAuth` override this value.|`true`|
+|`protocol`|The protocol for secure transport. [Supported algorithms](https://docs.oracle.com/en/java/javase/17/docs/specs/security/standard-names.html#sslcontext-algorithms).|`TLS`|
+|`protocols`|The protocol versions to enable. When unset, the JDK defaults apply.|`N/A`|
+|`trustManagers`|A list of pre-configured trust managers. Set either this property or `trustStoreFilePath`.|`N/A`|
+|`trustStoreFilePath`|The path to the trust store file. Set either this property or `trustManagers`. When neither is set, GridGain uses the JDK trust store, `$JAVA_HOME/lib/security/cacerts`.|`N/A`|
 |`trustStorePassword`|The trust store password.|`N/A`|
 |`trustStoreType`|The trust store type.|`JKS`, or the value of the `javax.net.ssl.keyStoreType` system property|
-|`trustManagers`|A list of pre-configured trust managers.|`N/A`|
 
 ## See Also
 
