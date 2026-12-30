@@ -47,7 +47,7 @@ The unit of a metric appears in the JMX `units` attribute descriptor and in the 
 | `ratio` | A value in the 0-1 range. |
 | `count_per_second` | The number of items or events per second. |
 
-Some metrics report no unit: flags, identifiers, versions and states, and composite metrics such as distributions.
+Flags, identifiers, versions and states have no unit. JMX and `SYSTEM.METRICS` also show no unit for a distribution, because its value is a set of bucket counts; the unit of a distribution applies to its bucket bounds and is listed in [Available Metrics](../../reference/monitoring/metrics-list.md).
 
 ## Enabling Metric Sources
 
