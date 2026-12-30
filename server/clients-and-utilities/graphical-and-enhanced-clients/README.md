@@ -119,6 +119,10 @@ The third-party tools described in this section are not developed or maintained 
 [luna-modeler.md](luna-modeler.md)
 {% endcontent-ref %}
 
+{% content-ref url="mijascope.md" %}
+[mijascope.md](mijascope.md)
+{% endcontent-ref %}
+
 {% content-ref url="mycli.md" %}
 [mycli.md](mycli.md)
 {% endcontent-ref %}
