@@ -8,6 +8,10 @@ description: >-
 
 This topic lists all metrics available in GridGain 9.
 
+{% hint style="info" %}
+For a histogram metric, such as `RwDuration`, the unit describes the bucket ranges. The reported value is the number of measurements in each bucket, so JMX and the [`SYSTEM.METRICS`](system-views.md#metrics) view show no unit for these metrics.
+{% endhint %}
+
 ## `caches.{cache_name}`
 
 Cache operation metrics.
@@ -443,7 +447,7 @@ Metrics for SQL cache planning.
 | --- | --- | --- |
 | DeltaFilesSize | bytes | Total bytes occupied on disk by this node's delta files of a given table. |
 | MainFileSize | bytes | Total bytes occupied on disk by this node's main partition files of a given table. |
-| PagesFillFactor | ratio | Average fill factor of pages allocated by the `aipersist` storage engine for a given table, expressed as a percentage. Fill factor is calculated as the ratio of `TotalDataSize` to `TotalUsedSize`, multiplied by 100. |
+| PagesFillFactor | ratio | Average fill factor of pages allocated by the `aipersist` storage engine for a given table, expressed as a fraction between 0.0 and 1.0. Calculated as the ratio of `TotalDataSize` to `TotalUsedSize`. |
 | TotalAllocatedSize | bytes | Total size of all pages allocated by the `aipersist` storage engine for a given table, in bytes. |
 | TotalDataSize | bytes | Total space occupied by data contained in pages allocated by the `aipersist` storage engine for a given table, in bytes. |
 | TotalEmptySize | bytes | Total size of completely empty pages allocated by the `aipersist` storage engine for a given table, in bytes. |
@@ -485,7 +489,7 @@ The metric source name is `storage.aipersist.{profile}`.
 | PageCacheHits | count | Number of times a page was found in the page cache. |
 | PageCacheMisses | count | Number of times a page was not found in the page cache and had to be loaded from disk. |
 | PageReplacements | count | Number of times a page was replaced (evicted) from the page cache. |
-| PagesFillFactor | ratio | Average fill factor of pages allocated by the `aipersist` storage engine, expressed as a percentage. Fill factor is calculated as the ratio of `TotalDataSize` to `TotalUsedSize`, multiplied by 100. |
+| PagesFillFactor | ratio | Average fill factor of pages allocated by the `aipersist` storage engine, expressed as a fraction between 0.0 and 1.0. Calculated as the ratio of `TotalDataSize` to `TotalUsedSize`. |
 | PagesRead | count | Number of pages read from disk since the last restart. |
 | PagesWritten | count | Number of pages written to disk since the last restart. |
 | SpeedBasedThrottlingPercentage | ratio | The fraction of throttling time within average marking time (e.g., "quarter" = 0.25). |
