@@ -916,6 +916,7 @@
     * [LibreDB Studio](clients-and-utilities/graphical-and-enhanced-clients/libredb-studio.md)
     * [LibreOffice Base](clients-and-utilities/graphical-and-enhanced-clients/libreoffice-base.md)
     * [Luna Modeler](clients-and-utilities/graphical-and-enhanced-clients/luna-modeler.md)
+    * [MijaScope](clients-and-utilities/graphical-and-enhanced-clients/mijascope.md)
     * [mycli](clients-and-utilities/graphical-and-enhanced-clients/mycli.md)
     * [Navicat](clients-and-utilities/graphical-and-enhanced-clients/navicat.md)
     * [ocelotgui](clients-and-utilities/graphical-and-enhanced-clients/ocelotgui.md)
