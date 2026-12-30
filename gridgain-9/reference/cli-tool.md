@@ -2897,32 +2897,7 @@ This command produces no output on success.
 
 ### upgrade cancel
 
-Cancels rolling upgrade process.
-
-**Syntax**
-
-```
-upgrade cancel [--plain] [--url=<clusterUrl>] [--profile=<profileName>] [--verbose]
-```
-
-**Parameters**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `‑‑plain` | Flag | No | Display output with plain formatting. |
-| `‑‑url` | Option | No | URL of cluster endpoint. |
-| `‑‑profile` | Option | No | Local CLI profile name. |
-| `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
-
-**Example**
-
-```bash
-upgrade cancel
-```
-
-{% hint style="info" %}
-This command produces no output on success.
-{% endhint %}
+Cancelling a rolling upgrade is currently not supported. See [Cancelling an In-Progress Upgrade](../gridgain9-management/upgrade/rolling-upgrade.md#cancelling-an-in-progress-upgrade) for the options once an upgrade has started.
 
 ---
 

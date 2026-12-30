@@ -20,11 +20,11 @@ Take a [snapshot](../snapshots/data-snapshots.md) of your data before starting. 
 
 ### Cluster Configuration Changes Are Blocked
 
-While an upgrade is in progress, the cluster rejects cluster-wide configuration changes. Local node-level configuration changes are still allowed. Cluster-wide configuration changes are accepted again after the upgrade is committed or cancelled.
+While an upgrade is in progress, the cluster rejects cluster-wide configuration changes. Local node-level configuration changes are still allowed. Cluster-wide configuration changes are accepted again after the upgrade is committed.
 
 ### Schema Changes and DDL Are Blocked
 
-While an upgrade is in progress, the cluster rejects all schema-modifying DDL: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`, index changes, distribution-zone changes, and similar statements. Read and DML operations (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) continue to work, with the exceptions described in [SQL Queries on Older Nodes Fail](#sql-queries-on-older-nodes-fail). DDL is accepted again after the upgrade is committed or cancelled.
+While an upgrade is in progress, the cluster rejects all schema-modifying DDL: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`, index changes, distribution-zone changes, and similar statements. Read and DML operations (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) continue to work, with the exceptions described in [SQL Queries on Older Nodes Fail](#sql-queries-on-older-nodes-fail). DDL is accepted again after the upgrade is committed.
 
 ### SQL Queries on Older Nodes Fail
 
@@ -49,13 +49,15 @@ Retry the query after all nodes are upgraded.
 
 ### Rolling Upgrade and PITR Are Mutually Exclusive
 
-A rolling upgrade and a point-in-time recovery (PITR) cannot run concurrently. Once a rolling upgrade has started, attempts to start PITR fail with an error naming the conflicting operation, and vice versa. The block is released when the upgrade is committed or cancelled.
+A rolling upgrade and a point-in-time recovery (PITR) cannot run concurrently. Once a rolling upgrade has started, attempts to start PITR fail with an error naming the conflicting operation, and vice versa. The block is released when the upgrade is committed.
 
 ### Mandatory Versions Cannot Be Skipped
 
 A mandatory version carries changes that later versions rely on, so a rolling upgrade cannot skip it. A patch release of a mandatory version counts as that version.
 
-If an upgrade from the version the rolling upgrade started from to the version of a joining node skips a mandatory version, the node cannot join the cluster. The error names the mandatory version. To continue, start the node on the version the upgrade started from, cancel the rolling upgrade, and upgrade the cluster to the mandatory version first.
+If an upgrade from the version the rolling upgrade started from to the version of a joining node skips a mandatory version, the node cannot join the cluster. The error names the mandatory version.
+
+Check the mandatory versions before you start. `upgrade start` records the target version, so a target that skips a mandatory version leaves the cluster unable to commit. If you have already started such an upgrade, bring the node up on the version the upgrade started from so that it rejoins, and then restore the backup you took before the upgrade. See [Recovery Path](../migration-guides/gridgain-9-1-to-9-2/upgrade-procedure.md#recovery-path).
 
 This check does not apply to an offline upgrade, where all nodes are stopped.
 
@@ -128,7 +130,7 @@ upgrade commit
 1. The cluster reads the current upgrade state and the list of active nodes.
 2. The cluster validates that every active node is running the target version. If any node is still on the source version, the commit fails with an error listing the offending nodes by name and reported version.
 3. The cluster validates that every node it knows about has rejoined fully. If a node has not rejoined, the commit fails with an error.
-4. When upgrading from 9.1 or earlier, the cluster [converts existing role names](role-and-user-names.md) to the case-sensitive form used in 9.2. If the conversion fails, the commit fails with an error, the cluster stays on the source version, and the upgrade remains in progress. Configuration changes such as `DROP ROLE`, `GRANT`, and `REVOKE` are rejected while an upgrade is in progress, so you cannot fix the roles in place and run `upgrade commit` again. Roll the nodes back to the source version, run `upgrade cancel`, fix the roles, and start the upgrade again.
+4. When upgrading from 9.1 or earlier, the cluster [converts existing role names](role-and-user-names.md) to the case-sensitive form used in 9.2. If the conversion fails, the commit fails with an error, the cluster stays on the source version, and the upgrade remains in progress. Configuration changes such as `DROP ROLE`, `GRANT`, and `REVOKE` are rejected while an upgrade is in progress, so you cannot fix the roles in place and run `upgrade commit` again. Restore the backup you took before the upgrade, fix the role names, and run the upgrade again. See [Recovery Path](../migration-guides/gridgain-9-1-to-9-2/upgrade-procedure.md#recovery-path).
 5. The cluster's recorded version is set to the target version, the in-progress flag is cleared, and cluster-wide configuration changes are accepted again.
 6. Cluster-wide features that depend on the new version are activated.
 7. The `upgrade.rolling` metric `State` becomes `NOT_STARTED`.
@@ -154,21 +156,19 @@ The metric source `upgrade.rolling` exposes the following gauges:
 - `UpgradedNodes` — comma-separated list of node names that have reached the target version.
 - `NotUpgradedNodes` — comma-separated list of node names still on the source version.
 
-## Recovery and Abort
+## Recovery
 
 ### Cancelling an In-Progress Upgrade
 
-#### Run `upgrade cancel`
+{% hint style="warning" %}
+Cancelling a rolling upgrade is currently not supported. Complete the upgrade with `upgrade commit` instead, or restore the snapshot you took before you started. See [Recovery Path](../migration-guides/gridgain-9-1-to-9-2/upgrade-procedure.md#recovery-path).
+{% endhint %}
 
-```bash
-upgrade cancel
-```
+### Rolling Back a Node
 
-#### Preconditions for Cancel
+You can roll an upgraded node back: stop it and start it again from the source distribution and configuration files, and it rejoins the cluster.
 
-The cancel operation validates that every active node is on the source version. If any node is still on the target version (that is, it has been rolled forward to the new binaries), the cancel fails with an error listing the offending nodes. To cancel after binaries have been swapped on some nodes, the operator must first roll those nodes back to the source binaries.
-
-When cancel succeeds, the cluster clears the in-progress flag while leaving the recorded version unchanged, accepts cluster-wide configuration changes again, and releases the block that prevents PITR from starting.
+Rolling nodes back does not end the upgrade. Only a commit does, and a commit requires every node to run the target version, so DDL and cluster-wide configuration changes stay blocked until then.
 
 ### Resuming After a Coordinator or Cluster-Management Node Restart
 
