@@ -618,6 +618,21 @@ With an ephemeral runtime configuration, MaxScale neither persists nor loads run
 After updating the operator from a version prior to `26.6.7`, every existing `MaxScale` receives one monitor `PATCH`, because the monitor spec hash (`status.monitorSpec`) now also covers `spec.servers`. As a consequence, `mariadbmon` re-acquires its cooperative monitoring locks and automatic failover is paused for about 5 monitor ticks. This does not trigger a switchover or a rolling update.
 {% endhint %}
 
+## Point-in-time recovery
+
+While a binlog replay is pending in the related `MariaDB` (for example, when a `MariaDB` is recreated and bootstrapped from a `PointInTimeRecovery`), the MaxScale `Service` has no endpoints, so no new client connections reach MaxScale and no writes can advance the GTIDs during the replay. This is needed because MaxScale reaches the `MariaDB` `Pods` through the internal headless `Service`, which is not fenced. The `Service` routes traffic to MaxScale again once the replay completes.
+
+{% hint style="warning" %}
+Fencing the `Service` does not close the client sessions already established through it. By default, `readwritesplit` keeps idle sessions open when the `MariaDB` is recreated and reconnects them to the new primary (`master_reconnection`), so they can write during the replay and cause GTID conflicts.
+{% endhint %}
+
+To prevent this, perform a rolling restart of MaxScale right after recreating the `MariaDB`, by updating an annotation in `spec.podMetadata`. This closes the existing sessions, and clients cannot connect again until the replay completes:
+
+```bash
+kubectl patch maxscale maxscale-repl --type merge \
+  -p "{\"spec\":{\"podMetadata\":{\"annotations\":{\"restartedAt\":\"$(date -u +%FT%TZ)\"}}}}"
+```
+
 ## Suspend resources
 
 In order to enable this feature, you must set the `--feature-maxscale-suspend` feature flag:

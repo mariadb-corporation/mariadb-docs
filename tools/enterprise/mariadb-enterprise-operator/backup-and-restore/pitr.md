@@ -453,6 +453,11 @@ spec:
   replicas: 3
   replication:
     enabled: true
+    replica:
+      # must contain the replication password of the source MariaDB when the base backup was taken.
+      replPasswordSecretKeyRef:
+        name: mariadb
+        key: password
   # bootstrap the instance from PITR: restore closest physical backup and replay binary logs up to targetRecoveryTime.
   bootstrapFrom:
     pointInTimeRecoveryRef:
@@ -525,6 +530,10 @@ As you can see, the restoration process includes the following steps:
    2. Pull the binary logs in the timeline into a [staging area](pitr.md#staging-storage).
    3. Replay the binary logs using [mariadb-binlog](https://app.gitbook.com/s/SsmexDFPv2xG2OTyO5yV/clients-and-utilities/logging-tools/mariadb-binlog) from the GTID position of the base backup up to the `targetRecoveryTime`.
 
+While a binlog replay is pending, the `Services` managed by the operator have no endpoints, so new connections through them are not accepted, avoiding GTID conflicts with live transactions. The replay itself targets the primary `Pod` directly through the internal headless `Service`, which is not fenced, so the operator and the replay `Job` can still connect. The `Services` route traffic to the `Pods` again once the `BinlogsReplayed` condition is `True`. Note that this fences new connections through the `Services` only; it does not make the server read-only, and existing connections can still write. When using MaxScale, see [MaxScale point-in-time recovery](../topologies/maxscale.md#point-in-time-recovery).
+
+If the replay cannot complete, the `Services` remain without endpoints until the issue is addressed, see [troubleshooting](pitr.md#troubleshooting).
+
 After having completed the restoration process, the following status conditions will be available for you to inspect the restoration process:
 
 ```bash
@@ -560,6 +569,13 @@ kubectl get mariadb mariadb-repl -o jsonpath='{.status.conditions}' | jq
   },
 ]
 ```
+
+{% hint style="warning" %}
+The credentials specified in the `MariaDB` resource must match the ones in the base backup:
+
+* `spec.rootPasswordSecretKeyRef`: as in any physical backup restoration, see [root credentials](physical_backup.md#root-credentials).
+* `spec.replication.replica.replPasswordSecretKeyRef`: reference the same `Secret` as the source `MariaDB`, and do not change its password between the base backup and the restoration. The replicas authenticate with the password stored in the base backup until the binary logs have been replayed, so if it does not match, the replicas will not be able to connect to the primary until then. See [troubleshooting](pitr.md#troubleshooting).
+{% endhint %}
 
 ## Strict mode
 
@@ -853,6 +869,29 @@ There are two ways to solve this issue:
 
 * Update the `targetRecoveryTime` in the `MariaDB` resource to be earlier than or equal to the last recoverable time, which in this case is `2026-02-27T16:04:15Z`.
 * Disable `strictMode` in the `PointInTimeRecovery` configuration, allowing to restore up until the latest recoverable time, in this case `2026-02-27T16:04:15Z`.
+
+**Replicas unable to connect to the primary during point-in-time restoration**
+
+If the replication password specified in the `MariaDB` resource does not match the one in the base backup, the replicas will not be able to connect to the primary while the binary logs are being replayed, and they will report the following error:
+
+```bash
+kubectl exec mariadb-repl-1 -c mariadb -- mariadb -u root -p<password> -e "SHOW REPLICA STATUS\G" | grep Last_IO_Error
+Last_IO_Error: error connecting to master 'repl@mariadb-repl-0.mariadb-repl-internal.default.svc.cluster.local:3306' - retry-time: 60  maximum-retries: 100000  message: Access denied for user 'repl'@'10.244.0.39' (using password: YES)
+```
+
+The replicas connect again once the binary logs have been replayed and the replication user has been reconciled. Semi-synchronous replication, which is enabled by default, can also slow down or block the replay, as the primary waits for an acknowledgement that the replicas cannot send yet. With the default `semiSyncAckTimeout`, the primary falls back to asynchronous replication once the timeout expires, but with a very large timeout the replay will not progress. To avoid these problems, reference the same `replPasswordSecretKeyRef` as the source `MariaDB`. See [point-in-time restoration](pitr.md#point-in-time-restoration).
+
+**`Services` without endpoints during point-in-time restoration**
+
+The `Services` managed by the operator have no endpoints until the binary logs have been replayed. If they remain like this, check the `BinlogsReplayed` condition and the logs of the restoration `Job`:
+
+```bash
+kubectl get mariadb mariadb-repl -o jsonpath='{.status.conditions[?(@.type=="BinlogsReplayed")]}'
+kubectl logs job/mariadb-repl-pitr -c mariadb
+```
+
+* If the condition reports an invalid binary log timeline, follow the steps described in the **Invalid binary log timeline** error above. The replay is retried automatically.
+* If the `Job` keeps failing, for example because the primary `Pod` was restarted during the replay, the binary logs have been partially replayed and retrying does not help. Delete the `MariaDB` resource along with its `PVCs`, and create it again with the same `bootstrapFrom` to restart the restoration from the base backup.
 
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
