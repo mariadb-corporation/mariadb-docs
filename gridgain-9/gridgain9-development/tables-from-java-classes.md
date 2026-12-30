@@ -26,6 +26,7 @@ The Java API lets you perform the following operations:
 - DROP INDEX
 - CREATE SCHEMA
 - DROP SCHEMA
+- RENAME, for tables, caches, indexes, sequences, schemas and zones
 
 Use the @Table and other annotations located in the `org.apache.ignite.catalog.annotations` package.
 
@@ -300,6 +301,41 @@ String attribute = zone.replicaFilterAttribute(); // rack
 ```
 
 If the zone does not use fault domains, or the client is connected to a server of a version earlier than GridGain 9.2, the value is `null`.
+
+## Renaming Objects
+
+`IgniteCatalog` renames an existing object in place. Every kind has a synchronous and an asynchronous method, and the [`ALTER ... RENAME TO`](../reference/sql/ddl.md) statements do the same thing in SQL.
+
+| Object | Methods | Name argument |
+| --- | --- | --- |
+| Table | `renameTable`, `renameTableAsync` | `QualifiedName` or `String` |
+| Cache | `renameCache`, `renameCacheAsync` | `QualifiedName` or `String` |
+| Index | `renameIndex`, `renameIndexAsync` | `QualifiedName` or `String` |
+| Sequence | `renameSequence`, `renameSequenceAsync` | `QualifiedName` or `String` |
+| Schema | `renameSchema`, `renameSchemaAsync` | `String` |
+| Zone | `renameZone`, `renameZoneAsync` | `String` |
+
+The new name is always a simple `String`, so an object stays in its current schema. Schemas and zones do not belong to a schema, so their methods take a plain name.
+
+```java
+IgniteCatalog catalog = client.catalog();
+
+// A qualified name, or a simple one that is parsed the same way.
+catalog.renameTable(QualifiedName.of("PUBLIC", "PERSON"), "EMPLOYEE");
+catalog.renameIndex("PERSON_NAME_IDX", "EMPLOYEE_NAME_IDX");
+
+// Schemas and zones take a simple name.
+catalog.renameZone("transitZone", "fleetZone");
+
+// The asynchronous form returns a future.
+catalog.renameSequenceAsync("ORDER_SEQ", "INVOICE_SEQ");
+```
+
+A rename fails with `IllegalArgumentException` if the new name is not a valid SQL identifier, and with `SqlException` if the object does not exist or another object already has the new name.
+
+{% hint style="info" %}
+SQL also renames columns and row level security policies, which `IgniteCatalog` does not. Use [`ALTER TABLE ... ALTER COLUMN ... RENAME TO`](../reference/sql/ddl.md) for a column.
+{% endhint %}
 
 ## Next Steps
 

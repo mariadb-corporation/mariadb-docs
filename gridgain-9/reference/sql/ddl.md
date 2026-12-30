@@ -232,6 +232,31 @@ CREATE TABLE IF NOT EXISTS Person (
 
 Modifies the structure of an existing table.
 
+### ALTER TABLE IF EXISTS table RENAME TO new_table_name
+
+Renames a table. The primary key index of the table is renamed with it, to `new_table_name_PK`.
+
+```bnf
+ALTER TABLE [IF EXISTS] qualified_table_name RENAME TO new_table_name
+```
+
+<!-- railroad-source:
+Diagram(Terminal('ALTER TABLE'),Optional(Terminal('IF EXISTS')),NonTerminal('qualified_table_name'),Terminal('RENAME'),Terminal('TO'),NonTerminal('new_table_name'),End({type:'simple'}))
+-->
+
+**Keywords and parameters:**
+
+- `IF EXISTS` - do not throw an error if a table with the specified table name does not exist.
+- `new_table_name` - the new name of the table. The name is simple, so the table stays in its current schema. An error is thrown if a table, an index or a system view with this name already exists in the schema.
+
+**Examples:**
+
+Renames the `Person` table to `Employee`:
+
+```sql
+ALTER TABLE Person RENAME TO Employee;
+```
+
 ### ALTER TABLE IF EXISTS table ADD COLUMN (column1 int, column2 int)
 
 Adds column(s) to an existing table.
@@ -320,6 +345,31 @@ Drop several columns from the table at once:
 
 ```sql
 ALTER TABLE Person DROP COLUMN (code, gdp);
+```
+
+### ALTER TABLE IF EXISTS table ALTER COLUMN IF EXISTS column RENAME TO new_column_name
+
+Renames a column of a table.
+
+```bnf
+ALTER TABLE [IF EXISTS] qualified_table_name ALTER [COLUMN] [IF EXISTS] column_name RENAME TO new_column_name
+```
+
+<!-- railroad-source:
+Diagram(Terminal('ALTER TABLE'),Optional(Terminal('IF EXISTS')),NonTerminal('qualified_table_name'),Terminal('ALTER'),Optional(Terminal('COLUMN')),Optional(Terminal('IF EXISTS')),NonTerminal('column_name'),Terminal('RENAME'),Terminal('TO'),NonTerminal('new_column_name'),End({type:'simple'}))
+-->
+
+**Keywords and parameters:**
+
+- `IF EXISTS` - after `ALTER TABLE`, do not throw an error if a table with the specified table name does not exist. After `ALTER COLUMN`, do not throw an error if the column does not exist.
+- `new_column_name` - the new name of the column.
+
+**Examples:**
+
+Renames the `city_id` column of the `Person` table to `location_id`:
+
+```sql
+ALTER TABLE Person ALTER COLUMN city_id RENAME TO location_id;
 ```
 
 ### ALTER TABLE IF EXISTS table ALTER COLUMN column SET DATA TYPE
@@ -651,6 +701,31 @@ Create a sorted index `department_city_idx` for the Person table:
 CREATE INDEX department_city_idx ON Person USING SORTED (age ASC, city_id DESC);
 ```
 
+## ALTER INDEX
+
+Renames an index.
+
+```bnf
+ALTER INDEX [IF EXISTS] qualified_index_name RENAME TO new_index_name
+```
+
+<!-- railroad-source:
+Diagram(Terminal('ALTER INDEX'),Optional(Terminal('IF EXISTS')),NonTerminal('qualified_index_name'),Terminal('RENAME'),Terminal('TO'),NonTerminal('new_index_name'),End({type:'simple'}))
+-->
+
+**Keywords and parameters:**
+
+- `IF EXISTS` - do not throw an error if an index with the specified name does not exist.
+- `new_index_name` - the new name of the index. The name is simple, so the index stays in its current schema.
+
+**Examples:**
+
+Renames the `name_surname_idx` index to `person_name_idx`:
+
+```sql
+ALTER INDEX name_surname_idx RENAME TO person_name_idx;
+```
+
 ## DROP INDEX
 
 Drops an index.
@@ -839,6 +914,33 @@ In conformance with SQL standard, `INFORMATION_SCHEMA` and `DEFINITION_SCHEMA` s
 
 Additionally, GridGain uses the predefined `PUBLIC` schema as the default schema for simple name resolution.
 
+## ALTER SCHEMA
+
+Renames a SQL schema.
+
+```bnf
+ALTER SCHEMA [IF EXISTS] schema_name RENAME TO new_schema_name
+```
+
+<!-- railroad-source:
+Diagram(Terminal('ALTER SCHEMA'),Optional(Terminal('IF EXISTS')),NonTerminal('schema_name'),Terminal('RENAME'),Terminal('TO'),NonTerminal('new_schema_name'),End({type:'simple'}))
+-->
+
+**Keywords and parameters:**
+
+- `IF EXISTS` - do not throw an error if a schema with the specified name does not exist.
+- `new_schema_name` - the new name of the schema. An error is thrown if a schema with this name already exists.
+
+A system schema cannot be renamed, and a schema cannot be renamed to a reserved system schema name. The rename fails if a table of the schema is in use.
+
+**Examples:**
+
+Renames the `accounting` schema to `finance`:
+
+```sql
+ALTER SCHEMA accounting RENAME TO finance;
+```
+
 ## DROP SCHEMA
 
 Drops an existing SQL schema. Reserved schemas cannot be dropped.
@@ -995,6 +1097,31 @@ Removes expiration from the `Accounts` cache:
 ALTER CACHE Accounts DROP EXPIRE;
 ```
 
+### ALTER CACHE IF EXISTS cache RENAME TO new_cache_name
+
+Renames a cache.
+
+```bnf
+ALTER CACHE [IF EXISTS] cache_name RENAME TO new_cache_name
+```
+
+<!-- railroad-source:
+Diagram(Terminal('ALTER CACHE'),Optional(Terminal('IF EXISTS')),NonTerminal('cache_name'),Terminal('RENAME'),Terminal('TO'),NonTerminal('new_cache_name'),End({type:'simple'}))
+-->
+
+**Keywords and parameters:**
+
+- `IF EXISTS` - do not throw an error if a cache with the specified name does not exist.
+- `new_cache_name` - the new name of the cache. The name is simple, so the cache stays in its current schema.
+
+**Examples:**
+
+Renames the `Accounts` cache to `Ledger`:
+
+```sql
+ALTER CACHE Accounts RENAME TO Ledger;
+```
+
 ## CREATE SEQUENCE
 
 Creates a new sequence object. You can use sequences to generate a sequence of numeric values in ascending or descending order. You can then use [sequence functions](operators-and-functions.md#sequence-functions) to use them in your tables.
@@ -1062,6 +1189,10 @@ INSERT INTO Person (city_id, name, age, company) values (1, 'John', 30, 'newCorp
 
 ## ALTER SEQUENCE
 
+Changes an existing sequence object.
+
+### ALTER SEQUENCE IF EXISTS sequence sequence_options
+
 Changes the properties of an existing sequence object.
 
 ```bnf
@@ -1094,6 +1225,31 @@ Alters the default sequence to have 20000 as maximum value:
 
 ```sql
 ALTER SEQUENCE IF EXISTS defaultSequence MAXVALUE 20000;
+```
+
+### ALTER SEQUENCE IF EXISTS sequence RENAME TO new_sequence_name
+
+Renames a sequence. A sequence is either renamed or has its properties changed by one statement, not both.
+
+```bnf
+ALTER SEQUENCE [IF EXISTS] name RENAME TO new_sequence_name
+```
+
+<!-- railroad-source:
+Diagram(Terminal('ALTER SEQUENCE'),Optional(Terminal('IF EXISTS')),NonTerminal('name'),Terminal('RENAME'),Terminal('TO'),NonTerminal('new_sequence_name'),End({type:'simple'}))
+-->
+
+**Keywords and parameters:**
+
+- `IF EXISTS` - do not throw an error if a sequence with the specified name does not exist.
+- `new_sequence_name` - the new name of the sequence. The name is simple, so the sequence stays in its current schema.
+
+**Examples:**
+
+Renames the `defaultSequence` sequence to `orderSequence`:
+
+```sql
+ALTER SEQUENCE defaultSequence RENAME TO orderSequence;
 ```
 
 ## DROP SEQUENCE
