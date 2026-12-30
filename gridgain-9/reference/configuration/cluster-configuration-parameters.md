@@ -212,7 +212,7 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
   "ignite" : {
     "replication" : {
       "batchSizeBytes" : 8192,
-      "idleSafeTimePropagationDurationMillis" : 1000,
+      "idleSafeTimePropagationDurationMillis" : 0,
       "leaseAgreementAcceptanceTimeLimitMillis" : 120000,
       "leaseExpirationIntervalMillis" : 5000,
       "longOperationTimeoutMillis" : 10000,
@@ -228,7 +228,7 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |Property|Default|Description|Acceptable Values|
 |---|---|---|---|
 |batchSizeBytes|8192|Batch size (in bytes) to be written into physical storage. Used to limit the size of an atomic Write. Replaces `ignite.storageUpdate.batchByteLength` (deprecated in 9.1.3, removed in 9.2). In 9.1, a non-default value of `ignite.storageUpdate.batchByteLength` is migrated to this property.|1 - Integer.MAX_VALUE|
-|idleSafeTimePropagationDurationMillis|1000|Interval between Partition Safe Time updates. Replaces `idleSafeTimePropagationDuration` (deprecated in 9.1.0, removed in 9.2).|1 - inf|
+|idleSafeTimePropagationDurationMillis|0|Interval between Partition Safe Time updates. The default `0` turns periodic propagation off: safe time then advances only as writes are replicated, and a replica that needs a later safe time to serve a read requests it from the primary replica on demand. Replaces `idleSafeTimePropagationDuration` (deprecated in 9.1.0, removed in 9.2).|0 - inf|
 |leaseAgreementAcceptanceTimeLimitMillis|120000|The maximum duration of an election for a new partition leaseholder, in milliseconds. Replaces `leaseAgreementAcceptanceTimeLimit` (deprecated in 9.1.0, removed in 9.2).|5000 - inf|
 |leaseExpirationIntervalMillis|5000|The duration of a single lease. Replaces `leaseExpirationInterval` (deprecated in 9.1.0, removed in 9.2).|2000 - 120000|
 |longOperationTimeoutMillis|10000|Default timeout, in milliseconds, for user operations that wait for a system replication group (the Cluster Management Group or Meta Storage) to become available. If the group cannot reach a quorum within this time, the operation fails with [`IGN-REP-10`](../error-codes/README.md#replicator-exceptions) instead of waiting indefinitely. Set to 0 to fail the request immediately after confirming that no node is available in the group, or set higher to wait for group availability for longer.|0 - inf|
@@ -236,6 +236,10 @@ If a cluster license expires, the nodes will stop and fail to restart with a `Li
 |partitionOperationHeapUsagePercent|20|Maximum share of JVM max heap the node may reserve for pending partition operations. Requests that would push usage past this share are rejected with [`IGN-REP-12`](../error-codes/README.md#replicator-exceptions); operations already in progress continue uninterrupted. Set to `0` to disable the limit.|0 - 100|
 |replicaOperationRetryIntervalMillis|10|The retry interval for replica operations. Replaces `replicaOperationRetryInterval` (deprecated in 9.1.0, removed in 9.2).|1 - inf|
 |rpcTimeoutMillis|60000|Replication request processing timeout. Replaces `rpcTimeout` (deprecated in 9.1.0, removed in 9.2).|0 - inf|
+
+{% hint style="info" %}
+A default applies only when the cluster configuration is first created, so a cluster upgraded from 9.1 keeps the `idleSafeTimePropagationDurationMillis` value stored in its configuration (`1000` unless it was changed). Set the property to `0` explicitly to turn periodic propagation off after an upgrade.
+{% endhint %}
 
 ### Schema Sync Configuration
 

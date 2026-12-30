@@ -93,9 +93,13 @@ Reads through the table and key-value APIs are always served by the primary repl
 
 ### Safe Time Synchronization
 
-To ensure backup replicas serve consistent data, GridGain tracks safe time for each replica. The safe time is the latest timestamp for which the replica has all committed data. It is updated after each write or periodically during idle periods. When an SQL query reads from a backup replica, the replica checks whether its safe time has advanced far enough to serve that read. If not, the transaction waits until the safe time advances.
+To ensure backup replicas serve consistent data, GridGain tracks safe time for each replica. The safe time is the latest timestamp for which the replica has all committed data. It is updated as writes are replicated and, if idle propagation is enabled, periodically while the partition is idle. When an SQL query reads from a backup replica, the replica checks whether its safe time has advanced far enough to serve that read. If not, the transaction waits until the safe time advances.
 
-The idle update period is controlled by [`idleSafeTimePropagationDurationMillis`](../reference/configuration/cluster-configuration-parameters.md#replication-configuration), which defaults to 1000 milliseconds. This means that during idle periods, replicas receive safe time updates at least once per second to ensure they can serve recent reads even when no writes are happening.
+The idle update period is controlled by [`idleSafeTimePropagationDurationMillis`](../reference/configuration/cluster-configuration-parameters.md#replication-configuration). It defaults to `0`, which turns periodic propagation off, so safe time advances only as writes are replicated. When a read needs a safe time that an idle replica has not reached, the replica asks the primary replica to propagate safe time up to the awaited timestamp, so the read is served without waiting for a periodic update. Set the property to a positive number of milliseconds to propagate safe time periodically instead.
+
+{% hint style="info" %}
+A cluster upgraded from 9.1 keeps the value already stored in its cluster configuration (`1000` unless it was changed), so periodic propagation stays on until you set the property to `0`.
+{% endhint %}
 
 ## Monitoring Consistency
 
