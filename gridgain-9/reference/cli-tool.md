@@ -3252,6 +3252,47 @@ Type: ICEBERG
 
 ---
 
+### cdc sink list
+
+Lists CDC sinks.
+
+**Syntax**
+
+```
+cdc sink list [--plain] [--url=<clusterUrl>] [--profile=<profileName>] [--verbose]
+```
+
+**Parameters**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `‑‑plain` | Flag | No | Display output with plain formatting. |
+| `‑‑url` | Option | No | URL of cluster endpoint. |
+| `‑‑profile` | Option | No | Local CLI profile name. |
+| `‑‑verbose` | Flag | No | Show additional information: logs, REST calls. |
+
+Sink parameters that GridGain recognizes as credentials are shown as `********`. See [Connector Credentials](../gridgain9-management/change-data-capture.md#connector-credentials).
+
+**Example**
+
+```bash
+cdc sink list
+```
+
+{% code title="Output" %}
+```
+[class Sink {
+    type: ICEBERG
+    name: iceberg_sink
+    parameters: {catalog.warehouse=s3://my-bucket/my/key/prefix, s3.secret-access-key=********}
+    createTableIfNotExists: true
+    experimental: false
+}]
+```
+{% endcode %}
+
+---
+
 ### cdc replication create
 
 Creates a CDC replication.
