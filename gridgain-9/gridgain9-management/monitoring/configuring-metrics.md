@@ -33,7 +33,7 @@ The above command returns the list of all currently available metrics organized 
 
 ## Metric Units
 
-The unit of a metric appears in the JMX `units` attribute descriptor and in the `METRIC_UNIT` column of the [`SYSTEM.METRICS`](../../reference/monitoring/system-views.md) view.
+The unit of a metric appears in the JMX `units` attribute descriptor and in the `METRIC_UNIT` column of the [`SYSTEM.METRICS`](../../reference/monitoring/system-views.md#metrics) view.
 
 | Unit | Meaning |
 | --- | --- |
