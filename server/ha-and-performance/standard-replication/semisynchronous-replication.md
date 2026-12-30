@@ -190,57 +190,52 @@ System administrators implementing a semi-synchronous replication
 fail-over strategy must understand the distinction between the
 `AFTER_SYNC` and `AFTER_COMMIT` wait points. This choice has
 irreversible implications for the server recovery process: if a
-pre-crash semi-sync master is brought back online as a post-crash
-semi-sync slave, the recovery process will truncate any transactions
+pre-crash semi-sync primary is brought back online as a post-crash
+semi-sync replica, the recovery process will truncate any transactions
 from the binary log that were not committed in the storage engine.
 
 Conceptually, the two configurations differ in which server may be
 logically ahead of the other:
 
-* `AFTER_SYNC`: The slave may be ahead of the master.
-* `AFTER_COMMIT`: The master will always be ahead of the slave.
+* `AFTER_SYNC`: The replica may be ahead of the primary.
+* `AFTER_COMMIT`: The primary will always be ahead of the replica.
 
 In either configuration, data loss is possible if the logically behind
-server is promoted to master after a crash.
-
+server is promoted to primary after a crash.
 
 #### Recommended Fail-Over Strategy
 
 To prevent data loss, the fail-over strategy should align with the
 configured wait point:
 
-* `AFTER_COMMIT` configurations: Always wait for a failed master to be
-  brought back online to resume its role as master.
+* `AFTER_COMMIT` configurations: Always wait for a failed primary to be
+  brought back online to resume its role as primary.
 
-* `AFTER_SYNC` configurations: Demote the failed master to a slave of a
-  newly-promoted master.
+* `AFTER_SYNC` configurations: Demote the failed primary to a replica of a
+  newly-promoted primary.
 
-
-####  Recovery Procedure for Guaranteed Consistency
+#### Recovery Procedure for Guaranteed Consistency
 
 If neither of the above strategies is feasible, the following procedure
-ensures data consistency after a crash:
+ensures data consistency after a crash. It requires replicas that connect using [GTIDs](gtid/README.md).
 
-1. Configure all servers in the topology with `SET GLOBAL read_only=1`.
-   This prevents the failed master from accidentally resuming its master
-role
-2. After the master fails, select any node (hereafter node A) as the new
-master candidate. Choosing the most up-to-date node will minimize the
-time required to complete this process
-3. On another node (hereafter node B), run `SELECT @@gtid_current_pos`.
-4. Configure node A as a slave of node B using `CHANGE MASTER TO` (if
-   this replication channel does not already exist).
-5. On node A, run `START SLAVE UNTIL` with the GTID value retrieved in
-step 3
-6. Repeat steps 3–5 for each remaining node in the topology, using node
-A as the slave in each iteration.
-7. Once all nodes have been processed, node A is guaranteed to be the
-furthest-progressed node in the topology and is safe to promote as the
-new master.
-8. On node A, run `SET GLOBAL read_only=0`.
-9. Configure all other nodes as slaves of node A using
-   `CHANGE MASTER TO` followed by `START SLAVE`.
+{% hint style="warning" %}
+Don't stop or restart both replication threads on any replica before you have completed step 2. Transactions that a replica has received but not yet applied exist only in its [relay log](../../server-management/server-monitoring-logs/binary-log/relay-log.md), and the relay log is purged when both threads are stopped and then started again. See [The Case That Cannot Be Covered](semisynchronous-replication.md#the-case-that-cannot-be-covered).
+{% endhint %}
 
+1. Configure all servers in the topology with `SET GLOBAL read_only=1`. This prevents the failed primary from accidentally resuming its role.
+2. After the primary fails, let every replica apply all transactions it has received:
+   1. Run `STOP SLAVE IO_THREAD`. Leave the [SQL thread](replication-threads.md#replica-sql-thread) running.
+   2. Run `SHOW SLAVE STATUS` and note the value of `Gtid_IO_Pos`, the position up to which the replica has received transactions.
+   3. Wait until [@@gtid\_slave\_pos](gtid/gtid-system-variables.md#gtid_slave_pos), the position up to which the replica has applied transactions, reaches that value. If the SQL thread stops with an error, resolve the error before you continue.
+3. Select any replica (hereafter node A) as the candidate for the new primary. Choosing the most up-to-date node will minimize the time required to complete this process.
+4. On another node (hereafter node B), run `SELECT @@gtid_current_pos`.
+5. On node A, run `STOP SLAVE`, then configure it as a replica of node B using `CHANGE MASTER TO`. If the replication threads are running, `CHANGE MASTER TO` fails with error 1198 (`ER_SLAVE_MUST_STOP`).
+6. On node A, run `START SLAVE UNTIL master_gtid_pos='<position>'` with the GTID value retrieved in step 4. Wait until `SHOW SLAVE STATUS` shows that both replication threads have stopped without an error.
+7. Repeat steps 4–6 for each remaining node in the topology, using node A as the replica in each iteration.
+8. Once all nodes have been processed, node A is guaranteed to be the furthest-progressed node in the topology and is safe to promote as the new primary. On node A, run `STOP SLAVE` and `RESET SLAVE ALL`, so that it no longer replicates from another node.
+9. On node A, run `SET GLOBAL read_only=0`.
+10. Configure all other nodes as replicas of node A using `STOP SLAVE`, `CHANGE MASTER TO`, and `START SLAVE`.
 
 ## Relay Log Durability
 
@@ -265,10 +260,12 @@ Leaving [relay\_log\_purge](replication-and-binary-log-system-variables.md#relay
 ### The Case That Cannot Be Covered
 
 {% hint style="warning" %}
-A replica that connects using [GTIDs](gtid/README.md), with `MASTER_USE_GTID` set to `slave_pos` or `current_pos`, purges its relay logs every time the replication threads start, including after a restart of the replica, regardless of `relay_log_recovery`. Transactions that reached only the replica's relay log therefore do not survive a restart of that replica. If the primary lost them as well, they are gone, and no setting on the replica closes that window. The server-side work on this limitation is tracked in [MDEV-4698](https://jira.mariadb.org/browse/MDEV-4698).
+A replica that connects using [GTIDs](gtid/README.md), with `MASTER_USE_GTID` set to `slave_pos` or `current_pos`, purges its relay logs every time the replication threads start after both were stopped, including after a restart of the replica, regardless of `relay_log_recovery`. Transactions that reached only the replica's relay log therefore do not survive a restart of that replica. If the primary lost them as well, they are gone, and no setting on the replica closes that window. The server-side work on this limitation is tracked in [MDEV-4698](https://jira.mariadb.org/browse/MDEV-4698).
 {% endhint %}
 
-Losing the primary and a replica at the same time is unlikely, so in practice the exposure is narrow. It is worth stating plainly, though, because GTID-based replication is the recommended configuration, so this is the case most deployments are in. What keeps the exposure small there is the primary's own durability, rather than anything on the replica: a crashed primary that has not lost committed transactions can supply them again once it is back.
+The replica doesn't have to fail for this to happen. Once the primary is gone, stopping and restarting both replication threads on a healthy replica is enough: `STOP SLAVE` followed by `START SLAVE` discards every transaction that the replica has received but not yet applied. During a failover, let each replica apply its relay log first, as described in [Recovery Procedure for Guaranteed Consistency](semisynchronous-replication.md#recovery-procedure-for-guaranteed-consistency).
+
+Apart from that, the primary and a replica have to be lost at the same time, which is unlikely, so in practice the exposure is narrow. It is worth stating plainly, though, because GTID-based replication is the recommended configuration, so this is the case most deployments are in. What keeps the exposure small there is the primary's own durability, rather than anything on the replica: a crashed primary that has not lost committed transactions can supply them again once it is back.
 
 From MariaDB 12.3, the [InnoDB-based binary log](../../server-management/server-monitoring-logs/binary-log/innodb-based-binary-log.md) (`binlog_storage_engine=innodb`) is the better way to get that durability, because the binary log is written through InnoDB's own crash recovery. With it, `sync_binlog` is not needed and is effectively ignored, and commit durability is controlled solely by [innodb\_flush\_log\_at\_trx\_commit](../../server-usage/storage-engines/innodb/innodb-system-variables.md#innodb_flush_log_at_trx_commit). On a traditional file-based binary log, [sync\_binlog](replication-and-binary-log-system-variables.md#sync_binlog)`=1` is what provides it.
 
