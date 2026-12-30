@@ -31,6 +31,24 @@ node metric list
 
 The above command returns the list of all currently available metrics organized with their exporters.
 
+## Metric Units
+
+The unit of a metric appears in the JMX `units` attribute descriptor and in the `METRIC_UNIT` column of the [`SYSTEM.METRICS`](../../reference/monitoring/system-views.md) view.
+
+| Unit | Meaning |
+| --- | --- |
+| `count` | The number of items or events. |
+| `bytes` | A size in bytes. Larger units are left to the tool that displays the value. |
+| `nanoseconds` | A duration, or a point in time, in nanoseconds. |
+| `microseconds` | A duration, or a point in time, in microseconds. |
+| `milliseconds` | A duration, or a point in time, in milliseconds. |
+| `seconds` | A duration, or a point in time, in seconds. |
+| `percent` | A value in the 0-100 range. |
+| `ratio` | A value in the 0-1 range. |
+| `count_per_second` | The number of items or events per second. |
+
+Flags, identifiers, versions and states have no unit. JMX and `SYSTEM.METRICS` also show no unit for a distribution, because its value is a set of bucket counts; the unit of a distribution applies to its bucket bounds and is listed in [Available Metrics](../../reference/monitoring/metrics-list.md).
+
 ## Enabling Metric Sources
 
 Metric collection might affect the performance of an application. Therefore, by default, all metric sources are disabled.

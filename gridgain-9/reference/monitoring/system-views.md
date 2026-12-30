@@ -263,6 +263,21 @@ Before GridGain 9.2:
 {% endtab %}
 {% endtabs %}
 
+### METRICS
+
+A node system view that lists the current value of every metric on the node, one row per metric. Only [enabled metric sources](../../gridgain9-management/monitoring/configuring-metrics.md#enabling-metric-sources) appear; for the metrics each one provides, see [Metrics List](metrics-list.md).
+
+| Column | Data Type | Description |
+| --- | --- | --- |
+| NODE_NAME | STRING | The name of the node that the metric is collected on. |
+| METRIC_SET_GROUP | STRING | The name of the group the metric source belongs to. The value is `NULL` if the source has no group. |
+| METRIC_SET_NAME | STRING | The name of the metric source, for example `jvm`. |
+| METRIC_SET_DESCRIPTION | STRING | The description of the metric source. |
+| METRIC_NAME | STRING | The name of the metric. |
+| METRIC_DESCRIPTION | STRING | The description of the metric. |
+| METRIC_UNIT | STRING | The unit of the metric value, for example `bytes` or `milliseconds`. The value is `NULL` for a metric that has no unit, and for a composite metric such as a distribution, because its value holds bucket counters rather than values in the unit of the metric. |
+| METRIC_VALUE | STRING | The value of the metric. Values of every type are returned as strings. The value is `NULL` if the metric has no value, or if its value could not be read. |
+
 ### POLICIES
 
 | Column | Data Type | Description |
