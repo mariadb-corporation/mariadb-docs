@@ -98,6 +98,14 @@ Each GridGain cluster exists in one timezone. All `DATE`, `TIME` or `TIMESTAMP` 
 
 For operations performed directly on caches, cluster's timezone is used. If you perform direct cache operations from multiple time zones, make sure you keep track of the timezone users are in.
 
+The cluster timezone is the `sql.timeZone` cluster property. If you do not set it, the cluster takes the default timezone of the node JVM when the cluster is activated for the first time. To change it, use the `--property set` command of the [control script](../../../reference/cli-tool/README.md#cluster-properties).
+
+{% hint style="warning" %}
+Indexes on `TIME` columns depend on the SQL timezone in which they were built. After the cluster SQL timezone changes, these indexes no longer match the data. The same happens when you restore a snapshot taken in a cluster with a different SQL timezone, because the restore copies the index files without rebuilding them. With such indexes, SQL queries can return incorrect results, and an `UPDATE` or `DELETE` statement can fail with a `CorruptedTreeException`, which can stop the cluster nodes.
+
+Rebuild the indexes on every node right after the timezone change or the snapshot restore, before you run SQL queries on the affected tables. Use the [`cache indexes_force_rebuild`](../../../reference/cli-tool/README.md#cache-indexes_force_rebuild) command. The `cache validate_indexes` command does not detect this problem.
+{% endhint %}
+
 <sub>_This page is: Copyright © 2026 MariaDB. All rights reserved._</sub>
 
 {% @marketo/form formId="4316" %}

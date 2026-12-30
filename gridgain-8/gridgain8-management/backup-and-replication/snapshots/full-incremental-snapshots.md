@@ -316,6 +316,7 @@ To make sure your snapshot is restored correctly, follow these guidelines:
   {% endhint %}
 
 - Stop traffic to the cluster during restoration to avoid possible inconsistencies and failed operations. It is also possible that the data you get from the cache when restoring is incomplete.
+- Compare the SQL timezone (the `sql.timeZone` cluster property) of the target cluster with that of the cluster where the snapshot was taken. Restoration copies the index files without rebuilding or validating them, and indexes on `TIME` columns depend on the SQL timezone in which they were built. If the timezones differ, rebuild the indexes of the restored caches on every node with the [`cache indexes_force_rebuild`](../../../reference/cli-tool/README.md#cache-indexes_force_rebuild) command before you run SQL queries on them, and in particular before any `UPDATE` or `DELETE` statement. Otherwise, queries can return incorrect results, and updates can fail with a `CorruptedTreeException` that stops the cluster nodes. See [Working in Multiple Timezones](../../../gridgain8-development/accessing-data/sql/sql-introduction.md#working-in-multiple-timezones).
 
 ### Restoring from Full Snapshot
 

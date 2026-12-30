@@ -947,18 +947,18 @@ control.bat --cache indexes_rebuild_status [--node-id node_id]
 
 ## cache indexes_force_rebuild
 
-You can use the `control.sh|bat` script to manage the process of rebuilding indexes for specified caches or cache groups.
+You can use the `control.sh|bat` script to rebuild all indexes of the specified caches or cache groups on a node.
 
 {% tabs %}
 {% tab title="Linux/Unix" %}
 ```shell
- control.sh --cache indexes_force_rebuild --node-id <nodeId1,...,nodeIdN> --cache-names <cacheName[index1,...indexN],...,cacheName3[index1] --group-names <groupName1,...groupNameN>
+ control.sh --cache indexes_force_rebuild --node-id <nodeId> --cache-names <cacheName1,...,cacheNameN> | --group-names <groupName1,...,groupNameN>
 ```
 {% endtab %}
 
 {% tab title="Windows" %}
 ```shell
- control.bat --cache indexes_force_rebuild --node-id <nodeId1,...,nodeIdN> --cache-names <cacheName[index1,...indexN],...,cacheName3[index1] --group-names <groupName1,...groupNameN>
+ control.bat --cache indexes_force_rebuild --node-id <nodeId> --cache-names <cacheName1,...,cacheNameN> | --group-names <groupName1,...,groupNameN>
 ```
 {% endtab %}
 {% endtabs %}
@@ -967,9 +967,15 @@ The command arguments are as follows:
 
 |Argument|Description|
 |---|---|
-|--node-id|A comma-separated list of nodes to rebuild indexes on. If not specified, rebuild is scheduled on all nodes.|
-|--cache-names|A comma-separated list of cache names, optionally with indexes. If indexes are not specified, all indexes of the cache will be scheduled for the rebuild operation. Can be used in addition to cache group names.|
-|--group-names|A comma-separated list of cache group names. Can be used in addition to cache names.|
+|--node-id|Required. The ID of the node to rebuild indexes on. The command rebuilds indexes on this node only: to rebuild them on the whole cluster, run it once for each node.|
+|--cache-names|A comma-separated list of cache names. All indexes of these caches are rebuilt.|
+|--group-names|A comma-separated list of cache group names. All indexes of the caches in these groups are rebuilt.|
+
+Specify either `--cache-names` or `--group-names`, not both.
+
+Rebuild indexes in the following cases:
+
+- After the cluster SQL timezone (the `sql.timeZone` property) changes, or after you restore a snapshot taken in a cluster with a different SQL timezone. Indexes on `TIME` columns that were built in the old timezone no longer match the data: SQL queries can return incorrect results, and an `UPDATE` or `DELETE` can fail with a `CorruptedTreeException`. Rebuild the indexes on every node before you run SQL queries on the affected tables. [cache validate_indexes](#cache-validate_indexes) does not detect this problem. See [Working in Multiple Timezones](../../gridgain8-development/accessing-data/sql/sql-introduction.md#working-in-multiple-timezones).
 
 ## Tracing Configuration Management
 
