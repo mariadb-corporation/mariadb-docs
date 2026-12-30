@@ -62,8 +62,8 @@ rpl_semi_sync_slave_enabled=ON
 When switching between semisynchronous replication and asynchronous replication on a replica with [replica IO threads](replication-threads.md#threads-on-the-replica) already running, the replica I/O thread will need to be restarted. For example:
 
 ```sql
-STOP SLAVE IO_THREAD;
-START SLAVE IO_THREAD;
+STOP REPLICA IO_THREAD;
+START REPLICA IO_THREAD;
 ```
 
 If this is not done, then the replica IO thread will continue to use the previous setting.
@@ -225,17 +225,17 @@ Don't stop or restart both replication threads on any replica before you have co
 
 1. Configure all servers in the topology with `SET GLOBAL read_only=1`. This prevents the failed primary from accidentally resuming its role.
 2. After the primary fails, let every replica apply all transactions it has received:
-   1. Run `STOP SLAVE IO_THREAD`. Leave the [SQL thread](replication-threads.md#replica-sql-thread) running.
-   2. Run `SHOW SLAVE STATUS` and note the value of `Gtid_IO_Pos`, the position up to which the replica has received transactions.
+   1. Run `STOP REPLICA IO_THREAD`. Leave the [SQL thread](replication-threads.md#replica-sql-thread) running.
+   2. Run `SHOW REPLICA STATUS` and note the value of `Gtid_IO_Pos`, the position up to which the replica has received transactions.
    3. Wait until [@@gtid\_slave\_pos](gtid/gtid-system-variables.md#gtid_slave_pos), the position up to which the replica has applied transactions, reaches that value. If the SQL thread stops with an error, resolve the error before you continue.
 3. Select any replica (hereafter node A) as the candidate for the new primary. Choosing the most up-to-date node will minimize the time required to complete this process.
 4. On another node (hereafter node B), run `SELECT @@gtid_current_pos`.
-5. On node A, run `STOP SLAVE`, then configure it as a replica of node B using `CHANGE MASTER TO`. If the replication threads are running, `CHANGE MASTER TO` fails with error 1198 (`ER_SLAVE_MUST_STOP`).
-6. On node A, run `START SLAVE UNTIL master_gtid_pos='<position>'` with the GTID value retrieved in step 4. Wait until `SHOW SLAVE STATUS` shows that both replication threads have stopped without an error.
+5. On node A, run `STOP REPLICA`, then configure it as a replica of node B using `CHANGE MASTER TO`. If the replication threads are running, `CHANGE MASTER TO` fails with error 1198 (`ER_SLAVE_MUST_STOP`).
+6. On node A, run `START REPLICA UNTIL master_gtid_pos='<position>'` with the GTID value retrieved in step 4. Wait until `SHOW REPLICA STATUS` shows that both replication threads have stopped without an error.
 7. Repeat steps 4–6 for each remaining node in the topology, using node A as the replica in each iteration.
-8. Once all nodes have been processed, node A is guaranteed to be the furthest-progressed node in the topology and is safe to promote as the new primary. On node A, run `STOP SLAVE` and `RESET SLAVE ALL`, so that it no longer replicates from another node.
+8. Once all nodes have been processed, node A is guaranteed to be the furthest-progressed node in the topology and is safe to promote as the new primary. On node A, run `STOP REPLICA` and `RESET REPLICA ALL`, so that it no longer replicates from another node.
 9. On node A, run `SET GLOBAL read_only=0`.
-10. Configure all other nodes as replicas of node A using `STOP SLAVE`, `CHANGE MASTER TO`, and `START SLAVE`.
+10. Configure all other nodes as replicas of node A using `STOP REPLICA`, `CHANGE MASTER TO`, and `START REPLICA`.
 
 ## Relay Log Durability
 
@@ -263,7 +263,7 @@ Leaving [relay\_log\_purge](replication-and-binary-log-system-variables.md#relay
 A replica that connects using [GTIDs](gtid/README.md), with `MASTER_USE_GTID` set to `slave_pos` or `current_pos`, purges its relay logs every time the replication threads start after both were stopped, including after a restart of the replica, regardless of `relay_log_recovery`. Transactions that reached only the replica's relay log therefore do not survive a restart of that replica. If the primary lost them as well, they are gone, and no setting on the replica closes that window. The server-side work on this limitation is tracked in [MDEV-4698](https://jira.mariadb.org/browse/MDEV-4698).
 {% endhint %}
 
-The replica doesn't have to fail for this to happen. Once the primary is gone, stopping and restarting both replication threads on a healthy replica is enough: `STOP SLAVE` followed by `START SLAVE` discards every transaction that the replica has received but not yet applied. During a failover, let each replica apply its relay log first, as described in [Recovery Procedure for Guaranteed Consistency](semisynchronous-replication.md#recovery-procedure-for-guaranteed-consistency).
+The replica doesn't have to fail for this to happen. Once the primary is gone, stopping and restarting both replication threads on a healthy replica is enough: `STOP REPLICA` followed by `START REPLICA` discards every transaction that the replica has received but not yet applied. During a failover, let each replica apply its relay log first, as described in [Recovery Procedure for Guaranteed Consistency](semisynchronous-replication.md#recovery-procedure-for-guaranteed-consistency).
 
 Apart from that, the primary and a replica have to be lost at the same time, which is unlikely, so in practice the exposure is narrow. It is worth stating plainly, though, because GTID-based replication is the recommended configuration, so this is the case most deployments are in. What keeps the exposure small there is the primary's own durability, rather than anything on the replica: a crashed primary that has not lost committed transactions can supply them again once it is back.
 
