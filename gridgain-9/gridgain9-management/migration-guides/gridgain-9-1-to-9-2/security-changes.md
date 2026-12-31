@@ -59,7 +59,7 @@ The stored name depends on how the user was created in 9.1:
 - A user that you created with the SQL, CLI, or REST user management commands is stored in lowercase.
 - A user that you wrote directly into the `users` list of the authentication provider in the cluster configuration is stored as written. A user with `username=Alice` stays `Alice`.
 
-`SHOW USERS` on 9.1 prints all names in uppercase, so it does not show the stored name. On 9.1.29, use one of the following, and read the `username` field of each user:
+`SHOW USERS` on 9.1 prints all names in uppercase, so it does not show the stored name. On 9.1.31, use one of the following, and read the `username` field of each user:
 
 - Run `cluster config show ignite.security.authentication`. If authentication is enabled, first set the CLI credentials with `cli config set ignite.auth.basic.username=<user> ignite.auth.basic.password=<password>`.
 - Call `GET /management/v1/configuration/cluster/ignite.security.authentication`.
@@ -90,12 +90,16 @@ The migration runs once, when the cluster configuration is first loaded on 9.2, 
 
 The migration state is stored in the cluster configuration parameter [`roleNamesMigrationVersion`](../../../reference/configuration/cluster-configuration-parameters.md). Do not change it manually. After the migration, you cannot return to a 9.1 binary without a recovery plan, because the role names and this value have changed. See [Recovery Path](upgrade-procedure.md#recovery-path).
 
-The migration fails with an error if two role names differ only in case (`Legacy role names collide after uppercasing`) or if a role name becomes the name of a built-in role (`Legacy role name conflicts with a built-in role`). GridGain 9.1 cannot run with case-only duplicates itself, so in practice only a role named `gridgain-system-bypass` in the cluster configuration triggers the failure. The cause, with the role name, is in the node log. The CLI and REST show only `Failed to change configuration`. The migration is not saved when it fails:
+The migration fails if the cluster configuration defines a role named `gridgain-system-bypass`, in any case, because this name is reserved for a built-in role. The role management commands reject this name, so such a role can only come from a direct change to the cluster configuration. The node log has the cause: `Legacy role name conflicts with a built-in role: <role>`. The CLI and REST show only `Failed to change configuration`. The migration is not saved when it fails:
 
 - *Full-cluster upgrade.* The node does not start. The 9.2 node has already started the cluster management group and the metastorage when the migration fails, and has written state there. A 9.1 node cannot rejoin on this state and retries with `Some node has already been validated with a different version`. Restore the backup that you took before the upgrade, fix the roles, and run the upgrade again. See [Recovery Path](upgrade-procedure.md#recovery-path).
 - *Rolling upgrade.* `upgrade commit` fails, the cluster stays on 9.1, and the upgrade remains in progress. Cluster configuration changes such as `DROP ROLE`, `GRANT`, and `REVOKE` are rejected while the upgrade is in progress, so you cannot fix the roles in place and commit again. See [Before the Commit](upgrade-procedure.md#before-the-commit).
 
-To avoid a failed migration, check the role names for case-only duplicates before you start the upgrade.
+To avoid a failed migration, run `cluster config show ignite.security.authorization` before you start the upgrade. If the output has a role with this name, remove it. Spell the name exactly as in the output, because the command is case-sensitive:
+
+```bash
+cluster config update ignite.security.authorization.roles.gridgain-system-bypass=null
+```
 
 ### The system Role
 
@@ -146,8 +150,8 @@ Other `roleMapping` rules in 9.2:
 - A new mapping to a role that does not exist with exactly that spelling, for example `Admin`, is rejected with `Role "Admin" cannot be granted through the LDAP role mapping of group "ADMINS", provider "ldap": the role is not present in the authorization configuration`.
 - A stored old mapping does not block other configuration updates.
 - LDAP group names stay case-insensitive: the directory group `Admins` matches the mapping `ADMINS` and `admins`.
-- A directory group with no `roleMapping` entry grants no roles, as in 9.1.29.
-- A mapping to the built-in role `system` is rejected on both 9.1.29 and 9.2, so a directory group cannot grant the super role.
+- A directory group with no `roleMapping` entry grants no roles, as in 9.1.31.
+- A mapping to the built-in role `system` is rejected on both 9.1.31 and 9.2, so a directory group cannot grant the super role.
 
 ## Recovery Commands Require a Recovery Token
 
@@ -165,7 +169,9 @@ Use the 9.2 CLI for a 9.2 node in the `starting` state, because the 9.1 CLI has 
 
 ## Row-Level Security Policies
 
-The migration does not change the role names in row-level security policies. Policies that name roles without quotes, such as `TO READER`, keep working, because the migrated role names are in uppercase. A policy written `TO SYSTEM` applied on 9.1 to users whose `roles` list spelled the super role `SYSTEM`. After the migration, those users hold `system`, so the policy no longer applies to them, and they can see fewer rows. Recreate the policy with `TO "system"`. Depending on your other policies, users can see more or fewer rows than before, so check each policy. See [Row-Level Security](../../../security/row-level-security.md).
+The migration does not change the role names in row-level security policies. Policies that name roles without quotes, such as `TO READER`, keep working, because the migrated role names are in uppercase. A policy written `TO SYSTEM` applied on 9.1 to users whose `roles` list spelled the super role `SYSTEM`. After the migration, those users hold `system`, so the policy no longer applies to them, and they can see fewer rows. Recreate the policy with `TO "system"`. Depending on your other policies, users can see more or fewer rows than before, so check each policy.
+
+Policies that divide `DECIMAL` values, use `AVG`, or cast to `DECIMAL` are also affected by the [decimal changes](sql-changes.md#decimal-division-avg-and-decimal-defaults-changed). See [Row-Level Security](../../../security/row-level-security.md).
 
 ## Index Privileges Are Checked on the Table
 

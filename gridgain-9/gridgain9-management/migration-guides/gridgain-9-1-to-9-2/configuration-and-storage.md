@@ -11,7 +11,7 @@ GridGain 9.2 removes the legacy and deprecated configuration keys, the RocksDB s
 
 GridGain 9.1 accepted many keys under two names: an old name without a unit, such as `delayDuration`, and a new name with a unit, such as `delayDurationMillis`. GridGain 9.2 accepts only the new name. The tables below list each old and new name. 9.2 also removes the keys that 9.1 had deprecated. For how configuration works, see [Cluster and Node Configuration](../../cluster-configuration.md).
 
-A 9.1.29 node converts old key names to the new ones and rewrites its node configuration file each time it starts. A file that a 9.1.29 node has already used may therefore contain only new names. Check the file before you rename anything.
+A 9.1.31 node converts old key names to the new ones and rewrites its node configuration file each time it starts. A file that a 9.1.31 node has already used may therefore contain only new names. Check the file before you rename anything.
 
 A 9.2 node does not start if its node configuration file contains a key that 9.2 does not know. The node reports an error such as `Failed to parse HOCON: '<path>' configuration doesn't have the '<key>' sub-configuration`.
 
@@ -20,12 +20,18 @@ In the node configuration file, only the `ignite.storage.engines.rocksdb` sectio
 In the cluster configuration, 9.2 ignores the removed key `ignite.license.signature`. Use `ignite.license.content` instead.
 
 {% hint style="warning" %}
-The cluster configuration cannot be changed during a rolling upgrade. 9.1.29 converts old key names when it loads the cluster configuration, so `cluster config show` normally lists only the new names. Before you run `upgrade start`, check it and fix any key from the tables that is still there.
+The cluster configuration cannot be changed during a rolling upgrade. 9.1.31 converts old key names when it loads the cluster configuration, so `cluster config show` normally lists only the new names. Before you run `upgrade start`, check it and fix any key from the tables that is still there.
 {% endhint %}
 
 ### Renamed Keys
 
-The values, types, and defaults of the renamed keys do not change.
+The values, types, and defaults of the renamed keys do not change, except for the default of `ignite.replication.idleSafeTimePropagationDurationMillis`. It is `0` instead of `1000`, but only in clusters that you create on 9.2. An upgraded cluster keeps its current value, so no action is needed.
+
+To use the 9.2 default on an upgraded cluster, set the key after the upgrade is complete:
+
+```bash
+cluster config update ignite.replication.idleSafeTimePropagationDurationMillis=0
+```
 
 *Node* keys are in the node configuration file and are changed with `node config`. *Cluster* keys are in the cluster configuration and are changed with `cluster config`.
 
@@ -136,7 +142,7 @@ The RocksDB partition storage engine and the `engine = rocksdb` profile type are
 
 A node ignores an `ignite.storage.engines.rocksdb` section, but it does not start if a storage profile uses `engine = rocksdb`. The error is `Failed to parse HOCON: Polymorphic configuration type is not correct: rocksdb`.
 
-Before you upgrade, move zones and tables from a RocksDB profile to another engine, and remove the profile. Do all of this while the cluster still runs 9.1.29:
+Before you upgrade, move zones and tables from a RocksDB profile to another engine, and remove the profile. Do all of this while the cluster still runs 9.1.31:
 
 1. Create a zone with an `aipersist` or `aimem` storage profile. Use `aipersist` if the data must survive a restart, because `aimem` keeps data in memory only. See [Distribution Zones](../../../reference/sql/distribution-zones.md) and [Persistent Storage](../../../architecture/storage/engines/native-persistent-storage.md).
 2. Create the new tables in that zone, and copy the data, for example with `INSERT INTO ... SELECT`.
@@ -149,12 +155,12 @@ Before you upgrade, move zones and tables from a RocksDB profile to another engi
 
 5. Remove the RocksDB profile from the node configuration files, after step 4. A node that starts without the profile stops with `Table uses an unknown storage profile or engine` if a table on it still exists, or if a dropped table is not cleaned up yet (see step 4). How you remove the profile depends on how you prepare the files for 9.2:
 
-   - *Reuse the 9.1.29 files.* On each node, stop the node, delete the profile from `ignite.storage.profiles`, and start the node on 9.1.29. Stop the node before you edit the file, because a running node rewrites the file from memory on the next configuration update. If the node stops with the error above, put the profile back, start the node, wait a few more minutes, and repeat.
-   - *Create new files for 9.2.* Leave the 9.1.29 files unchanged, and write the new files without the profile. If you start from a copy of a 9.1.29 file, delete the profile from the copy.
+   - *Reuse the 9.1.31 files.* On each node, stop the node, delete the profile from `ignite.storage.profiles`, and start the node on 9.1.31. Stop the node before you edit the file, because a running node rewrites the file from memory on the next configuration update. If the node stops with the error above, put the profile back, start the node, wait a few more minutes, and repeat.
+   - *Create new files for 9.2.* Leave the 9.1.31 files unchanged, and write the new files without the profile. If you start from a copy of a 9.1.31 file, delete the profile from the copy.
 
 6. Check that the profile is gone:
 
-   - If you reuse your 9.1.29 files, run the following command against every node after the restart. The output lists only the profiles of the remaining engines, for example `engine=aipersist`. If the RocksDB profile is listed, contact MariaDB [support](https://mariadb.com/support/).
+   - If you reuse your 9.1.31 files, run the following command against every node after the restart. The output lists only the profiles of the remaining engines, for example `engine=aipersist`. If the RocksDB profile is listed, contact MariaDB [support](https://mariadb.com/support/).
 
      ```bash
      node config show ignite.storage.profiles
@@ -182,8 +188,9 @@ The `RANDOM_LRU` and `SEGMENTED_LRU` page replacement policies are removed. The 
 
 - The metric source `storage.aipersist.<profile>` is now `storage.aipersist.profiles.<profile>`. The metrics in the source keep their names.
 - The metric `PageAcquireTime` is removed.
+- The metric source `partition.statistics.table.<tableId>.partition.<partitionId>` is removed, with its metrics `modificationCount`, `nextMilestone`, and `lastMilestoneTimestamp`. The source was disabled by default in 9.1, so this affects you only if you enabled it. 9.2 does not replace it with another metric source.
 
-The engine-level sources `storage.aipersist`, `storage.aipersist.checkpoint`, and `storage.aipersist.io` keep their names. Update every dashboard, alert, exporter filter, and `metric source enable` or `disable` command that uses the old source name, and remove `PageAcquireTime`.
+The engine-level sources `storage.aipersist`, `storage.aipersist.checkpoint`, and `storage.aipersist.io` keep their names. Update every dashboard, alert, exporter filter, and `metric source enable` or `disable` command that uses the old source name, and remove `PageAcquireTime` and the partition statistics metrics.
 
 For the list of metrics, see [Metrics List](../../../reference/monitoring/metrics-list.md#storage.aipersist.profiles.-profile). For how to enable metric sources, see [Configuring Metrics](../../monitoring/configuring-metrics.md).
 
