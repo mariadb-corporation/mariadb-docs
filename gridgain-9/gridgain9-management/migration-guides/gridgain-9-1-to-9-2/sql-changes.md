@@ -162,11 +162,12 @@ For more information, see [Data Types](../../../reference/sql/data-types.md).
 
 `DECIMAL` without precision and scale is now `DECIMAL(18, 0)`, not `DECIMAL(32767, 0)`. This applies to `CAST(x AS DECIMAL)` and to new columns. `CAST(x AS DECIMAL)` fails with `Numeric field overflow` for a value of `10^18` or more, including `BIGINT` values in that range. Columns that you created as `DECIMAL` in 9.1 keep `DECIMAL(32767, 0)`, and `ALTER COLUMN ... SET DATA TYPE DECIMAL` fails for them: use `DECIMAL(32767, 0)`.
 
-The precision and scale in the result set metadata change for these expressions.
+The precision and scale in the result set metadata change for these expressions. A client that caches prepared statements gets the new metadata only after it prepares the statement again.
 
 Check the following:
 
-- Queries that divide `DECIMAL` values or use `AVG`, if you compare the results with stored values or need more digits. Cast the result to the type you need, or increase `ignite.sql.planner.decimalScaleIncrement` (default `4`). A larger value gives more digits, but it does not restore the 9.1 types. `16` gives the 9.1 `AVG` type for integer arguments, and `20` or more gives at least as many digits as 9.1 for divisors up to `BIGINT`. A node reads the value when it starts, so restart the nodes after you change it.
+- Comparisons with `DECIMAL` without precision, in queries and in policy expressions. `'1.5'::DECIMAL` has the scale `0`, as before, so the cast still drops the fraction. In 9.1, the other side of the comparison was converted to `DECIMAL(32767, 0)` as well and lost its fraction too, and in 9.2 it keeps it. For a column `val DECIMAL(16, 15)`, the condition `val = '1.000000000000001'::DECIMAL` matched every row whose integer part was `1`, such as `1.3`, and now matches only `1.000000000000000`. Such a query can return rows that it did not return before, and lose rows that it returned. Write the precision and scale in the cast: `'1.000000000000001'::DECIMAL(16, 15)`.
+- Queries that divide `DECIMAL` values or use `AVG`, if you compare the results with stored values or need more digits. Cast the result to the type you need, or increase `ignite.sql.planner.decimalScaleIncrement` (default `4`). A larger value gives more digits, but it does not restore the 9.1 types. `16` gives the 9.1 `AVG` type for integer arguments, and `20` or more gives at least as many digits as 9.1 for divisors up to `BIGINT`. The valid range is `0` to `38`. A node reads the value when it starts, so restart every node after you change it. Until all nodes have restarted, they can return different results for the same query and for row-level security policies.
 - `CAST(x AS DECIMAL)` and `DECIMAL` columns that hold values of more than 18 integer digits. Specify the precision.
 - [Row-level security](../../../security/row-level-security.md#decimal-values-in-policy-expressions) policies that divide `DECIMAL` values, use `AVG`, or cast to `DECIMAL`.
 

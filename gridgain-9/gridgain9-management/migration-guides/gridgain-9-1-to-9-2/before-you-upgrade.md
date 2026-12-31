@@ -104,6 +104,7 @@ The tables list each change, when it applies to you, and the effort it needs. If
 | Storage profile metrics renamed, `PageAcquireTime` and the partition statistics metrics removed | Dashboards or alerts use `storage.aipersist.<profile>`, `PageAcquireTime`, or `partition.statistics.*` | Mechanical | [Metric Changes](configuration-and-storage.md#metric-changes) |
 | SQL does not work across versions | You use a rolling upgrade | Planning | [The Query Protocol Changed](sql-changes.md#the-query-protocol-changed) |
 | System view columns removed | Dashboards, scripts, or monitoring queries read system views | Code | [System View Columns Removed](sql-changes.md#system-view-columns-removed) |
+| Decimal result types | You set `decimalScaleIncrement` to keep more digits after the decimal point, which needs a restart of every node | Config-only | [Decimal Division, AVG, and DECIMAL Defaults Changed](sql-changes.md#decimal-division-avg-and-decimal-defaults-changed) |
 | User names are case-sensitive | Your scripts or tooling create users, run `GRANT`, or log in | Code | [User and Role Names Are Case-Sensitive](security-changes.md#user-and-role-names-are-case-sensitive) |
 | Role names are migrated to uppercase | You use roles | Planning | [Role Names Are Migrated to Uppercase](security-changes.md#role-names-are-migrated-to-uppercase) |
 | LDAP role mappings | You map LDAP groups to roles | Config-only | [LDAP Role Mappings](security-changes.md#ldap-role-mappings) |

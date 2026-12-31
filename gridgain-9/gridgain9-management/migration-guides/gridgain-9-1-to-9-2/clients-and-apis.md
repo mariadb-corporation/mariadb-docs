@@ -1,11 +1,11 @@
 ---
 description: >-
-  Client and API changes in the GridGain 9.1 to 9.2 upgrade: Java 21, removed PartitionManager and RecordSupportInternal, the data center replication REST API, C++ and .NET column names, and masked secrets in the change data capture REST API and CLI.
+  Client and API changes in the GridGain 9.1 to 9.2 upgrade: Java 21, removed Java APIs, data center replication REST fields, C++ and .NET column names, decimal columns and AVG, and masked CDC secrets.
 ---
 
 # Client and API Changes
 
-GridGain 9.2 requires Java 21 for the Java client and the libraries that embed it, removes the `PartitionManager` API and the `RecordSupportInternal` class, renames fields in the data center replication REST API, reads C++ and .NET column names as SQL identifiers, and masks secrets in the change data capture (CDC) REST API and CLI.
+GridGain 9.2 requires Java 21 for the Java client and the libraries that embed it, removes the `PartitionManager` API and the `RecordSupportInternal` class, renames fields in the data center replication REST API, reads C++ and .NET column names as SQL identifiers, changes the type of the `DECIMAL` columns that clients create, and masks secrets in the change data capture (CDC) REST API and CLI.
 
 ## Client Libraries Need Java 21
 
@@ -69,6 +69,13 @@ A name that does not match a column fails. A write fails with `Tuple doesn't mat
 - *.NET.* An unquoted name for a case-sensitive column, such as `mixedCase` for the column `"mixedCase"`. Use `"mixedCase"` instead.
 
 Check the names in your code. Use unquoted names for columns that you created without quotes, and quoted names with the exact case for columns that you created with quotes.
+
+## Decimal Columns and AVG in Clients
+
+This section applies if your code creates `DECIMAL` columns without a precision, or reads the result of `AVG` or of a division. For the rules, see [Decimal Division, AVG, and DECIMAL Defaults Changed](sql-changes.md#decimal-division-avg-and-decimal-defaults-changed).
+
+- A column that you create with the Java catalog API from `ColumnType.DECIMAL`, or from a `BigDecimal` field without a precision, is `DECIMAL(18, 0)` in 9.2, where 9.1 gave `DECIMAL(32767, 0)`. A value with 19 or more integer digits no longer fits. The DDL that the migration tools generate for such fields has the same default. Set the precision and scale for these columns.
+- The .NET LINQ provider translates `Average()` into `AVG`, so `Average()` over integer and decimal values returns fewer digits after the decimal point.
 
 ## Change Data Capture REST API and CLI
 
