@@ -11,7 +11,7 @@ Data in GridGain is stored as key-value pairs, with both the key and value repre
 
 Every time you add or removes columns in SQL tables, a new schema is generated. Objects in the cache are stored in binary object format, and every entry is matched to a schema. Schemas belongs to the cluster, not to a particular table.
 
-Some old entries may not have a schema (for example, if it was deleted), in which case all new fields will return a NULL value. After any modification to these entries (for example, updating the fields or reinserting), the old entry will be moved to the new schema.
+Entries written before a field was added keep their old schema, and the new field returns a `NULL` value for them. After any modification to these entries (for example, updating the fields or reinserting), the old entry will be moved to the new schema. If the schema of an entry was removed from the cluster, the entry cannot be read until you [restore the removed metadata](../../../tuning-and-troubleshooting/troubleshooting.md#restore-removed-binary-metadata).
 
 GridGain uses two schemas for data storage: binary object schema that is based on java class fields and [SQL table schema](../sql/schemas.md) that is based on the table columns. The SQL schema maps to the Binary Object schema by creating field mappings. For example, SQL field A is mapped to a Binary Object field A. While the names of SQL and Binary Object fields are usually the same, they do not have to be.
 
@@ -161,14 +161,33 @@ DROP TABLE T
 
 #### Drop Existing Table and Recreate It
 
-Drop the existing table with its data, and cleanup the metadata. Then,
+Drop the existing table with its data and create it again with the new column type. Then,
 restore the data from a different source.
 
 ```sql
 DROP TABLE T
-control.sh --meta remove --typeName T
 CREATE TABLE T (...)
 ```
+
+By default, the binary type name depends on the names and types of the columns, so the new table uses a new binary type. The metadata of the old type stays in the cluster, but it does not affect the new table.
+
+The `VALUE_TYPE` and `KEY_TYPE` parameters of the `CREATE TABLE` statement replace the generated type names with your own. If the table was created with `VALUE_TYPE=MyValueType` and you use the same name again, the cluster still has the old column types for `MyValueType`, and writing the new type fails. In this case, remove the metadata of the type after you drop the table. If you changed a primary key column, remove the type set with `KEY_TYPE`:
+
+```sql
+DROP TABLE T
+```
+
+```bash
+control.sh --meta remove --typeName MyValueType
+```
+
+```sql
+CREATE TABLE T (...) WITH "VALUE_TYPE=MyValueType"
+```
+
+{% hint style="warning" %}
+Removing the metadata affects every cache that uses the type, including caches whose type names differ only in case. Rows of this type that are still stored in other caches become unreadable. If you removed the wrong type, see [Restore Removed Binary Metadata](../../../tuning-and-troubleshooting/troubleshooting.md#restore-removed-binary-metadata).
+{% endhint %}
 
 ### Renaming a Table
 
