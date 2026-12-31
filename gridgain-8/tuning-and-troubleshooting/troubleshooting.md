@@ -40,7 +40,16 @@ object’s field. For instance, let’s say you have object `A` with field `A.ra
 You can use the `meta` command to remove the binary metadata of the type from the cluster. If you are not sure which type to remove, use the `list` subcommand to list all types. Specify the type by ID or by name, and use `--out` to set the file that stores the removed metadata. Before you write objects of the type again, restart the server and client nodes that used its Java class. A running node does not register the type again, and the rows it writes cannot be read.
 
 {% hint style="warning" %}
-Removing the metadata of a type makes its stored rows unreadable. Operations that read these rows fail. This affects every cache that uses the type, including caches whose type names differ only in case. If you removed the wrong type, see [Restore Removed Binary Metadata](#restore-removed-binary-metadata).
+Removing the metadata of a type makes its stored rows unreadable. This affects every cache that uses the type, including caches whose type names differ only in case. If you removed the wrong type, see [Restore Removed Binary Metadata](#restore-removed-binary-metadata).
+
+Operations that read these rows fail with one of the following errors, depending on the GridGain version:
+
+- If the type has no metadata:
+  - `BinaryObjectException: Cannot read an object: the binary metadata of its type is missing. Restore it with 'control.sh --meta update --in <file saved by --meta remove>' [typeId=..., schemaId=...]`
+  - `BinaryObjectException: Cannot find metadata for object with compact footer: [typeId=..., schemaId=...]`
+- If the type was used after the removal, and its new metadata does not have the schema of the row:
+  - `BinaryObjectException: Cannot read an object of type '...': the type's binary metadata has no schema for it. Restore it with 'control.sh --meta update --in <file saved by --meta remove>' [typeId=..., missingSchemaId=..., existingSchemaIds=[...]]`
+  - `BinaryObjectException: Cannot find schema for object with compact footer [typeName=..., typeId=..., missingSchemaId=..., existingSchemaIds=[...]]`
 {% endhint %}
 
 {% tabs %}
@@ -95,7 +104,7 @@ As a temporary workaround, you can set the `IGNITE_BINARY_METADATA_MERGE_BY_FIEL
 
 ## Restore Removed Binary Metadata
 
-The `--meta remove` command saves the removed metadata to the file set with `--out`, or to `<typeId>.bin` by default. To make the stored rows readable again, pass this file to the `--meta update` command:
+The `--meta remove` command saves the removed metadata to the file set with `--out`, or to `<typeId>.bin` by default. To make the stored rows readable again, pass this file to the [`--meta update`](../reference/cli-tool/README.md#meta-update) command:
 
 {% tabs %}
 {% tab title="Unix" %}
@@ -111,7 +120,7 @@ control.bat --meta update --in <fileName>
 {% endtab %}
 {% endtabs %}
 
-The command merges the file with the current metadata of the type. Rows written before the removal and rows written after it are both readable.
+The command merges the file with the current metadata of the type. Rows written before and after the removal are both readable.
 
 If you do not have this file, use the `<typeId>.bin` file from a backup of the binary metadata folder of any node (`<work dir>/db/binary_meta/<node folder>` by default).
 
