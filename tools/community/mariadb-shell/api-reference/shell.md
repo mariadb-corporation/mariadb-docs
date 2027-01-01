@@ -188,7 +188,7 @@ where:
 * `prefix` - prefix (possibly empty) that is being auto-completed
 * `qualifier` - optional, one or two unquoted identifiers which were typed so far
 * `references` - optional, references detected in the statement
-* `labels` - optional, labels in labelled blocks
+* `labels` - optional, labels in labeled blocks
 * `keywords` - optional, candidate keywords
 * `functions` - optional, candidate MySQL library (runtime) functions whose names are also keywords
 * `candidates` - optional, candidate DB object types
@@ -221,7 +221,7 @@ The `candidates` list contains one or more of the following values:
 * `"charsets"` - character sets
 * `"collations"` - collations
 * `"plugins"` - plugins
-* `"labels"` - labels in labelled blocks
+* `"labels"` - labels in labeled blocks
 
 ## connect()
 
@@ -716,7 +716,7 @@ In the case of password type prompts, the data entered by the user will not be d
 
 ### Confirm Prompts
 
-The default behaviour of these prompts if to allow the user answering Yes/No questions, however, the default '&Yes' and '&No' options can be overridden through the 'yes' and 'no' options.
+The default behavior of these prompts is to allow the user answering Yes/No questions, however, the default '&Yes' and '&No' options can be overridden through the 'yes' and 'no' options.
 
 An additional option can be added to the prompt by defining the 'alt' option.
 

@@ -240,7 +240,7 @@ updateIfAvailable:
 
 ![Railroad diagram of updateIfAvailable](../../../.gitbook/assets/mariadb-rest-service/sql/updateIfAvailable.svg)
 
-The current version of the metadata schema is 5.0.0, the first release of `mariadb_rest_service`, which stores all ids as MariaDB `UUID` values. Without `UPDATE IF AVAILABLE`, `CONFIGURE REST METADATA` leaves an older schema as it is and reports that it needs to be updated, and the other REST statements refuse to work on it.
+The current version of the metadata schema is 5.0.1. The first release of `mariadb_rest_service`, 5.0.0, stores all ids as MariaDB `UUID` values; 5.0.1 makes the cleanup of the REST daemon status safe from the status variable names a daemon reports. Without `UPDATE IF AVAILABLE`, `CONFIGURE REST METADATA` leaves an older schema as it is and reports that it needs to be updated, and the other REST statements refuse to work on it.
 
 The schema is deployed with the MariaDB Schema Management (`msm`) plugin when it is loaded, and with the same procedure built into MariaDB Shell otherwise. The prefix and the postfix of the schema name are passed to the deployment as the `schema_prefix` and `schema_postfix` substitutions of the schema project. Before an update, the schema is dumped to the `plugin_data/msm_plugin/backups` folder of the MariaDB Shell user configuration, in a folder named after the schema, and loaded back if the update fails. The steps are logged to `plugin_data/msm_plugin/msm_schema_update_log.txt`.
 

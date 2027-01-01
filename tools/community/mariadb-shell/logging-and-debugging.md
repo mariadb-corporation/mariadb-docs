@@ -125,7 +125,7 @@ The two pattern options hold colon-separated lists of glob patterns, matched aga
 | Option | Default | Purpose |
 | --- | --- | --- |
 | `logSql.ignorePattern` | `*SELECT*:*SHOW*` | Keeps read-only statements out of the log with `--log-sql=on`. |
-| `logSql.ignorePatternUnsafe` | `*IDENTIFIED*:*PASSWORD*` | Keeps statements that can contain passwords out of the log with `on` and `all`. |
+| `logSql.ignorePatternUnsafe` | `*IDENTIFIED*:*PASSWORD*:*SECRET*` | Keeps statements that can contain passwords or secrets out of the log with `on` and `all`. |
 
 For example, the following command logs every statement except those that can contain passwords:
 
@@ -165,7 +165,7 @@ SYSTEM_USER=dev MYSQL_USER=root CONNECTION_ID=71 DB_SERVER=localhost DB=shop QUE
 
 A field without a value shows `--`. Entries are cut at 1024 characters.
 
-The same filter as for the command history applies: statements that match a pattern in the `history.sql.ignorePattern` option are not sent to the system log. The default pattern, `*IDENTIFIED*:*PASSWORD*`, keeps statements that can contain passwords out of the system log. You can also set the patterns with `--histignore`.
+The same filter as for the command history applies: statements that match a pattern in the `history.sql.ignorePattern` option are not sent to the system log. The default pattern, `*IDENTIFIED*:*PASSWORD*:*SECRET*`, keeps statements that can contain passwords or secrets out of the system log. You can also set the patterns with `--histignore`.
 
 To enable system logging permanently, persist the `history.sql.syslog` option:
 

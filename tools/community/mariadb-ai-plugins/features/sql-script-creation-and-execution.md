@@ -28,7 +28,7 @@ This page describes the three steps of this workflow: creating the script, runni
 
 | Skills | Tools |
 | --- | --- |
-| `mariadb-schema-create-script`, plus the SQL statement skills it refers to, such as `mariadb-create-database`, `mariadb-create-table`, `mariadb-create-index`, and `mariadb-create-view` | `sandbox.deploy`, `db.list_connections`, `db.connect`, `db.execute_sql_script`, `db.list_schemas`, `db.list_objects`, `db.get_object_details`, `db.execute_sql`, `db.close` |
+| `mariadb-schema-create-script`, plus the SQL statement skills it refers to, such as `mariadb-create-database`, `mariadb-create-table`, `mariadb-create-index`, and `mariadb-create-view` | `sandbox.run_action`, `db.list_connections`, `db.connect`, `db.execute_sql_script`, `db.list_schemas`, `db.list_objects`, `db.get_object_details`, `db.execute_sql`, `db.close` |
 
 ## Create the Script
 
@@ -66,7 +66,7 @@ notes_app.sql against it.
 
 The agent completes this request with the following tool calls:
 
-1. `sandbox.deploy` deploys and starts a MariaDB Server instance on port 3310, and registers the connection `root@127.0.0.1:3310` with the MCP server.
+1. `sandbox.run_action` with the action `deploy` deploys and starts a MariaDB Server instance on port 3310, and registers the connection `root@127.0.0.1:3310` with the MCP server.
 2. `db.connect` opens this connection and returns a connection ID.
 3. `db.execute_sql_script` reads `notes_app.sql` from the working folder and runs its statements in order on the connection.
 
@@ -99,7 +99,7 @@ When you no longer need the sandbox, ask the agent to remove it:
 Close the connection, then stop and delete the sandbox on port 3310.
 ```
 
-The agent calls `db.close`, `sandbox.stop`, and `sandbox.delete`, in this order. A sandbox can't be deleted while it's running.
+The agent calls `db.close`, and then `sandbox.run_action` with the action `stop` and with the action `delete`, in this order. A sandbox can't be deleted while it's running.
 
 ## The Complete Workflow in One Request
 

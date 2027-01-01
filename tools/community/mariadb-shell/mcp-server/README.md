@@ -63,8 +63,10 @@ The server's tools are organized in function groups. By default, the server prov
 | `migrator` | Plan and run a migration from MySQL to MariaDB. Only available on Linux and macOS, after you install the [migration tooling](migration-tooling.md) with `mcp setup`. |
 | `util` | Dump, load, copy, export, and import data as [background tasks](dump-and-load-tools.md) that a client follows and can cancel. |
 | `restd` | Set up, start, stop, and delete [MariaDB REST Daemons](rest-daemon-tools.md) for sandbox instances and other servers. |
+| `sql` | Check, outline, and format SQL with the MariaDB SQL language server, `mariadb-lsp`. Only available where that program is installed. |
+| `dba` | [Design, deploy, and operate MariaDB topologies](deployment-tools.md) on containers, Proxmox VE, and cloud vendors, and manage vendor objects. |
 
-A [multi-tenant](multi-tenant-mode.md) server provides only the `db` group. The `msm` and `rest` tools work on files on the developer's own machine, and the `util` and `restd` tools run long jobs and local processes on the server's machine, so they are not available on a server that several users reach remotely.
+A [multi-tenant](multi-tenant-mode.md) server provides only the `db` and `msm` groups, and the `msm` tools work only in the directories that each user is allowed. The `rest` and `sql` tools work on files on the developer's own machine, the `util` and `restd` tools run long jobs and local processes on the server's machine, and the `dba` tools use the server's own vendor API keys, so they are not available on a server that several users reach remotely.
 
 ## The mcp Global Object
 
@@ -105,6 +107,10 @@ To show the built-in help, run `\? mcp` in Python mode, or `mariadb-shell -- mcp
 
 {% content-ref url="rest-daemon-tools.md" %}
 [rest-daemon-tools.md](rest-daemon-tools.md)
+{% endcontent-ref %}
+
+{% content-ref url="deployment-tools.md" %}
+[deployment-tools.md](deployment-tools.md)
 {% endcontent-ref %}
 
 {% content-ref url="connecting-mcp-clients.md" %}

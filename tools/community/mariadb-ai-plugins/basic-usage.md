@@ -87,7 +87,7 @@ notes_app.sql. Then spin up a sandbox instance on port 3310, connect to it,
 and run the script. Finally, list the tables you created.
 ```
 
-To complete the request, the agent calls `sandbox.deploy`, then `db.connect` with the connection that the sandbox registered, then `db.execute_sql_script` with the file, and finally `db.list_objects`. The directory that contains `notes_app.sql` must be on the [allowed-paths list](configuring-the-mcp-server/README.md#allowed-paths).
+To complete the request, the agent calls `sandbox.run_action` with the action `deploy`, then `db.connect` with the connection that the sandbox registered, then `db.execute_sql_script` with the file, and finally `db.list_objects`. The directory that contains `notes_app.sql` must be on the [allowed-paths list](configuring-the-mcp-server/README.md#allowed-paths).
 
 ## Using MariaDB Shell Yourself
 

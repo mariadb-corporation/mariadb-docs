@@ -24,6 +24,8 @@ Completion is available in interactive sessions only. It works in both modes and
 | SQL, in SQL mode | SQL keywords and built-in functions, plus database object names from the name cache. |
 | Python, in Python mode | Global objects such as `util`, `shell`, `session`, and `sandbox`, their methods and properties, and Python names in scope. |
 
+The path of `\source` completes as the command reads it: a path with spaces is inserted in double quotes, closed after a file name and left open after a directory, and a path you start with a quote completes as well.
+
 ## SQL Mode
 
 SQL completion is context-aware: the shell parses the statement up to the cursor and offers only what fits at that position. After `FROM`, it offers schema, table, and view names. In a select list, it offers the columns of the tables named in the statement. After `CALL`, it offers stored procedures. Keywords complete in uppercase, whatever case you type.

@@ -22,23 +22,19 @@ The `util.*` tools are available in MariaDB Shell 26.10.2 and later.
 
 | Tool | Description |
 | --- | --- |
-| `util.dump_instance` | Dumps the whole server to a directory or a single file. |
-| `util.dump_schemas` | Dumps schemas to a directory or a single file. |
-| `util.dump_tables` | Dumps tables and views of a schema to a directory or a single file. |
+| `util.dump` | Dumps the whole server, schemas, or tables to a directory or a single file. |
 | `util.export_table` | Exports the rows of a table to a file. |
 | `util.load_dump` | Loads a dump into a server. |
 | `util.inspect_dump` | Reports what a dump holds, without loading it. |
 | `util.import_table` | Imports files into a table. |
-| `util.copy_instance` | Copies the whole server to another server. |
-| `util.copy_schemas` | Copies schemas to another server. |
-| `util.copy_tables` | Copies tables of a schema to another server. |
+| `util.copy` | Copies the whole server, schemas, or tables to another server. |
 | `task.get` | Returns the state of a task. |
 | `task.list` | Lists the tasks of the client. |
 | `task.cancel` | Stops a running task. |
 
 The `util.*` tools are offered only together with the `db.*` group, because every utility works on a connection from `db.connect`. A server in multi-tenant mode never offers them. The `task.*` tools are offered whenever the server offers a tool that starts tasks.
 
-The agent uses these tools instead of running `mariadb-dump` or piping its output into another client. The plugins' CLI guard blocks a `mariadb-dump` command that is piped into a client, and names the `util.copy_*` tools instead.
+The agent uses these tools instead of running `mariadb-dump` or piping its output into another client. The plugins' CLI guard blocks a `mariadb-dump` command that is piped into a client, and names `util.copy` instead.
 
 ## Background Tasks
 
@@ -64,7 +60,7 @@ The tools set the following options themselves and refuse them in `options`:
 * `session`
 * `progressCallback`
 * `showProgress`
-* `outputUrl`, for `util.dump_schemas` and `util.dump_tables` only. Use the `output_url` argument.
+* `outputUrl`, for `util.dump` with the scope `schemas` or `tables` only. Use the `output_url` argument.
 * `waitDumpTimeout`, for `util.load_dump` of a `.mariadb.dump.zip` file only.
 
 A load of a `.mariadb.dump.zip` file also refuses an empty `progressFile`, and a `progressFile` that isn't a local file.
@@ -73,48 +69,25 @@ A local path in `output_url`, `url`, or `urls`, and in the `progressFile`, `ociC
 
 ## Dumps in a Single File
 
-When `output_url` ends in `.mariadb.dump.zip`, a dump tool writes the dump as a single ZIP file. `util.load_dump` and `util.inspect_dump` take such a file as well as a dump directory.
+When `output_url` ends in `.mariadb.dump.zip`, `util.dump` writes the dump as a single ZIP file. `util.load_dump` and `util.inspect_dump` take such a file as well as a dump directory.
 
 A dump to a ZIP file first runs into a directory next to the file, named like the file with `.tmp` in place of `.zip`, and then packs that directory into the file. The directory is removed whether or not the dump succeeds, so a dump to a ZIP file can't be resumed. The file must not exist, and its directory must exist. A directory or `.part` file that is left over from a dump that didn't finish makes the tool refuse the dump until you remove it. A dry run dumps nothing and writes no file.
 
 A load of a ZIP file extracts it into a directory next to the file, named like the file with `.extracted` in place of `.zip`, while the load runs. The extraction keeps at most `extraction_budget_mb` of data on disk that is extracted but not yet loaded, and empties each data file once it is loaded, so the load needs disk space for the file and that budget rather than twice the dump. The directory is removed once the load completes. If the load fails, the directory is kept, and a load of the same file resumes there. The load always uses a progress file, which is the `progressFile` option or a file in that directory. MariaDB Shell refuses a progress file that was written for another server, so a directory with loaded data files emptied can't be loaded into another server.
 
-## util.dump_instance
+## util.dump
 
-Dumps the whole server to a directory or a single file.
+Dumps the whole server, schemas, or tables to a directory or a single file.
 
 | Argument | Description |
 | --- | --- |
 | `connection_id` | A connection ID returned by `db.connect`, for the server to dump. |
+| `scope` | `instance` for the whole server with its accounts, `schemas`, which requires `schemas`, or `tables`, which requires `schema` and `tables`. An argument that the scope doesn't take is refused by name. |
 | `output_url` | The directory to write the dump to, which must not exist or must be empty. Or a file ending in `.mariadb.dump.zip`, which must not exist, to write the dump as a single ZIP file. See [Dumps in a Single File](#dumps-in-a-single-file). |
-| `options` | Optional. The options of the utility, such as `{"threads": 8, "users": false, "excludeSchemas": ["test"]}`. |
-
-When the task completes, its `result` holds `output_url`. For a ZIP file, it also holds the number of `files` packed and their size in `bytes`.
-
-## util.dump_schemas
-
-Dumps schemas to a directory or a single file.
-
-| Argument | Description |
-| --- | --- |
-| `connection_id` | A connection ID returned by `db.connect`. |
-| `schemas` | The names of the schemas to dump. |
-| `output_url` | The directory to write the dump to, which must not exist or must be empty. Or a file ending in `.mariadb.dump.zip`, which must not exist, to write the dump as a single ZIP file. See [Dumps in a Single File](#dumps-in-a-single-file). |
-| `options` | Optional. The options of the utility, such as `{"threads": 8, "ddlOnly": true}`. |
-
-When the task completes, its `result` holds `output_url`. For a ZIP file, it also holds the number of `files` packed and their size in `bytes`.
-
-## util.dump_tables
-
-Dumps tables and views of a schema to a directory or a single file.
-
-| Argument | Description |
-| --- | --- |
-| `connection_id` | A connection ID returned by `db.connect`. |
-| `schema` | The schema that the tables are in. |
-| `tables` | The names of the tables and views to dump. To dump all of them, pass an empty list and `{"all": true}` in `options`. |
-| `output_url` | The directory to write the dump to, which must not exist or must be empty. Or a file ending in `.mariadb.dump.zip`, which must not exist, to write the dump as a single ZIP file. See [Dumps in a Single File](#dumps-in-a-single-file). |
-| `options` | Optional. The options of the utility, such as `{"where": {"shop.orders": "id > 1000"}}`. |
+| `schemas` | For the scope `schemas`. The names of the schemas to dump. |
+| `schema` | For the scope `tables`. The schema that the tables are in. |
+| `tables` | For the scope `tables`. The names of the tables and views to dump. To dump all of them, pass an empty list and `{"all": true}` in `options`. |
+| `options` | Optional. The options of the utility, such as `{"threads": 8, "ddlOnly": true}`. For `instance` also `{"users": false, "excludeSchemas": ["test"]}`, and for `tables` `{"where": {"shop.orders": "id > 1000"}}`. |
 
 When the task completes, its `result` holds `output_url`. For a ZIP file, it also holds the number of `files` packed and their size in `bytes`.
 
@@ -133,12 +106,12 @@ When the task completes, its `result` holds `output_url`.
 
 ## util.load_dump
 
-Loads a dump into a server. The server must have `local_infile` enabled. The tool loads only dumps that the `util.dump_*` tools made. For CSV, TSV, JSON, and other data files, use `util.import_table`.
+Loads a dump into a server. The server must have `local_infile` enabled. The tool loads only dumps that `util.dump` made. For CSV, TSV, JSON, and other data files, use `util.import_table`.
 
 | Argument | Description |
 | --- | --- |
 | `connection_id` | A connection ID returned by `db.connect`, for the server to load into. |
-| `url` | The directory of a dump made with `util.dump_instance`, `util.dump_schemas`, or `util.dump_tables`, or its `.mariadb.dump.zip` file. |
+| `url` | The directory of a dump made with `util.dump`, or its `.mariadb.dump.zip` file. |
 | `options` | Optional. The options of the utility, such as `{"schema": "copy_of_shop", "loadUsers": false, "dropExistingObjects": true}`. |
 | `extraction_budget_mb` | Optional, and for a `.mariadb.dump.zip` file only. The maximum number of megabytes of data that is extracted and not yet loaded at the same time. Default: `1024`, or more for large data files. |
 
@@ -169,42 +142,19 @@ Imports files into a table. The table must exist, and the server must have `loca
 
 When the task completes, its `result` holds `urls`, as a list.
 
-## util.copy_instance
+## util.copy
 
-Copies the whole server to another server. The copy dumps from the source and loads into the target at the same time, and writes no files. The target must have `local_infile` enabled.
+Copies the whole server, schemas, or tables to another server. The copy dumps from the source and loads into the target at the same time, and writes no files. The target must have `local_infile` enabled.
 
 | Argument | Description |
 | --- | --- |
 | `connection_id` | A connection ID returned by `db.connect`, for the source server. |
 | `target_connection_id` | A connection ID returned by `db.connect`, for the target server. It must be a different server. |
-| `options` | Optional. The options of the utility, such as `{"users": false, "threads": 8}`. |
-
-When the task completes, its `result` holds `target_connection_id`.
-
-## util.copy_schemas
-
-Copies schemas to another server. The copy dumps from the source and loads into the target at the same time, and writes no files. The target must have `local_infile` enabled.
-
-| Argument | Description |
-| --- | --- |
-| `connection_id` | A connection ID returned by `db.connect`, for the source server. |
-| `schemas` | The names of the schemas to copy. |
-| `target_connection_id` | A connection ID returned by `db.connect`, for the target server. It must be a different server. |
-| `options` | Optional. The options of the utility, such as `{"ddlOnly": true}`. |
-
-When the task completes, its `result` holds `target_connection_id`.
-
-## util.copy_tables
-
-Copies tables of a schema to another server. The copy dumps from the source and loads into the target at the same time, and writes no files. The target must have `local_infile` enabled.
-
-| Argument | Description |
-| --- | --- |
-| `connection_id` | A connection ID returned by `db.connect`, for the source server. |
-| `schema` | The schema that the tables are in. |
-| `tables` | The names of the tables and views to copy. |
-| `target_connection_id` | A connection ID returned by `db.connect`, for the target server. It must be a different server. |
-| `options` | Optional. The options of the utility. To load the tables into another schema, pass `{"schema": "<name>"}`. |
+| `scope` | `instance` for the whole server with its accounts, `schemas`, which requires `schemas`, or `tables`, which requires `schema` and `tables`. An argument that the scope doesn't take is refused by name. |
+| `schemas` | For the scope `schemas`. The names of the schemas to copy. |
+| `schema` | For the scope `tables`. The schema that the tables are in. |
+| `tables` | For the scope `tables`. The names of the tables and views to copy. |
+| `options` | Optional. The options of the utility, such as `{"threads": 8, "ddlOnly": true}`. For `instance` also `{"users": false}`. To load tables into another schema, pass `{"schema": "<name>"}`. |
 
 When the task completes, its `result` holds `target_connection_id`.
 
@@ -255,7 +205,7 @@ Returns one entry for each task, with the fields that `task.get` returns, except
 
 ### task.cancel
 
-Stops a running task, which then ends as `cancelled`. Cancelling a finished task does nothing.
+Stops a running task, which then ends as `cancelled`. Canceling a finished task does nothing.
 
 | Argument | Description |
 | --- | --- |

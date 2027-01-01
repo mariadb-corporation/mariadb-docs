@@ -197,6 +197,7 @@ The decorators parse the docstring of each function and refuse to register it wh
 * Types are Python names that map to shell types: `str` to string, `int` to integer, `bool`, `float`, `dict` to dictionary, `list` to array, and `object` for sessions and other objects. Omit the type to accept any value.
 * A parameter with a default value is optional. A parameter declared with `=None` receives `None` when the caller omits it, from the command line too, and callers can pass `None` for it explicitly. Write `(type,required)` only for options inside a dictionary that callers must pass.
 * Document the keys of `**options` in a `Keyword Args:` section. For a named dictionary parameter `cfg`, use a section called `Allowed options for cfg:`.
+* On the command line, parameters take positional arguments. To accept `--name=value`, make the setting a key of `**options`.
 * Lines that start with `* ` become bullet points in the help.
 
 ### Offering a Function as an MCP Tool

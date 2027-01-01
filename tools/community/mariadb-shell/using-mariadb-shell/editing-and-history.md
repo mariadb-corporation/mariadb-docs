@@ -135,7 +135,7 @@ MariaDB localhost:3306 ssl  shop  SQL > \history
 | --- | --- | --- | --- |
 | `history.autoSave` | Boolean | `true` | Saves the history to the history files when the shell exits. With `false`, the history lasts only for the session, unless you run `\history save`. |
 | `history.maxSize` | Integer | `1000` | The number of entries to keep per mode. The oldest entries are dropped first. |
-| `history.sql.ignorePattern` | String | `*IDENTIFIED*:*PASSWORD*` | A colon-separated list of glob patterns. SQL statements that match one aren't saved. |
+| `history.sql.ignorePattern` | String | `*IDENTIFIED*:*PASSWORD*:*SECRET*` | A colon-separated list of glob patterns. SQL statements that match one aren't saved. |
 | `history.sql.syslog` | Boolean | `false` | Also writes SQL statements that pass the ignore filter to the system log. Same as the `--syslog` command line option. |
 
 Set the options with `\option` or `shell.options`, and add `--persist` to keep the setting:
@@ -147,20 +147,20 @@ MariaDB localhost:3306 ssl  SQL > \option --persist history.autoSave false
 
 ### Keeping Secrets Out of the History
 
-`history.sql.ignorePattern` keeps statements with sensitive content out of the history files. The patterns use `*` for any sequence of characters and `?` for one character, they must match the whole statement, and matching ignores case. The default value `*IDENTIFIED*:*PASSWORD*` catches statements such as `CREATE USER ... IDENTIFIED BY '...'` and `SET PASSWORD`.
+`history.sql.ignorePattern` keeps statements with sensitive content out of the history files. The patterns use `*` for any sequence of characters and `?` for one character, they must match the whole statement, and matching ignores case. The default value `*IDENTIFIED*:*PASSWORD*:*SECRET*` catches statements such as `CREATE USER ... IDENTIFIED BY '...'`, `SET PASSWORD` and the REST statements that take an `APP SECRET`.
 
 A statement that matches a pattern is still available with the Up arrow for the next command, so you can correct a typo in it. After the next command, it's removed and never written to disk.
 
 To extend the list for one session, use `--histignore` on the command line. The value replaces the default, so repeat the default patterns if you want to keep them:
 
 ```sh
-mariadb-shell --histignore='*IDENTIFIED*:*PASSWORD*:*AES_ENCRYPT*' mariadb://dba@localhost
+mariadb-shell --histignore='*IDENTIFIED*:*PASSWORD*:*SECRET*:*AES_ENCRYPT*' mariadb://dba@localhost
 ```
 
 To change the list permanently, persist the option:
 
 ```text
-MariaDB localhost:3306 ssl  SQL > \option --persist history.sql.ignorePattern *IDENTIFIED*:*PASSWORD*:*AES_ENCRYPT*
+MariaDB localhost:3306 ssl  SQL > \option --persist history.sql.ignorePattern *IDENTIFIED*:*PASSWORD*:*SECRET*:*AES_ENCRYPT*
 ```
 
 The filter applies to SQL statements only: lines that you type in SQL mode, statements that you run with `\sql` (or `/sql`) from Python mode, and the arguments of `\show` and `\watch`, which a report such as `query` runs as SQL. In SQL mode it also applies to `\source` lines, which the system log records. Other shell commands aren't SQL and aren't filtered.

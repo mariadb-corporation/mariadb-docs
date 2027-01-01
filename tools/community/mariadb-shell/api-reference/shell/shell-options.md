@@ -24,7 +24,7 @@ The options object acts as a dictionary, it may contain the following attributes
 * `logLevel`: current log level, allowed values are integers between 1 and 8, or one of: "none", "internal", "error", "warning", "info", "debug", "debug2", "debug3". If value is prefixed with '@', log messages are also written to the stderr.
 * `logSql`: Log SQL statements: off - none of SQL statements will be logged; error (default) - SQL statement with error message will be logged only when error occurs; on - all SQL statements will be logged except these which match any of `logSql.ignorePattern` and `logSql.ignorePatternUnsafe` glob pattern; all - all SQL statements will be logged except these which match any of `logSql.ignorePatternUnsafe` glob pattern; unfiltered - all SQL statements will be logged
 * `logSql.ignorePattern`: Colon separated list of glob patterns to filter out SQL queries to be logged when `logSql` is set to "on". Default: \*SELECT\*:\*SHOW\*
-* `logSql.ignorePatternUnsafe`: Colon separated list of glob patterns to filter out SQL queries to be logged when `logSql` is set to "all". Default: \*IDENTIFIED\*:\*PASSWORD\*
+* `logSql.ignorePatternUnsafe`: Colon separated list of glob patterns to filter out SQL queries to be logged when `logSql` is set to "all". Default: \*IDENTIFIED\*:\*PASSWORD\*:\*SECRET\*
 * `mysqlPluginDir`: Directory for client-side authentication plugins
 * `oci.configFile`: Path to OCI (Oracle Cloud Infrastructure) configuration file
 * `oci.profile`: Specify which section in oci.configFile will be used as profile settings
@@ -37,7 +37,7 @@ The options object acts as a dictionary, it may contain the following attributes
 * `slashCommands`: boolean value, default true, to indicate whether shell commands are also accepted with a / prefix, e.g. /quit or /status, as well as with the \\ prefix
 * `ssh.bufferSize` integer, default 10240 bytes, used for tunnel data transfer
 * `ssh.configFile` string, default empty, custom path for SSH configuration. If not defined, the standard SSH paths will be used (`~/.ssh/config`).
-* `useWizards`: read-only, boolean value to indicate if interactive prompting and wizards are enabled by default in AdminAPI and others. Use `--no-wizard` to disable.
+* `useWizards`: read-only, boolean value to indicate if interactive prompting and wizards are enabled by default. Use `--no-wizard` to disable.
 * `verbose`: 0..4, verbose output level. If &gt;0, additional output that may help diagnose issues is printed to the screen. Larger values mean more verbose. Default is 0.
 
 The `resultFormat` option supports the following values to modify the format of printed query results:

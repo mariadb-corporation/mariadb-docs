@@ -62,10 +62,10 @@ Check that the harness loaded the plugin:
 
 | Symptom | Cause |
 | --- | --- |
-| `sandbox.deploy` doesn't return. | The sandbox directory isn't on the allowed-paths list. |
+| `sandbox.run_action` doesn't return. | The sandbox directory isn't on the allowed-paths list. |
 | The deploy succeeds, but the connection is refused. | The password was blank. |
 | The deploy fails on TLS. | TLS was requested and `openssl` isn't installed. |
-| `sandbox.stop` fails for a downloaded server. | The binary isn't on the `PATH`. Use `sandbox.kill`. |
+| Starting a downloaded server again fails. | The binary isn't on the `PATH`. Pass the `mariadbd_path` that the deployment's message names. |
 
 ## A Migration Reports Success but Migrates Nothing
 

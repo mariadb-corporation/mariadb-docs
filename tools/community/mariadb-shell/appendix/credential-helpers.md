@@ -26,6 +26,8 @@ A development build may also include a `plaintext` helper. It is a test fixture,
 
 The `login-path` helper needs no daemon and no external tool: MariaDB Shell reads and writes `~/.mylogin.cnf` itself, in the format that MySQL's `mysql_config_editor` uses, so that tool and MariaDB Shell can read each other's entries. On Windows, the file is `%AppData%\MySQL\.mylogin.cnf`.
 
+Connection passwords are ordinary login paths, which the `mysql` and `mariadb` clients and MySQL Shell read too. Secrets saved with `shell.store_secret()` are in sections named `[mariadb-shell+<type>:/<id>]`, which only MariaDB Shell reads.
+
 The file is AES-encrypted, but the key is stored in the file itself, so anyone who can read the file can recover the passwords. Its only protection is the file permissions. MariaDB Shell creates the file with mode `0600`. If you have an older file with looser permissions, tighten them with `chmod 600 ~/.mylogin.cnf`.
 
 MariaDB Shell also reads the connection settings in `~/.mylogin.cnf` at startup: the client groups, and the group that `--login-path` names. See [Option Files and Login Paths](../connecting/option-files-and-login-paths.md#login-paths).

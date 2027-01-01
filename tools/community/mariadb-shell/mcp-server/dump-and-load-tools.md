@@ -21,22 +21,33 @@ The server provides these tools only when it provides the `db` group as well, an
 
 | Tool | Does | Arguments |
 | --- | --- | --- |
-| `util.dump_instance` | Runs `util.dump_instance()`. | `connection_id`, `output_url`, `options` |
-| `util.dump_schemas` | Runs `util.dump_schemas()`. | `connection_id`, `schemas`, `output_url`, `options` |
-| `util.dump_tables` | Runs `util.dump_tables()`. | `connection_id`, `schema`, `tables`, `output_url`, `options` |
+| `util.dump` | Runs `util.dump_instance()`, `util.dump_schemas()`, or `util.dump_tables()`, depending on the [scope](#scope). | `connection_id`, `scope`, `output_url`, `schemas`, `schema`, `tables`, `options` |
+| `util.copy` | Runs `util.copy_instance()`, `util.copy_schemas()`, or `util.copy_tables()`, depending on the [scope](#scope). | `connection_id`, `target_connection_id`, `scope`, `schemas`, `schema`, `tables`, `options` |
+| `util.load_dump` | Runs `util.load_dump()`. | `connection_id`, `url`, `options`, `extraction_budget_mb` |
+| `util.inspect_dump` | Tells what a dump holds, from its metadata, without loading it. Needs no task. | `url`, `schema` |
 | `util.export_table` | Runs `util.export_table()`. | `connection_id`, `table`, `output_url`, `options` |
-| `util.load_dump` | Runs `util.load_dump()`. | `connection_id`, `url`, `options` |
 | `util.import_table` | Runs `util.import_table()`. | `connection_id`, `urls` (a file or a list; names may contain `*` and `?`), `options` |
-| `util.copy_instance` | Runs `util.copy_instance()`. | `connection_id`, `target_connection_id`, `options` |
-| `util.copy_schemas` | Runs `util.copy_schemas()`. | `connection_id`, `schemas`, `target_connection_id`, `options` |
-| `util.copy_tables` | Runs `util.copy_tables()`. | `connection_id`, `schema`, `tables`, `target_connection_id`, `options` |
-| `util.get_task` | Returns the state of a task. | `task_id`, `since`, `wait_ms` |
-| `util.list_tasks` | Lists the tasks of the client. | None |
-| `util.cancel_task` | Stops a task. | `task_id` |
+| `task.get` | Returns the state of a task. | `task_id`, `since`, `wait_ms` |
+| `task.list` | Lists the tasks of the client. | None |
+| `task.cancel` | Stops a task. | `task_id` |
+
+### Scope
+
+`util.dump` and `util.copy` require a `scope`, so that leaving it out never means the whole server:
+
+| Scope | What is dumped or copied | Needs |
+| --- | --- | --- |
+| `instance` | The whole server, with its accounts. | |
+| `schemas` | The schemas you list. | `schemas` |
+| `tables` | The tables and views you list from one schema. | `schema`, `tables` |
+
+The tools refuse an argument that the scope doesn't take.
+
+### Options
 
 `options` holds the utility's own options, with their camelCase names, for example `{"threads": 8, "users": false}`. The tools set `showProgress` themselves, and refuse it, `session`, and `progressCallback` in `options`. The utility runs from MariaDB Shell's [command line](../using-mariadb-shell/command-line-integration.md), which can't pass some values on unchanged, so the tools refuse those too: a string that contains `\,`, `\"`, `\'`, or `\=`, and a name or path such as `2024`, `true`, or `-x` where the command line takes it without an option name. An option name must consist of letters, digits, `_`, and `-`. A copy takes no option that is a connection attribute, such as `host`, `port`, `user`, `password`, `socket`, or an `ssl-` or `ssh-` option, however it's spelled: its target is the connection that `target_connection_id` names, and the options can't change it.
 
-Each start tool returns the task's ID and status:
+Each tool that starts a task returns its ID and status:
 
 ```json
 {"task_id": "4c0d0f0e-5a51-4a34-9c6e-0b8d2f3c1e77", "status": "running"}
@@ -44,7 +55,7 @@ Each start tool returns the task's ID and status:
 
 ## Following a Task
 
-`util.get_task` returns the task's state:
+`task.get` returns the task's state:
 
 | Field | Content |
 | --- | --- |
@@ -64,9 +75,9 @@ With `wait_ms` (at most 30000), the call answers as soon as the task changes, fo
 
 Once `status` is `completed`, `failed`, or `cancelled`, the task doesn't change any more.
 
-## Cancelling a Task
+## Canceling a Task
 
-`util.cancel_task` interrupts the utility as Ctrl+C does when you run it in MariaDB Shell, and the task ends as `cancelled`. If the utility hasn't stopped 30 seconds later, its process is ended. A load that was cancelled [resumes where it stopped](../utilities/dump-and-load/load-dump-utility.md#resuming-an-interrupted-load) when you load the same dump again.
+`task.cancel` interrupts the utility as Ctrl+C does when you run it in MariaDB Shell, and the task ends as `cancelled`. If the utility hasn't stopped 30 seconds later, its process is ended. A load that was canceled [resumes where it stopped](../utilities/dump-and-load/load-dump-utility.md#resuming-an-interrupted-load) when you load the same dump again.
 
 ## How Tasks Run
 

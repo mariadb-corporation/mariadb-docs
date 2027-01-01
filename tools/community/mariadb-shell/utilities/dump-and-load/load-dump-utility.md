@@ -18,7 +18,7 @@ description: >-
 For the load pipeline and how chunks are scheduled, see [How Dump and Load Work](how-dump-and-load-work.md).
 
 {% hint style="info" %}
-MariaDB Shell has no load options for MySQL HeatWave Service (`heatwaveLoad`, `convertInnoDbVectorStore`, `lakehouseSource`), and refuses a dump that MySQL Shell made for HeatWave with InnoDB vector store tables or redirected to another location. The options for other MySQL-only features (`disableBulkLoad`, the library filters, and the `histogram` mode of `analyzeTables`) do not apply to a MariaDB target. The built-in help still lists them.
+MariaDB Shell has no load options for MySQL HeatWave Service (`heatwaveLoad`, `convertInnoDbVectorStore`, `lakehouseSource`), and refuses a dump that MySQL Shell made for HeatWave with InnoDB vector store tables or redirected to another location. The options for other MySQL-only features (`disableBulkLoad`, the library filters, and the `histogram` mode of `analyzeTables`) do not apply to a MariaDB target. The built-in help marks them "MySQL only".
 {% endhint %}
 
 ## Syntax
