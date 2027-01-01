@@ -29,7 +29,7 @@ task.cancel(task_id)
 | --- | --- |
 | `task_id` | String - The id the function that started the task returned. |
 
-The task stops as soon as its work can: what it already started outside the shell goes on there. Cancelling a task that already ended does nothing.
+The task stops as soon as its work can: what it already started outside the shell goes on there. Canceling a task that already ended does nothing.
 
 ### Returns
 

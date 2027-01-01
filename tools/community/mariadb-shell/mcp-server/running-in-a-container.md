@@ -345,10 +345,12 @@ This setup runs Keycloak with its own MariaDB database next to the MCP server. O
     Public URL set to https://mcp.example.com/mcp.
     Client scope mcp:db created.
     Audience https://mcp.example.com/mcp added to mcp:db.
+    Client scope mcp:msm created.
+    Audience https://mcp.example.com/mcp added to mcp:msm.
     Realm role mcp-user created.
     Realm role mcp-user given to ada.
     Client mariadb-mcp created.
-    Client mariadb-mcp may request mcp:db.
+    Client mariadb-mcp may request mcp:db, mcp:msm.
     Login theme of realm 'mariadb': mariadb-mcp.
     Realm 'mariadb' is prepared for https://mcp.example.com/mcp. Issuer: https://kc.example.com/realms/mariadb
     OAuth mode: keycloak.

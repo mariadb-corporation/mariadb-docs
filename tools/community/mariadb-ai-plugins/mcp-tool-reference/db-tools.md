@@ -23,6 +23,7 @@ The `db.*` tools open connections to configured MariaDB servers, describe their 
 | `db.list_schemas` | Lists the schemas visible to the connection's account. |
 | `db.list_objects` | Lists the objects of one type in a schema. |
 | `db.get_object_details` | Returns structured details of an object, such as a table's columns, constraints, and foreign keys. |
+| `db.get_schema_columns` | Describes the tables and views of a schema in one call. |
 | `db.execute_sql` | Runs one statement on the connection's session. |
 | `db.execute_sql_script` | Runs a multi-statement script. |
 | `db.close` | Closes a connection. |
@@ -90,6 +91,20 @@ The result always contains the object's schema, name, type, and comment. The res
 * A sequence, trigger, or event adds the properties of its type.
 
 The result is returned as structured data rather than as a `CREATE` statement. The agent calls this tool before it proposes a schema change.
+
+## db.get_schema_columns
+
+Describes the tables and views of a schema in one call, instead of one `db.get_object_details` call for each.
+
+| Argument | Description |
+| --- | --- |
+| `connection_id` | A connection ID returned by `db.connect`. |
+| `schema_name` | The schema to describe. |
+| `object_names` | Optional. The names of the tables and views to describe, ignoring case. Names that the schema doesn't have are left out. Default: all of them. |
+| `limit` | Optional. The maximum number of objects to describe, to read a large schema page by page. |
+| `offset` | Optional. The number of objects to skip first. Requires `limit`. |
+
+The tool returns the `schema` and its `objects`, sorted by name. Each object has its name, type, comment, and columns. A table also has its `keys`, the primary key first and then the unique keys, and the `foreign_keys` that it holds. With a `limit`, `has_more_pages` says whether more objects follow. An unknown schema returns no objects.
 
 ## db.execute_sql
 

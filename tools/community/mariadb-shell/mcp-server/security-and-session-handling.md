@@ -208,7 +208,7 @@ On a multi-tenant server, removing or disabling a user, or replacing their API k
 
 ## Connections Created by Sandboxes
 
-`sandbox.deploy` adds a connection to the allow-list for the `root` account of the new instance, `mariadb://root@127.0.0.1:<port>`, with the password that the agent chose, so that the agent can connect to it. This is the only case in which the server adds a connection without `mcp setup`, and the connection always points to a local sandbox. `sandbox.delete` removes the connection again, along with the instance.
+The action `deploy` of `sandbox.run_action` adds a connection to the allow-list for the `root` account of the new instance, `mariadb://root@127.0.0.1:<port>`, with its password, so that the agent can connect to it. The server generates that password at random unless the agent passes one, and never shows it. This is the only case in which the server adds a connection without `mcp setup`, and the connection always points to a local sandbox. The action `delete` removes the connection again, along with the instance.
 
 To prevent an agent from deploying sandboxes, leave out the `sandbox` group with `--functionGroups`.
 

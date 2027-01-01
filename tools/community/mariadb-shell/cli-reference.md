@@ -64,7 +64,6 @@ Several options have more than one name:
 | `--password` (prompt) | `-p` |
 | `--schema` | `-D`, `--database` |
 | `--compress` | `-C` |
-| `--mysql` | `--mc` |
 | `--python` | `--py` |
 | `--vertical` | `-E` |
 | `--interactive` | `-i` |
@@ -96,9 +95,8 @@ Several options have more than one name:
 | Option | Description |
 | --- | --- |
 | `--sql` | Start in SQL mode. |
-| `--sqlc` | Start in SQL mode with a classic session. In MariaDB Shell, all sessions are classic sessions, so this is the same as `--sql`. |
 | `--py`, `--python` | Start in Python mode. |
-| `--mc`, `--mysql` | Create a classic session from the connection data, as a `mysql://` URI does: the connection gets MySQL Shell's TLS behavior instead of the `mariadb` client's. See [Encrypted Connections](connecting/encrypted-connections.md). |
+| `--mysql` | Create a classic session from the connection data, as a `mysql://` URI does: the connection gets MySQL Shell's TLS behavior instead of the `mariadb` client's. See [Encrypted Connections](connecting/encrypted-connections.md). |
 
 Without a mode option, the shell starts in the mode set by the `defaultMode` [configuration option](customizing/configuration-options.md), which is SQL unless you change it. See [SQL and Python Modes](using-mariadb-shell/sql-and-python-modes.md).
 
@@ -175,7 +173,7 @@ See [Output Formats](using-mariadb-shell/output-formats.md).
 | Option | Description |
 | --- | --- |
 | `--quiet-start[=<level>]` | Don't print startup information. `1`, the default value, suppresses the version banner. `2` suppresses everything except errors. |
-| `--histignore=<patterns>` | Colon-separated glob patterns for SQL statements that are not saved in the command history and not sent to the system log. The default is `*IDENTIFIED*:*PASSWORD*`. |
+| `--histignore=<patterns>` | Colon-separated glob patterns for SQL statements that are not saved in the command history and not sent to the system log. The default is `*IDENTIFIED*:*PASSWORD*:*SECRET*`. |
 | `--name-cache[=<bool>]` | Cache schema, table, and column names automatically for autocompletion. Enabled by default. |
 | `-A`, `--no-name-cache` | Don't load names for autocompletion automatically. Load them on demand with `\rehash`. |
 | `--wizard[=<bool>]` | Allow interactive prompts, such as password prompts and confirmations. Enabled by default. |

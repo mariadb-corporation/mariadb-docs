@@ -29,7 +29,7 @@ MariaDB Schema Management (MSM) manages a database schema as a versioned project
 
 ## Create a Project
 
-Ask the agent to create a schema project. It calls `msm.create_project`, which creates a `<schema>.msm.project/` directory. To bring a schema that already exists on a server under version control, the agent lists its objects with `msm.list_live_schema_objects` and creates the project from them with `msm.import_live_schema`. To migrate a MySQL Workbench model, the agent creates the project from the `.mwb` file with `msm.import_workbench_model`, which also brings over the model's EER diagrams.
+Ask the agent to create a schema project. It calls `msm.create_project`, which creates a `<schema>.msm.project/` directory. To bring a schema that already exists on a server under version control, the agent lists its objects and creates the project from them with the `live` source of `msm.import_schema`. To migrate a MySQL Workbench model, the agent creates the project from the `.mwb` file with the `workbench` source of the same tool, which also brings over the model's EER diagrams.
 
 ## Develop the Schema
 
@@ -39,13 +39,13 @@ The agent writes MariaDB REST Service endpoints into section 180 with the same t
 
 For a diagram open in the MariaDB VS Code extension, ask the agent things like "move the orders table to the left", "put orders and customers on a new layer Sales", or "make customers.email VARCHAR(320)". The agent changes the diagram with the `edit` action of `msm.edit_schema_diagram`, which moves, resizes, and restyles figures and adds notes and layers, and the extension redraws the diagram from the project's files. The edit is made against the diagram's hash, so a change that the user made in the extension meanwhile is never overwritten: the agent reads the diagram again and redoes its change.
 
-The agent edits the other sections, such as base data and grants, one section at a time with `msm.get_section_sql_content` and `msm.set_section_sql_content`. See [Script Sections](../mcp-tool-reference/msm-tools.md#script-sections) for what belongs in each section.
+The agent edits the other sections, such as base data and grants, one section at a time, reading it with `msm.get_project` and writing it with `msm.set_section_sql_content`. See [Script Sections](../mcp-tool-reference/msm-tools.md#script-sections) for what belongs in each section.
 
 ## Release a Version
 
-1. `msm.prepare_release` takes a snapshot of the development script and creates the update script, with the statements that `msm.set_schema_statements` kept.
+1. `msm.run_release_action` with the action `prepare` takes a snapshot of the development script and creates the update script, with the statements that `msm.set_schema_statements` kept.
 2. The agent completes the update script with the changes made by hand and the data backfills, in section 240, with the removed procedures and functions, in section 260, and with revoked privileges, in section 270. New and changed views, routines, roles, grants, and REST endpoints stay in the development script, because the deployment script runs them in full on every deployment.
-3. `msm.generate_deployment_script` generates the deployment script.
+3. `msm.run_release_action` with the action `generate_script` generates the deployment script.
 
 {% hint style="danger" %}
 Complete the update script before generating the deployment script. A script generated too early creates the schema correctly on an empty server but doesn't upgrade an existing installation correctly.

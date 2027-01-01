@@ -23,11 +23,11 @@ To deploy a sandbox, ask the agent, for example:
 Deploy a MariaDB sandbox on port 3310.
 ```
 
-The agent calls `sandbox.deploy`. The MCP server registers a connection to the new instance automatically, so you don't need to run `mcp setup` for it.
+The agent calls `sandbox.run_action` with the action `deploy`. The MCP server registers a connection to the new instance automatically, so you don't need to run `mcp setup` for it.
 
 ## Server Versions
 
-You don't need to install MariaDB Server. To find a server binary, `sandbox.deploy` checks the following locations in order:
+You don't need to install MariaDB Server. To find a server binary, the `deploy` action checks the following locations in order:
 
 1. A `mariadbd` on the `PATH`.
 2. A version the sandbox has already downloaded.
@@ -39,20 +39,22 @@ You can request a specific version with a full or partial version number, such a
 Which MariaDB server versions can you deploy?
 ```
 
-The agent calls `sandbox.list_available_versions`.
+The agent calls `sandbox.get_info` with the detail `available_versions`.
 
 ## Sandbox Lifecycle
 
-| Action | Tool | Notes |
+The agent manages an instance with `sandbox.run_action`:
+
+| Task | `action` | Notes |
 | --- | --- | --- |
-| Deploy | `sandbox.deploy` | Creates and starts an instance, and registers its connection. |
-| Stop | `sandbox.stop` | Graceful shutdown. |
-| Start | `sandbox.start` | Restarts an existing instance with its data intact. |
-| Stop forcefully | `sandbox.kill` | The fallback when `sandbox.stop` doesn't work. |
-| Delete | `sandbox.delete` | Removes the instance. Refuses a running instance. |
+| Deploy | `deploy` | Creates and starts an instance, and registers its connection. |
+| Stop | `stop` | Graceful shutdown. |
+| Start | `start` | Restarts an existing instance with its data intact. |
+| Stop forcefully | `kill` | The fallback when `stop` doesn't work. |
+| Delete | `delete` | Removes the instance. Refuses a running instance. |
 
 {% hint style="warning" %}
-If a sandbox uses a downloaded server, the server binary isn't on the `PATH`. In this case, `sandbox.start` needs the `mariadbd_path` that the deployment reported, and you must use `sandbox.kill` to shut the instance down, because `sandbox.stop` can't find the binary. The message returned by `sandbox.deploy` includes this information.
+If a sandbox uses a downloaded server, the server binary isn't on the `PATH`. In this case, the `start` action needs the `mariadbd_path` that the deployment's message names.
 {% endhint %}
 
 See [sandbox Tools](../mcp-tool-reference/sandbox-tools.md) for every argument.

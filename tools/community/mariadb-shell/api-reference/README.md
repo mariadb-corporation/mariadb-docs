@@ -30,3 +30,4 @@ Names follow the Python convention: functions and properties use snake\_case. Ke
 | Name | Description |
 | --- | --- |
 | [`mysql`](mysql.md) | Encloses the functions and classes available to interact with a MariaDB server. |
+| [`mysqlsh`](mysqlsh.md) | Functions for scripts and plugins: SSH sessions to other hosts, and setup for threads. |

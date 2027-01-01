@@ -32,8 +32,10 @@ From version 26.12.1, both macOS packages are named `macos15` (for example, `mar
 
 A Linux or macOS package runs on the platform version in its name and on any later version. To check the glibc version of a Linux system, run `getconf GNU_LIBC_VERSION`.
 
+Releases after 26.12.2 also provide a software bill of materials (SBOM) for each package; see [Software Bill of Materials](#software-bill-of-materials).
+
 {% hint style="info" %}
-The release also contains `mariadb-<version>-...-sandbox.tar.gz` packages and a `SERVER_SHA256SUMS` file. These are MariaDB Server builds for [sandbox instances](../sandbox-instances.md), not part of MariaDB Shell.
+The release also contains `mariadb-<version>-...-sandbox.tar.gz` packages and a `SERVER_SHA256SUMS` file. These are MariaDB Server builds for [sandbox instances](../sandbox-instances.md), not part of MariaDB Shell. They have SBOMs of their own; see [Sandbox Server Packages](../sandbox-instances.md#sandbox-server-packages).
 {% endhint %}
 
 ## Download and Verify
@@ -85,7 +87,7 @@ Each package contains a single top-level directory, `mariadb-shell-<version>-<pl
 | --- | --- |
 | `bin/` | The `mariadb-shell` executable, the `msh` alias (`msh.cmd` on Windows), `mariadb-lsp`, the MariaDB SQL language server, and the credential store helpers (`mariadb-secret-store-*`). On Windows, also the required DLLs. |
 | `lib/` | Private libraries, the bundled Python runtime, and the built-in plugins. The client authentication plugins are in `lib/mariadb/plugins/`. |
-| `share/mariadb-shell/` | Data files, such as the sample prompt themes. |
+| `share/mariadb-shell/` | Data files, such as the sample prompt themes. `Docs/` holds the license information, the source the package was built from (`INFO_SRC`) and its SBOM (`sbom.cdx.json`). |
 | `share/man/man1/` | The `mariadb-shell(1)` and `msh(1)` manual pages (Linux and macOS). |
 
 Keep this layout intact: the shell finds its libraries and data files relative to the parent of its `bin` directory.
@@ -124,6 +126,21 @@ Check the installation:
 
 ```sh
 mariadb-shell --version
+```
+
+## Software Bill of Materials
+
+From the release after 26.12.2, each package comes with a software bill of materials (SBOM) in [CycloneDX](https://cyclonedx.org/) 1.6 JSON format. It lists the third-party components the package contains, with their versions, licenses, and package URLs: the bundled libraries, the Python runtime and its packages, MariaDB Connector/C, and the bundled plugins. Each component also names the files in the package that belong to it.
+
+The SBOM is available in two places, which hold the same file:
+
+* Next to the package on the release page, as `<package>.cdx.json` (for example, `mariadb-shell-<version>-linux-glibc2.34-x86-64bit.cdx.json`). `SHA256SUMS` lists its checksum.
+* Inside the package, as `share/mariadb-shell/Docs/sbom.cdx.json`.
+
+Vulnerability scanners that read CycloneDX can scan it directly, for example [Grype](https://github.com/anchore/grype):
+
+```sh
+grype sbom:mariadb-shell-<version>-linux-glibc2.34-x86-64bit.cdx.json
 ```
 
 ## Upgrade and Uninstall

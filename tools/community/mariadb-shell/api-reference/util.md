@@ -85,7 +85,7 @@ For additional information on connection data use [`\? connection`](../connectin
 
 ### The following options are supported
 
-* `dataMaskingPolicies`: bool (default: true) - Include data masking policies in the copy.
+* `dataMaskingPolicies`: bool (default: true) - MySQL only: include data masking policies in the copy.
 * `users`: bool (default: true) - Include users, roles and grants in the copy.
 * `excludeUsers`: list of strings (default not set) - Skip copying the specified users. Each user is in the format of 'user\_name'\[@'host'\]. If the host is not specified, all the accounts with the given user name are excluded.
 * `includeUsers`: list of strings (default not set) - Copy only the specified users. Each user is in the format of 'user\_name'\[@'host'\]. If the host is not specified, all the accounts with the given user name are included. By default, all users are included.
@@ -99,9 +99,9 @@ For additional information on connection data use [`\? connection`](../connectin
 * `routines`: bool (default: true) - Include functions and stored procedures for each copied schema.
 * `excludeRoutines`: list of strings (default: empty) - List of routines to be excluded from the copy in the format of `schema`.`routine`.
 * `includeRoutines`: list of strings (default: empty) - List of routines to be included in the copy in the format of `schema`.`routine`.
-* `libraries`: bool (default: true) - Include library objects for each copied schema.
-* `excludeLibraries`: list of strings (default: empty) - List of library objects to be excluded from the copy in the format of `schema`.`library`.
-* `includeLibraries`: list of strings (default: empty) - List of library objects to be included in the copy in the format of `schema`.`library`.
+* `libraries`: bool (default: true) - MySQL only: include library objects for each copied schema.
+* `excludeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be excluded from the copy in the format of `schema`.`library`.
+* `includeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be included in the copy in the format of `schema`.`library`.
 * `triggers`: bool (default: true) - Include triggers for each copied table.
 * `excludeTriggers`: list of strings (default: empty) - List of triggers to be excluded from the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
@@ -120,8 +120,8 @@ For additional information on connection data use [`\? connection`](../connectin
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable copy progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the copy.
-* `allowDataMasking`: bool (default: false) - Allows to copy data with masked values. When set to false, an attempt to copy data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
-* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once copied. If set to 'histogram', only tables that have histogram information stored in the copy will be analyzed.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to copy data with masked values. When set to false, an attempt to copy data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once copied. If set to 'histogram' (MySQL only), only tables that have histogram information stored in the copy will be analyzed.
 * `deferTableIndexes`: "off", "fulltext", "all" (default: fulltext) - If "all", creation of "all" indexes except PRIMARY is deferred until after table data is copied, which in many cases can reduce load times. If "fulltext", only full-text indexes will be deferred.
 * `dropExistingObjects`: bool (default false) - Perform the copy even if it contains objects that already exist in the target database. Drops existing user accounts and objects (excluding schemas) before copying them. Mutually exclusive with `ignoreExistingObjects`.
 * `handleGrantErrors`: "abort", "drop\_account", "ignore" (default: abort) - Specifies action to be performed in case of errors related to the GRANT/REVOKE statements, "abort": throws an error and aborts the copy, "drop\_account": deletes the problematic account and continues, "ignore": ignores the error and continues copying the account.
@@ -175,9 +175,9 @@ For additional information on connection data use [`\? connection`](../connectin
 * `routines`: bool (default: true) - Include functions and stored procedures for each copied schema.
 * `excludeRoutines`: list of strings (default: empty) - List of routines to be excluded from the copy in the format of `schema`.`routine`.
 * `includeRoutines`: list of strings (default: empty) - List of routines to be included in the copy in the format of `schema`.`routine`.
-* `libraries`: bool (default: true) - Include library objects for each copied schema.
-* `excludeLibraries`: list of strings (default: empty) - List of library objects to be excluded from the copy in the format of `schema`.`library`.
-* `includeLibraries`: list of strings (default: empty) - List of library objects to be included in the copy in the format of `schema`.`library`.
+* `libraries`: bool (default: true) - MySQL only: include library objects for each copied schema.
+* `excludeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be excluded from the copy in the format of `schema`.`library`.
+* `includeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be included in the copy in the format of `schema`.`library`.
 * `triggers`: bool (default: true) - Include triggers for each copied table.
 * `excludeTriggers`: list of strings (default: empty) - List of triggers to be excluded from the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the copy in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
@@ -196,8 +196,8 @@ For additional information on connection data use [`\? connection`](../connectin
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable copy progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the copy.
-* `allowDataMasking`: bool (default: false) - Allows to copy data with masked values. When set to false, an attempt to copy data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
-* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once copied. If set to 'histogram', only tables that have histogram information stored in the copy will be analyzed.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to copy data with masked values. When set to false, an attempt to copy data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once copied. If set to 'histogram' (MySQL only), only tables that have histogram information stored in the copy will be analyzed.
 * `deferTableIndexes`: "off", "fulltext", "all" (default: fulltext) - If "all", creation of "all" indexes except PRIMARY is deferred until after table data is copied, which in many cases can reduce load times. If "fulltext", only full-text indexes will be deferred.
 * `dropExistingObjects`: bool (default false) - Perform the copy even if it contains objects that already exist in the target database. Drops existing user accounts and objects (excluding schemas) before copying them. Mutually exclusive with `ignoreExistingObjects`.
 * `handleGrantErrors`: "abort", "drop\_account", "ignore" (default: abort) - Specifies action to be performed in case of errors related to the GRANT/REVOKE statements, "abort": throws an error and aborts the copy, "drop\_account": deletes the problematic account and continues, "ignore": ignores the error and continues copying the account.
@@ -263,8 +263,8 @@ For additional information on connection data use [`\? connection`](../connectin
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable copy progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the copy.
-* `allowDataMasking`: bool (default: false) - Allows to copy data with masked values. When set to false, an attempt to copy data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
-* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once copied. If set to 'histogram', only tables that have histogram information stored in the copy will be analyzed.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to copy data with masked values. When set to false, an attempt to copy data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once copied. If set to 'histogram' (MySQL only), only tables that have histogram information stored in the copy will be analyzed.
 * `deferTableIndexes`: "off", "fulltext", "all" (default: fulltext) - If "all", creation of "all" indexes except PRIMARY is deferred until after table data is copied, which in many cases can reduce load times. If "fulltext", only full-text indexes will be deferred.
 * `dropExistingObjects`: bool (default false) - Perform the copy even if it contains objects that already exist in the target database. Drops existing user accounts and objects (excluding schemas) before copying them. Mutually exclusive with `ignoreExistingObjects`.
 * `handleGrantErrors`: "abort", "drop\_account", "ignore" (default: abort) - Specifies action to be performed in case of errors related to the GRANT/REVOKE statements, "abort": throws an error and aborts the copy, "drop\_account": deletes the problematic account and continues, "ignore": ignores the error and continues copying the account.
@@ -305,7 +305,7 @@ For additional information on remote storage support use [`\? remote storage`](.
 ### The following options are supported
 
 * `targetVersion`: string (default: the MariaDB version Shell was built against) - Specifies the version of the destination MariaDB server.
-* `dataMaskingPolicies`: bool (default: true) - Include data masking policies in the dump file.
+* `dataMaskingPolicies`: bool (default: true) - MySQL only: include data masking policies in the dump file.
 * `users`: bool (default: true) - Include users, roles and grants in the dump file.
 * `excludeUsers`: array of strings (default not set) - Skip dumping the specified users. Each user is in the format of 'user\_name'\[@'host'\]. If the host is not specified, all the accounts with the given user name are excluded.
 * `includeUsers`: array of strings (default not set) - Dump only the specified users. Each user is in the format of 'user\_name'\[@'host'\]. If the host is not specified, all the accounts with the given user name are included. By default, all users are included.
@@ -319,9 +319,9 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `routines`: bool (default: true) - Include functions and stored procedures for each dumped schema.
 * `excludeRoutines`: list of strings (default: empty) - List of routines to be excluded from the dump in the format of `schema`.`routine`.
 * `includeRoutines`: list of strings (default: empty) - List of routines to be included in the dump in the format of `schema`.`routine`.
-* `libraries`: bool (default: true) - Include library objects for each dumped schema.
-* `excludeLibraries`: list of strings (default: empty) - List of library objects to be excluded from the dump in the format of `schema`.`library`.
-* `includeLibraries`: list of strings (default: empty) - List of library objects to be included in the dump in the format of `schema`.`library`.
+* `libraries`: bool (default: true) - MySQL only: include library objects for each dumped schema.
+* `excludeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be excluded from the dump in the format of `schema`.`library`.
+* `includeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be included in the dump in the format of `schema`.`library`.
 * `triggers`: bool (default: true) - Include triggers for each dumped table.
 * `excludeTriggers`: list of strings (default: empty) - List of triggers to be excluded from the dump in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the dump in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
@@ -341,12 +341,12 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `fieldsEnclosedBy`: char (default: '') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsEscapedBy`: char (default: '\\') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsOptionallyEnclosed`: bool (default: false) - Set to true if the input values are not necessarily enclosed within quotation marks specified by `fieldsEnclosedBy` option. Set to false if all fields are quoted by character specified by `fieldsEnclosedBy` option.
-* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See Section 13.2.10.1, "SELECT ... INTO Statement".
+* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See SELECT ... INTO OUTFILE in the server documentation.
 * `dialect`: enum (default: "default") - Setup fields and lines options that matches specific data file format. Can be used as base dialect and customized with `fieldsTerminatedBy`, `fieldsEnclosedBy`, `fieldsEscapedBy`, `fieldsOptionallyEnclosed` and `linesTerminatedBy` options. Must be one of the following values: default, csv, tsv, csv-unix or csv-rfc-unix.
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable dump progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the dump.
-* `allowDataMasking`: bool (default: false) - Allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
 * `compression`: string (default: "zstd;level=1") - Compression used when writing the data dump files, one of: "none", "gzip", "zstd". Compression level may be specified as "gzip;level=8" or "zstd;level=8".
 * `osBucketName`: string (default: not set) - Name of the OCI Object Storage bucket to use. The bucket must already exist.
 * `osNamespace`: string (default: not set) - Specifies the namespace where the bucket is located, if not given it will be obtained using the tenancy ID on the OCI configuration.
@@ -478,9 +478,9 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `routines`: bool (default: true) - Include functions and stored procedures for each dumped schema.
 * `excludeRoutines`: list of strings (default: empty) - List of routines to be excluded from the dump in the format of `schema`.`routine`.
 * `includeRoutines`: list of strings (default: empty) - List of routines to be included in the dump in the format of `schema`.`routine`.
-* `libraries`: bool (default: true) - Include library objects for each dumped schema.
-* `excludeLibraries`: list of strings (default: empty) - List of library objects to be excluded from the dump in the format of `schema`.`library`.
-* `includeLibraries`: list of strings (default: empty) - List of library objects to be included in the dump in the format of `schema`.`library`.
+* `libraries`: bool (default: true) - MySQL only: include library objects for each dumped schema.
+* `excludeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be excluded from the dump in the format of `schema`.`library`.
+* `includeLibraries`: list of strings (default: empty) - MySQL only: list of library objects to be included in the dump in the format of `schema`.`library`.
 * `triggers`: bool (default: true) - Include triggers for each dumped table.
 * `excludeTriggers`: list of strings (default: empty) - List of triggers to be excluded from the dump in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
 * `includeTriggers`: list of strings (default: empty) - List of triggers to be included in the dump in the format of `schema`.`table` (all triggers from the specified table) or `schema`.`table`.`trigger` (the individual trigger).
@@ -500,12 +500,12 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `fieldsEnclosedBy`: char (default: '') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsEscapedBy`: char (default: '\\') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsOptionallyEnclosed`: bool (default: false) - Set to true if the input values are not necessarily enclosed within quotation marks specified by `fieldsEnclosedBy` option. Set to false if all fields are quoted by character specified by `fieldsEnclosedBy` option.
-* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See Section 13.2.10.1, "SELECT ... INTO Statement".
+* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See SELECT ... INTO OUTFILE in the server documentation.
 * `dialect`: enum (default: "default") - Setup fields and lines options that matches specific data file format. Can be used as base dialect and customized with `fieldsTerminatedBy`, `fieldsEnclosedBy`, `fieldsEscapedBy`, `fieldsOptionallyEnclosed` and `linesTerminatedBy` options. Must be one of the following values: default, csv, tsv, csv-unix or csv-rfc-unix.
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable dump progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the dump.
-* `allowDataMasking`: bool (default: false) - Allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
 * `compression`: string (default: "zstd;level=1") - Compression used when writing the data dump files, one of: "none", "gzip", "zstd". Compression level may be specified as "gzip;level=8" or "zstd;level=8".
 * `osBucketName`: string (default: not set) - Name of the OCI Object Storage bucket to use. The bucket must already exist.
 * `osNamespace`: string (default: not set) - Specifies the namespace where the bucket is located, if not given it will be obtained using the tenancy ID on the OCI configuration.
@@ -640,12 +640,12 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `fieldsEnclosedBy`: char (default: '') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsEscapedBy`: char (default: '\\') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsOptionallyEnclosed`: bool (default: false) - Set to true if the input values are not necessarily enclosed within quotation marks specified by `fieldsEnclosedBy` option. Set to false if all fields are quoted by character specified by `fieldsEnclosedBy` option.
-* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See Section 13.2.10.1, "SELECT ... INTO Statement".
+* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See SELECT ... INTO OUTFILE in the server documentation.
 * `dialect`: enum (default: "default") - Setup fields and lines options that matches specific data file format. Can be used as base dialect and customized with `fieldsTerminatedBy`, `fieldsEnclosedBy`, `fieldsEscapedBy`, `fieldsOptionallyEnclosed` and `linesTerminatedBy` options. Must be one of the following values: default, csv, tsv, csv-unix or csv-rfc-unix.
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable dump progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the dump.
-* `allowDataMasking`: bool (default: false) - Allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
 * `compression`: string (default: "zstd;level=1") - Compression used when writing the data dump files, one of: "none", "gzip", "zstd". Compression level may be specified as "gzip;level=8" or "zstd;level=8".
 * `osBucketName`: string (default: not set) - Name of the OCI Object Storage bucket to use. The bucket must already exist.
 * `osNamespace`: string (default: not set) - Specifies the namespace where the bucket is located, if not given it will be obtained using the tenancy ID on the OCI configuration.
@@ -760,12 +760,12 @@ For additional information on remote storage support use [`\? remote storage`](.
 * `fieldsEnclosedBy`: char (default: '') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsEscapedBy`: char (default: '\\') - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE.
 * `fieldsOptionallyEnclosed`: bool (default: false) - Set to true if the input values are not necessarily enclosed within quotation marks specified by `fieldsEnclosedBy` option. Set to false if all fields are quoted by character specified by `fieldsEnclosedBy` option.
-* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See Section 13.2.10.1, "SELECT ... INTO Statement".
+* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for SELECT ... INTO OUTFILE. See SELECT ... INTO OUTFILE in the server documentation.
 * `dialect`: enum (default: "default") - Setup fields and lines options that matches specific data file format. Can be used as base dialect and customized with `fieldsTerminatedBy`, `fieldsEnclosedBy`, `fieldsEscapedBy`, `fieldsOptionallyEnclosed` and `linesTerminatedBy` options. Must be one of the following values: default, csv, tsv, csv-unix or csv-rfc-unix.
 * `maxRate`: string (default: "0") - Limit data read throughput to maximum rate, measured in bytes per second per thread. Use maxRate="0" to set no limit.
 * `showProgress`: bool (default: true if stdout is a TTY device, false otherwise) - Enable or disable dump progress information.
 * `defaultCharacterSet`: string (default: "utf8mb4") - Character set used for the dump.
-* `allowDataMasking`: bool (default: false) - Allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
+* `allowDataMasking`: bool (default: false) - MySQL only: allows to dump data with masked values. When set to false, an attempt to dump data using an account that cannot access columns with masking policies will result in an error. When enabled, downgrades this error to a warning.
 * `compression`: string (default: "none") - Compression used when writing the data dump files, one of: "none", "gzip", "zstd". Compression level may be specified as "gzip;level=8" or "zstd;level=8".
 * `osBucketName`: string (default: not set) - Name of the OCI Object Storage bucket to use. The bucket must already exist.
 * `osNamespace`: string (default: not set) - Specifies the namespace where the bucket is located, if not given it will be obtained using the tenancy ID on the OCI configuration.
@@ -846,7 +846,7 @@ Options dictionary:
 * `fieldsEnclosedBy`: char (default: '') - This option has the same meaning as the corresponding clause for LOAD DATA INFILE.
 * `fieldsEscapedBy`: char (default: '\\') - This option has the same meaning as the corresponding clause for LOAD DATA INFILE.
 * `fieldsOptionallyEnclosed`: bool (default: false) - Set to true if the input values are not necessarily enclosed within quotation marks specified by `fieldsEnclosedBy` option. Set to false if all fields are quoted by character specified by `fieldsEnclosedBy` option.
-* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for LOAD DATA INFILE. For example, to import Windows files that have lines terminated with carriage return/linefeed pairs, use --lines-terminated-by="\\r\\n". (You might have to double the backslashes, depending on the escaping conventions of your command interpreter.) See Section 13.2.7, "LOAD DATA INFILE Syntax".
+* `linesTerminatedBy`: string (default: "\\n") - This option has the same meaning as the corresponding clause for LOAD DATA INFILE. For example, to import Windows files that have lines terminated with carriage return/linefeed pairs, use --lines-terminated-by="\\r\\n". (You might have to double the backslashes, depending on the escaping conventions of your command interpreter.) See LOAD DATA INFILE in the server documentation.
 * `replaceDuplicates`: bool (default: false) - If true, input rows that have the same value for a primary key or unique index as an existing row will be replaced, otherwise input rows will be skipped.
 * `threads`: int (default: 8) - Use N threads to sent file chunks to the server.
 * `bytesPerChunk`: string (minimum: "131072", default: "50M") - Send bytesPerChunk (+ bytes to end of the row) in single LOAD DATA call. Unit suffixes, k - for Kilobytes (n \* 1'000 bytes), M - for Megabytes (n \* 1'000'000 bytes), G - for Gigabytes (n \* 1'000'000'000 bytes), bytesPerChunk="2k" - ~2 kilobyte data chunk will be sent to the server. Not available for multiple files import.
@@ -947,17 +947,17 @@ If the 'resetProgress' option is enabled, progress information from previous loa
 
 Options dictionary:
 
-* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once loaded. If set to 'histogram', only tables that have histogram information stored in the dump will be analyzed. This option can be used even if all 'load' options are disabled.
+* `analyzeTables`: "off", "on", "histogram" (default: off) - If 'on', executes ANALYZE TABLE for all tables, once loaded. If set to 'histogram' (MySQL only), only tables that have histogram information stored in the dump will be analyzed. This option can be used even if all 'load' options are disabled.
 * `backgroundThreads`: int (default not set) - Number of additional threads to use to fetch contents of metadata and DDL files. If not set, loader will use the value of the `threads` option in case of a local dump, or four times that value in case on a non-local dump.
 * `characterSet`: string (default taken from dump) - Overrides the character set to be used for loading dump data. By default, the same character set used for dumping will be used (utf8mb4 if not set on dump).
 * `checksum`: bool (default: false) - Verify tables against checksums that were computed during dump.
 * `createInvisiblePKs`: bool (default taken from dump) - Automatically create an invisible Primary Key for each table which does not have one. By default, set to true if the dump requests invisible primary keys, false otherwise. Requires MySQL 8.0.24+ or MariaDB 10.3+.
 * `deferTableIndexes`: "off", "fulltext", "all" (default: fulltext) - If "all", creation of "all" indexes except PRIMARY is deferred until after table data is loaded, which in many cases can reduce load times. If "fulltext", only full-text indexes will be deferred.
-* `disableBulkLoad`: bool (default: false) - Do not use BULK LOAD feature to load the data, even when available.
+* `disableBulkLoad`: bool (default: false) - MySQL only: do not use BULK LOAD feature to load the data, even when available.
 * `dropExistingObjects`: bool (default false) - Load the dump even if it contains user accounts or DDL objects that already exist in the target database. If this option is set to false, any existing object results in an error. Setting it to true drops existing user accounts and objects before creating them. Schemas are not dropped. Mutually exclusive with `ignoreExistingObjects`.
 * `dryRun`: bool (default: false) - Scans the dump and prints everything that would be performed, without actually doing so.
 * `excludeEvents`: array of strings (default not set) - Skip loading specified events from the dump. Strings are in format `schema`.`event`, quoted using backtick characters when required.
-* `excludeLibraries`: array of strings (default not set) - Skip loading specified library objects from the dump. Strings are in format `schema`.`library`, quoted using backtick characters when required.
+* `excludeLibraries`: array of strings (default not set) - MySQL only: skip loading specified library objects from the dump. Strings are in format `schema`.`library`, quoted using backtick characters when required.
 * `excludeRoutines`: array of strings (default not set) - Skip loading specified routines from the dump. Strings are in format `schema`.`routine`, quoted using backtick characters when required.
 * `excludeSchemas`: array of strings (default not set) - Skip loading specified schemas from the dump.
 * `excludeTables`: array of strings (default not set) - Skip loading specified tables from the dump. Strings are in format `schema`.`table`, quoted using backtick characters when required.
@@ -967,7 +967,7 @@ Options dictionary:
 * `ignoreExistingObjects`: bool (default false) - Load the dump even if it contains user accounts or DDL objects that already exist in the target database. If this option is set to false, any existing object results in an error. Setting it to true ignores existing objects, but the CREATE statements are still going to be executed, except for the tables and views. Mutually exclusive with `dropExistingObjects`.
 * `ignoreVersion`: bool (default false) - Load the dump even if the major version number of the server where it was created is different from where it will be loaded.
 * `includeEvents`: array of strings (default not set) - Loads only the specified events from the dump. Strings are in format `schema`.`event`, quoted using backtick characters when required. By default, all events are included.
-* `includeLibraries`: array of strings (default not set) - Loads only the specified library objects from the dump. Strings are in format `schema`.`library`, quoted using backtick characters when required. By default, all library objects are included.
+* `includeLibraries`: array of strings (default not set) - MySQL only: loads only the specified library objects from the dump. Strings are in format `schema`.`library`, quoted using backtick characters when required. By default, all library objects are included.
 * `includeRoutines`: array of strings (default not set) - Loads only the specified routines from the dump. Strings are in format `schema`.`routine`, quoted using backtick characters when required. By default, all routines are included.
 * `includeSchemas`: array of strings (default not set) - Loads only the specified schemas from the dump. By default, all schemas are included.
 * `includeTables`: array of strings (default not set) - Loads only the specified tables from the dump. Strings are in format `schema`.`table`, quoted using backtick characters when required. By default, all tables from all schemas are included.

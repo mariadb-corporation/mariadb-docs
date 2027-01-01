@@ -19,19 +19,19 @@
   },
   "synced": {
     "mariadb-ai-plugins": {
-      "commit": "ea8b20ee59bec39d67d85362edaa9fbcbc382189",
+      "commit": "8cbd199fdd6d0f8aeac24a02b4548f99ce5be256",
       "assets": [
         "MariaDB_AI-Plugins_Architecture.svg"
       ]
     },
     "mariadb-shell": {
-      "commit": "b5fa14159079b91e6b97844306eaabefa13ce31b",
+      "commit": "881278bd8474d676ebcf65eac22b52c9caf94f4d",
       "assets": [
         "mcp-login.webp"
       ]
     },
     "mariadb-rest-service": {
-      "commit": "b5fa14159079b91e6b97844306eaabefa13ce31b",
+      "commit": "881278bd8474d676ebcf65eac22b52c9caf94f4d",
       "assets": [
         "mariadb-rest-service/MrsFeatureOverview.svg",
         "mariadb-rest-service/MrsForAppDevelopment.svg",

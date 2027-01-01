@@ -187,7 +187,7 @@ A password read with `--passwords-from-stdin`, including an SSH password or key 
 
 ## Questions in Batch Mode
 
-Some operations ask a yes/no question or offer a choice. When standard input is a pipe or a file and the input has ended, the shell answers as pressing Enter would: with the question's default. A yes/no question without a default gets no answer, and a choice without a default is cancelled, which stops the operation. To run without questions at all, start the shell with `--no-wizard`, which can't be combined with `--passwords-from-stdin`.
+Some operations ask a yes/no question or offer a choice. When standard input is a pipe or a file and the input has ended, the shell answers as pressing Enter would: with the question's default. A yes/no question without a default gets no answer, and a choice without a default is canceled, which stops the operation. To run without questions at all, start the shell with `--no-wizard`, which can't be combined with `--passwords-from-stdin`.
 
 ## Startup Messages
 

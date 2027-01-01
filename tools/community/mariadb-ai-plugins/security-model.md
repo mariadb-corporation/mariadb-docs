@@ -34,10 +34,10 @@ The list of connections controls which servers the agent can access, and the pri
 
 ## Paths
 
-All tools that access files are restricted to the directories in the allowed-paths list. This includes `db.execute_sql_script` with a `file_path`, all `msm.*` tools, and `sandbox.deploy` with a `sandbox_dir`. For a path outside these directories, the MCP server asks for an interactive confirmation, which the agent can't give. As a result:
+All tools that access files are restricted to the directories in the allowed-paths list. This includes `db.execute_sql_script` with a `file_path`, all `msm.*` tools, and the `sandbox.*` tools with a `sandbox_dir`. For a path outside these directories, the MCP server asks for an interactive confirmation, which the agent can't give. As a result:
 
 * The `msm.*` tools fail.
-* `sandbox.deploy` stops responding.
+* `sandbox.run_action` stops responding.
 
 In both cases, add the directory with `mcp setup`, for example:
 
@@ -47,7 +47,7 @@ mariadb-shell -- mcp setup --addPaths=/home/dev/projects
 
 ## Connections Created by Sandboxes
 
-`sandbox.deploy` registers `root@127.0.0.1:<port>` with its password, so that the agent can connect to the new instance. This is the only case in which the MCP server adds a connection without your configuration, and the connection points to the local sandbox instance only.
+A sandbox deployment registers `root@127.0.0.1:<port>` with its password, so that the agent can connect to the new instance. This is the only case in which the MCP server adds a connection without your configuration, and the connection points to the local sandbox instance only.
 
 ## Credentials
 

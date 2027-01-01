@@ -26,7 +26,7 @@ The following MySQL Shell features depend on MySQL-only server functionality or 
 | Feature | Reason |
 | --- | --- |
 | JavaScript mode (`--js`, `\js`, and the `js` value of the `defaultMode` option) and the GraalVM runtime | The JavaScript engine is not shipped. Python is the only scripting language. |
-| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, the `db` global variable that holds the current schema of an X session, port 33060, and the `--mx`, `--mysqlx`, and `--sqlx` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol. |
+| X Protocol and X DevAPI: `mysqlx://` URIs, the `mysqlx` module, X sessions, collections and the document store, the `db` global variable that holds the current schema of an X session, port 33060, and the `--mx`, `--mysqlx`, `--sqlx`, `--sqlc`, and `--mc` options | MariaDB Server does not implement the X Protocol. All sessions use the classic protocol, and a `mysqlx://` URI is rejected as an invalid scheme. The options that picked the classic protocol over X are gone too: use `--sql` for `--sqlc`, and `--mysql` for `--mc`, on the command line and in `\connect`. |
 | `util.importJson` | Relies on the X DevAPI document store. |
 | AdminAPI: the `dba` global object, InnoDB Cluster, ClusterSet, ReplicaSet, read replicas, routing guidelines, MySQL Router integration, and AdminAPI sandbox functions such as `dba.deploySandboxInstance` | Built on MySQL Group Replication and the MySQL metadata schema. For local test servers, use the [`sandbox`](../sandbox-instances.md) global object instead. |
 | Upgrade Checker (`util.checkForServerUpgrade`), and with it the dump option `skipUpgradeChecks` | Encodes MySQL Server upgrade rules. |
@@ -62,6 +62,7 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | --- | --- |
 | `mariadb://` URI scheme | The default scheme for connection URIs. `mysql://` is accepted as a synonym. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
 | `mariadb+ssh://` URIs | Describe an SSH tunnel and the database connection in a single URI. See [SSH Tunnels](../connecting/ssh-tunnels.md). |
+| SSH sessions in the `mysqlsh` module | `mysqlsh.open_ssh_session()` opens an SSH session to a host, independent of any database connection, that runs commands there and copies files to and from it over SFTP. See [Global Objects](global-objects.md#mysqlsh). |
 | `sandbox` global object | Deploys and manages local MariaDB and MySQL test servers, detecting the vendor from the server binary. See [Sandbox Instances](../sandbox-instances.md). |
 | `init-command` connection option | An SQL statement to run after connecting, and again after a reconnection, such as `SET SESSION sql_mode = 'ANSI'`. On the command line and in option files, `--init-command`, as with the `mariadb` and `mysql` clients. See [Connection URIs and Options](../connecting/connection-uris-and-options.md). |
 | `server_vendor` session property | `session.server_vendor` returns `MariaDB` or `MySQL`. See [Sessions](sessions.md). |
@@ -70,9 +71,13 @@ MariaDB Connector/C replaces the MySQL client library, and some MySQL 8.0 client
 | MariaDB objects in dump and load | Sequences, Oracle-mode packages, system-versioned tables, `UUID`, `INET4`, and `INET6` columns, MariaDB roles, a consistent snapshot taken with `BACKUP STAGE`, and the MariaDB GTID position. See [MariaDB-Specific Features](../utilities/dump-and-load/mariadb-specific-features.md). |
 | Vendor rules for dump and load | A dump records the vendor of its source. Loading a dump into a server of another vendor is refused before any DDL runs, and the copy utilities refuse to copy between vendors. |
 | Script-based installation | `install.sh` and `install.ps1` install the right package for your platform from a GitHub release. See [Installation](../installation/). |
+| Software bill of materials | Each release package comes with a CycloneDX SBOM, next to it on the release page and inside it. See [Manual Installation](../installation/manual-installation.md#software-bill-of-materials). |
 | Default mode | Without `--py` or a `defaultMode` setting, the shell starts in SQL mode. |
 | Slash prefix for shell commands | Shell commands also run with a `/` in place of the `\`, such as `/quit` or `/status`. The `slashCommands` option turns it off. See [Shell Commands](../using-mariadb-shell/shell-commands.md#the-slash-prefix). |
 | `decimal` columns in `shell.create_result()` | A result built by a SQL handler or a script can have exact decimal columns, given as numbers or strings, which are shown and written to JSON as exact numbers. A `float` column holds single-precision values; in MySQL Shell it is a double. See [SQL Handlers](../extending-mariadb-shell/sql-handlers.md). |
+| Quoted `\source` paths | Tab completes the path of `\source` in double quotes when it contains spaces, and after an opening quote, so the completed command runs. See [Autocompletion](../using-mariadb-shell/autocompletion.md). |
+| `C.UTF-8` locale fallback | Where the `en_US.UTF-8` locale is not installed, as in slim container images, the shell uses `C.UTF-8` instead of warning on every run. |
+| Secrets kept out of history and logs | `history.sql.ignorePattern` and `logSql.ignorePatternUnsafe` default to `*IDENTIFIED*:*PASSWORD*:*SECRET*`, adding `*SECRET*` for the REST statements that take an `APP SECRET`. See [Editing and History](../using-mariadb-shell/editing-and-history.md). |
 | SQLSTATE of errors in Python | `mysqlsh.DBError.sqlstate` holds the SQLSTATE of a failed statement, and an error that a plugin lets through, or raises with a SQLSTATE, keeps it on the way back, such as `DBError 1146 (42S02): …`. In MySQL Shell, `sqlstate` is always `None` and the shell shows `MySQL Error 1146: …` (without the SQLSTATE). See [Plugins](../extending-mariadb-shell/plugins.md). |
 
 ## Renamed Items
@@ -101,7 +106,9 @@ The Python module that plugins and scripts import from is still named `mysqlsh` 
 
 Every file that MariaDB Shell installs uses a MariaDB-specific name or path, and its configuration lives in its own directory. You can install MariaDB Shell and MySQL Shell on the same system and use them side by side.
 
-One thing is shared: the `keychain` and `login-path` credential helpers store passwords under the same names as MySQL Shell's, so each shell finds, lists, and can overwrite the passwords the other one saved. The `secret-service` and `windows-credential` helpers keep their passwords apart.
+The credential helpers store passwords and secrets under MariaDB Shell's own names, so neither shell finds, lists, or overwrites what the other one saved. In `~/.mylogin.cnf`, connection passwords stay shared on purpose, since they are ordinary login paths that the `mysql` and `mariadb` clients read too, and so do saved SSH passwords and key passphrases.
+
+Passwords and secrets saved by MariaDB Shell 26.12.2 or earlier with the `keychain` helper, or saved with `shell.store_secret()` with the `login-path` helper, were stored under MySQL Shell's names. MariaDB Shell no longer finds them and asks for them again; MySQL Shell still finds them. The same happens to passwords for a second or third authentication factor with every helper, since the shell's internal secret IDs now start with `mariadb-shell:` rather than `mysqlsh:`.
 
 <sub>_This page is licensed: GPLv2_</sub>
 

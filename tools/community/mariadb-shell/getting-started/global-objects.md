@@ -2,7 +2,7 @@
 description: >-
   The objects that MariaDB Shell makes available in Python mode: shell,
   session, mysql, util, sandbox, plugins, task, msm, msmCoreExt, mcp, dba,
-  and rest.
+  and rest, and the mysqlsh module.
 ---
 
 # Global Objects
@@ -14,13 +14,14 @@ description: >-
   GitBook editor is overwritten by the next sync.
 -->
 
-When the shell starts in Python mode, or when you switch to it with `\py`, a set of global objects is ready for use without an import. To list them, run `\?`. For the members of an object, run `\? <object>` or call its `help()` method, for example `util.help()`. The [API Reference](../api-reference/README.md) has the same help for every object, function, and property.
+When the shell starts in Python mode, or when you switch to it with `\py`, a set of global objects is ready for use without an import. To list them, run `\?`. For the members of an object, run `\? <object>` or call its `help()` method, for example `util.help()`. The [API Reference](../api-reference/README.md) has the same help for every object, function, and property. One entry of the table, the `mysqlsh` module, is not global: import it first.
 
 | Object | Purpose |
 | --- | --- |
 | [`shell`](#shell) | General shell functions: connections, configuration options, credentials, reports, output, and extensions. |
 | [`session`](#session) | The global session, a `ClassicSession`, or `None` when the shell is not connected. |
 | [`mysql`](#mysql) | Functions for opening classic sessions and for parsing SQL and quoting identifiers. |
+| [`mysqlsh`](#mysqlsh) | SSH sessions that run commands on other hosts and copy files to and from them, and setup for threads. A module to import, not a global object. |
 | [`util`](#util) | The dump, load, copy, export, import, password change, and diagnostics utilities. |
 | [`sandbox`](#sandbox) | Deploys and manages local MariaDB and MySQL test servers. |
 | [`plugins`](#plugins) | Installs, lists, updates, and removes shell plugins. |
@@ -66,6 +67,27 @@ The `mysql` module opens classic sessions with `get_session()` (or its alias `ge
 
 For every function, see [`mysql`](../api-reference/mysql.md) in the API Reference.
 
+## mysqlsh
+
+The `mysqlsh` module is not a global object: import it with `import mysqlsh`. It also holds `globals`, see [Using Global Objects in Python Modules](#using-global-objects-in-python-modules).
+
+`open_ssh_session()` opens an SSH session to a host, independent of any database connection. The session runs commands there, with their exit status and output, and copies files to and from the host over SFTP. Commands need a POSIX host, such as Linux, macOS or BSD: on a Windows host they do not run. The host key must be given or accepted explicitly, and nothing is read from `~/.ssh/config` or `~/.ssh/known_hosts`:
+
+```python
+import mysqlsh
+
+s = mysqlsh.open_ssh_session({"host": "db1.example.com", "user": "admin",
+                              "keyFile": "/home/admin/.ssh/id_ed25519",
+                              "acceptNewHostKey": True})
+print(s.run(["systemctl", "is-active", "mariadb"]).stdout)
+s.upload_file("my.cnf", "/tmp/my.cnf")
+s.close()
+```
+
+`thread_init()` and `thread_end()` go around the work of a thread that a script starts, if that thread opens database sessions.
+
+For every function and class, see [`mysqlsh`](../api-reference/mysqlsh.md) in the API Reference.
+
 ## util
 
 The `util` object groups the shell's utilities:
@@ -108,7 +130,7 @@ For every function, see [`msm`](../api-reference/msm.md) in the API Reference.
 
 ## msmCoreExt
 
-The `msmCoreExt` object holds the MSM extensions that come with `msm`: functions that work on a schema project, such as giving the figures of a diagram a colour, exporting an overview of a schema, or generating audit log triggers. Run one with `msm.run_extension()`, and list the installed ones with `msm.list_extensions()`. It is included in the release packages.
+The `msmCoreExt` object holds the MSM extensions that come with `msm`: functions that work on a schema project, such as giving the figures of a diagram a color, exporting an overview of a schema, or generating audit log triggers. Run one with `msm.run_extension()`, and list the installed ones with `msm.list_extensions()`. It is included in the release packages.
 
 For every function, see [`msmCoreExt`](../api-reference/msm-core-ext.md) in the API Reference.
 

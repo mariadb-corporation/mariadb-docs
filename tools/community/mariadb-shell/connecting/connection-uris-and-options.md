@@ -81,10 +81,10 @@ For tunnels, see [SSH Tunnels](ssh-tunnels.md).
 Any other scheme is rejected:
 
 ```text
-Invalid URI: Invalid scheme [postgres], supported schemes include: mariadb, mysql, mysqlx
+Invalid URI: Invalid scheme [postgres], supported schemes include: mariadb, mysql
 ```
 
-The error message lists `mysqlx`, but MariaDB Shell has no X Protocol support, and a `mysqlx://` URI fails when you connect.
+That includes `mysqlx://`: MariaDB Shell has no X Protocol support, so a `mysqlx://` URI is rejected as soon as it is read, before any password prompt.
 
 ### Passwords
 

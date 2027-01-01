@@ -59,7 +59,7 @@ MariaDB localhost:3306 ssl  SQL > \option --persist slashCommands false
 | Command | Alias | Syntax | Description |
 | --- | --- | --- | --- |
 | `\` | | `\` | Starts a block of SQL lines that runs only after an empty line. SQL mode only. See [Multi-Line Input](sql-and-python-modes.md#multi-line-input). |
-| `\connect` | `\c` | `\connect [--mc] <URI>` | Opens a new global session and closes the current one. |
+| `\connect` | `\c` | `\connect [--mysql] <URI>` | Opens a new global session and closes the current one. |
 | `\disconnect` | | `\disconnect` | Closes the global session. |
 | `\edit` | `\e` | `\edit [text]` | Opens the last statement, or the given text, in an external editor. See [\edit](#edit). |
 | `\exit` | | `\exit` | Exits MariaDB Shell. Same as `\quit`. |
@@ -97,7 +97,7 @@ Help on SQL statements comes from the server's help tables, so it needs an open 
 
 ## Connect, Reconnect, and Disconnect
 
-`\connect` takes the same URI formats as the command line, including `mariadb://`, `mariadb+ssh://`, and socket paths. The optional `--mc` (or `--mysql`) flag requests a classic protocol session, which is the only session type in MariaDB Shell, so you can leave it out:
+`\connect` takes the same URI formats as the command line, including `mariadb://`, `mariadb+ssh://`, and socket paths. The optional `--mysql` flag connects as a `mysql://` URI does, with MySQL Shell's TLS behavior instead of the `mariadb` client's. Without it, a URI without a scheme is a `mariadb://` one:
 
 ```text
 MariaDB localhost:3306 ssl  SQL > \connect mariadb://dba@db1.example.com:3306/shop

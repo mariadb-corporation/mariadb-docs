@@ -108,14 +108,14 @@ Options marked read-only can only be set with the command line option shown.
 | `defaultMode` | string | none | The mode the shell starts in: `sql` or `py`. Without a value, the shell starts in SQL mode. A command line option such as `--py` or `--sql` overrides it. |
 | `history.autoSave` | bool | `true` | Saves the command history when the shell exits. See [Editing and History](../using-mariadb-shell/editing-and-history.md). |
 | `history.maxSize` | integer | `1000` | The number of entries to keep in the history. |
-| `history.sql.ignorePattern` | string | `*IDENTIFIED*:*PASSWORD*` | Colon-separated glob patterns. SQL statements that match aren't added to the history. Command line: `--histignore`. |
+| `history.sql.ignorePattern` | string | `*IDENTIFIED*:*PASSWORD*:*SECRET*` | Colon-separated glob patterns. SQL statements that match aren't added to the history. Command line: `--histignore`. |
 | `history.sql.syslog` | bool | `false` | Writes interactive SQL statements that don't match `history.sql.ignorePattern` to the system log. Command line: `--syslog`. |
 | `interactive` | bool | | Read-only. Whether the shell runs in interactive mode. Command line: `--interactive` (`-i`) forces interactive mode. |
 | `logFile` | string | `mariadb-shell.log` in the user configuration directory | Read-only. The path to the log file. Command line: `--log-file`. See [Logging and Debugging](../logging-and-debugging.md). |
 | `logLevel` | integer or string | `5` (`info`) | The log level: `1` to `8`, or `none`, `internal`, `error`, `warning`, `info`, `debug`, `debug2`, `debug3`. With a leading `@`, such as `@debug`, log messages also go to standard error. Command line: `--log-level`. |
 | `logSql` | string | `error` | Which SQL statements to log: `off`; `error`, statements that fail, with the error; `on`, all statements except those that match `logSql.ignorePattern` or `logSql.ignorePatternUnsafe`; `all`, all except those that match `logSql.ignorePatternUnsafe`; `unfiltered`, all statements. Command line: `--log-sql`. |
 | `logSql.ignorePattern` | string | `*SELECT*:SHOW*` | Colon-separated glob patterns of statements that `logSql=on` doesn't log. |
-| `logSql.ignorePatternUnsafe` | string | `*IDENTIFIED*:*PASSWORD*` | Colon-separated glob patterns of statements that only `logSql=unfiltered` logs. |
+| `logSql.ignorePatternUnsafe` | string | `*IDENTIFIED*:*PASSWORD*:*SECRET*` | Colon-separated glob patterns of statements that only `logSql=unfiltered` logs. |
 | `mysqlPluginDir` | string | `lib/mariadb/plugins` in the installation directory | The directory of client-side authentication plugins. Command line: `--mysql-plugin-dir`. |
 | `oci.configFile` | string | `~/.oci/config` | The Oracle Cloud Infrastructure configuration file, used to access OCI Object Storage. See [Object Storage](../utilities/dump-and-load/object-storage/oci-object-storage.md). |
 | `oci.profile` | string | `DEFAULT` | The profile in `oci.configFile` to use. |

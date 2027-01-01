@@ -33,7 +33,7 @@ The options are those of [`mcp.start_server()`](../api-reference/mcp.md#start_se
 | `--transport=<name>` | `streamable-http` | The MCP transport: `stdio` or `streamable-http`. See [Transports](#transports). |
 | `--host=<address>` | `127.0.0.1` | The address that the HTTP server binds to. Only used by `streamable-http`. See [Security and Session Handling](security-and-session-handling.md#network-exposure) before you change it. |
 | `--port=<number>` | `8080` | The TCP port of the HTTP server. Only used by `streamable-http`. |
-| `--functionGroups=<list>` | All groups | The tool groups to provide, as a comma-separated list of `db`, `msm`, `rest`, `sandbox`, `migrator`, `util`, and `restd`. See [Function Groups](#function-groups). |
+| `--functionGroups=<list>` | All groups | The tool groups to provide, as a comma-separated list of `db`, `msm`, `rest`, `sandbox`, `migrator`, `util`, `restd`, `sql`, and `dba`. See [Function Groups](#function-groups). |
 | `--allowedHosts=<list>` | None | Additional values of the HTTP `Host` header to accept, for a server that clients reach under another name, for example through a reverse proxy. Only used by `streamable-http`. See [Host and Origin Validation](security-and-session-handling.md#host-and-origin-validation). |
 | `--sslCertfile=<file>` | None | A certificate, or certificate chain, in PEM format to serve HTTPS with. Requires `--sslKeyfile`. Only used by `streamable-http`. |
 | `--sslKeyfile=<file>` | None | The private key of `--sslCertfile`, in PEM format. |
@@ -41,7 +41,7 @@ The options are those of [`mcp.start_server()`](../api-reference/mcp.md#start_se
 | `--maxConnections=<number>` | `64` | The maximum number of database connections the server holds open for all clients together. See [Connection Limits](security-and-session-handling.md#connection-limits). |
 | `--publicUrl=<url>` | The configured URL | The URL clients reach the MCP endpoint at, which OAuth2 tokens are issued for. Overrides the URL set with `mcp setup-oauth --publicUrl` for this run. See [OAuth Authentication](oauth-authentication.md#the-public-url). |
 | `--toolNameSeparator=<separator>` | The configured separator | The character between a tool's group and its name for this server only: `.`, `_`, or `-`. Overrides the separator set with `mcp setup --toolNameSeparator`. See [Tool Names](#tool-names). |
-| `--gui` | Off | Reserved for the MariaDB extension for Visual Studio Code, which starts the server with it. Don't use it for other clients: in this mode, the server allows access to every local path. It also provides the tools that serve the extension's views, which other clients don't get: of the `msm` group, 41 tools instead of 26, as described in [Function Groups](#function-groups), the `db` tools that add, test, change, and delete stored connections, and the `dba` tools that create, change, and delete vendor objects and store a vendor's API key. Not available in multi-tenant mode. |
+| `--gui` | Off | Reserved for the MariaDB extension for Visual Studio Code, which starts the server with it. Don't use it for other clients: in this mode, the server allows access to every local path. It also provides the tools that serve the extension's views, which other clients don't get: more tools of the `msm` group, as described in [Function Groups](#function-groups), the `db` tools that add, test, change, and delete stored connections, and the `dba` tool that stores a vendor's API key. Only in this mode does `dba.change_vendor_object` update an object. Not available in multi-tenant mode. |
 
 To show the built-in help for the options, run:
 
@@ -122,12 +122,14 @@ mariadb-shell -- mcp start-server --transport=stdio --functionGroups=db
 | Group | Provides |
 | --- | --- |
 | `db` | Tools for the configured database connections. |
-| `msm` | Tools for MariaDB Schema Management projects. The tools that work on a connection opened with the `db` tools, `msm.deploy_schema`, `msm.list_live_schema_objects`, and `msm.import_live_schema`, are provided only when `db` is enabled as well. `msm.import_live_schema` runs as a background task, so with `db` the server also provides the tools that follow tasks: `task.get`, `task.list`, and `task.cancel`. A server started without `--gui` provides the 26 tools that an agent needs to develop, release, and deploy a schema project with SQL and to keep its diagrams. The 15 tools that serve the views of the MariaDB extension for Visual Studio Code, such as the project list, diagram pictures, settings, templates, `msm.edit_schema`, and `msm.online_alter_table`, are provided only with `--gui`, because every tool counts against the tool limit of an MCP client, such as the 128 tools that GitHub Copilot in Visual Studio Code accepts. |
+| `msm` | Tools for MariaDB Schema Management projects. The tools that work on a connection opened with the `db` tools, `msm.deploy_schema` and `msm.compare_schema`, are provided only when `db` is enabled as well. Without `db`, `msm.import_schema` imports only MySQL Workbench models, not schemas from a server. The import of a schema from a server runs as a background task, so with `db` the server also provides the tools that follow tasks: `task.get`, `task.list`, and `task.cancel`. A server started without `--gui` provides the tools that an agent needs to develop, release, and deploy a schema project with SQL and to keep its diagrams. The tools that serve the views of the MariaDB extension for Visual Studio Code, such as diagram pictures, settings, templates, and `msm.online_alter_table`, are provided only with `--gui`, because every tool counts against the tool limit of an MCP client, such as the 128 tools that GitHub Copilot in Visual Studio Code accepts. |
 | `rest` | Tools for the files of the MariaDB REST Service: client SDKs, dumps of REST services and service projects, and static content. The tools that work on a REST service through a connection opened with the `db` tools are provided only when `db` is enabled as well. |
 | `sandbox` | Tools for local sandbox instances. |
 | `migrator` | Tools for the migration from MySQL to MariaDB. The server registers them only if the migration tooling is installed; see [Migration Tooling](migration-tooling.md). |
 | `util` | Tools that dump, load, copy, export, and import data as background tasks; see [Dump and Load Tools](dump-and-load-tools.md). They work on connections opened with the `db` tools, so the server provides them only when `db` is enabled as well. |
-| `restd` | Tools that set up, start, stop, and delete MariaDB REST Daemons; see [REST Daemon Tools](rest-daemon-tools.md). The `restd.configure_restd` tool sets a daemon up for a connection opened with the `db` tools, so the server provides it only when `db` is enabled as well. |
+| `restd` | Tools that set up, start, stop, and delete MariaDB REST Daemons; see [REST Daemon Tools](rest-daemon-tools.md). The action `configure` of `restd.run_action` sets a daemon up for a connection opened with the `db` tools, so the server refuses it unless `db` is enabled as well. |
+| `sql` | Tools that check, outline, and format SQL without a database connection. The server registers them only if it finds the `mariadb-lsp` program. |
+| `dba` | Tools that deploy and operate MariaDB topologies and manage objects at cloud vendors; see [Deployment Tools](deployment-tools.md). |
 
 For example, a server for an agent that should only read schemas and run queries on configured servers provides `db`. A server for schema development on local sandboxes provides `db,msm,sandbox`.
 
@@ -157,7 +159,7 @@ A server started with `--gui` provides the dotted names unless it's given `--too
 
 ## Multi-Tenant Servers
 
-When [multi-tenant mode](multi-tenant-mode.md) is on, `mcp start-server` serves authenticated users: it refuses `--transport=stdio` and `--gui`, provides only the `db` group, and refuses to start if `--functionGroups` names another group, or if there is no enabled user and no OAuth2 mode that creates users at sign-in. In an [OAuth2](oauth-authentication.md) mode, it also needs a public URL, from `mcp setup-oauth --publicUrl` or from its own `--publicUrl`. Everything else on this page applies unchanged.
+When [multi-tenant mode](multi-tenant-mode.md) is on, `mcp start-server` serves authenticated users: it refuses `--transport=stdio` and `--gui`, provides only the `db` and `msm` groups, and refuses to start if `--functionGroups` names another group, or if there is no enabled user and no OAuth2 mode that creates users at sign-in. In an [OAuth2](oauth-authentication.md) mode, it also needs a public URL, from `mcp setup-oauth --publicUrl` or from its own `--publicUrl`. Everything else on this page applies unchanged.
 
 ## Log Output
 
@@ -195,7 +197,7 @@ For a `stdio` server, the MCP client captures standard error. Check the MCP log 
 | Message or symptom | Cause | Solution |
 | --- | --- | --- |
 | *Unsupported transport '…'. Supported transports are: streamable-http, stdio.* | The value of `--transport` is misspelled, or names a transport that the server doesn't support, such as `sse`. | Use `stdio` or `streamable-http`. |
-| *Unknown function group(s): …* | `--functionGroups` names a group that doesn't exist. | Use `db`, `msm`, `rest`, `sandbox`, `migrator`, `util`, or `restd`. |
+| *Unknown function group(s): …* | `--functionGroups` names a group that doesn't exist. | Use `db`, `msm`, `rest`, `sandbox`, `migrator`, `util`, `restd`, `sql`, or `dba`. |
 | *There is no object registered under name 'mcp'* | The `mcp` plugin isn't installed, for example in a MariaDB Shell built from source, or plugins are disabled with `--disable-builtin-plugins`. | Install a MariaDB Shell release package. |
 | *error while attempting to bind on address ('127.0.0.1', 8080): … address already in use* | Another process uses the port. | Choose another port with `--port`. |
 | A client receives HTTP status `421 Misdirected Request`. | The client uses a host name that the server doesn't accept. | Add the name with `--allowedHosts`. See [Host and Origin Validation](security-and-session-handling.md#host-and-origin-validation). |

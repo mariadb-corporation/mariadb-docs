@@ -25,7 +25,7 @@ The three dump utilities write a logical, parallel dump of a running MariaDB Ser
 Load any of these dumps with [`util.load_dump()`](load-dump-utility.md). To move data between two servers without writing files, use the [copy utilities](copy-utilities.md). For how a dump achieves consistency and how its chunks are written, see [How Dump and Load Work](how-dump-and-load-work.md). For the files a dump contains, see [What a Dump Carries](what-a-dump-carries.md).
 
 {% hint style="info" %}
-MariaDB Shell has no dump options for MySQL HeatWave Service (`ocimds`, `compatibility`, `lakehouseTarget`). The options for other MySQL-only features (data masking, libraries) are not available for MariaDB sources: the built-in help still lists them, and they have no effect on a MariaDB server.
+MariaDB Shell has no dump options for MySQL HeatWave Service (`ocimds`, `compatibility`, `lakehouseTarget`). The options for other MySQL-only features (data masking, libraries) apply to MySQL sources only: the built-in help marks them "MySQL only", and they have no effect on a MariaDB server.
 {% endhint %}
 
 ## Syntax
