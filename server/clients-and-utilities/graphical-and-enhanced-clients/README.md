@@ -135,6 +135,10 @@ The third-party tools described in this section are not developed or maintained 
 [ocelotgui.md](ocelotgui.md)
 {% endcontent-ref %}
 
+{% content-ref url="ottosql.md" %}
+[ottosql.md](ottosql.md)
+{% endcontent-ref %}
+
 {% content-ref url="phpmyadmin.md" %}
 [phpmyadmin.md](phpmyadmin.md)
 {% endcontent-ref %}

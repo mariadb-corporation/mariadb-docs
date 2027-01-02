@@ -920,6 +920,7 @@
     * [mycli](clients-and-utilities/graphical-and-enhanced-clients/mycli.md)
     * [Navicat](clients-and-utilities/graphical-and-enhanced-clients/navicat.md)
     * [ocelotgui](clients-and-utilities/graphical-and-enhanced-clients/ocelotgui.md)
+    * [OttoSQL](clients-and-utilities/graphical-and-enhanced-clients/ottosql.md)
     * [phpMyAdmin](clients-and-utilities/graphical-and-enhanced-clients/phpmyadmin.md)
     * [Querious](clients-and-utilities/graphical-and-enhanced-clients/querious.md)
     * [Querithm](clients-and-utilities/graphical-and-enhanced-clients/querithm.md)
